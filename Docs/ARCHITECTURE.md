@@ -753,7 +753,7 @@ This ordering keeps clear identity, weakness matching, damage modifiers, actual 
 
 Player damage follows its own actor authority: `EnemyAutoAttack` calls `PlayerActor.TryTakeDamage`, and `PlayerActor` resolves shield and HP effects. Healing and shield grants also enter through separate `PlayerActor` methods.
 
-Specialized current paths must be understood before modification. `RoyalDecreeRuntime` applies its bonus through `EnemyActor.TryTakeDamage`, and `EnemyPoisonStatus` uses `EnemyActor.TryTakeDamageWithoutFeedback`; those paths keep health mutation in `EnemyActor` but do not pass through the normal `CombatController` gem-clear pipeline. Treat them as explicit existing behavior, not as permission for new features to bypass the appropriate established damage flow.
+Specialized current paths must be understood before modification. `RoyalDecreeRuntime` applies its per-gem bonus through `EnemyActor.ResolveDirectDamage`. The weakness presenter reads its current target and the recipient's `EnemyStagger` owns buildup throughout. Separately, `EnemyPoisonStatus` uses `EnemyActor.TryTakeDamageWithoutFeedback`; those paths keep health mutation in `EnemyActor` but do not pass through the normal `CombatController` gem-clear pipeline. Treat them as explicit existing behavior, not as permission for new features to bypass the appropriate established damage flow.
 
 ## Player definitions and ability runtime responsibilities
 
