@@ -302,7 +302,7 @@ Only explicitly saved valid legacy mastery selections count as grandfathered unl
 - Immutable player growth: `Resources/Players/Player_Bardley.asset` and `Player_Skeleton.asset`; ability data under `Data/Player Abilities`.
 - Individual enemy stats, cadence, roles and escorts: `Data/Enemies/Enemy_*.asset`; wave bands, opportunity windows, threat curve and recipes: `Data/Balance/WaveSpawnProfile_Standard.asset`; scaling: `DifficultyProfile_Standard.asset`.
 - Card effects, rarity, weights, caps and eligibility: `Resources/RunUpgrades/*.asset`, with existing typed mechanic implementations in `RunUpgradeResolver`/`RunUpgradeGameplayHooks`.
-- Typography family: `Resources/UI/Typography.asset` (existing Liberation Sans TTF and TMP SDF references). Art: `ArtSource/Consumables/*.ase`, redraw scripts, source crop and `Tools/Build-ConsumableArt.ps1`; imported runtime sprites in `Resources/UI/Consumables`.
+- Typography family: `Resources/UI/Typography.asset` (Thaleah TTF and its TextMesh Pro bitmap atlas). Art: `ArtSource/Consumables/*.ase`, redraw scripts, source crop and `Tools/Build-ConsumableArt.ps1`; imported runtime sprites in `Resources/UI/Consumables`.
 - Repeatable checks: `Tools/Test-Balance.ps1`, `Tools/Validate-Unity.ps1`, and Unity's **Dungeon Matcher → Validation → Balance v1 Integration / Pacing** menu actions. The detailed final evidence is in [Validation/BALANCE_V1_VALIDATION.md](Validation/BALANCE_V1_VALIDATION.md).
 ## Ironvein provisional local encounter budget (2026-10-08)
 

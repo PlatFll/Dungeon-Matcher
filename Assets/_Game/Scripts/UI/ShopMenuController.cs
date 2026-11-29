@@ -25,7 +25,6 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private RectTransform safe, page, viewport, content, rail, footer;
     private ScrollRect scroll;
     private Image mouse;
-    private TMP_FontAsset font;
     private TMP_Text wallet, comment, spendReceipt;
     private Row purchasedRow;
     private float receiptUntil;
@@ -40,7 +39,6 @@ public sealed partial class ShopMenuController : MonoBehaviour
     {
         if (initialized) return;
         account = AccountProgression.Current;
-        font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
         var background = gameObject.AddComponent<Image>();
         background.color = new Color32(29, 22, 36, 255);
         safe = Box("ShopSafeArea", transform, 0, 0, 0, 0);
@@ -64,7 +62,11 @@ public sealed partial class ShopMenuController : MonoBehaviour
     {
         AccountProgression.Current.Changed += Refresh;
         AudioPreferences.Changed += ApplySoundSettings;
-        if (initialized) Greet();
+        if (initialized)
+        {
+            comment.OnPreRenderText += AnimateSpeechLetters;
+            Greet();
+        }
         Refresh();
     }
 
@@ -72,7 +74,8 @@ public sealed partial class ShopMenuController : MonoBehaviour
     {
         AccountProgression.Current.Changed -= Refresh;
         AudioPreferences.Changed -= ApplySoundSettings;
-        if (hum != null) hum.Stop();
+        StopMerchantAudio();
+        if (comment != null) comment.OnPreRenderText -= AnimateSpeechLetters;
         ClearReceipt();
     }
 
@@ -273,8 +276,8 @@ public sealed partial class ShopMenuController : MonoBehaviour
         CenterAmount(walletCoin, wallet, account.Gold.ToString("N0"));
         bool locked = account.ActiveRun != null;
         if (merchantState == MerchantState.Leaving) return;
-        if (locked) comment.text = "Finish your run to change supplies.";
-        else if (account.LastError != null) comment.text = "Couldn't save. Try again?";
+        if (locked) SpeakStatus("Finish your run to change supplies.");
+        else if (account.LastError != null) SpeakStatus("Couldn't save. Try again?");
         foreach (var row in rows)
         {
             int count = account.Owned(row.kind);
@@ -350,12 +353,13 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private TMP_Text Label(string name, Transform parent, string value, float x, float y, float w, float h, float size, TextAlignmentOptions alignment, bool bold = false)
     {
         var label = Box(name,parent,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = font;
+        label.font = GameUi.TmpFont;
         label.text = value; label.fontSize = size;
-        label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
+        label.fontStyle = FontStyles.Normal;
         label.color = Cream; label.alignment = alignment;
         label.textWrappingMode = TextWrappingModes.Normal;
-        label.enableAutoSizing = true; label.fontSizeMin = size - 3; label.fontSizeMax = size;
+        // Thaleah has a seven-pixel cap height in its native 16-point em.
+        label.enableAutoSizing = true; label.fontSizeMin = size; label.fontSizeMax = size * (bold ? 1.65f : 1.5f);
         label.raycastTarget = false;
         return label;
     }

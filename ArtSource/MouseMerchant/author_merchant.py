@@ -132,6 +132,29 @@ def save_clip(name, frames, milliseconds, libre):
         assert sheet.crop((i*W,0,(i+1)*W,H)).tobytes()==f.tobytes(), (name,i)
 
 
+def write_speech():
+    # The full canvas registers approved speaking pixels over all three expressions.
+    for name, frame in [('MouthNarrow', 1), ('MouthWide', 2)]:
+        overlay = Image.new('RGBA', STILL.size)
+        box = (41, 41, 50, 46)
+        overlay.paste(speaking(frame).crop(box), box[:2])
+        overlay.save(OUT / (name + '.png'))
+
+    # A soft attack and tail keep neighboring syllables distinct.
+    rate, duration = 44100, .036
+    phase, samples = 0, bytearray()
+    for i in range(round(rate * duration)):
+        t = i / rate
+        phase += 2 * math.pi * (380 + 95 * math.exp(-t * 90)) / rate
+        envelope = min(1, t / .004, (duration - t) / .009) * math.exp(-18 * t)
+        voice = (.61 * math.sin(phase) + .27 * math.sin(phase * 2) +
+                 .10 * math.sin(phase * 3) + .08 * math.sin(phase * 5))
+        samples.extend(struct.pack('<h', round(16200 * envelope * voice)))
+    with wave.open(str(OUT / 'MerchantLetter.wav'), 'wb') as sound:
+        sound.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        sound.writeframes(samples)
+
+
 def write_hum():
     # A soft closed-mouth three-note phrase, with portamento and a short breath between notes.
     rate=22050
@@ -160,3 +183,4 @@ if __name__=='__main__':
     for name,artist,n,ms in [('Humming',hum,16,160),('Talking',speaking,6,95),('Goodbye',goodbye,20,50)]:
         save_clip(name,[artist(i) for i in range(n)],ms,editor)
     write_hum()
+    write_speech()

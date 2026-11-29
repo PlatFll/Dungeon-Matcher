@@ -120,7 +120,7 @@ public sealed class MouseMerchantTests
             Assert.IsTrue(shop.GetComponentsInChildren<Image>().Where(i=>i.name=="ItemIcon").All(i=>i.sprite!=null && i.sprite.texture.filterMode==FilterMode.Point));
             foreach(var label in shop.GetComponentsInChildren<TMP_Text>())
             {
-                Assert.AreEqual("LiberationSans SDF",label.font.name);
+                Assert.That(label.font,Is.SameAs(GameUi.TmpFont));
                 label.ForceMeshUpdate();
                 Assert.IsFalse(label.isTextOverflowing,label.name+": "+label.text);
             }
@@ -219,12 +219,39 @@ public sealed class MouseMerchantTests
                 Assert.AreEqual(clip.Item2, poses.Length);
                 Assert.IsTrue(poses.All(s => s.rect.size == new Vector2(63,62) && s.texture.filterMode == FilterMode.Point));
             }
+            var mouth = mouse.transform.Find("SpeakingMouth").GetComponent<Image>();
+            var voice = mouse.GetComponents<AudioSource>().Single(a=>a.clip.name=="MerchantLetter");
+            Assert.That(speech.font,Is.SameAs(GameUi.TmpFont));
+            Assert.That(speech.maxVisibleCharacters,Is.LessThan(speech.text.Length));
+            var openings = new System.Collections.Generic.HashSet<Sprite>();
+            int observedLetters=0, capturedCharacters=-1;
+            bool mouthRested=false, pulsed=false;
             bool heardHum = false;
             string lastPose = "";
             float start = Time.unscaledTime;
             while (Time.unscaledTime - start < 2.75f)
             {
                 heardHum |= hum.isPlaying && hum.timeSamples > 0;
+                if (mouth.enabled) openings.Add(mouth.sprite);
+                int shown = speech.maxVisibleCharacters;
+                if (shown != capturedCharacters)
+                {
+                    capturedCharacters=shown;
+                    string frame=$"Greeting-{Mathf.RoundToInt(1000*(Time.unscaledTime-start)):D4}";
+                    ScreenCapture.CaptureScreenshot(Path.Combine(output,frame+".png"));
+                }
+                if (shown>0 && shown < speech.text.Length && voice.isPlaying) observedLetters++;
+                if (shown>0 && shown<=speech.textInfo.characterCount)
+                {
+                    var ch=speech.textInfo.characterInfo[shown-1];
+                    if (ch.isVisible)
+                    {
+                        var vertices=speech.textInfo.meshInfo[ch.materialReferenceIndex].vertices;
+                        pulsed |= Mathf.Abs((vertices[ch.vertexIndex+2].x-vertices[ch.vertexIndex].x) -
+                            (ch.topRight.x-ch.bottomLeft.x)) > .05f;
+                    }
+                }
+                if (shown==speech.text.Length && !mouth.enabled) mouthRested=true;
                 if (mouse.sprite.name.StartsWith("Humming_") && lastPose != mouse.sprite.name)
                 {
                     lastPose = mouse.sprite.name;
@@ -232,6 +259,10 @@ public sealed class MouseMerchantTests
                 }
                 yield return null;
             }
+            Assert.That(observedLetters,Is.GreaterThan(1),"audible glyphs during the greeting");
+            Assert.That(openings.Count,Is.EqualTo(2),"both muzzle openings");
+            Assert.That(pulsed,Is.True,"the incoming glyph scales about its center");
+            Assert.That(mouthRested,Is.True,"closed mouth when the greeting ends");
             Assert.IsTrue(lastPose.StartsWith("Humming_"));
             Assert.IsTrue(heardHum, "The shop should start the audible humming phrase while browsing.");
             Assert.IsTrue(Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Any(listener => listener.isActiveAndEnabled));
@@ -252,9 +283,15 @@ public sealed class MouseMerchantTests
                 buy.onClick.Invoke();
                 StringAssert.Contains(keywords[i], speech.text.ToLowerInvariant());
                 yield return null;
-                StringAssert.StartsWith("Talking_", mouse.sprite.name);
+                yield return Until(()=>speech.maxVisibleCharacters>0 && mouth.enabled);
+                Assert.That(speech.maxVisibleCharacters,Is.LessThan(speech.text.Length));
                 Assert.IsFalse(hum.isPlaying);
             }
+            AudioPreferences.SetSfxMuted(true);
+            yield return Until(()=>speech.maxVisibleCharacters==speech.text.Length);
+            Assert.That(voice.isPlaying,Is.False);
+            Assert.That(mouth.enabled,Is.False);
+            AudioPreferences.SetSfxMuted(false);
             yield return Capture(Path.Combine(output, "Purchase.png"));
             var back = header.Find("Back").GetComponent<Button>();
             back.onClick.Invoke();
