@@ -205,14 +205,16 @@ public sealed class MouseMerchantTests
             SceneManager.LoadScene("MainMenu");
             yield return null;
             var menu = Object.FindFirstObjectByType<MainMenuController>();
+            var music = BackgroundMusicPlayer.Instance.GetComponents<AudioSource>();
+            bool musicWasPlaying = music.Any(source => source.isPlaying);
             menu.ShowShop();
             var shop = Object.FindFirstObjectByType<ShopMenuController>();
             var list = shop.GetComponentInChildren<ScrollRect>();
             var header = list.transform.parent.Find("Merchant");
             var mouse = header.Find("Shopkeeper").GetComponent<Image>();
             var speech = header.Find("SpeechBubble/MerchantComment").GetComponent<TMP_Text>();
-            var hum = mouse.GetComponent<AudioSource>();
-            Assert.That(hum.clip.length, Is.InRange(1.7f, 2f));
+            Assert.That(music.All(source => !source.isPlaying), "Shop suppresses background music.");
+            Assert.That(mouse.GetComponents<AudioSource>().Length, Is.EqualTo(1), "Only the speaking voice belongs to the shopkeeper.");
             foreach (var clip in new[] { ("Humming",16), ("Talking",6), ("Goodbye",20) })
             {
                 var poses = Resources.LoadAll<Sprite>("UI/MerchantMotion/" + clip.Item1);
@@ -226,12 +228,10 @@ public sealed class MouseMerchantTests
             var openings = new System.Collections.Generic.HashSet<Sprite>();
             int observedLetters=0, capturedCharacters=-1;
             bool mouthRested=false, pulsed=false;
-            bool heardHum = false;
             string lastPose = "";
             float start = Time.unscaledTime;
             while (Time.unscaledTime - start < 2.75f)
             {
-                heardHum |= hum.isPlaying && hum.timeSamples > 0;
                 if (mouth.enabled) openings.Add(mouth.sprite);
                 int shown = speech.maxVisibleCharacters;
                 if (shown != capturedCharacters)
@@ -264,12 +264,8 @@ public sealed class MouseMerchantTests
             Assert.That(pulsed,Is.True,"the incoming glyph scales about its center");
             Assert.That(mouthRested,Is.True,"closed mouth when the greeting ends");
             Assert.IsTrue(lastPose.StartsWith("Humming_"));
-            Assert.IsTrue(heardHum, "The shop should start the audible humming phrase while browsing.");
+            Assert.That(voice.isPlaying, Is.False, "Browsing settles into silence.");
             Assert.IsTrue(Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Any(listener => listener.isActiveAndEnabled));
-            yield return Until(() => hum.isPlaying);
-            AudioPreferences.SetSfxMuted(true);
-            Assert.IsFalse(hum.isPlaying, "Muting effects stops the active hum.");
-            AudioPreferences.SetSfxMuted(false);
             list.verticalNormalizedPosition = 0;
             yield return Until(() => speech.text.StartsWith("Well..."));
             speech.ForceMeshUpdate();
@@ -285,7 +281,6 @@ public sealed class MouseMerchantTests
                 yield return null;
                 yield return Until(()=>speech.maxVisibleCharacters>0 && mouth.enabled);
                 Assert.That(speech.maxVisibleCharacters,Is.LessThan(speech.text.Length));
-                Assert.IsFalse(hum.isPlaying);
             }
             AudioPreferences.SetSfxMuted(true);
             yield return Until(()=>speech.maxVisibleCharacters==speech.text.Length);
@@ -312,6 +307,7 @@ public sealed class MouseMerchantTests
                 yield return null;
             }
             Assert.IsFalse(shop.gameObject.activeInHierarchy);
+            Assert.That(music.Any(source => source.isPlaying), Is.EqualTo(musicWasPlaying), "Leaving restores menu playback.");
             Assert.That(Time.unscaledTime-start, Is.InRange(.95f,1.4f));
             Assert.IsTrue(menu.GetComponentsInChildren<Button>().Any(b => b.name == "ShopButton"));
             yield return Capture(Path.Combine(output,"Home.png"));

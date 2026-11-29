@@ -60,6 +60,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
 
     private void OnEnable()
     {
+        BackgroundMusicPlayer.Instance?.SetShopOpen(true);
         AccountProgression.Current.Changed += Refresh;
         AudioPreferences.Changed += ApplySoundSettings;
         if (initialized)
@@ -72,6 +73,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
 
     private void OnDisable()
     {
+        BackgroundMusicPlayer.Instance?.SetShopOpen(false);
         AccountProgression.Current.Changed -= Refresh;
         AudioPreferences.Changed -= ApplySoundSettings;
         StopMerchantAudio();

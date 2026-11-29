@@ -100,7 +100,7 @@ public sealed class BombLineVFX : MonoBehaviour
             return;
         }
         transform.localScale = Vector3.one * cellSize;
-        int frame = reduced ? 0 : Mathf.FloorToInt(elapsedTime / .045f);
+        int frame = reduced ? 0 : Mathf.FloorToInt(t * headFrames.Length);
         for (int i = 0; i < 2; i++)
         {
             float sign = i == 0 ? -1 : 1;
@@ -112,7 +112,8 @@ public sealed class BombLineVFX : MonoBehaviour
             trails[i].sprite = trailFrames[frame % trailFrames.Length];
             trails[i].size = new Vector2(reach,trailFrames[frame % trailFrames.Length].bounds.size.y);
             trails[i].transform.localPosition = new Vector3(sign * reach / 2,0,0);
-            trails[i].color = new Color(1,1,1,alpha);
+            // Let the bright advancing heads read against a slightly quieter wake.
+            trails[i].color = new Color(1,1,1, reduced ? alpha : alpha * .82f);
         }
     }
     void Hide()

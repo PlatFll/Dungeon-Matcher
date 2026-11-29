@@ -37,8 +37,7 @@ public sealed partial class ForestFoundationPlayTests
                 var corners = new Vector3[4]; root.GetWorldCorners(corners);
                 foreach (var corner in corners) Assert.That(parent.rect.Contains(parent.InverseTransformPoint(corner)), Is.True,
                     "Status icons stay inside player panel: " + parent.InverseTransformPoint(corner) + " in " + parent.rect);
-                var bar = (RectTransform)parent.Find("PlayerHPBarBackground"); var hp = new Vector3[4]; bar.GetWorldCorners(hp);
-                Assert.That(corners[1].y, Is.LessThan(hp[0].y - ShieldBarUI.ReservedSpaceBelowHealthBar), "Shield track has reserved space");
+                AssertPlayerHudOrder(parent, root);
                 foreach (var label in root.GetComponentsInChildren<TMP_Text>())
                 { Assert.That(label.font, Is.SameAs(GameUi.TmpFont)); Assert.That(label.text, Is.EqualTo("2").Or.EqualTo("3")); }
                 foreach (var icon in root.GetComponentsInChildren<Image>()) Assert.That(icon.sprite, Is.Not.Null);
@@ -50,6 +49,18 @@ public sealed partial class ForestFoundationPlayTests
             }
         }
         finally { GameplayPixelLayoutController.ValidationSafeArea=null; Time.timeScale=1; }
+    }
+
+    private static void AssertPlayerHudOrder(RectTransform panel, RectTransform statuses)
+    {
+        Rect hp = GameplayPixelLayoutController.ScreenRect((RectTransform)panel.Find("PlayerHPBarBackground"));
+        Rect character = GameplayPixelLayoutController.ScreenRect((RectTransform)panel.Find("PlayerCharacter"));
+        Rect affinity = GameplayPixelLayoutController.ScreenRect((RectTransform)panel.Find("PlayerAffinityGem"));
+        Assert.That(character.yMin, Is.GreaterThanOrEqualTo(hp.yMax - .02f), "Character above HP");
+        if (!statuses.gameObject.activeSelf) return;
+        Rect row = GameplayPixelLayoutController.ScreenRect(statuses);
+        Assert.That(row.yMin, Is.GreaterThanOrEqualTo(character.yMax - .02f), "Status badges clear the character");
+        Assert.That(row.yMax, Is.LessThanOrEqualTo(affinity.yMin + .02f), "Status badges clear the affinity gem");
     }
     [UnityTest] public IEnumerator GenericStatusCasterAppliesAtAcceptedContactWithoutProductionAssignment()
     {

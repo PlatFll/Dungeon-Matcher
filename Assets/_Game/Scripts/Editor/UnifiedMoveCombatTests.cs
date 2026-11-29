@@ -337,18 +337,29 @@ public sealed partial class ForestFoundationPlayTests
         {
             Set(boss, "category", EnemyCategory.Boss); Set(right, "definition", boss);
             var order = new List<string>();
+            var basicFrames = new List<int>();
+            var landed = new List<int>();
             foreach (var actor in Run.Waves.ActiveEnemies)
             {
                 int slot = Run.Waves.ContinuationSlot(actor);
                 actor.SpecialAbilityUsed += _ => order.Add("S" + slot);
-                actor.GetComponent<EnemyAutoAttack>().AttackStarted += _ => order.Add("B" + slot);
+                var attack = actor.GetComponent<EnemyAutoAttack>();
+                attack.AttackStarted += _ =>
+                {
+                    order.Add("B" + slot);
+                    basicFrames.Add(Time.frameCount);
+                };
+                attack.AttackResolved += (_, damage, applied) => { if (applied && damage > 0) landed.Add(slot); };
                 Set(actor.GetComponent<EnemyAutoAttack>(), "unifiedRemaining", 1);
                 if (actor.HasSpecialAbility) actor.SetSpecialTurnRequirement(1);
             }
             yield return Move();
             CollectionAssert.AreEqual(new[] { "S2", "S1", "B0", "B1", "B2" }, order);
+            CollectionAssert.AreEquivalent(new[] { 0, 1, 2 }, landed, "One damaging impact per attacker.");
+            Assert.That(basicFrames.Distinct().Count(), Is.EqualTo(1), "All three basic wind-ups start together.");
+            Assert.That(Run.Waves.ActiveEnemies.All(e => !e.GetComponent<EnemyAutoAttack>().IsAttackSequenceInProgress));
         }
-        finally { Set(right, "definition", shield); UnityEngine.Object.Destroy(boss); }
+        finally { if (right != null) Set(right, "definition", shield); UnityEngine.Object.Destroy(boss); }
     }
 
     [UnityTest] public IEnumerator UnifiedSummonDoesNotReceiveItsBirthActionTick()

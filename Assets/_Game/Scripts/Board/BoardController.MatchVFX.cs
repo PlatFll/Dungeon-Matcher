@@ -11,21 +11,6 @@ public partial class BoardController
         BombVFXRequested;
 
     /*
-     * Directional fire is presented by BombVFXController for 0.36s.
-     * Preserve the established 0.375s presentation budget and safety padding
-     * so refill gems never fall through the blast. Optional artwork does not
-     * own gameplay resolution or alter the existing clear/reward schedule.
-     *
-     * This hold is registered for ordinary bomb detonations and for ability
-     * chains that genuinely activate a directional bomb. Color-crystal bomb
-     * sequences already own their own presentation cadence and should not be
-     * serialized into one slow bomb-at-a-time sequence by this refill gate.
-     */
-    private const float
-        DirectionalBombMaximumVisualLifetime =
-            0.375f;
-
-    /*
      * Coroutine waits and Update-driven particles land on rendered frames,
      * not exact floating-point timestamps. A tiny safety beat guarantees
      * gravity starts after the final VFX frame even at low frame rates.
@@ -239,7 +224,7 @@ public partial class BoardController
                 0f,
                 vfxStartDelay
             ) +
-            DirectionalBombMaximumVisualLifetime +
+            BombVFXController.BlastDuration +
             BombRefillSafetyPadding;
 
         directionalBombRefillHoldUntilTime =

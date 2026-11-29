@@ -23,6 +23,13 @@ def tone(t, freq, decay, overtone=0.15):
     return (math.sin(TAU * freq * t) + overtone * math.sin(TAU * freq * 2.01 * t)) * math.exp(-t / decay)
 
 
+def chip(t, frequency, decay):
+    # A few low harmonics keep chip transients clear on phone speakers.
+    phase = TAU * frequency * t
+    body = math.sin(phase) - math.sin(3 * phase) / 9 + math.sin(5 * phase) / 25
+    return body * math.exp(-t / decay)
+
+
 def sweep(t, high, low, decay):
     # Integral of an exponential frequency glide, without discontinuous phase.
     phase = low * t + (high - low) * decay * (1 - math.exp(-t / decay))
@@ -62,11 +69,12 @@ def make(name, duration, variant=0):
         low += .12 * (noise - low)
         high = noise - low
         if name == "GemMatch":
-            value = tone(t, 1318.5, .028) + .38 * tone(t, 2093, .042) + .18 * tone(t, 3136, .019) + .06 * high * math.exp(-t / .008)
+            value = chip(t, 1046.5, .027) + .38 * chip(t, 1568, .034) + .055 * high * math.exp(-t / .006)
         elif name == "GemLand":
-            value = tone(t, 330, .014) + .3 * tone(t, 660, .01) + .16 * low * math.exp(-t / .008)
+            value = chip(t, 349, .013) + .18 * chip(t, 698, .008) + .10 * low * math.exp(-t / .006)
         elif name == "Explosion":
-            value = .65 * sweep(t, 180, 62, .035) * math.exp(-t / .045) + 1.8 * low * math.exp(-t / .055) + .14 * high * math.exp(-t / .012)
+            value = .65 * chip(t, 147, .040) + .35 * chip(t, 98, .048) + 1.55 * low * math.exp(-t / .045)
+            value += .28 * high * math.exp(-t / .012)
         elif name == "PoisonBurst":
             value = 1.1 * low * math.exp(-t / .10) + .08 * high * math.exp(-t / .07)
             for start, freq in [(0, 530), (.07, 720), (.13, 430)]:
@@ -79,9 +87,9 @@ def make(name, duration, variant=0):
         elif name == "ShieldHit":
             value = tone(t, 784, .034) + .35 * tone(t, 1681, .023) + .22 * high * math.exp(-t/.012)
         elif name == "PlayerHit":
-            value = sweep(t, 260, 95, .017) * math.exp(-t/.032) + .8 * low * math.exp(-t/.024) + .1 * high * math.exp(-t/.006)
+            value = chip(t, 165, .025) + .42 * chip(t, 123, .032) + .72 * low * math.exp(-t/.020) + .08 * high * math.exp(-t/.006)
         elif name == "EnemyHit":
-            value = sweep(t, 390, 155, .015) * math.exp(-t/.023) + .65 * low * math.exp(-t/.014)
+            value = chip(t, 247, .018) + .30 * chip(t, 165, .023) + .65 * low * math.exp(-t/.013)
         elif name == "PoisonTick":
             value = sweep(t, 650, 220, .013) * math.exp(-t/.017) + .22 * low * math.exp(-t/.02)
         elif name == "BardleyAbility":
@@ -92,9 +100,9 @@ def make(name, duration, variant=0):
             value = sequence(t, [392, 523.25, 783.99, 1046.5], .065, .12)
             value += .26 * low * math.exp(-t/.07) * (.65 + .35 * math.cos(TAU * 42 * t))
         elif name == "Swap":
-            value = sweep(t, 510, 790, .018) * math.exp(-t/.012) + .12 * high * math.exp(-t/.008)
+            value = chip(t, 587, .011) + .14 * chip(t, 880, .014) + .08 * high * math.exp(-t/.005)
         elif name == "InvalidSwap":
-            value = sweep(t, 390, 210, .025) * math.exp(-t/.023) + .1 * low * math.exp(-t/.012)
+            value = chip(t, 294, .014) + (.46 * chip(t-.026, 220, .017) if t >= .026 else 0)
         elif name == "SpecialCreated":
             value = sequence(t, [1046.5, 1318.5, 1568], .028, .045)
         elif name == "BlockerHit":
@@ -113,7 +121,7 @@ def make(name, duration, variant=0):
         values.append(value * max(0, fade))
     if variant or name in NEW_CUES:
         # Remove residual DC through the same envelope, preserving quiet ends.
-        # Keep the thirteen previously shipped base clips byte-identical.
+        # Retain the original base-clip processing for playback-level consistency.
         envelope = [max(0, min(1, i / RATE / .0015, (duration - i / RATE) / .015))
                     for i in range(len(values))]
         offset = sum(values) / sum(envelope)

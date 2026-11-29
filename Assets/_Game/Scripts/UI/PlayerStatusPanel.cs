@@ -20,11 +20,43 @@ public sealed class PlayerStatusPanel : MonoBehaviour
     private readonly List<CombatStatusDisplay> displayed = new List<CombatStatusDisplay>();
     public RectTransform StatusRoot => root;
 
+    // Eight debuffs plus Royal Decree can coexist in the production strip.
+    public float ReservedHeight
+    {
+        get
+        {
+            if (CombatMoveClock.Unified)
+            {
+                int rows = Mathf.CeilToInt((definitions.Count + 1f) / UnifiedColumns);
+                return rows * (rows > 2 ? 24 : 28);
+            }
+            LegacyMetrics(out _, out float stepY, out int columns);
+            return stepY * Mathf.CeilToInt(definitions.Count / (float)columns);
+        }
+    }
+
+    private int UnifiedColumns => Mathf.Clamp(Mathf.FloorToInt((((RectTransform)transform).rect.width - 8) / 28), 1, 8);
+
+    private void LegacyMetrics(out float stepX, out float stepY, out int columns)
+    {
+        float scale = ownerCanvas != null ? Mathf.Max(.01f, ownerCanvas.rootCanvas.scaleFactor) : 1;
+        float iconSize = Mathf.Max(16, largestLegacyIcon / scale);
+        stepX = iconSize + 6;
+        stepY = iconSize + 2;
+        columns = Mathf.Clamp(Mathf.FloorToInt((((RectTransform)transform).rect.width - 8) / stepX), 1, 7);
+    }
+
+    private float largestLegacyIcon;
+
     private void Awake()
     {
         panel = GetComponent<PlayerPanelUI>();
         ownerCanvas = GetComponentInParent<Canvas>();
-        foreach (var data in Resources.LoadAll<PlayerStatusDefinition>("PlayerStatuses")) definitions[data.kind] = data;
+        foreach (var data in Resources.LoadAll<PlayerStatusDefinition>("PlayerStatuses"))
+        {
+            definitions[data.kind] = data;
+            if (data.icon != null) largestLegacyIcon = Mathf.Max(largestLegacyIcon, data.icon.rect.height);
+        }
         root = GameUi.Rect("PlayerStatuses", transform, Vector2.zero, Vector2.zero);
         strip = root.gameObject.AddComponent<CombatStatusStrip>();
         root.gameObject.SetActive(false);
@@ -69,13 +101,8 @@ public sealed class PlayerStatusPanel : MonoBehaviour
     {
         if (CombatMoveClock.Unified) { RefreshUnified(); return; }
         if (root == null || cells.Count == 0) return;
-        var rect = (RectTransform)transform;
         float scale = ownerCanvas != null ? Mathf.Max(0.01f, ownerCanvas.rootCanvas.scaleFactor) : 1f;
-        float iconSize = 16;
-        foreach (var icon in legacyIcons)
-            if (icon.sprite != null) iconSize = Mathf.Max(iconSize, icon.sprite.rect.height / scale);
-        float stepX = iconSize + 6, stepY = iconSize + 2;
-        int columns = Mathf.Clamp(Mathf.FloorToInt((rect.rect.width - 8) / stepX), 1, 7);
+        LegacyMetrics(out float stepX, out float stepY, out int columns);
         int rows = Mathf.CeilToInt(cells.Count / (float)columns);
         root.sizeDelta = new Vector2(Mathf.Min(columns, cells.Count) * stepX, rows * stepY);
         for (int i = 0; i < cells.Count; i++)
@@ -94,7 +121,7 @@ public sealed class PlayerStatusPanel : MonoBehaviour
     private void RefreshUnified()
     {
         CombatStatusDisplay.Player(player, displayed);
-        int columns = Mathf.Clamp(Mathf.FloorToInt((((RectTransform)transform).rect.width-8)/28),1,8);
+        int columns = UnifiedColumns;
         // Three rows can use the badges' own transparent padding on short phone viewports.
         // Keep every 24px icon and its full button intact.
         int rowStep = displayed.Count > 2 * columns ? 24 : 28;

@@ -1,4 +1,4 @@
-"""Render the original menu Foley. Fixed-pitch resonances, soft attacks and no sampled audio."""
+"""Render the menu chip sounds from short pitched envelopes, without external samples."""
 from pathlib import Path
 import math
 import random
@@ -8,17 +8,17 @@ import wave
 RATE = 44100
 OUTPUT = Path(__file__).resolve().parents[1] / "Assets/_Game/Resources/Audio/Menu"
 
-# Each strike is (start, frequency, amplitude, ring-down). Stone uses short,
-# inharmonic modes. The crystal and coin use lighter, longer upper partials.
+# (Duration, noise decay, notes). A note is (onset, pitch, level, decay).
+# Adjacent actions use one timbre. Only confirmations earn a second pitched step.
 CUES = {
-    "Press":    (.080, .014, [(0, 438, .68, .011), (0, 1056, .35, .009), (.006, 1820, .10, .006)]),
-    "PressAlt": (.083, .013, [(0, 408, .65, .012), (0, 946, .36, .010), (.005, 1690, .13, .006)]),
-    "Page":     (.106, .034, [(0, 360, .46, .013), (.016, 812, .21, .015)]),
-    "Socket":   (.138, .012, [(0, 509, .57, .014), (.008, 1154, .39, .024), (.008, 1740, .12, .018)]),
-    "Coin":     (.194, .008, [(0, 1245, .44, .032), (0, 2071, .26, .021), (.037, 1570, .48, .031), (.037, 2562, .18, .022)]),
-    "Level":    (.270, .006, [(0, 554, .64, .040), (0, 1108, .15, .024), (.050, 831, .49, .048), (.090, 1108, .21, .038)]),
-    "Release":  (.092, .020, [(0, 523, .50, .010), (.018, 349, .39, .015)]),
-    "Denied":   (.081, .012, [(0, 292, .63, .013), (0, 584, .20, .009)]),
+    "Press":    (.067, .006, [(0, 392, .76, .013)]),
+    "PressAlt": (.066, .006, [(0, 370, .73, .013)]),
+    "Page":     (.106, .009, [(0, 392, .44, .014), (.022, 523, .62, .019)]),
+    "Socket":   (.138, .008, [(0, 494, .48, .016), (.027, 740, .67, .023)]),
+    "Coin":     (.165, .005, [(0, 988, .50, .016), (.040, 1319, .62, .029)]),
+    "Level":    (.240, .006, [(0, 523, .65, .025), (.053, 659, .61, .028), (.100, 784, .58, .039)]),
+    "Release":  (.098, .006, [(0, 587, .55, .014), (.023, 440, .49, .016)]),
+    "Denied":   (.092, .009, [(0, 220, .63, .020)]),
 }
 
 def render(name, spec, seed):
@@ -31,12 +31,16 @@ def render(name, spec, seed):
         grain = rng.uniform(-1, 1)
         filtered = .83 * last + .17 * grain
         last = filtered
-        sample = .32 * filtered * math.exp(-t / noise_decay)
+        sample = .14 * filtered * math.exp(-t / noise_decay)
         for start, frequency, amplitude, decay in strikes:
             age = t - start
             if age >= 0:
                 attack = 1 - math.exp(-age / .0018)
-                sample += amplitude * attack * math.exp(-age / decay) * math.sin(math.tau * frequency * age)
+                phase = math.tau * frequency * age
+                # Fixed odd partials: a rounded pulse on the attack, then a soft triangle.
+                triangle = math.sin(phase) - math.sin(3 * phase) / 9 + math.sin(5 * phase) / 25
+                edge_tone = (.24 * math.sin(3 * phase) + .11 * math.sin(5 * phase)) * math.exp(-age / .009)
+                sample += amplitude * attack * math.exp(-age / decay) * (triangle + edge_tone)
         edge = min(1, t / .0015, max(0, (duration - t - 1/RATE) / .009))
         data.append(sample * edge)
     gain = .55 / max(abs(value) for value in data)

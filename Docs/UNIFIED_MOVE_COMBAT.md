@@ -51,7 +51,7 @@ new-profile state is rejected without altering the durable save.
 
 Basic and special countdowns are independent. All accepted actors advance before
 special effects. Specials use Boss, Miniboss, Special, Normal priority, then slot
-and persistent identity. Basics use slot order and only the original due set.
+and persistent identity. Due basic attacks launch together in slot order after specials settle. Each eligible actor owns its impact and any authored follow-up. The move remains locked until the group finishes.
 Commands consume participants' basic opportunities. New summons wait until the
 next acceptance. Every action rechecks living state, holds and reservations.
 

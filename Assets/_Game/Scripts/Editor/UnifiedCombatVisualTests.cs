@@ -107,20 +107,57 @@ public sealed partial class ForestFoundationPlayTests
         }
     }
 
-    [UnityTest] public IEnumerator UnifiedStatusAndActionDisplayFitsFourZonesAndPortraits()
+    [UnityTest] public IEnumerator UnifiedStatusAndActionDisplayFitsAllZonesAndPortraits()
     {
         Assert.That(SystemInfo.graphicsDeviceType,Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null));
         string output=Path.GetFullPath(".utmp/UnifiedCombat/Visual");Directory.CreateDirectory(output);
-        foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation"})
+        foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation","frostwake-peaks"})
         {
             yield return LaunchUnified(zone);DurableUnifiedFixture();
             string[] fill=zone=="dungeon"?new[]{"shield_knight","court_mage"}:zone=="magical-forest"?new[]{"elven_mender","elven_thornkeeper"}:
-                zone=="drowned-court"?new[]{"conch_marshal","reef_netweaver"}:new[]{"bore_engineer","powder_sapper"};
+                zone=="drowned-court"?new[]{"conch_marshal","reef_netweaver"}:zone=="frostwake-peaks"?new[]{"frostblade_reaver","hearthkeeper"}:new[]{"bore_engineer","powder_sapper"};
             var roster=AssetDatabase.FindAssets("t:EnemyDefinition",new[]{"Assets/_Game"}).Select(g=>AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(g)));
             foreach(string id in fill) if(Run.Waves.ActiveEnemies.Count<3)Assert.That(Run.Waves.TrySummonEnemy(roster.First(d=>d.EnemyId==id),out _),Is.True);
             yield return Stable();DurableUnifiedFixture();
-            foreach(var data in Resources.LoadAll<PlayerStatusDefinition>("PlayerStatuses")) Run.Player.Statuses.Apply(data,Run.Waves.ActiveEnemies[0]);
+            var panel = Object.FindFirstObjectByType<PlayerStatusPanel>();
             Run.Player.GrantShield(30);
+            var fixedParts = new[] { "PlayerHPBarBackground", "PlayerCharacter", "PlayerAffinityGem", "PlayerHPBarBackground/ShieldTrack" }
+                .Select(part => (RectTransform)panel.transform.Find(part)).ToArray();
+            for (int i=0; i<4; i++) yield return null;
+            var before = fixedParts.Select(GameplayPixelLayoutController.ScreenRect).ToArray();
+            var effects = Resources.LoadAll<PlayerStatusDefinition>("PlayerStatuses").OrderBy(def => def.kind).ToArray();
+            var strip = panel.StatusRoot.GetComponent<CombatStatusStrip>();
+            var source = Run.Waves.ActiveEnemies[0];
+            if (zone == "dungeon")
+            {
+                // Let the transient shield-gain number finish before comparing the permanent HUD.
+                yield return Until(() => Object.FindFirstObjectByType<FloatingCombatText>() == null, "shield gain number has cleared");
+                ScreenCapture.CaptureScreenshot(Path.Combine(output, "overhead-0.png"));
+                yield return null;
+            }
+            for (int step = 0; step < 2 * effects.Length; step++)
+            {
+                bool adding = step < effects.Length;
+                var effect = effects[step % effects.Length];
+                Assert.That(adding ? Run.Player.Statuses.Apply(effect, source) : Run.Player.Statuses.Cleanse(effect.kind), Is.True);
+                yield return null;
+                yield return null;
+                int count = adding ? step + 1 : 2 * effects.Length - step - 1;
+                Assert.That(strip.VisibleCount, Is.EqualTo(count));
+                AssertPlayerHudOrder((RectTransform)panel.transform, panel.StatusRoot);
+                for (int i = 0; i < fixedParts.Length; i++)
+                {
+                    var now = GameplayPixelLayoutController.ScreenRect(fixedParts[i]);
+                    Assert.That(Vector2.Distance(before[i].min, now.min), Is.LessThan(.02f), fixedParts[i].name);
+                    Assert.That(Vector2.Distance(before[i].max, now.max), Is.LessThan(.02f), fixedParts[i].name);
+                }
+                if (zone == "dungeon" && adding && (count == 3 || count == effects.Length))
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(output, $"overhead-{count}.png"));
+                    yield return null;
+                }
+            }
+            foreach (var effect in effects) Run.Player.Statuses.Apply(effect, source);
             Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(100);
             Run.Player.GetComponent<PlayerAbilityController>().TryActivate();
             foreach(var actor in Run.Waves.ActiveEnemies)
@@ -163,6 +200,7 @@ public sealed partial class ForestFoundationPlayTests
                 var player=Object.FindFirstObjectByType<PlayerStatusPanel>();
                 Assert.That(player.StatusRoot.GetComponent<CombatStatusStrip>().VisibleCount,Is.EqualTo(9));
                 var bounds=new Vector3[4];player.StatusRoot.GetWorldCorners(bounds);
+                AssertPlayerHudOrder((RectTransform)player.transform, player.StatusRoot);
                 foreach(var p in bounds) Assert.That(((RectTransform)player.transform).rect.Contains(player.transform.InverseTransformPoint(p)),Is.True,"Player icons fit panel: "+player.transform.InverseTransformPoint(p)+" in "+((RectTransform)player.transform).rect);
             }
             GameplayPixelLayoutController.ValidationSafeArea=null;
