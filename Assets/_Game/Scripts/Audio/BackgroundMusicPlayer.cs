@@ -14,7 +14,13 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
     private AudioSource fadingSource;
     private float fadeProgress = 1f, desiredVolume = .65f;
     private bool zoneMusic, manualPause, applicationPause, appliedPause;
-    private bool underwaterMix;
+    private bool underwaterMix, shopOpen;
+
+    public void SetShopOpen(bool open)
+    {
+        shopOpen = open;
+        RefreshPause();
+    }
     public void SetUnderwaterMix(bool flooded)
     {if(underwaterMix==flooded)return;underwaterMix=flooded;ApplyVolumes();}
 
@@ -232,7 +238,7 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
     }
     private void RefreshPause()
     {
-        bool pause=manualPause || applicationPause || (zoneMusic && Time.timeScale<=0);
+        bool pause=shopOpen || manualPause || applicationPause || (zoneMusic && Time.timeScale<=0);
         if(pause==appliedPause) return;
         appliedPause=pause;
         if(pause) { audioSource?.Pause();fadingSource?.Pause(); }

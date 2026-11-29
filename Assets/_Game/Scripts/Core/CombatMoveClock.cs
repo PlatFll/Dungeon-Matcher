@@ -164,10 +164,11 @@ public sealed class CombatMoveClock : MonoBehaviour, IWaveProgressionGate
                     // Reserve this ordinary opportunity before callbacks can
                     // offer a special or a second command to the same actor.
                     spentSpecial.Add(actor.PersistentId);
-                    if (attack == null || !attack.TryPerformAcceptedMoveAttack())
+                    if (attack != null && attack.TryPerformAcceptedMoveAttack())
+                        yield return WaitForActions();
+                    else
                         spentSpecial.Remove(actor.PersistentId);
                 }
-                yield return WaitForActions();
                 ActingEnemy = null;
             }
             if (Unified)
@@ -181,8 +182,9 @@ public sealed class CombatMoveClock : MonoBehaviour, IWaveProgressionGate
                     // that already spent a participant's attack are never replayed.
                     spentBasics.Add(actor.PersistentId);
                     actor.GetComponent<EnemyAutoAttack>()?.TryPerformAcceptedMoveAttack();
-                    yield return WaitForActions();
                 }
+                // All due basics share a wind-up. Each actor still owns its impacts and recovery.
+                yield return WaitForActions();
             }
             if (!Unified) ExpireActorEffects();
             if (!Unified) run.Player.GetComponent<RoyalDecreeRuntime>()?.ExpireAcceptedMove(Tick);

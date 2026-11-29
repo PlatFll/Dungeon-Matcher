@@ -140,16 +140,20 @@ def write_speech():
         overlay.paste(speaking(frame).crop(box), box[:2])
         overlay.save(OUT / (name + '.png'))
 
-    # A soft attack and tail keep neighboring syllables distinct.
-    rate, duration = 44100, .036
-    phase, samples = 0, bytearray()
+    write_letter()
+
+
+def write_letter():
+    # Short rounded chip consonant: one steady pitch, a soft onset, no pitch slide.
+    rate, duration = 44100, .032
+    samples = bytearray()
     for i in range(round(rate * duration)):
         t = i / rate
-        phase += 2 * math.pi * (380 + 95 * math.exp(-t * 90)) / rate
-        envelope = min(1, t / .004, (duration - t) / .009) * math.exp(-18 * t)
-        voice = (.61 * math.sin(phase) + .27 * math.sin(phase * 2) +
-                 .10 * math.sin(phase * 3) + .08 * math.sin(phase * 5))
-        samples.extend(struct.pack('<h', round(16200 * envelope * voice)))
+        phase = math.tau * 348 * t
+        envelope = min(1, t / .0025, max(0, (duration - t - 1/rate) / .008)) * math.exp(-48 * t)
+        voice = math.sin(phase) - .11 * math.sin(3 * phase) + .05 * math.sin(5 * phase)
+        voice += .18 * math.sin(2 * phase) * math.exp(-100 * t)
+        samples.extend(struct.pack('<h', round(15000 * envelope * voice)))
     with wave.open(str(OUT / 'MerchantLetter.wav'), 'wb') as sound:
         sound.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
         sound.writeframes(samples)

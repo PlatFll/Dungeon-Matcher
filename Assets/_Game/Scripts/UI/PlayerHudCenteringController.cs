@@ -19,7 +19,7 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
     private RectTransform character;
     private RectTransform affinityGem;
     private RectTransform healthBar;
-    private RectTransform statuses;
+    private PlayerStatusPanel statusPanel;
     private readonly Vector3[] worldCorners = new Vector3[4];
 
     private void Awake()
@@ -47,50 +47,37 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
 
         ResolveReferences();
 
-        // Fixed animation canvases include the full feet/base. Keep them above
-        // the health bar before centering the stack; never fit individual poses.
-        if (IsVisible(statuses))
-        {
-            GameplayPixelGrid.Snap(statuses);
-            KeepAbove(healthBar, statuses, StackGap + ShieldBarUI.ReservedSpaceBelowHealthBar);
-        }
-        KeepAbove(character, healthBar);
-        KeepAbove(affinityGem, character);
-
-        if (!TryGetStackLocalBounds(out Rect bounds))
-        {
-            return;
-        }
-
-        if (IsVisible(statuses) && bounds.height > panel.rect.height - 2)
-        {
-            // The notched viewport can be a few pixels shorter with every status active.
-            // Preserve icon scale and the shield track by tightening only the three gaps.
-            float gap = Mathf.Max(0, StackGap - Mathf.Ceil((bounds.height - panel.rect.height + 2) / 3));
-            KeepAbove(healthBar, statuses, gap + ShieldBarUI.ReservedSpaceBelowHealthBar);
-            KeepAbove(character, healthBar, gap);
-            KeepAbove(affinityGem, character, gap);
-            TryGetStackLocalBounds(out bounds);
-        }
+        // Budget for the full status strip even when it is empty. Its visible
+        // row count never participates in positioning the three permanent HUD elements.
+        var statuses = statusPanel != null ? statusPanel.StatusRoot : null;
+        float bandHeight = statusPanel != null ? statusPanel.ReservedHeight : 0;
+        float freeHeight = panel.rect.height - Height(character) - Height(healthBar) -
+            Height(affinityGem) - bandHeight;
+        float gap = Mathf.Clamp(Mathf.Floor((freeHeight - 2 * ShieldBarUI.TrackHeight) / 3), 0, StackGap);
+        KeepAbove(character, healthBar, bandHeight + 2 * gap);
+        KeepAbove(affinityGem, character, gap);
+        if (!TryGetStackLocalBounds(out Rect bounds)) return;
 
         float logicalShift = Mathf.Round(
             panel.rect.center.y - bounds.center.y
         );
 
-        if (Mathf.Abs(logicalShift) < Epsilon)
+        if (Mathf.Abs(logicalShift) >= Epsilon)
         {
-            return;
+            Vector3 shift = panel.TransformVector(Vector3.up * logicalShift);
+            Shift(character, shift);
+            Shift(affinityGem, shift);
+            Shift(healthBar, shift);
         }
 
-        Vector3 worldShift = panel.TransformVector(
-            new Vector3(0f, logicalShift, 0f)
-        );
-
-        Shift(character, worldShift);
-        Shift(affinityGem, worldShift);
-        Shift(healthBar, worldShift);
-        Shift(statuses, worldShift);
+        if (IsVisible(statuses))
+        {
+            KeepAbove(statuses, healthBar, gap);
+            GameplayPixelGrid.Snap(statuses);
+        }
     }
+
+    private static float Height(RectTransform rect) => IsVisible(rect) ? rect.rect.height : 0;
 
     private void KeepAbove(RectTransform upper, RectTransform lower, float gap = StackGap)
     {
@@ -122,7 +109,6 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
         float xMax = 0f;
         float yMin = 0f;
         float yMax = 0f;
-        IncludeVisibleRect(statuses, ref hasBounds, ref xMin, ref xMax, ref yMin, ref yMax);
 
         IncludeVisibleRect(
             character,
@@ -172,7 +158,7 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
         {
             return;
         }
-        if (statuses == null) statuses = FindDescendant(panel, "PlayerStatuses");
+        if (statusPanel == null) statusPanel = GetComponent<PlayerStatusPanel>();
 
         if (character == null)
         {

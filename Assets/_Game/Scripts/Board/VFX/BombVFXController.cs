@@ -8,8 +8,7 @@ public sealed class BombVFXController :
     MonoBehaviour
 {
     [Header("Beam")]
-    [SerializeField, Min(0.05f)]
-    private float beamDuration = 0.36f;
+    public const float BlastDuration = .22f;
 
     [SerializeField, Min(0f)]
     [Tooltip(
@@ -218,7 +217,7 @@ public sealed class BombVFXController :
                 boardLocalPosition,
                 fullBeamLength,
                 boardController.CellSize,
-                beamDuration,
+                BlastDuration,
                 ReleaseBeam
             );
         }
@@ -658,12 +657,6 @@ public sealed class BombVFXController :
 
     private void OnValidate()
     {
-        beamDuration =
-            Mathf.Max(
-                0.05f,
-                beamDuration
-            );
-
         beamEdgeMarginInCells =
             Mathf.Max(
                 0f,

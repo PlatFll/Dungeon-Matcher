@@ -38,7 +38,7 @@ public sealed partial class ForestFoundationPlayTests
                 foreach (var corner in corners) Assert.That(parent.rect.Contains(parent.InverseTransformPoint(corner)), Is.True,
                     "Status icons stay inside player panel: " + parent.InverseTransformPoint(corner) + " in " + parent.rect);
                 var bar = (RectTransform)parent.Find("PlayerHPBarBackground"); var hp = new Vector3[4]; bar.GetWorldCorners(hp);
-                Assert.That(corners[1].y, Is.LessThan(hp[0].y - ShieldBarUI.ReservedSpaceBelowHealthBar), "Shield track has reserved space");
+                Assert.That(corners[0].y, Is.GreaterThan(hp[1].y), "All status rows sit above health.");
                 foreach (var label in root.GetComponentsInChildren<TMP_Text>())
                 { Assert.That(label.font, Is.SameAs(GameUi.TmpFont)); Assert.That(label.text, Is.EqualTo("2").Or.EqualTo("3")); }
                 foreach (var icon in root.GetComponentsInChildren<Image>()) Assert.That(icon.sprite, Is.Not.Null);

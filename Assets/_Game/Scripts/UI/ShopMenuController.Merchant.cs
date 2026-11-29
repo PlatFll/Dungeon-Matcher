@@ -17,10 +17,10 @@ public sealed partial class ShopMenuController
     private Sprite[] humming, goodbye;
     private Sprite narrowMouth, wideMouth;
     private Image mouth;
-    private AudioSource hum, voice;
+    private AudioSource voice;
     private CanvasGroup shopInput;
     private Action returnHome;
-    private float poseTime, untilRemark, untilHum, holdAfterSpeech;
+    private float poseTime, untilRemark, holdAfterSpeech;
     private int nextRemark;
     private bool applicationPaused, hasFocus = true;
     private float[] appearedAt = new float[64];
@@ -43,8 +43,7 @@ public sealed partial class ShopMenuController
         mouth.enabled = false;
         narrowMouth = Resources.Load<Sprite>("UI/MerchantMotion/MouthNarrow");
         wideMouth = Resources.Load<Sprite>("UI/MerchantMotion/MouthWide");
-        hum = MerchantSound("MerchantHum", .23f);
-        voice = MerchantSound("MerchantLetter", .24f);
+        voice = MerchantSound("MerchantLetter", .25f);
         comment.useMaxVisibleDescender = false;
         if (isActiveAndEnabled) comment.OnPreRenderText += AnimateSpeechLetters;
         Greet();
@@ -72,7 +71,6 @@ public sealed partial class ShopMenuController
         shopInput.interactable = true;
         Speak("Have a look around!");
         holdAfterSpeech = 0;
-        untilHum = .3f;
     }
 
     private void Speak(string line, Sprite face = null)
@@ -80,7 +78,6 @@ public sealed partial class ShopMenuController
         merchantState = MerchantState.Speaking;
         mouse.sprite = face != null ? face : Art("MouseHappy");
         poseTime = 0;
-        untilHum = 1.4f;
         untilRemark = 20;
         holdAfterSpeech = 2f;
         BeginLine(line);
@@ -122,7 +119,7 @@ public sealed partial class ShopMenuController
             bool voiced = char.IsLetterOrDigit(glyph);
             if (voiced && !AudioPreferences.SfxMuted && voice.clip != null)
             {
-                voice.pitch = .94f + ((glyph + visible) % 6) * .028f;
+                voice.pitch = .98f + (glyph % 3) * .019f;
                 voice.Play();
             }
             mouth.sprite = (visible & 1) == 0 ? wideMouth : narrowMouth;
@@ -202,16 +199,9 @@ public sealed partial class ShopMenuController
             if (Typing || poseTime < holdAfterSpeech) return;
             merchantState = MerchantState.Browsing;
             poseTime = 0;
-            if (canChat && comment.text != "Have a look around!") BeginLine("Hmm, hm-hmm...");
         }
         if (Typing) return;
         mouse.sprite = !reduced && humming.Length > 0 ? humming[(int)(poseTime / .16f) % humming.Length] : Art("MouseHappy");
-        untilHum -= dt;
-        if (untilHum <= 0)
-        {
-            if (!AudioPreferences.SfxMuted && hum.clip != null) hum.Play();
-            untilHum = 8.4f;
-        }
     }
 
     private void ApplySoundSettings()
@@ -220,7 +210,6 @@ public sealed partial class ShopMenuController
     }
     private void StopMerchantAudio()
     {
-        if (hum != null) hum.Stop();
         if (voice != null) voice.Stop();
     }
     private void OnApplicationPause(bool paused)

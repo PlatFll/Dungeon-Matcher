@@ -39,7 +39,7 @@ public sealed class BombRefinementTests
         {
             PlayerPrefs.SetInt(PresentationPreferences.ReducedMotionKey,0);
             var line=go.AddComponent<BombLineVFX>();line.ConfigureRendering(null,"Gems",4);
-            line.Play(type,new Vector3(2,-1,0),10,1,.36f,null);
+            line.Play(type,new Vector3(2,-1,0),10,1,BombVFXController.BlastDuration,null);
             Assert.That(go.transform.localPosition,Is.EqualTo(new Vector3(2,-1,0)));
             Assert.That(go.transform.localEulerAngles.z,Is.EqualTo(angle).Within(.01));
             Call(line,"ApplyVisualState",.36f);

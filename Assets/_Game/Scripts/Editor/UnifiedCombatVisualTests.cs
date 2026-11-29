@@ -107,19 +107,32 @@ public sealed partial class ForestFoundationPlayTests
         }
     }
 
-    [UnityTest] public IEnumerator UnifiedStatusAndActionDisplayFitsFourZonesAndPortraits()
+    [UnityTest] public IEnumerator UnifiedStatusAndActionDisplayFitsAllZonesAndPortraits()
     {
         Assert.That(SystemInfo.graphicsDeviceType,Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null));
         string output=Path.GetFullPath(".utmp/UnifiedCombat/Visual");Directory.CreateDirectory(output);
-        foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation"})
+        foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation","frostwake-peaks"})
         {
             yield return LaunchUnified(zone);DurableUnifiedFixture();
             string[] fill=zone=="dungeon"?new[]{"shield_knight","court_mage"}:zone=="magical-forest"?new[]{"elven_mender","elven_thornkeeper"}:
-                zone=="drowned-court"?new[]{"conch_marshal","reef_netweaver"}:new[]{"bore_engineer","powder_sapper"};
+                zone=="drowned-court"?new[]{"conch_marshal","reef_netweaver"}:zone=="frostwake-peaks"?new[]{"frostblade_reaver","hearthkeeper"}:new[]{"bore_engineer","powder_sapper"};
             var roster=AssetDatabase.FindAssets("t:EnemyDefinition",new[]{"Assets/_Game"}).Select(g=>AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(g)));
             foreach(string id in fill) if(Run.Waves.ActiveEnemies.Count<3)Assert.That(Run.Waves.TrySummonEnemy(roster.First(d=>d.EnemyId==id),out _),Is.True);
             yield return Stable();DurableUnifiedFixture();
+            var panel = Object.FindFirstObjectByType<PlayerStatusPanel>();
+            var fixedParts = new[] { "PlayerHPBarBackground", "PlayerCharacter", "PlayerAffinityGem" }
+                .Select(part => (RectTransform)panel.transform.Find(part)).ToArray();
+            for (int i=0; i<4; i++) yield return null;
+            var before = fixedParts.Select(part => part.position).ToArray();
             foreach(var data in Resources.LoadAll<PlayerStatusDefinition>("PlayerStatuses")) Run.Player.Statuses.Apply(data,Run.Waves.ActiveEnemies[0]);
+            for (int i=0; i<4; i++) yield return null;
+            for (int i=0; i<fixedParts.Length; i++)
+                Assert.That(Vector3.Distance(before[i], fixedParts[i].position), Is.LessThan(.02f), fixedParts[i].name);
+            Run.Player.Statuses.Clear();
+            for (int i=0; i<4; i++) yield return null;
+            for (int i=0; i<fixedParts.Length; i++)
+                Assert.That(Vector3.Distance(before[i], fixedParts[i].position), Is.LessThan(.02f), fixedParts[i].name + " on clear");
+            foreach (var data in Resources.LoadAll<PlayerStatusDefinition>("PlayerStatuses")) Run.Player.Statuses.Apply(data,Run.Waves.ActiveEnemies[0]);
             Run.Player.GrantShield(30);
             Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(100);
             Run.Player.GetComponent<PlayerAbilityController>().TryActivate();
@@ -163,6 +176,8 @@ public sealed partial class ForestFoundationPlayTests
                 var player=Object.FindFirstObjectByType<PlayerStatusPanel>();
                 Assert.That(player.StatusRoot.GetComponent<CombatStatusStrip>().VisibleCount,Is.EqualTo(9));
                 var bounds=new Vector3[4];player.StatusRoot.GetWorldCorners(bounds);
+                var hp=new Vector3[4]; fixedParts[0].GetWorldCorners(hp);
+                Assert.That(bounds[0].y, Is.GreaterThan(hp[1].y), "Status strip above HP");
                 foreach(var p in bounds) Assert.That(((RectTransform)player.transform).rect.Contains(player.transform.InverseTransformPoint(p)),Is.True,"Player icons fit panel: "+player.transform.InverseTransformPoint(p)+" in "+((RectTransform)player.transform).rect);
             }
             GameplayPixelLayoutController.ValidationSafeArea=null;

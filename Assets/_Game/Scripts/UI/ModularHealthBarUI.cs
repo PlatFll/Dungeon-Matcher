@@ -357,12 +357,12 @@ public sealed class ModularHealthBarUI : MonoBehaviour
             var label = rootRect.GetComponentInChildren<TMPro.TMP_Text>();
             if (label != null)
             {
-                label.rectTransform.anchoredPosition = new Vector2(7, label.rectTransform.anchoredPosition.y);
+                label.rectTransform.anchoredPosition = new Vector2((style.FillInsetLeft - style.FillInsetRight) * .5f, label.rectTransform.anchoredPosition.y);
                 if(DungeonPixelLabBattleArt.Controls)
                 {
                     label.textWrappingMode=TMPro.TextWrappingModes.NoWrap;
                     if(compact)label.text=label.text.Replace(" ","");
-                    label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,rootWidth-(compact?18:28));
+                    label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,rootWidth - style.FillInsetLeft - style.FillInsetRight);
                     PixelTextFitter.ApplyNativeMenu(label,16);
                 }
             }
@@ -393,7 +393,7 @@ public sealed class ModularHealthBarUI : MonoBehaviour
             endWidth,
             rootHeight
         );
-        if (startRect != null && badgeWidth > 0) startRect.anchoredPosition = new Vector2(badgeWidth - 10, 0);
+        if (startRect != null && badgeWidth > 0) startRect.anchoredPosition = new Vector2(badgeWidth - 2, 0);
 
         if (middleRect != null)
         {
@@ -405,7 +405,7 @@ public sealed class ModularHealthBarUI : MonoBehaviour
                 new Vector2(0.5f, 0.5f);
             middleRect.offsetMin =
                 new Vector2(
-                    startWidth + Mathf.Max(0, badgeWidth - 10),
+                    startWidth + Mathf.Max(0, badgeWidth - 2),
                     0f
                 );
             middleRect.offsetMax =
