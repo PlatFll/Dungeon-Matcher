@@ -2,7 +2,7 @@
 
 ### Menu and shop feedback
 
-Home uses the Options menu’s silver-edged dark rows, a green Play/Continue action and a red End Saved Run action. The five destinations share one column. A saved run uses tighter row spacing to make room for its extra action. Home buttons have a short stone click. Menu button frames, icons and lettering compress together on touch and spring back on release. Their touch rectangles stay fixed. Shop purchases show the saved gold cost and stock gain. Equipment changes, level-ups, journal browsing and saved mastery assignments use distinct sounds. Tapping a discovered journal card shows its build theme and stack limit. Run card picks and successful refinements also have a confirmation cue. All menu cues follow the SFX preference. Reduced Motion uses stationary pressed shading.
+Home uses the Options menu’s silver-edged dark rows, a green Play/Continue action and a red End Saved Run action. The Play doorway changes to a gold key for Continue. Home uses nine native PixelLab icons cleaned and exported in LibreSprite. The five destinations share one column. A saved run uses tighter row spacing to make room for its extra action. Home buttons have a short stone click. Menu button frames, icons and lettering compress together on touch and spring back on release. Their touch rectangles stay fixed. Shop purchases show the saved gold cost and stock gain. Equipment changes, level-ups, journal browsing and saved mastery assignments use distinct sounds. Tapping a discovered journal card shows its build theme and stack limit. Run card picks and successful refinements also have a confirmation cue. All menu cues follow the SFX preference. Reduced Motion uses stationary pressed shading.
 
 ### Cards journal and Special Gems
 

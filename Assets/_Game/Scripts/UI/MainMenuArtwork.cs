@@ -11,6 +11,7 @@ public sealed class MainMenuArtwork : MonoBehaviour
     private GlobalMenuPixelRoot layout;
     private RectTransform gearRect,tagline;
     private bool hasSavedRun;
+    private FramedActionContent playContent;
     private RectTransform[] destinations;
     private RectTransform summary;
     public void Initialize(GameObject home,Button play,Button mastery,TMP_Text account,Button endSaved)
@@ -23,16 +24,17 @@ public sealed class MainMenuArtwork : MonoBehaviour
         GlobalMenuSkin.Art("DungeonMatcherLogo",stage,"Logo",new Vector2(280,124),new Vector2(0,236));
         character=GlobalMenuSkin.Art("MenuCharacter",stage,"CrownedSkull",new Vector2(64,64),new Vector2(0,53));
         animator=character.gameObject.AddComponent<Animator>();animator.updateMode=AnimatorUpdateMode.UnscaledTime;
-        Arrange(play, stage, "Play", "CrownedSkull", new Rect(1, 2, 25, 28), -60, 44, 40);
+        Arrange(play, stage, "Play", "Play", -60, 44, 40);
+        playContent = play.GetComponent<FramedActionContent>();
         destinations = new[]
         {
-            Arrange(home.transform.Find("CharactersButton").GetComponent<Button>(), stage, "Slate", "Characters", new Rect(2, 3, 23, 26)),
-            Arrange(home.transform.Find("ShopButton").GetComponent<Button>(), stage, "Slate", "Shop", new Rect(3, 2, 17, 20)),
-            Arrange(mastery, stage, "Slate", "Mastery", new Rect(2, 2, 24, 23)),
-            Arrange(home.transform.Find("PracticeButton").GetComponent<Button>(), stage, "Slate", "Practice", new Rect(3, 2, 21, 23)),
-            Arrange(home.transform.Find("ChallengesButton").GetComponent<Button>(), stage, "Slate", "Challenges", new Rect(4, 4, 21, 20))
+            Arrange(home.transform.Find("CharactersButton").GetComponent<Button>(), stage, "Slate", "Characters"),
+            Arrange(home.transform.Find("ShopButton").GetComponent<Button>(), stage, "Slate", "Shop"),
+            Arrange(mastery, stage, "Slate", "Mastery"),
+            Arrange(home.transform.Find("PracticeButton").GetComponent<Button>(), stage, "Slate", "Practice"),
+            Arrange(home.transform.Find("ChallengesButton").GetComponent<Button>(), stage, "Slate", "Challenges")
         };
-        Arrange(endSaved, stage, "End", "SettingsV2/IconEndRun", new Rect(2, 3, 18, 19), -281, 32, 24);
+        Arrange(endSaved, stage, "End", "End", -281, 32, 24);
         summary = account.rectTransform;
         GlobalMenuSkin.Place(summary, stage, new Vector2(330, 34), Vector2.zero);
         GlobalMenuSkin.StyleText(account, 16);
@@ -41,7 +43,7 @@ public sealed class MainMenuArtwork : MonoBehaviour
         footer.color=new Color32(170,158,188,255);tagline=footer.rectTransform;
         var gear = GameUi.Button("MenuSettings", stage, "", new Vector2(38, 38), new Vector2(156, 296), OpenSettings);
         SetHomeFace(gear, "Slate");
-        GlobalMenuSkin.Art("SettingsCog", gear.transform, "HomeActions/Cog", new Vector2(24, 24), Vector2.zero);
+        GlobalMenuSkin.Art("SettingsCog", gear.transform, "HomeActions/Cog", GlobalMenuSkin.Load("HomeActions/Cog").rect.size, Vector2.zero);
         gearRect = (RectTransform)gear.transform;
         var title=home.transform.Find("Title");if(title!=null)title.gameObject.SetActive(false);
         var oldContent=home.transform.Find("HomeContent");if(oldContent!=null)oldContent.gameObject.SetActive(false);
@@ -50,8 +52,10 @@ public sealed class MainMenuArtwork : MonoBehaviour
         if(backdrop!=null&&backdrop.TryGetComponent<Image>(out var bg))bg.color=new Color32(17,12,29,255);
     }
     private static RectTransform Arrange(Button button, RectTransform parent, string face, string symbol,
-        Rect ink, int y = 0, int height = 38, int fontSize = 32)
+        int y = 0, int height = 38, int fontSize = 32)
     {
+        string asset = "HomeActions/Icon" + symbol;
+        Vector2 iconSize = GlobalMenuSkin.Load(asset).rect.size;
         const int width = 264;
         const int gap = 10;
         var rect = (RectTransform)button.transform;
@@ -59,10 +63,10 @@ public sealed class MainMenuArtwork : MonoBehaviour
         SetHomeFace(button, face);
         var text = button.GetComponentInChildren<TMP_Text>();
         text.text = text.text.ToUpperInvariant();
-        GlobalMenuSkin.Place(text.rectTransform, rect, new Vector2(width - ink.width - gap - 20, height - 3), Vector2.zero);
+        GlobalMenuSkin.Place(text.rectTransform, rect, new Vector2(width - iconSize.x - gap - 20, height - 3), Vector2.zero);
         GlobalMenuSkin.StyleText(text, fontSize);
-        var icon = GlobalMenuSkin.Art("ActionIcon", rect, symbol, GlobalMenuSkin.Load(symbol).rect.size, Vector2.zero);
-        button.gameObject.AddComponent<FramedActionContent>().Initialize(text, icon, ink, gap);
+        var icon = GlobalMenuSkin.Art("ActionIcon", rect, asset, iconSize, Vector2.zero);
+        button.gameObject.AddComponent<FramedActionContent>().Initialize(text, icon, new Rect(Vector2.zero, iconSize), gap);
         return rect;
     }
 
@@ -91,7 +95,11 @@ public sealed class MainMenuArtwork : MonoBehaviour
 
     public void Refresh(PlayerDefinition definition,bool saved)
     {
-        if (hasSavedRun != saved) SpaceDestinations(saved);
+        if (hasSavedRun != saved)
+        {
+            SpaceDestinations(saved);
+            playContent.SetTrimmedIcon(GlobalMenuSkin.Load(saved ? "HomeActions/IconContinue" : "HomeActions/IconPlay"));
+        }
         hasSavedRun = saved;
         if(definition==null||character==null)return;
         // Same selected/saved identity and approved idle used by the existing character menu.

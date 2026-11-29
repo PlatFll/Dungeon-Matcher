@@ -627,6 +627,15 @@ public sealed class MenuUiReviewTests
         foreach (var group in stage.GetComponentsInChildren<FramedActionContent>())
         {
             var art = group.transform.Find("ActionIcon").GetComponent<Image>();
+            string symbol = group.name switch
+            {
+                "PlayButton" => AccountProgression.Current.ActiveRun == null ? "Play" : "Continue",
+                "GemMasteryButton" => "Mastery",
+                "EndSavedRun" => "End",
+                _ => group.name.Replace("Button", "")
+            };
+            Assert.That(art.sprite, Is.SameAs(GlobalMenuSkin.Load("HomeActions/Icon" + symbol)), group.name);
+            Assert.That(art.rectTransform.rect.size, Is.EqualTo(art.sprite.rect.size), group.name + " native icon size");
             var pixels = new Texture2D(2, 2);
             pixels.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(art.sprite)));
             int first = pixels.width, last = -1;
