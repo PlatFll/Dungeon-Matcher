@@ -59,6 +59,11 @@ public sealed class GameManager : MonoBehaviour
         }
     }
 
+    private void OnApplicationPause(bool paused)
+    {
+        if (!paused) ConfigureFramePacing();
+    }
+
     private static void ConfigureFramePacing()
     {
         if (!Application.isMobilePlatform)

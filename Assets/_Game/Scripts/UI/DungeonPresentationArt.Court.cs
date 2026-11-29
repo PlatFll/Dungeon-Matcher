@@ -6,9 +6,9 @@ public sealed partial class DungeonPresentationArt
 {
     void UpdateCourt()
     {
-        var layout=GetComponent<GameplayPixelLayoutController>();var art=DrownedCourtBattleAssembly.Current;
+        var layout=GetComponent<GameplayPixelLayoutController>();var art=courtArt;
         if(!layout||!layout.Current.Fits||!art||!Camera.main)return;
-        var player=GameObject.Find("PlayerSection");var slot=layout.TopHud.GetComponentsInChildren<EnemySlotUI>().FirstOrDefault(s=>s.CurrentEnemy&&s.EnemySpawnAnchor);
+        var player=PlayerSection;var slot=FirstOccupiedSlot(layout);
         if(!player||!slot)return;
         var v=layout.Current.Viewport;int scale=BattleFloorAnchor.PhysicalPixelScale;
         var board=RunSession.Current.Board;var camera=Camera.main;
@@ -18,10 +18,8 @@ public sealed partial class DungeonPresentationArt
         int width=Mathf.CeilToInt(v.width/scale),height=Mathf.CeilToInt(v.height/scale);
         // Revision04's soles stand midway across the front floor course (200..216).
         float offset=Mathf.Round((v.yMax-BattleFloorAnchor.EnemyFeetScreenY(slot))/scale)-208;
-        string key=UnityEngine.Device.Screen.width+"x"+UnityEngine.Device.Screen.height+":"+v+":"+opening+":"+offset+":"+scale;
-        if(pixelLabGeometry!=key)
+        if (GeometryChanged(v, opening, offset))
         {
-            pixelLabGeometry=key;
             if(pixelLabWorld){pixelLabWorld.gameObject.SetActive(false);Destroy(pixelLabWorld.gameObject);}
             var go=new GameObject("ApprovedDrownedCourtEnvironment",typeof(RectTransform),typeof(Canvas));
             pixelLabWorld=go.GetComponent<Canvas>();pixelLabWorld.renderMode=RenderMode.WorldSpace;pixelLabWorld.worldCamera=camera;

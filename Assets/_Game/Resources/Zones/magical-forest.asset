@@ -305,6 +305,7 @@ MonoBehaviour:
   growsVines: 1
   vineCadenceMoves: 2
   maximumVineSpreadPerPulse: 2
+  vineBonusGrowthPercent: 15
   maximumVineOverlays: 12
   resonanceTierStarts: 01000000060000000d000000190000002d000000
   resonanceThreatBudgets:

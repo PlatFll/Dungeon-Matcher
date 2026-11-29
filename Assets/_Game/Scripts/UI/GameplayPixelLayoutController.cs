@@ -279,9 +279,11 @@ public sealed class GameplayPixelLayoutController : MonoBehaviour
         target.localScale = Vector3.one;
     }
 
+    // Unity layout runs on the main thread. Copy both corners before returning.
+    private static readonly Vector3[] screenCorners = new Vector3[4];
     public static Rect ScreenRect(RectTransform target)
     {
-        var corners = new Vector3[4];
+        var corners = screenCorners;
         target.GetWorldCorners(corners);
         Canvas owner = target.GetComponentInParent<Canvas>();
         Camera camera = owner.renderMode == RenderMode.ScreenSpaceOverlay ? null : owner.worldCamera;

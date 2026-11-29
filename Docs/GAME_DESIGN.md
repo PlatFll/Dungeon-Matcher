@@ -251,14 +251,15 @@ and settings screens retain their existing presentation.
 ### Revised forest kits (2026-10-03)
 
 Vines are cell overlays. They obscure some of the gem without blocking swapping,
-gravity, matches, bombs or destruction. Clearing the covered gem removes its vine.
-Normal growth pulses every two accepted moves, before enemy casts: one edge seed
-and at most two frontier additions, with a 12-overlay growth cap. The October 4
-tuning halves frontier spread (also for Surge) and maximum growth coverage; the
-single edge seed remains, making a full normal pulse three additions instead of
-five. Existing saved overlays are retained and must be cleared below the new cap
-before growth resumes. A pulse uses
-the original frontier, never recursive same-pulse spread. Root placement always
+gravity, matches, bombs or destruction. Destroying a gem removes vines on its cell and its four orthogonal neighbors.
+Freed neighboring gems stay on the board. Diagonals, swaps without a clear, and
+gems preserved for special creation do not strip adjacent vines. The same rule
+applies to matches, cascades, bomb chains and ability clears. Every two accepted
+moves, the Forest attempts two frontier placements and one edge seed. Its seeded
+15% growth bonus gives a 30% chance of a third frontier placement and a 15%
+chance of a second edge seed. Surges use the frontier budget. Growth respects
+the 12-overlay cap and cannot spread again from an addition in the same pulse.
+Root placement always
 seeds its four orthogonal neighbors, independent of that growth cap. These are
 prototype cadence/readability values, not finalized pacing. Real chains retain
 their existing six-restriction cap; vines consume none of it.

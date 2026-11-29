@@ -422,10 +422,10 @@ public sealed partial class WaveController :
             if (slotIndex < plannedEnemyCount - 1 &&
                 delayBetweenEnemySpawns > 0f)
             {
-                yield return
-                    new WaitForSeconds(
-                        delayBetweenEnemySpawns
-                    );
+                if (RunSession.Current?.Travel?.IsArrivalWave(spawningWave) == true)
+                    yield return null; // Let smoke animate while each arrival slot binds at timeScale zero.
+                else
+                    yield return new WaitForSeconds(delayBetweenEnemySpawns);
             }
         }
 
@@ -690,7 +690,7 @@ public sealed partial class WaveController :
 
         if (lifecycleVFX != null)
         {
-            lifecycleVFX.PlaySpawnEffect();
+            lifecycleVFX.PlaySpawnEffect(RunSession.Current?.Travel?.IsArrivalWave(currentWave) == true);
         }
         else
         {
@@ -938,7 +938,7 @@ public sealed partial class WaveController :
             yield return null;
         }
 
-        if (delayBeforeNextWave > 0f)
+        if (delayBeforeNextWave > 0f && RunSession.Current?.Travel?.IsArrivalWave(completedWave + 1) != true)
         {
             yield return new WaitForSeconds(
                 delayBeforeNextWave

@@ -1,4 +1,6 @@
-## Current production integration, 2026-11-27
+## Current production integration, 2026-11-29
+
+Magical Forest vines clear when their own gem or an orthogonal neighbor is destroyed. Eligible growth attempts have a 15% bonus, within the existing cap. Zone travel keeps the artifact smoke opaque through scene replacement, opening formation assembly and the destination camera's first complete scenery frame. Combat and board input resume after the reveal.
 
 ### In-combat warning cues
 

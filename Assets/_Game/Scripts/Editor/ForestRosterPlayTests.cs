@@ -183,15 +183,19 @@ public sealed partial class ForestFoundationPlayTests
         BoardController.CellResponseThreat warning=null;
         Assert.That(board.TryQueueCellResponse(archer,3,2,true,t=>warning=t),Is.True);yield return Stable();
         Assert.That(warning,Is.Not.Null);Assert.That(warning.Cells.Count,Is.EqualTo(3));Assert.That(warning.DueMove,Is.GreaterThanOrEqualTo(2));
-        var answered=warning.Cells[0];var gem=board.GetGem(answered.x,answered.y);
+        var answered=warning.Cells.OrderBy(c => warning.Cells.Count(other =>
+            Mathf.Abs(c.x-other.x)+Mathf.Abs(c.y-other.y)<=1)).First();
+        var remaining=warning.Cells.Where(c => Mathf.Abs(c.x-answered.x)+Mathf.Abs(c.y-answered.y)>1).ToArray();
+        Assert.That(remaining,Is.Not.Empty);
+        var gem=board.GetGem(answered.x,answered.y);
         Call(board,"ClearVinesForDestruction",new HashSet<Gem>{gem},null);
         board.QueueEnvironmentalVine(gem);yield return Stable();
-        Assert.That(warning.Cells.Count,Is.EqualTo(2));Assert.That(board.IsCellVined(answered.x,answered.y),Is.True);
+        Assert.That(warning.Cells,Is.EquivalentTo(remaining));Assert.That(board.IsCellVined(answered.x,answered.y),Is.True);
         yield return ResumeRoster();board=Run.Board;archer=Enemy("briar_archer");warning=board.RestoredCellResponse(archer);
-        Assert.That(warning.Cells.Count,Is.EqualTo(2));Assert.That(warning.Answered,Is.True);
+        Assert.That(warning.Cells,Is.EquivalentTo(remaining));Assert.That(warning.Answered,Is.True);
         int shots=-1,calls=0;Set(board,"completedValidPlayerMoves",warning.DueMove);
         Assert.That(board.TryQueueResolveCellResponse(warning,(n,a)=>{shots=n;calls++;},_=>{}),Is.True);yield return Stable();
-        Assert.That(shots,Is.EqualTo(2));Assert.That(calls,Is.EqualTo(1));
+        Assert.That(shots,Is.EqualTo(remaining.Length));Assert.That(calls,Is.EqualTo(1));
         Assert.That(board.TryQueueResolveCellResponse(warning,(n,a)=>calls++,_=>{}),Is.False);
     }
 

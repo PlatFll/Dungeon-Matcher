@@ -20,6 +20,7 @@ public sealed class DrownedCourtBattleAssembly : ScriptableObject
     public DungeonPixelLabBattleArt frames;
     public Sprite masonry, recess, innerShadow;
     public Piece[] pieces;
+    internal const string ResourcePath = "UI/BattlePresentation/CourtAssembly";
     public static DrownedCourtBattleAssembly Current => BattlePresentationSkin.Folder=="Court"
-        ? Resources.Load<DrownedCourtBattleAssembly>("UI/BattlePresentation/CourtAssembly") : null;
+        ? Resources.Load<DrownedCourtBattleAssembly>(ResourcePath) : null;
 }

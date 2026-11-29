@@ -172,7 +172,7 @@ public sealed class EnemyLifecycleVFX :
         }
     }
 
-    public void PlaySpawnEffect()
+    public void PlaySpawnEffect(bool alreadyBehindSmoke = false)
     {
         if (!isActiveAndEnabled ||
             deathCompletionPending ||
@@ -195,6 +195,12 @@ public sealed class EnemyLifecycleVFX :
             // The move profile begins from declared logical readiness. A
             // cosmetic spawn finishing later must not reset saved progress.
             if (!CombatMoveClock.MoveBasics) enemyAutoAttack.StopAttacking();
+        }
+
+        if (alreadyBehindSmoke)
+        {
+            FinishSpawn();
+            return;
         }
 
         spawnCoroutine =
@@ -302,6 +308,11 @@ public sealed class EnemyLifecycleVFX :
             yield return null;
         }
 
+        FinishSpawn();
+    }
+
+    private void FinishSpawn()
+    {
         RestoreSpawnVisuals();
 
         if (attackTimerRoot != null)

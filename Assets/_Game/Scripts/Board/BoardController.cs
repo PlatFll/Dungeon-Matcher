@@ -1033,8 +1033,9 @@ public partial class BoardController : MonoBehaviour
             }
         }
 
-        ClearVinesForDestruction(matches,new HashSet<Gem>(specialGemsToCreate.Keys));
-        ResolveAquaticDestruction(matches, new HashSet<Gem>(specialGemsToCreate.Keys));
+        var preserved = new HashSet<Gem>(specialGemsToCreate.Keys);
+        ClearVinesForDestruction(matches, preserved);
+        ResolveAquaticDestruction(matches, preserved);
         TileBurstVFXContext[] tileBursts = activateSpecials
             ? BuildTileBurstContexts(matches, specialGemsToCreate, genericBurstTargets)
             : null;

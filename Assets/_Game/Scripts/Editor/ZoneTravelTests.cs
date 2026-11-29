@@ -121,6 +121,24 @@ public sealed partial class ForestFoundationPlayTests
         king.ResolveDamageWithoutFeedback(999999);yield return null;
         Assert.That(Run.Travel.State.stage,Is.Zero,"the independent escort must also die");
         KillEncounter();
+        yield return Until(()=>ZoneTransitionView.Active?.Phase=="Covered","opaque artifact smoke");
+        var smoke=ZoneTransitionView.Active;
+        var cloud=(RectTransform)smoke.transform.Find("Smoke_3_6");
+        var first=cloud.anchoredPosition;
+        int frames=0; bool drifted=false;
+        float deadline=Time.realtimeSinceStartup+40;
+        while(smoke.Phase=="Covered")
+        {
+            Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"destination must finish loading");
+            Assert.That(smoke.Cover,Is.EqualTo(1));
+            drifted |= cloud.anchoredPosition!=first;
+            frames++; yield return null;
+        }
+        if(!PresentationPreferences.ReducedMotion) Assert.That(drifted,Is.True,"opaque smoke continued moving during loading");
+        Assert.That(smoke.Phase,Is.EqualTo("Revealing"));
+        Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("magical-forest"));
+        Assert.That(UnityEngine.Object.FindFirstObjectByType<DungeonPresentationArt>().HasRenderedScenery,Is.True);
+        TestContext.WriteLine($"Observed {frames} fully covered frames during the Dungeon to Forest handoff.");
         yield return Until(()=>RunSession.Current?.Zone?.Definition?.zoneId=="magical-forest" && Run.Travel.State.stage==0 && Run.Waves.IsWaveActive && Run.Continuation.CanCapture,"dungeon to forest");
         QuietKitFixture();var forest=Run.Continuation.Capture();
         Assert.That(Run.RunId,Is.EqualTo(runId));Assert.That(forest.clock.profile,Is.EqualTo(CombatClockSnapshot.UnifiedProfile));

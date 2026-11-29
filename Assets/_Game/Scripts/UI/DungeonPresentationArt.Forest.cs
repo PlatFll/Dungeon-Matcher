@@ -8,10 +8,10 @@ public sealed partial class DungeonPresentationArt
     void UpdateForest()
     {
         var layout=GetComponent<GameplayPixelLayoutController>();
-        var art=DungeonPixelLabBattleArt.Current;
+        var art=dungeonArt;
         if(!layout || !layout.Current.Fits || !art || !Camera.main)return;
-        var player=GameObject.Find("PlayerSection");
-        var actor=layout.TopHud.GetComponentsInChildren<EnemySlotUI>().FirstOrDefault(s=>s.CurrentEnemy&&s.EnemySpawnAnchor);
+        var player=PlayerSection;
+        var actor=FirstOccupiedSlot(layout);
         if(!player||!actor)return;
         if(!pixelLabCellsReady){FindFirstObjectByType<BoardVisuals>().RefreshPresentationFrame();pixelLabCellsReady=true;}
         int scale=DungeonPixelLabBattleArt.PhysicalPixelScale;
@@ -25,10 +25,8 @@ public sealed partial class DungeonPresentationArt
         float feet=BattleFloorAnchor.EnemyFeetScreenY(actor);
         float groundOffset=Mathf.Round((viewport.yMax-feet)/scale)-213;
         int width=Mathf.CeilToInt(viewport.width/scale),height=Mathf.CeilToInt(viewport.height/scale);
-        string key=UnityEngine.Device.Screen.width+"x"+UnityEngine.Device.Screen.height+":"+viewport+":"+opening+":"+groundOffset+":"+scale;
-        if(pixelLabGeometry!=key)
+        if (GeometryChanged(viewport, opening, groundOffset))
         {
-            pixelLabGeometry=key;
             if(pixelLabWorld){pixelLabWorld.gameObject.SetActive(false);Destroy(pixelLabWorld.gameObject);}
             var go=new GameObject("ApprovedForestEnvironment",typeof(RectTransform),typeof(Canvas));
             pixelLabWorld=go.GetComponent<Canvas>();pixelLabWorld.renderMode=RenderMode.WorldSpace;

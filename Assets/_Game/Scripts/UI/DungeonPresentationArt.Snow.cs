@@ -6,9 +6,9 @@ using UnityEngine.UI;
 public sealed partial class DungeonPresentationArt
 {
     GameObject snowWorld;
+    private SpriteMask snowMask;
     RectTransform snowBoard,snowPortraitDressing;
     readonly List<Sprite> snowGenerated=new();
-    string snowGeometry;
 
     void ReleaseSnowWorld()
     {
@@ -32,11 +32,12 @@ public sealed partial class DungeonPresentationArt
     }
     void UpdateSnow()
     {
-        var a=SnowyMountainBattleAssembly.Current;var layout=GetComponent<GameplayPixelLayoutController>();
+        var a=snowArt;var layout=GetComponent<GameplayPixelLayoutController>();
         if(!a||!layout||!layout.Current.Fits||!Camera.main)return;
-        var player=GameObject.Find("PlayerSection")?.transform as RectTransform;
-        var slot=layout.TopHud.GetComponentsInChildren<EnemySlotUI>().FirstOrDefault(s=>s.CurrentEnemy&&s.EnemySpawnAnchor);
-        var mask=FindFirstObjectByType<BattleBackgroundTilemapController>()?.GetComponentInChildren<SpriteMask>();
+        var player=PlayerSection?.transform as RectTransform;
+        var slot=FirstOccupiedSlot(layout);
+        if (!snowMask) snowMask = FindFirstObjectByType<BattleBackgroundTilemapController>()?.GetComponentInChildren<SpriteMask>();
+        var mask = snowMask;
         if(!player||!slot||!mask)return;
         float p=BattleFloorAnchor.PhysicalPixelScale,u=BattleFloorAnchor.Unit(layout.GetComponentInParent<Canvas>());
         if(!snowBoard){snowBoard=DungeonPixelLabBattleArt.Rect("SnowyMountainBoardFrame",layout.BoardArea,0,0,0,0);a.frames.Frame(snowBoard,"Board",100,u);}
@@ -49,10 +50,9 @@ public sealed partial class DungeonPresentationArt
         var fr=GameplayPixelLayoutController.ScreenRect(snowBoard);var mb=mask.bounds;
         float feet=BattleFloorAnchor.EnemyFeetScreenY(slot);
         var cam=Camera.main;var maskTop=cam.WorldToScreenPoint(mb.max);var maskBottom=cam.WorldToScreenPoint(mb.min);
-        string key=Screen.width+"x"+Screen.height+":"+layout.Current.Viewport+":"+fr+":"+feet+":"+maskTop+":"+player.rect;
-        if(snowGeometry!=key)
+        if (GeometryChanged(layout.Current.Viewport, fr, feet, maskTop, player.rect))
         {
-            snowGeometry=key;ReleaseSnowWorld();snowWorld=new GameObject("ApprovedSnowyMountainEnvironment");
+            ReleaseSnowWorld();snowWorld=new GameObject("ApprovedSnowyMountainEnvironment");
             if(snowPortraitDressing)Destroy(snowPortraitDressing.gameObject);
             snowPortraitDressing=SnowPortraitDecor(a.frames,player,u);
             foreach(var im in snowBoard.GetComponentsInChildren<Image>().Where(i=>i.name.StartsWith("Board_Snow")||i.name=="Board_Icicles"))Destroy(im.gameObject);

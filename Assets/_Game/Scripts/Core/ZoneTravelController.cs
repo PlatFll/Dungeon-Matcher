@@ -22,7 +22,11 @@ public sealed class ZoneTravelSnapshot
 public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
 {
     public ZoneTravelSnapshot State { get; private set; }
-    public bool IsBlockingWaveProgression => State!=null && State.enabled && State.stage!=0;
+    private bool openingUnderCover;
+    public bool IsBlockingWaveProgression => State != null && State.enabled && State.stage != 0 &&
+        !(openingUnderCover && IsArrivalWave(run.Waves.CurrentWave + 1));
+    internal bool IsArrivalWave(int wave) => State?.stage == 2 && wave == State.visitStartWave;
+    internal void AllowCoveredOpening() => openingUnderCover = true;
     public int LocalWave => Mathf.Max(1,run.Waves.CurrentWave-State.visitStartWave+1);
     private RunSession run;
     private bool processing;
@@ -63,7 +67,7 @@ public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
             string next = ChooseDestination(State.zoneId, Resources.LoadAll<ZoneDefinition>("Zones"), random);
             if (next != null) { State.random = random.State; State.destination = next; State.stage = 1; run.Resonance.Record("travel_pending", next); }
         }
-        if(!IsBlockingWaveProgression || processing || run.Continuation==null || run.Continuation.IsRestoring ||
+        if(!State.enabled || State.stage==0 || processing || run.Continuation==null || run.Continuation.IsRestoring ||
             !run.Continuation.CanCapture || run.NeedsSaveRetry || run.GetComponent<RunControlsUI>()?.IsModalOpen==true) return;
         if(run.Waves.GetComponent<RunUpgradeCoordinator>()?.IsBlockingWaveProgression==true) return;
         if(State.stage==1 && run.Board.IsExternalInputBlocked) return;
@@ -79,18 +83,21 @@ public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
                 if(active==null)
                 {
                     active=ZoneTransitionView.Create(run);
-                    active.TryPlay(run.Zone.Definition.displayName,null,true);
+                    if (!active.TryPlay(run.Zone.Definition.displayName, null, true, State.zoneId))
+                    { Destroy(active.gameObject); yield break; }
                 }
                 while(active!=null && active.IsPlaying) yield return null;
-                State.stage=0;State.destination=null;
-                if(!run.Continuation.SaveNow()) {State.stage=2;yield break;}
+                if (!openingUnderCover || !run.Waves.IsWaveActive) yield break;
+                string destinationId = State.destination;
+                State.stage = 0; State.destination = null;
+                if (!run.Continuation.SaveNow()) { State.stage = 2; State.destination = destinationId; }
                 yield break;
             }
             if(!run.Continuation.SaveNow()) yield break; // Persist the choice before any smoke.
             var destination=Resources.Load<ZoneDefinition>("Zones/"+State.destination);
             if(!DestinationReady(destination)) {CancelTravel();yield break;}
             var view=ZoneTransitionView.Create(run);
-            if(!view.TryPlay(destination.displayName,()=>Commit(destination))) {Destroy(view.gameObject);yield break;}
+            if(!view.TryPlay(destination.displayName,()=>Commit(destination), false, destination.zoneId)) {Destroy(view.gameObject);yield break;}
             while(view!=null && view.IsPlaying) yield return null;
             if(this!=null && State.stage==1 && !run.NeedsSaveRetry) CancelTravel();
         }
@@ -106,8 +113,9 @@ public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
         (zone.zoneId=="dungeon" || zone.theme?.battleEnvironment!=null);
     private bool Commit(ZoneDefinition destination)
     {
-        if(!DestinationReady(destination) || !run.Continuation.TryCommitZoneTravel(destination.zoneId)) return false;
-        SceneManager.LoadScene("Game");return true;
+        if(!Application.CanStreamedLevelBeLoaded("Game") || !DestinationReady(destination) ||
+            !run.Continuation.TryCommitZoneTravel(destination.zoneId)) return false;
+        return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single) != null;
     }
     private void CancelTravel()
     {

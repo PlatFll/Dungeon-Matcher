@@ -690,7 +690,7 @@ public sealed class EnemySlotUI : MonoBehaviour
 
         weaknessIndicator.Show(
             gemType,
-            animate
+            animate && RunSession.Current?.Travel?.State?.stage != 2
         );
     }
 

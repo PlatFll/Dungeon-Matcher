@@ -7,6 +7,43 @@ public sealed partial class DungeonPresentationArt : MonoBehaviour
     private SpriteRenderer backdrop;
     private Camera worldCamera;
     private bool panelsReady;
+    public bool HasRenderedScenery { get; private set; }
+    private void OnEnable() => UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += AfterSceneryCamera;
+    private void OnDisable() => UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= AfterSceneryCamera;
+    private void AfterSceneryCamera(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera)
+    {
+        if (panelsReady && camera == worldCamera) HasRenderedScenery = true;
+    }
+
+    private DungeonPixelLabBattleArt dungeonArt;
+    private SnowyMountainBattleAssembly snowArt;
+    private DrownedCourtBattleAssembly courtArt;
+    private IronveinBattleAssembly mineArt;
+    // Native art changes at pixel boundaries. Subpixel camera/safe-area jitter
+    // on foregrounding a phone must not destroy and recreate the environment.
+    private (Vector2Int screen, RectInt viewport, RectInt opening, int floor, Vector2Int mask, RectInt portrait)? pixelLabGeometry;
+    private static RectInt Pixels(Rect rect) => new RectInt(Mathf.RoundToInt(rect.x), Mathf.RoundToInt(rect.y),
+        Mathf.RoundToInt(rect.width), Mathf.RoundToInt(rect.height));
+    private bool GeometryChanged(Rect viewport, Rect opening, float floor, Vector2 mask = default, Rect portrait = default)
+    {
+        var key = (new Vector2Int(UnityEngine.Device.Screen.width, UnityEngine.Device.Screen.height), Pixels(viewport), Pixels(opening),
+            Mathf.RoundToInt(floor), Vector2Int.RoundToInt(mask), Pixels(portrait));
+        if (pixelLabGeometry.HasValue && pixelLabGeometry.Value.Equals(key)) return false;
+        pixelLabGeometry = key;
+        HasRenderedScenery = false;
+        return true;
+    }
+    private GameObject playerSection;
+    private EnemySlotUI[] battleSlots;
+    private GameObject PlayerSection => playerSection ? playerSection : playerSection = GameObject.Find("PlayerSection");
+    private EnemySlotUI FirstOccupiedSlot(GameplayPixelLayoutController layout)
+    {
+        if (battleSlots == null || battleSlots.Length == 0)
+            battleSlots = layout.TopHud.GetComponentsInChildren<EnemySlotUI>(true);
+        foreach (var slot in battleSlots)
+            if (slot && slot.isActiveAndEnabled && slot.CurrentEnemy && slot.EnemySpawnAnchor) return slot;
+        return null;
+    }
     private Sprite croppedReferenceFloor;
 
     public static Sprite Load(string name) => Resources.Load<Sprite>("UI/DungeonPresentation/" + name);
@@ -20,10 +57,14 @@ public sealed partial class DungeonPresentationArt : MonoBehaviour
     private void Start()
     {
         worldCamera = Camera.main;
-        if (SnowyMountainBattleAssembly.Current) { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += PixelLabBeforeCamera; return; }
-        if (DungeonPixelLabBattleArt.Current || DrownedCourtBattleAssembly.Current || IronveinBattleAssembly.Current)
+        dungeonArt = DungeonPixelLabBattleArt.Current;
+        snowArt = SnowyMountainBattleAssembly.Current;
+        courtArt = DrownedCourtBattleAssembly.Current;
+        mineArt = IronveinBattleAssembly.Current;
+        if (snowArt) { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += PixelLabBeforeCamera; return; }
+        if (dungeonArt || courtArt || mineArt)
         {
-            if(DungeonPixelLabBattleArt.Current && worldCamera.TryGetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>(out var pixelCamera))
+            if(dungeonArt && worldCamera.TryGetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>(out var pixelCamera))
             { pixelCamera.refResolutionX=360; pixelCamera.refResolutionY=640; }
             if(!TryGetComponent<BattleAmbientPresentation>(out _)) gameObject.AddComponent<BattleAmbientPresentation>();
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += PixelLabBeforeCamera; return;
@@ -40,10 +81,10 @@ public sealed partial class DungeonPresentationArt : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (SnowyMountainBattleAssembly.Current) { UpdateSnow(); return; }
-        if (IronveinBattleAssembly.Current) { UpdateIronvein(); return; }
-        if (DrownedCourtBattleAssembly.Current) { UpdateCourt(); return; }
-        if (DungeonPixelLabBattleArt.Current is DungeonPixelLabBattleArt art) { if(art.forestAssembly) UpdateForest(); else UpdatePixelLabDungeon(); return; }
+        if (snowArt) { UpdateSnow(); return; }
+        if (mineArt) { UpdateIronvein(); return; }
+        if (courtArt) { UpdateCourt(); return; }
+        if (dungeonArt is DungeonPixelLabBattleArt art) { if(art.forestAssembly) UpdateForest(); else UpdatePixelLabDungeon(); return; }
         UpdateReferenceSides();
         if (approved != null) UpdateApprovedDungeon();
         if (approved == null && backdrop != null && worldCamera != null && worldCamera.orthographic)
