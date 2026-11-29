@@ -265,7 +265,9 @@ public sealed class MenuUiReviewTests
         Click("Retry");yield return null;Assert.That(GameObject.Find("Confirm"),Is.Not.Null);Assert.That(Time.timeScale,Is.Zero);
         Click("Cancel");yield return null;Assert.That(GameObject.Find("Suspend"),Is.Not.Null);
         Click("Suspend");yield return Until(()=>Object.FindFirstObjectByType<MainMenuController>()!=null);
-        yield return new WaitForSecondsRealtime(.3f);yield return Shot("saved-run");
+        yield return new WaitForSecondsRealtime(.3f);
+        AssertHomeButtonGroups();
+        yield return Shot("saved-run");
         Assert.That(AccountProgression.Current.ActiveRun.id,Is.EqualTo(id));
         Click("PlayButton");yield return Until(()=>RunSession.Current!=null&&RunSession.Current.Continuation.CanCapture&&RunSession.Current.Waves.IsWaveActive);
         // Successful restore deliberately opens the existing paused build recap.
@@ -282,6 +284,7 @@ public sealed class MenuUiReviewTests
             yield return Until(()=>Screen.width==size.x&&Screen.height==size.y);
             GlobalMenuPixelRoot.ValidationSafeArea=new Rect(0,40,size.x,size.y-80);
             yield return new WaitForSecondsRealtime(.6f);
+            AssertHomeButtonGroups();
             ValidateNativeStage();yield return Shot(size.y+"-safe-area");
             Click("MenuSettings");yield return new WaitForSecondsRealtime(.2f);
             ValidateApprovedSettings(false);yield return Shot(size.y+"-home-settings-safe-area");
@@ -609,9 +612,21 @@ public sealed class MenuUiReviewTests
     private static void AssertHomeButtonGroups()
     {
         var stage = GameObject.Find("NativeMenuStage");
+        var safe = GlobalMenuPixelRoot.ValidationSafeArea ?? Screen.safeArea;
+        var occupied = new List<Rect>();
+        foreach (var control in stage.GetComponentsInChildren<Button>())
+        {
+            var rect = (RectTransform)control.transform;
+            AssertOnScreen(rect, safe);
+            var box = new Rect(rect.anchoredPosition - rect.rect.size / 2, rect.rect.size);
+            Assert.False(occupied.Any(previous => previous.Overlaps(box)), control.name + " overlaps a Home control");
+            occupied.Add(box);
+            Assert.That(control.image.type, Is.EqualTo(Image.Type.Sliced), control.name);
+            Assert.That(control.image.sprite.border.x, Is.GreaterThan(0), control.name);
+        }
         foreach (var group in stage.GetComponentsInChildren<FramedActionContent>())
         {
-            var art = (group.transform.Find("IconPlate") ?? group.transform.Find("ActionIcon")).GetComponent<Image>();
+            var art = group.transform.Find("ActionIcon").GetComponent<Image>();
             var pixels = new Texture2D(2, 2);
             pixels.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(art.sprite)));
             int first = pixels.width, last = -1;
@@ -623,6 +638,8 @@ public sealed class MenuUiReviewTests
             var label = group.GetComponentInChildren<TMP_Text>();
             label.ForceMeshUpdate();
             var bounds = label.textBounds;
+            Assert.That(label.textInfo.lineCount, Is.EqualTo(1), group.name + " label fits one line");
+            Assert.False(label.isTextTruncated, group.name);
             float textStart = label.rectTransform.anchoredPosition.x;
             float left = iconStart + first;
             float right = textStart + bounds.max.x;

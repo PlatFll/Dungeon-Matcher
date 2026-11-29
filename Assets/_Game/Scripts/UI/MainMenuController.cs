@@ -221,10 +221,9 @@ public sealed class MainMenuController : MonoBehaviour
         if(menuArtwork!=null)
         {
             accountLabel.text=$"{(definition!=null?definition.DisplayName:id)}  ·  LV {run?.level??AccountProgression.Current.Level(id)}  ·  GOLD {AccountProgression.Current.Gold}";
-            if(run!=null)accountLabel.text += "  /  " + savedProgress;
+            if(run!=null)accountLabel.text += "\n" + savedProgress;
             var label=playButton.GetComponentInChildren<TMP_Text>();
             label.text=run==null?"PLAY":"CONTINUE";
-            GlobalMenuSkin.StyleText(label,run==null?64:40,true);
             menuArtwork.Refresh(definition,run!=null);
         }
     }

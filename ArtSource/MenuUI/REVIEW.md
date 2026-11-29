@@ -1,5 +1,13 @@
 # Main menu and settings review
 
+## Home navigation revision
+
+[Unity capture of new-run Home, saved-run Home and Options](review/home-options-actions.png)
+
+The Home frames are derived from the shipped SettingsV2 Row, ButtonGreen and ButtonRed images. The silver caps and corners keep their native pixels while the middle stretches to fit. The green and red plates reuse their corresponding Options state art. Slate hover, pressed and disabled each use a separate three-color face ramp. Regenerate the 12 frames and the 24-pixel cog with `python ArtSource/MenuUI/build_home_buttons.py` from the repository root (Pillow required).
+
+The slate source is 33 × 29 with 16-pixel side borders. Green and red are 53 × 29 with 26-pixel side borders. All three use 14-pixel top and bottom borders and centered pivots. The cog comes from `SilverRoyalRelic/Stage02/SettingsGear.png`. The layout and live icon/label alignment are owned by `MainMenuArtwork`. The capture uses the production MainMenu scene with an isolated review profile.
+
 ## Result and scope
 
 The menu now follows the supplied hall, portal, pedestal and button composition.
