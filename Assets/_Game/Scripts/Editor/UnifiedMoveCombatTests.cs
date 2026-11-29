@@ -173,6 +173,98 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(stagger.StaggerMeterNormalized, Is.EqualTo(after + 10 / stagger.DamageThreshold).Within(.00001f));
     }
 
+    [UnityTest] public IEnumerator DecreeUsesTheSameWeaknessSlotAndMeterThroughCastHitsAndExpiry()
+    {
+        yield return LaunchWithTwoFreeSlots();
+        DurableUnifiedFixture();
+        var actor = Run.Waves.ActiveEnemies.Single();
+        var stagger = actor.GetComponent<EnemyStagger>();
+        var indicator = actor.GetComponentInParent<EnemySlotUI>()
+            .GetComponentInChildren<EnemyWeaknessIndicatorUI>(true);
+        var icon = indicator.GetComponent<UnityEngine.UI.Image>();
+        var fill = indicator.transform.Find("StaggerWhiteFill").GetComponent<UnityEngine.UI.Image>();
+        var weakness = icon.sprite;
+        var skull = Resources.Load<Sprite>("UI/BattlePresentation/Silver/RattleBonesAbilityIcon");
+        Assert.That(skull, Is.Not.Null);
+        Assert.That(weakness, Is.Not.Null);
+        Assert.That(GameObject.Find("RoyalDecreeMark"), Is.Null);
+
+        stagger.RegisterDamage(Mathf.RoundToInt(stagger.DamageThreshold * .32f));
+        float earned = stagger.StaggerMeterNormalized;
+        yield return CaptureEnvironment("decree-1-weakness");
+        Assert.That(icon.overrideSprite, Is.SameAs(weakness));
+        Assert.That(fill.fillAmount, Is.EqualTo(earned).Within(.0001f));
+
+        Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(100);
+        Assert.That(Run.Player.GetComponent<PlayerAbilityController>().TryActivate(), Is.True);
+        var decree = Run.Player.GetComponent<RoyalDecreeRuntime>();
+        yield return CaptureEnvironment("decree-2-crown");
+        Assert.That(icon.enabled, Is.True);
+        Assert.That(icon.overrideSprite, Is.SameAs(skull));
+        Assert.That(fill.sprite, Is.SameAs(skull));
+        Assert.That(fill.fillAmount, Is.EqualTo(earned).Within(.0001f));
+
+        var otherColor = actor.AssignedGemType == GemType.Ruby ? GemType.Emerald : GemType.Ruby;
+        var clear = new BoardClearContext(otherColor, 3, 0, BoardClearSource.Match);
+        int hp = actor.CurrentHealth;
+        Call(decree, "HandleBoardClearResolved", clear);
+        int damage = hp - actor.CurrentHealth;
+        Assert.That(damage, Is.Positive);
+        float updated = earned + damage / stagger.DamageThreshold;
+        Assert.That(stagger.StaggerMeterNormalized, Is.EqualTo(updated).Within(.0001f));
+        for (int turn = 1; turn <= 5; turn++)
+            decree.ExpireAcceptedMove(decree.AppliedMove + turn);
+        yield return CaptureEnvironment("decree-3-expired");
+        Assert.That(decree.IsActive, Is.False);
+        Assert.That(icon.overrideSprite, Is.SameAs(weakness));
+        Assert.That(fill.sprite, Is.SameAs(weakness));
+        Assert.That(fill.fillAmount, Is.EqualTo(updated).Within(.0001f));
+    }
+
+    [UnityTest] public IEnumerator WeaknessAndCrownDrainOnStaggerWhileCombatWaitsForAMove()
+    {
+        yield return LaunchWithTwoFreeSlots();
+        DurableUnifiedFixture();
+        var actor = Run.Waves.ActiveEnemies.Single();
+        var stagger = actor.GetComponent<EnemyStagger>();
+        var slot = actor.GetComponentInParent<EnemySlotUI>();
+        var fill = slot.GetComponentInChildren<EnemyWeaknessIndicatorUI>(true)
+            .transform.Find("StaggerWhiteFill").GetComponent<UnityEngine.UI.Image>();
+        var decree = Run.Player.GetComponent<RoyalDecreeRuntime>();
+        Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(100);
+        Assert.That(Run.Player.GetComponent<PlayerAbilityController>().TryActivate(), Is.True);
+        // A real off-colour Decree hit is the hit that crosses the rank-specific threshold.
+        stagger.RegisterDamage(Mathf.CeilToInt(stagger.DamageThreshold) - 1);
+        var color = actor.AssignedGemType == GemType.Ruby ? GemType.Emerald : GemType.Ruby;
+        Call(decree, "HandleBoardClearResolved", new BoardClearContext(color, 3, 0, BoardClearSource.Match));
+        yield return null;
+        Assert.That(stagger.IsStaggered, Is.True);
+        Assert.That(fill.fillAmount, Is.GreaterThan(.95f));
+        yield return CaptureEnvironment("decree-4-stagger");
+        yield return Until(() => fill.fillAmount < .82f, "a partially revealed skull is rendered");
+        Assert.That(fill.fillAmount, Is.InRange(.01f,.99f));
+        float partial = fill.fillAmount;
+        Time.timeScale = 0f;
+        yield return null;
+        partial = fill.fillAmount;
+        yield return CaptureEnvironment("decree-4b-partial");
+        yield return new WaitForSecondsRealtime(.15f);
+        Assert.That(fill.fillAmount, Is.EqualTo(partial).Within(.01f), "pause freezes the reveal");
+        decree.Cancel();
+        yield return null;
+        Assert.That(fill.sprite, Is.SameAs(fill.transform.parent.GetComponent<UnityEngine.UI.Image>().sprite));
+        Assert.That(fill.fillAmount, Is.EqualTo(partial).Within(.01f), "changing symbols mid-drain preserves its height");
+        Time.timeScale = 1f;
+        float revealDeadline = Time.time + .8f;
+        yield return Until(() => Time.time >= revealDeadline, "game time advances after unpausing");
+        yield return null;
+        Assert.That(fill.fillAmount, Is.Zero, $"time {Time.time}, drain start " +
+            Get(fill.GetComponentInParent<EnemyStaggerWeaknessFillUI>(), "drainStart"));
+        Assert.That(fill.enabled, Is.False);
+        Assert.That(stagger.IsStaggered, Is.True, "thinking does not spend stagger turns");
+        yield return CaptureEnvironment("decree-5-revealed");
+    }
+
     [UnityTest] public IEnumerator UnifiedDecreeAffectsFiveCompleteMovesAndSurvivesContinue()
     {
         yield return LaunchUnified(); DurableUnifiedFixture();
@@ -184,12 +276,19 @@ public sealed partial class ForestFoundationPlayTests
         for (int n = 4; n >= 1; n--) { yield return Move(); Assert.That(decree.RemainingMoves, Is.EqualTo(n)); }
         var snapshot = Run.Continuation.Capture();
         Assert.That(snapshot.decreeRemaining, Is.EqualTo(1));
+        float savedPressure = decree.CurrentTarget.GetComponent<EnemyStagger>().StaggerMeterNormalized;
         Assert.That(Run.SuspendToMenu(), Is.True); yield return null;
         SceneManager.LoadScene("Game");
         yield return Until(() => Run?.Continuation != null && !Run.Continuation.IsRestoring, "unified Continue");
         Run.GetComponent<RunControlsUI>().Close(); yield return Stable(); DurableUnifiedFixture();
         decree = Run.Player.GetComponent<RoyalDecreeRuntime>();
         Assert.That(CombatMoveClock.Unified, Is.True); Assert.That(decree.RemainingMoves, Is.EqualTo(1));
+        var resumedIcon = decree.CurrentTarget.GetComponentInParent<EnemySlotUI>()
+            .GetComponentInChildren<EnemyWeaknessIndicatorUI>(true).GetComponent<UnityEngine.UI.Image>();
+        yield return null;
+        Assert.That(resumedIcon.overrideSprite.name, Is.EqualTo("RattleBonesAbilityIcon"));
+        Assert.That(decree.CurrentTarget.GetComponent<EnemyStagger>().StaggerMeterNormalized,
+            Is.EqualTo(savedPressure).Within(.0001f));
         yield return Move(); Assert.That(decree.IsActive, Is.False);
         var longer=Resources.Load<RunUpgradeDefinition>("RunUpgrades/RunUpgrade_LongerReign");
         Assert.That(RunUpgradeRuntime.Current.TryApply(longer,Run.Waves.CurrentWave),Is.True);

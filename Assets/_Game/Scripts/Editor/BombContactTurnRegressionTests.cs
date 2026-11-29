@@ -77,6 +77,76 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(exited,Is.True);Assert.That(Run.Continuation.Capture().board.cells.Any(c=>c.identity==identity),Is.False);
     }
 
+    [UnityTest] public IEnumerator CrumbleRendersTheCurrentOccupantInStepAndRestoresItsGameplayPose()
+    {
+        yield return LaunchDungeonHazards();
+        PrepareSafeMove();
+        var board = Run.Board;
+        board.QueueZoneEnvironment(4);
+        yield return Stable();
+        var cell = board.CrumblingTileWarnings.Keys.First();
+        var tile = board.transform.Find($"CellTiles/CellTile_{cell.x}_{cell.y}");
+        var gem = board.GetGem(cell.x, cell.y);
+        gem.SetSpecialType(GemSpecialType.ShieldBomb);
+        Vector3 tileHome = tile.localPosition, gemHome = gem.transform.localPosition;
+        var renderer = gem.GetComponent<SpriteRenderer>();
+        Color originalColor = renderer.color;
+        var vfx = board.GetComponent<BoardMiningVFX>();
+        float peak = (Mathf.PI * .5f - cell.x - cell.y) / 30f;
+        Vector3 delta = Vector3.right * (board.CellSize * 2f / 64f);
+        try
+        {
+            Call(vfx, "ApplyWarningPose", peak, false);
+            Assert.That(Vector3.Distance(tile.localPosition, tileHome + delta), Is.LessThan(.00001f));
+            Assert.That(Vector3.Distance(gem.transform.localPosition, gemHome + delta), Is.LessThan(.00001f));
+            Call(vfx, "RestoreShakeOrigins");
+            Assert.That(gem.transform.localPosition, Is.EqualTo(gemHome));
+            Assert.That(tile.localPosition, Is.EqualTo(tileHome));
+            Call(vfx, "ApplyWarningPose", peak, true);
+            Assert.That(gem.transform.localPosition, Is.EqualTo(gemHome));
+            Assert.That(renderer.color, Is.Not.EqualTo(originalColor));
+        }
+        finally { Call(vfx, "RestoreShakeOrigins"); }
+        Assert.That(renderer.color, Is.EqualTo(originalColor));
+        Assert.That(board.GetGem(cell.x,cell.y), Is.SameAs(gem));
+        // Observe a production camera pass in addition to the deterministic peak above.
+        // This also checks that the accessibility preference reaches the live render hook.
+        bool reduced = PresentationPreferences.ReducedMotion;
+        bool sawWarning = false, sawRestore = false;
+        void DuringRender(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera)
+        {
+            if (camera.cameraType != CameraType.Game) return;
+            Vector3 movement = gem.transform.localPosition - gemHome;
+            if (reduced)
+                sawWarning |= movement == Vector3.zero && renderer.color != originalColor;
+            else
+                sawWarning |= movement.sqrMagnitude > 0f &&
+                    Vector3.Distance(tile.localPosition - tileHome, movement) < .00001f;
+        }
+        void AfterRender(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera)
+        {
+            if (camera.cameraType == CameraType.Game && sawWarning)
+                sawRestore |= gem.transform.localPosition == gemHome && tile.localPosition == tileHome &&
+                    renderer.color == originalColor;
+        }
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DuringRender;
+        UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += AfterRender;
+        try
+        {
+            yield return Until(() => sawWarning && sawRestore, "Game camera renders and restores warned occupants");
+            yield return CaptureEnvironment("crumble-shared-warning");
+        }
+        finally
+        {
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= DuringRender;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= AfterRender;
+        }
+        board.QueueZoneEnvironment(5);
+        yield return Stable();
+        Assert.That(board.CrumblingTileWarnings, Is.Empty);
+        Assert.That(board.GetGem(cell.x,cell.y), Is.SameAs(gem), "a protected replacement survives");
+    }
+
     [UnityTest] public IEnumerator CrumbleWarningDoesNotConsumeThinkingOrFreeActionsAndRechecksSpecials()
     {
         yield return LaunchDungeonHazards();var b=Run.Board;PrepareSafeMove();

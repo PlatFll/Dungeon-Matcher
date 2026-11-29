@@ -87,6 +87,12 @@ public partial class BoardController
     private Sprite barricadeFallbackSprite;
     private Material barricadeFlashMaterial;
 
+    internal Transform GetBarricadeView(Vector2Int cell)
+    {
+        return barricadeCells.TryGetValue(cell, out var state) && state.ViewObject != null
+            ? state.ViewObject.transform : null;
+    }
+
     public bool IsCellBarricaded(
         int column,
         int row)

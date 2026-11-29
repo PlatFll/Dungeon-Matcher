@@ -182,7 +182,12 @@ still while thinking and decays once only on an action without a qualifying hit.
 Normal/Special/Miniboss/Boss HP thresholds are 60/70/80/90%; decay removes
 10/7.5/5/3 damage-equivalent buildup. Rattled halves new buildup. Poison periodic
 damage does not build it; existing feedback-producing ability damage still does.
-Royal Decree affects five full future moves; Longer Reign adds one per stack.
+On stagger, the white fill drains to reveal the underlying symbol even while the
+player is thinking. The stagger status still counts accepted moves.
+Royal Decree affects five full future moves. Longer Reign adds one per stack.
+The crowned skull replaces the marked enemy's weakness symbol. Each gem cleared
+of any color deals Decree damage. The skull and returning gem display the
+same enemy's stagger buildup, threshold and immunity throughout.
 
 New 24px PixelLab status icons use runtime outlined counters: moves, actual stacks,
 or a neutral condition mark. Enemy sword and slot-sigil rows replace the large
@@ -307,7 +312,8 @@ leave when the run transitions to another zone. Optional art never owns effects.
 
 Purple Dungeon uses **crumbling tiles**. The starting tuning is a pulse every
 four accepted player moves, choosing one or two safe ordinary cells. The selected
-tile artwork shakes while the player chooses their next move, remaining playable.
+floor and its current occupant shake together while the player chooses their
+next move. The cell remains playable.
 It breaks only after the next accepted move settles: warning after move 4, break
 after move 5. Safety, protected targets and structure capacity are checked again
 at break time; an unsafe cell's warning expires without moving to another cell.
@@ -317,7 +323,7 @@ materialize and refill through normal board resolution. Invalid swaps, supplies,
 skills and cascades do not advance the deadline. Specials, pinned gems, active
 warning targets and existing structures are protected. Shared structure limits
 and useful-response checks may reduce or skip a pulse. Pause freezes presentation;
-reduced motion removes the shake. Warning and hole deadlines persist through waves
+Reduced Motion shows a steady amber tint on the warned cell and its occupant. Warning and hole deadlines persist through waves
 and saves, and Gideon's photograph cannot rewind or resurrect either state. Cadence is provisional.
 
 Crossbow Guard remains the baseline Special with one chained gem per use. Royal

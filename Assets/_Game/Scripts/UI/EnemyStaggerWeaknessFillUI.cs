@@ -2,9 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Presentation-only white silhouette that fills the weakness gem from bottom
-/// to top as stagger pressure builds. While staggered, EnemyStagger drains the
-/// same normalized meter back to zero, so the white fill visibly empties.
+/// Shows the actor's stagger pressure on its current weakness symbol. Move-based
+/// stagger uses a cosmetic drain while the combat clock owns its expiry.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class EnemyStaggerWeaknessFillUI : MonoBehaviour
@@ -12,7 +11,13 @@ public sealed class EnemyStaggerWeaknessFillUI : MonoBehaviour
     private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
     private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
 
+    private const float DrainSeconds = .7f;
+    private static Sprite decreeSkull;
+    private PlayerActor player;
+    private RoyalDecreeRuntime decree;
     private EnemyStagger stagger;
+    private bool previouslyStaggered;
+    private float drainStart = -1f;
     private Image baseImage;
     private Image fillImage;
     private Material fillMaterial;
@@ -56,7 +61,12 @@ public sealed class EnemyStaggerWeaknessFillUI : MonoBehaviour
 
     public void Bind(EnemyStagger staggerSource)
     {
-        stagger = staggerSource;
+        if (stagger != staggerSource)
+        {
+            previouslyStaggered = false;
+            drainStart = -1f;
+            stagger = staggerSource;
+        }
         if (baseImage == null)
         {
             baseImage = GetComponent<Image>();
@@ -154,18 +164,45 @@ public sealed class EnemyStaggerWeaknessFillUI : MonoBehaviour
 
         EnsureFillMaterial();
 
-        float amount = stagger != null &&
-                       stagger.EnemyActor != null &&
-                       stagger.EnemyActor.IsInitialized &&
-                       !stagger.EnemyActor.IsDefeated
-            ? stagger.StaggerMeterNormalized
-            : 0f;
+        var actor = stagger != null ? stagger.EnemyActor : null;
+        var currentPlayer = RunSession.Current?.Player;
+        if (player != currentPlayer)
+        {
+            player = currentPlayer;
+            decree = player != null ? player.GetComponent<RoyalDecreeRuntime>() : null;
+        }
 
-        fillImage.sprite = baseImage.sprite;
-        fillImage.fillAmount = Mathf.Clamp01(amount);
-        fillImage.enabled = baseImage.enabled &&
-                            baseImage.sprite != null &&
-                            amount > 0.0001f;
+        bool alive = actor != null && actor.IsInitialized && !actor.IsDefeated;
+        bool marked = alive && decree != null && decree.IsActive && decree.CurrentTarget == actor;
+        if (marked && decreeSkull == null)
+            decreeSkull = Resources.Load<Sprite>("UI/BattlePresentation/Silver/RattleBonesAbilityIcon");
+
+        // Image.sprite remains the slot's actual weakness throughout a Decree.
+        baseImage.overrideSprite = marked ? decreeSkull : null;
+        fillImage.sprite = baseImage.overrideSprite;
+        float amount = DisplayedPressure(alive);
+        fillImage.fillAmount = amount;
+        fillImage.enabled = baseImage.enabled && fillImage.sprite != null && amount > 0f;
+    }
+
+    private float DisplayedPressure(bool alive)
+    {
+        if (!alive || !CombatMoveClock.MoveEffects)
+        {
+            previouslyStaggered = false;
+            drainStart = -1f;
+            return alive ? stagger.StaggerMeterNormalized : 0f;
+        }
+
+        if (stagger.IsStaggered && !previouslyStaggered)
+            drainStart = Time.time;
+        previouslyStaggered = stagger.IsStaggered;
+
+        if (drainStart >= 0f && stagger.IsStaggerImmune)
+            return 1f - Mathf.SmoothStep(0f, 1f, (Time.time - drainStart) / DrainSeconds);
+
+        drainStart = -1f;
+        return stagger.StaggerMeterNormalized;
     }
 
     private void OnDestroy()

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(BoardController))]
@@ -17,6 +18,8 @@ public sealed class BoardMiningVFX :
 
     private Texture2D runtimeTexture;
     private Sprite runtimeSquareSprite;
+    private Camera warningCamera;
+    private readonly Dictionary<SpriteRenderer, Color> warningTints = new Dictionary<SpriteRenderer, Color>();
     private readonly Dictionary<Transform, Vector3> shakenOrigins = new Dictionary<Transform, Vector3>();
 
     private readonly Dictionary<Vector2Int, Coroutine>
@@ -38,10 +41,14 @@ public sealed class BoardMiningVFX :
     private void OnEnable()
     {
         Subscribe();
+        RenderPipelineManager.beginCameraRendering += BeforeCamera;
+        RenderPipelineManager.endCameraRendering += AfterCamera;
     }
 
     private void OnDisable()
     {
+        RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+        RenderPipelineManager.endCameraRendering -= AfterCamera;
         Unsubscribe();
         StopAllFlashes();
         RestoreShakeOrigins();
@@ -217,28 +224,67 @@ public sealed class BoardMiningVFX :
         );
     }
 
-    private void LateUpdate()
+    private void BeforeCamera(ScriptableRenderContext context, Camera camera)
     {
-        // Move only tile artwork. Never fight gem dragging, swaps or gravity.
-        // Time.time freezes with pause; native-pixel offsets cannot blur sprites.
-        RestoreShakeOrigins();
-        if (boardController == null) return;
+        if (warningCamera != null || camera.cameraType != CameraType.Game ||
+            boardController.CrumblingTileWarnings.Count == 0) return;
+
+        warningCamera = camera;
+        ApplyWarningPose(Time.time, PresentationPreferences.ReducedMotion);
+    }
+
+    // Borrow the current pose only while the board is rendered. Input, save,
+    // drag and gravity always see the original coordinates of the live gem.
+    private void ApplyWarningPose(float time, bool reducedMotion)
+    {
         foreach (var warning in boardController.CrumblingTileWarnings)
         {
-            var cell = warning.Key;
+            Vector2Int cell = warning.Key;
             var tile = transform.Find($"{CellTileContainerName}/CellTile_{cell.x}_{cell.y}");
-            if (tile == null) continue;
-            shakenOrigins[tile] = tile.localPosition;
-            float pixels = PresentationPreferences.ReducedMotion ? 0 :
-                Mathf.Round(Mathf.Sin(Time.time * 38f + cell.x + cell.y));
-            tile.localPosition += Vector3.right * (pixels * boardController.CellSize / 64f);
+            float pixels = Mathf.Round(2f * Mathf.Sin(time * 30f + cell.x + cell.y));
+            Vector3 offset = Vector3.right * (pixels * boardController.CellSize / 64f);
+            PoseArtwork(tile, offset, reducedMotion);
+            PoseArtwork(boardController.GetBarricadeView(cell), offset, reducedMotion);
+
+            var gem = boardController.GetGem(cell.x, cell.y);
+            if (gem == null) continue;
+            Vector3 center = boardController.GetCellLocalPosition(cell.x, cell.y);
+            float tolerance = boardController.CellSize / 64f;
+            if ((gem.transform.localPosition - center).sqrMagnitude <= tolerance * tolerance)
+                PoseArtwork(gem.transform, offset, reducedMotion);
         }
+    }
+
+    private void PoseArtwork(Transform artwork, Vector3 offset, bool reducedMotion)
+    {
+        if (artwork == null) return;
+        if (reducedMotion)
+        {
+            if (artwork.TryGetComponent(out SpriteRenderer sprite))
+            {
+                warningTints.Add(sprite, sprite.color);
+                sprite.color *= new Color(1f, .72f, .50f, 1f);
+            }
+            return;
+        }
+        shakenOrigins.Add(artwork, artwork.localPosition);
+        artwork.localPosition += offset;
+    }
+
+    private void AfterCamera(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera == warningCamera) RestoreShakeOrigins();
     }
 
     private void RestoreShakeOrigins()
     {
-        foreach (var entry in shakenOrigins) if (entry.Key != null) entry.Key.localPosition = entry.Value;
+        foreach (var entry in shakenOrigins)
+            if (entry.Key != null) entry.Key.localPosition = entry.Value;
         shakenOrigins.Clear();
+        foreach (var entry in warningTints)
+            if (entry.Key != null) entry.Key.color = entry.Value;
+        warningTints.Clear();
+        warningCamera = null;
     }
 
     private void HandleCellMaterializing(int x, int y, float duration)
