@@ -1,0 +1,81 @@
+{
+  "generator": "PixelLab create_image_pro_flash",
+  "job": "94d0cf9c-1106-4ef2-8698-a62357505c7b",
+  "asset": "77e6a373-67af-5149-863f-fe65e67f09c7",
+  "seed": 47321,
+  "generations_charged": 5,
+  "prompt": "A precisely spaced 3-column by 3-row atlas of NINE separate fantasy RPG menu glyphs. Entire canvas is 96x96, each 32x32 cell has ONE centered chunky pixel icon around 21-24 pixels wide/tall and clear transparent gutter. No text, numbers, UI panels, surrounding badges, sparkles or cast shadows. Flat front view, playful commercial 16-bit dungeon pixel art, sharply stepped dark plum contour, top-left highlight, 2-3 large shaded planes per material, legible on dark navy UI. Reading order is essential. TOP LEFT: glowing amber open dungeon doorway beneath a lilac stone arch, invitation to play. TOP MIDDLE: a single old golden skeleton key tipped diagonally, for continuing. TOP RIGHT: a silver knight's helmet bust with little plum plume and clear dark visor, character roster. MIDDLE LEFT: a tied ochre merchant coin pouch with one large stamped gold coin, shop. MIDDLE CENTER: one large faceted purple amethyst with a small cyan companion shard, gem mastery. MIDDLE RIGHT: a straw and timber training dummy bust on short wood foot with red sash, practice. BOTTOM LEFT: a broad gold two-handled trophy cup with violet inset, challenges. BOTTOM MIDDLE: a symmetrical chunky silver gear with a dark open center, settings. BOTTOM RIGHT: a single cracked ivory skull with a diagonal red slash across it, end run. Keep forms compact and silhouettes unmistakable. No full-bodied characters.",
+  "guide_version": "1.17.2",
+  "guide_sha256": "d50a7a7e3b0c0ac03c1ff20bfc6a805faffddd266eb7e1f37224a3d4cd835d99",
+  "reference": {
+    "path": "Docs/ArtDirection/Audit2026-10/media/skeleton-still.png",
+    "sha256": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+    "input": "style_image.base64",
+    "style_options": [
+      "outline",
+      "detail",
+      "shading"
+    ]
+  },
+  "raw_sha256": "3efdeec32ec18e63b3a5a5747a2ed4791b828511788fac654dd99fb53374ab14",
+  "editable": "HomeIcons.aseprite",
+  "cleanup": "LibreSprite. Brass replaces stray silver on the key. Transparent bore replaces the star in the cog.",
+  "edited_pixels": 31,
+  "export_root": "Assets/_Game/Resources/UI/GlobalMenu/HomeActions",
+  "native_crops_xywh": {
+    "IconPlay": [
+      12,
+      11,
+      19,
+      21
+    ],
+    "IconContinue": [
+      38,
+      13,
+      18,
+      19
+    ],
+    "IconCharacters": [
+      64,
+      11,
+      19,
+      21
+    ],
+    "IconShop": [
+      12,
+      37,
+      19,
+      21
+    ],
+    "IconMastery": [
+      38,
+      37,
+      18,
+      21
+    ],
+    "IconPractice": [
+      63,
+      36,
+      20,
+      23
+    ],
+    "IconChallenges": [
+      11,
+      63,
+      21,
+      21
+    ],
+    "Cog": [
+      37,
+      63,
+      20,
+      20
+    ],
+    "IconEnd": [
+      64,
+      64,
+      19,
+      19
+    ]
+  }
+}

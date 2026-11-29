@@ -123,6 +123,14 @@ public sealed class FramedActionContent : MonoBehaviour
         iconBounds = bounds;
         gap = spacing;
     }
+
+    public void SetTrimmedIcon(Sprite sprite)
+    {
+        icon.sprite = sprite;
+        icon.rectTransform.sizeDelta = sprite.rect.size;
+        iconBounds = new Rect(Vector2.zero, sprite.rect.size);
+    }
+
     private void LateUpdate()
     {
         if (label == null) return;

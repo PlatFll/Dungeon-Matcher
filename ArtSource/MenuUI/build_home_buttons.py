@@ -40,8 +40,6 @@ def main():
                 pixels = [face.getpixel((x, y)) for y in range(face.height) for x in range(face.width)]
                 face.putdata([(*replacements.get(pixel[:3], pixel[:3]), pixel[3]) for pixel in pixels])
             face.save(DEST / (name + state + ".png"), optimize=True)
-    with Image.open(ROOT / "Assets/_Game/Art/UI/SilverRoyalRelic/Stage02/SettingsGear.png") as cog:
-        cog.convert("RGBA").resize((24, 24), Image.Resampling.NEAREST).save(DEST / "Cog.png", optimize=True)
 
 
 if __name__ == "__main__":
