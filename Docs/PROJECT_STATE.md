@@ -6,7 +6,7 @@ Magical Forest vines clear when their own gem or an orthogonal neighbor is destr
 
 Royal Decree uses Sir Rattlebones' crowned ability skull in the target's weakness slot. Both symbols display the enemy's existing stagger meter. Its white fill drains when stagger triggers. In the Dungeon, a warned tile and its occupant shake together until the break check. Reduced Motion uses a steady tint.
 
-Combat HP uses a flat red fill in a slim outlined track beside the heart or enemy rank icon. Player statuses occupy reserved space above HP, with shields below it. Row and column fire clears its line in a 0.22-second burst. Swap, match, landing, explosion and hit sounds use short pitched chip tones with distinct impact transients. After special actions settle, all eligible ordinary enemy attacks begin together and the combat clock waits for their impacts and recovery.
+Combat HP uses a flat red fill in a slim outlined track beside the heart or enemy rank icon. Player status badges stack above the character and below the affinity gem. Their reserved space keeps the affinity gem, character, HP bar and shield track in place as effects appear and expire. Row and column fire clears its line in a 0.22-second burst. Swap, match, landing, explosion and hit sounds use short pitched chip tones with distinct impact transients. After special actions settle, all eligible ordinary enemy attacks begin together and the combat clock waits for their impacts and recovery.
 
 ### Merchant dialogue and typography
 

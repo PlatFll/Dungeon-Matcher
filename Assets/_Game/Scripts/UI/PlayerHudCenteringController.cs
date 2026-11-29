@@ -53,9 +53,10 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
         float bandHeight = statusPanel != null ? statusPanel.ReservedHeight : 0;
         float freeHeight = panel.rect.height - Height(character) - Height(healthBar) -
             Height(affinityGem) - bandHeight;
-        float gap = Mathf.Clamp(Mathf.Floor((freeHeight - 2 * ShieldBarUI.TrackHeight) / 3), 0, StackGap);
-        KeepAbove(character, healthBar, bandHeight + 2 * gap);
-        KeepAbove(affinityGem, character, gap);
+        // Leave clearance for independent pixel snapping on short, inset viewports.
+        float gap = Mathf.Clamp(Mathf.Floor((freeHeight - 2 * ShieldBarUI.TrackHeight) / 3), 2, StackGap);
+        KeepAbove(character, healthBar, gap);
+        KeepAbove(affinityGem, character, bandHeight + 2 * gap);
         if (!TryGetStackLocalBounds(out Rect bounds)) return;
 
         float logicalShift = Mathf.Round(
@@ -72,7 +73,8 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
 
         if (IsVisible(statuses))
         {
-            KeepAbove(statuses, healthBar, gap);
+            // The first row sits over the character; extra rows grow toward the affinity gem.
+            KeepAbove(statuses, character, gap);
             GameplayPixelGrid.Snap(statuses);
         }
     }
