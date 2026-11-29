@@ -42,6 +42,116 @@ public sealed class MenuUiReviewTests
         RunLaunchOptions.StartingZone=null; RunLaunchOptions.Practice=false;
         yield return new ExitPlayMode();
     }
+[UnityTest] public IEnumerator WholeButtonPressKeepsIconAndLabelWithTheFrame()
+    {
+        bool reduced = PresentationPreferences.ReducedMotion;
+        int oldRate = Time.captureFramerate;
+        try
+        {
+            PresentationPreferences.SetReducedMotion(false);
+            Time.captureFramerate = 60;
+            SceneManager.LoadScene("MainMenu");
+            yield return new WaitForSecondsRealtime(.4f);
+            var button = GameObject.Find("PlayButton").GetComponent<Button>();
+            var face = (RectTransform)button.transform;
+            var label = button.GetComponentInChildren<TMP_Text>();
+            Image icon = button.GetComponentsInChildren<Image>().Single(i => i.name == "ActionIcon");
+            var layers = new Graphic[] { button.image, icon, label };
+            var tap = new PointerEventData(EventSystem.current) { pointerId = 17 };
+            Canvas.ForceUpdateCanvases();
+            var rest = layers.Select(g => PaintedBounds(g, face)).ToArray();
+            Assert.That(rest.All(b => b.width > 0 && b.height > 0));
+            var corners = new Vector3[4];
+            face.GetWorldCorners(corners);
+            string evidence = Environment.GetEnvironmentVariable("DM_BUTTON_PRESS_CAPTURE");
+            void Capture(string name)
+            {
+                if (!string.IsNullOrEmpty(evidence))
+                    ScreenCapture.CaptureScreenshot(Path.Combine(evidence, name + ".png"));
+            }
+            Capture("00-rest");
+            yield return null;
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var pressed = layers.Select(g => PaintedBounds(g, face)).ToArray();
+            for (int i = 0; i < layers.Length; i++)
+            {
+                Assert.That(pressed[i].width / rest[i].width, Is.EqualTo(.9f).Within(.005f), layers[i].name);
+                Vector2 aligned = (rest[i].center - rest[0].center) * .9f;
+                Assert.That(Vector2.Distance(pressed[i].center - pressed[0].center, aligned),
+                    Is.LessThan(.15f), layers[i].name + " shares the face's center");
+            }
+            Assert.That(pressed[0].center.y, Is.LessThan(rest[0].center.y - .9f));
+            var heldCorners = new Vector3[4];
+            face.GetWorldCorners(heldCorners);
+            CollectionAssert.AreEqual(corners, heldCorners, "Touch target stays at its rest position");
+            Capture("01-held");
+            yield return new WaitForSecondsRealtime(.12f);
+            Assert.That(PaintedBounds(icon, face).width, Is.EqualTo(pressed[1].width).Within(.05f));
+
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerUpHandler);
+            float widest = 0;
+            for (int i = 0; i < 18; i++)
+            {
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                widest = Mathf.Max(widest, PaintedBounds(label, face).width);
+                Capture("release-" + i.ToString("D2"));
+            }
+            Assert.That(widest, Is.GreaterThan(rest[2].width * 1.005f), "Lettering pops past rest on release");
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(PaintedBounds(label, face).width, Is.EqualTo(rest[2].width).Within(.05f));
+
+            // Down and up in one tick still paint a pressed frame.
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerUpHandler);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(PaintedBounds(label, face).width, Is.EqualTo(pressed[2].width).Within(.05f));
+
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerExitHandler);
+            tap.dragging = true;
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerUpHandler);
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(PaintedBounds(icon, face).width, Is.EqualTo(rest[1].width).Within(.05f));
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("MainMenu"));
+
+            PresentationPreferences.SetReducedMotion(true);
+            tap.dragging = false;
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            Canvas.ForceUpdateCanvases();
+            for (int i = 0; i < layers.Length; i++)
+                Assert.That(PaintedBounds(layers[i], face), Is.EqualTo(rest[i]), "Reduced Motion " + layers[i].name);
+            Assert.That(button.image.canvasRenderer.GetMesh().colors32[0].r, Is.LessThan(255));
+            ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerUpHandler);
+        }
+        finally
+        {
+            Time.captureFramerate = oldRate;
+            PresentationPreferences.SetReducedMotion(reduced);
+        }
+    }
+
+    private static Rect PaintedBounds(Graphic layer, RectTransform face)
+    {
+        var mesh = layer.canvasRenderer.GetMesh();
+        Assert.That(mesh, Is.Not.Null, layer.name);
+        // TMP's buffer can have unused capacity after a label changes.
+        int count = layer is TMP_Text text ? text.textInfo.meshInfo[0].vertexCount : mesh.vertexCount;
+        Assert.That(count, Is.GreaterThan(0), layer.name);
+        var vertices = mesh.vertices;
+        Vector2 Point(int i) => face.InverseTransformPoint(layer.transform.TransformPoint(vertices[i]));
+        Vector2 min = Point(0), max = min;
+        for (int i = 1; i < count; i++)
+        {
+            Vector2 p = Point(i);
+            min = Vector2.Min(min, p);
+            max = Vector2.Max(max, p);
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
     [UnityTest] public IEnumerator MenuSoundAndReceiptsFollowProductionControls()
     {
         bool muted = AudioPreferences.SfxMuted;

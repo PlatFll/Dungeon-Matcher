@@ -2,7 +2,6 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>Approved modular settings art. Existing controllers own every action and preference.</summary>
@@ -111,13 +110,12 @@ public static class SettingsMenuArt
 }
 
 /// <summary>Centers painted icon/text bounds together, including font-size changes at integer screen scales.</summary>
-public sealed class FramedActionContent : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+public sealed class FramedActionContent : MonoBehaviour
 {
     private TMP_Text label;
     private Image icon;
     private Rect iconBounds;
     private float gap;
-    private bool pressed;
     public void Initialize(TMP_Text text, Image glyph, Rect bounds, float spacing = 12)
     {
         label = text;
@@ -132,12 +130,8 @@ public sealed class FramedActionContent : MonoBehaviour, IPointerDownHandler, IP
         var bounds = label.textBounds;
         float leading = icon.enabled ? iconBounds.width + gap : 0;
         float left = -(leading + bounds.size.x) * .5f;
-        float dy = pressed ? -1 : 0;
         var half = icon.rectTransform.rect.size * .5f;
-        icon.rectTransform.anchoredPosition = new Vector2(Mathf.Round(left + half.x - iconBounds.x), Mathf.Round(iconBounds.center.y - half.y) + dy);
-        label.rectTransform.anchoredPosition = new Vector2(Mathf.Round(left + leading - bounds.min.x), Mathf.Round(-bounds.center.y) + dy);
+        icon.rectTransform.anchoredPosition = new Vector2(Mathf.Round(left + half.x - iconBounds.x), Mathf.Round(iconBounds.center.y - half.y));
+        label.rectTransform.anchoredPosition = new Vector2(Mathf.Round(left + leading - bounds.min.x), Mathf.Round(-bounds.center.y));
     }
-    public void OnPointerDown(PointerEventData data) { if (data.button == PointerEventData.InputButton.Left) pressed = true; }
-    public void OnPointerUp(PointerEventData data) => pressed = false;
-    public void OnPointerExit(PointerEventData data) => pressed = false;
 }

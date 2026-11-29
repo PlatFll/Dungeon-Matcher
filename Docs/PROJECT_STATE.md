@@ -2,7 +2,7 @@
 
 ### Menu and shop feedback
 
-Home buttons have a short stone click and a painted press state. Shop purchases show the saved gold cost and stock gain. Equipment changes, level-ups, journal browsing and saved mastery assignments use distinct sounds. Tapping a discovered journal card shows its build theme and stack limit. Run card picks and successful refinements also have a confirmation cue. All menu cues follow the SFX preference. Reduced Motion keeps the pressed tint and removes the compression.
+Home buttons have a short stone click. Menu button frames, icons and lettering compress together on touch and spring back on release. Their touch rectangles stay fixed. Shop purchases show the saved gold cost and stock gain. Equipment changes, level-ups, journal browsing and saved mastery assignments use distinct sounds. Tapping a discovered journal card shows its build theme and stack limit. Run card picks and successful refinements also have a confirmation cue. All menu cues follow the SFX preference. Reduced Motion uses stationary pressed shading.
 
 ### Cards journal and Special Gems
 
