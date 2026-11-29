@@ -70,7 +70,17 @@ public sealed partial class ForestFoundationPlayTests
             Assert.That(Run.Board.MineStoneCount,Is.EqualTo(before.board.cells.Count(c=>c.mineStone!=null)));
             SceneManager.LoadScene("Game");yield return null;yield return null;
             yield return Until(()=>Run?.InitialStateReady==true && !Run.Continuation.IsRestoring,"destination loads");
-            Run.GetComponent<RunControlsUI>().Close();yield return Stable();
+            Run.GetComponent<RunControlsUI>().Close();
+            yield return Until(()=>ZoneTransitionView.Active?.Phase=="Revealing","destination is ready to reveal");
+            Assert.That(Run.Board.IsExternalInputBlocked, Is.True);
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(Run.Waves.IsWaveActive, Is.True);
+            Assert.That(Run.Waves.CurrentWave, Is.EqualTo(Run.Travel.State.visitStartWave));
+            Assert.That(Run.Continuation.CanCapture, Is.True);
+            Assert.That(Run.Waves.ActiveEnemies, Is.Not.Empty);
+            Assert.That(Run.Waves.ActiveEnemies.All(e=>!e.GetComponent<EnemyLifecycleVFX>().IsSpawning), Is.True);
+            Assert.That(Object.FindFirstObjectByType<DungeonPresentationArt>().HasRenderedScenery, Is.True);
+            yield return Stable();
             yield return Until(()=>Run.Travel.State.stage==0,"smoke clears");
             Assert.That(GameObject.Find("ApprovedIronveinEnvironment")!=null,Is.EqualTo(destination=="ironvein-excavation"));
             Assert.That(GameObject.Find("ApprovedDrownedCourtEnvironment")!=null,Is.EqualTo(destination=="drowned-court"));

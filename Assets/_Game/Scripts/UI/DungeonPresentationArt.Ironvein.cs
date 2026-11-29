@@ -6,9 +6,9 @@ public sealed partial class DungeonPresentationArt
 {
     void UpdateIronvein()
     {
-        var layout=GetComponent<GameplayPixelLayoutController>();var art=IronveinBattleAssembly.Current;
+        var layout=GetComponent<GameplayPixelLayoutController>();var art=mineArt;
         if(!layout||!layout.Current.Fits||!art||!Camera.main)return;
-        var player=GameObject.Find("PlayerSection");var slot=layout.TopHud.GetComponentsInChildren<EnemySlotUI>().FirstOrDefault(s=>s.CurrentEnemy&&s.EnemySpawnAnchor);
+        var player=PlayerSection;var slot=FirstOccupiedSlot(layout);
         if(!player||!slot)return;
         var viewport=layout.Current.Viewport;int scale=BattleFloorAnchor.PhysicalPixelScale;
         var board=RunSession.Current.Board;var camera=Camera.main;
@@ -18,10 +18,8 @@ public sealed partial class DungeonPresentationArt
         int width=Mathf.CeilToInt(viewport.width/scale),height=Mathf.CeilToInt(viewport.height/scale);
         // Approved Revision04: feet at 204, walking slabs 188..220, separator 220..239.
         float offset=Mathf.Round((viewport.yMax-BattleFloorAnchor.EnemyFeetScreenY(slot))/scale)-204;
-        string key=UnityEngine.Device.Screen.width+"x"+UnityEngine.Device.Screen.height+":"+viewport+":"+opening+":"+offset+":"+scale;
-        if(pixelLabGeometry!=key)
+        if (GeometryChanged(viewport, opening, offset))
         {
-            pixelLabGeometry=key;
             if(pixelLabWorld){pixelLabWorld.gameObject.SetActive(false);Destroy(pixelLabWorld.gameObject);}
             pixelLabBoardFrame=null;
             var go=new GameObject("ApprovedIronveinEnvironment",typeof(RectTransform),typeof(Canvas));

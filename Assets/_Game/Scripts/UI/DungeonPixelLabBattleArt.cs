@@ -20,9 +20,11 @@ public sealed partial class DungeonPixelLabBattleArt : ScriptableObject
     public TextAsset hybridPlacementManifest;
     public bool UsesHybrid => hybridPlacementManifest && hybridModules != null && hybridModules.Length > 0;
     Dictionary<string, Sprite> lookup;
+    internal const string DungeonPath = "UI/BattlePresentation/DungeonPixelLab";
+    internal const string ForestPath = "UI/BattlePresentation/ForestPixelLab";
     public static DungeonPixelLabBattleArt Current => BattlePresentationSkin.Folder == "Dungeon"
-        ? Resources.Load<DungeonPixelLabBattleArt>("UI/BattlePresentation/DungeonPixelLab")
-        : BattlePresentationSkin.Folder == "Forest" ? Resources.Load<DungeonPixelLabBattleArt>("UI/BattlePresentation/ForestPixelLab") : null;
+        ? Resources.Load<DungeonPixelLabBattleArt>(DungeonPath)
+        : BattlePresentationSkin.Folder == "Forest" ? Resources.Load<DungeonPixelLabBattleArt>(ForestPath) : null;
     // Ironvein reuses the approved shared controls without selecting Dungeon scenery or cell art.
     public static DungeonPixelLabBattleArt Controls => Current ?? IronveinBattleAssembly.Current?.sharedControls;
     public Sprite Sprite(string name)

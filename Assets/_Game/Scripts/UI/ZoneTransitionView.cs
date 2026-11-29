@@ -29,11 +29,23 @@ public sealed class ZoneTransitionView : MonoBehaviour
     private Image veil,crystalImage;
     private TMP_Text title;
     private Canvas canvas;
+    // Keep the next zone's Resources dependencies resident across scene activation.
+    private ScriptableObject arrivalArt;
+    private static string ArrivalArtPath(string zoneId) => zoneId switch
+    {
+        "dungeon" => DungeonPixelLabBattleArt.DungeonPath,
+        "magical-forest" => DungeonPixelLabBattleArt.ForestPath,
+        "ironvein-excavation" => IronveinBattleAssembly.ResourcePath,
+        "frostwake-peaks" => SnowyMountainBattleAssembly.ResourcePath,
+        "drowned-court" => DrownedCourtBattleAssembly.ResourcePath,
+        _ => null
+    };
     private float priorScale,elapsed;
     private readonly List<RectTransform> clouds=new List<RectTransform>(),sparks=new List<RectTransform>();
+    private readonly List<Image> cloudImages=new List<Image>(), sparkImages=new List<Image>();
     private readonly List<Vector2> cloudPositions=new List<Vector2>();
 
-    public bool TryPlay(string destinationName,Func<bool> prepareUnderCover=null,bool revealOnly=false)
+    public bool TryPlay(string destinationName,Func<bool> prepareUnderCover=null,bool revealOnly=false, string destinationZoneId=null)
     {
         if(IsPlaying) return false;
         if(run==null || run.IsFinished || controls?.GameplayCanvas==null || controls.IsModalOpen ||
@@ -41,7 +53,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
         IsPlaying=true;Active=this;PreparationSucceeded=false;elapsed=0;
         priorScale=Time.timeScale;Time.timeScale=0;
         input=run.Board.AcquireExternalInputBlock();run.CancelTargeting();
-        Build(destinationName);StartCoroutine(Play(prepareUnderCover,revealOnly));return true;
+        Build(destinationName);StartCoroutine(Play(prepareUnderCover,revealOnly,destinationZoneId));return true;
     }
     private static RectTransform Stretch(string name,Transform parent)
     {
@@ -64,19 +76,19 @@ public sealed class ZoneTransitionView : MonoBehaviour
         {
             var cloud=GameUi.Rect("Smoke_"+x+"_"+y,root,Vector2.zero,Vector2.zero);
             var image=cloud.gameObject.AddComponent<Image>();image.sprite=smoke;image.raycastTarget=false;image.color=Color.clear;
-            clouds.Add(cloud);cloudPositions.Add(new Vector2(x/6f-.5f+(y%2==0?-.025f:.025f),y/12f-.5f));
+            cloudImages.Add(image); clouds.Add(cloud);cloudPositions.Add(new Vector2(x/6f-.5f+(y%2==0?-.025f:.025f),y/12f-.5f));
         }
         for(int i=0;i<18;i++)
         {
             var spark=GameUi.Rect("PinkMote_"+i,root,new Vector2(3,3),Vector2.zero);
-            var image=spark.gameObject.AddComponent<Image>();image.color=Color.clear;image.raycastTarget=false;sparks.Add(spark);
+            var image=spark.gameObject.AddComponent<Image>();image.color=Color.clear;image.raycastTarget=false;sparkImages.Add(image);sparks.Add(spark);
         }
         crystal=GameUi.Rect("SplitStoryGem",root,Vector2.zero,Vector2.zero);
         crystalImage=crystal.gameObject.AddComponent<Image>();crystalImage.sprite=Resources.Load<Sprite>("UI/Finalized/SplitStoryGem");
         crystalImage.preserveAspect=true;crystalImage.raycastTarget=false;
         title=GameUi.Label("Destination",root,destinationName,new Vector2(430,95),Vector2.zero,32);title.color=Color.clear;
     }
-    private IEnumerator Play(Func<bool> prepare,bool revealOnly)
+    private IEnumerator Play(Func<bool> prepare,bool revealOnly,string destinationZoneId)
     {
         try
         {
@@ -86,21 +98,62 @@ public sealed class ZoneTransitionView : MonoBehaviour
                 Phase="Covering";yield return Animate(.4f,t=>Draw(t,1,0));
             }
             Phase="Covered";Draw(1,1,0);
+            // Present the opaque frame before checkpoint serialization or scene activation.
+            yield return null;
+            string artPath = ArrivalArtPath(destinationZoneId);
+            if (!revealOnly && artPath != null)
+            {
+                var load = Resources.LoadAsync<ScriptableObject>(artPath);
+                while (!load.isDone)
+                {
+                    TickCoveredSmoke();
+                    yield return null;
+                }
+                arrivalArt = load.asset as ScriptableObject;
+            }
             while(controls!=null && controls.IsModalOpen) yield return null;
+            var source = run;
             try { PreparationSucceeded=prepare==null || prepare(); }
             catch(Exception exception) { Debug.LogException(exception);PreparationSucceeded=false; }
             if(!PreparationSucceeded) title.text="Travel interrupted";
             yield return null;
-            // Scene setup and restoration finish under opaque smoke. A failed
-            // restore keeps the standard recovery/settings UI above the curtain.
-            while(PreparationSucceeded && (RunSession.Current==null || !RunSession.Current.InitialStateReady ||
-                RunSession.Current.Continuation.IsRestoring))
-            { Rebind();yield return null; }
+            if (PreparationSucceeded && destinationZoneId != null)
+            {
+                DungeonPresentationArt scenery = null;
+                while (true)
+                {
+                    var current = RunSession.Current;
+                    if (current != null && (revealOnly || current != source) &&
+                        current.Zone?.Definition?.zoneId == destinationZoneId && current.Travel.State.stage == 2)
+                    {
+                        Rebind();
+                        if (current.Continuation.IsRestoring && !string.IsNullOrEmpty(current.Continuation.Error))
+                            yield break; // Let the saved-run recovery UI take over.
+                        if (controls != null && !controls.IsModalOpen && current.InitialStateReady &&
+                            !current.Continuation.IsRestoring)
+                        {
+                            current.Travel.AllowCoveredOpening();
+                            if (!scenery) scenery = FindFirstObjectByType<DungeonPresentationArt>();
+                            if (current.Waves.IsWaveActive && current.Waves.CurrentWave == current.Travel.State.visitStartWave &&
+                                current.Continuation.CanCapture && scenery != null && scenery.HasRenderedScenery)
+                                break;
+                        }
+                    }
+                    TickCoveredSmoke();
+                    yield return null;
+                }
+            }
             Rebind();Time.timeScale=0;
             Phase="Revealing";yield return Animate(.45f,t=>Draw(1-t,1-t,t));
             Phase="Title";yield return Animate(.7f,t=>Draw(0,0,1-t));
         }
         finally { Release(); }
+    }
+    private void TickCoveredSmoke()
+    {
+        if (controls != null && controls.IsModalOpen) return;
+        elapsed += Mathf.Min(Time.unscaledDeltaTime, .05f);
+        Draw(1, 1, 0);
     }
     private void Rebind()
     {
@@ -119,7 +172,10 @@ public sealed class ZoneTransitionView : MonoBehaviour
         {
             if(controls==null || run==null || run.IsFinished) yield break;
             if(!controls.IsModalOpen)
-            {time+=Time.unscaledDeltaTime;elapsed+=Time.unscaledDeltaTime;draw(Mathf.Clamp01(time/seconds));}
+            {
+                float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
+                time += dt; elapsed += dt; draw(Mathf.Clamp01(time/seconds));
+            }
             yield return null;
         }
         draw(1);
@@ -144,14 +200,19 @@ public sealed class ZoneTransitionView : MonoBehaviour
             var cloud=clouds[i];cloud.sizeDelta=Vector2.one*(size+64*(i%3)/scale);
             cloud.localScale=new Vector3(i%2==0?1:-1,1,1);
             var p=reduced?end:Vector2.Lerp(start,end,cover);
+            if (!reduced)
+            {
+                float phase = elapsed * 2.2f + i * 1.7f;
+                p += new Vector2(Mathf.Sin(phase) * 6f, Mathf.Cos(phase * .8f) * 4f) * (cover * pixel);
+            }
             cloud.anchoredPosition=new Vector2(Mathf.Round(p.x*scale)/scale,Mathf.Round(p.y*scale)/scale);
-            cloud.GetComponent<Image>().color=new Color(1,1,1,Mathf.Clamp01(cover*2));
+            cloudImages[i].color=new Color(1,1,1,Mathf.Clamp01(cover*2));
         }
         for(int i=0;i<sparks.Count;i++)
         {
             float angle=i*Mathf.PI*2/sparks.Count,radius=(35+(elapsed*65+i*13)%100)*gem;
             sparks[i].anchoredPosition=new Vector2(Mathf.Round(Mathf.Cos(angle)*radius),Mathf.Round(Mathf.Sin(angle)*radius));
-            sparks[i].GetComponent<Image>().color=new Color(1,.4f,.7f,reduced?0:gem*.8f);
+            sparkImages[i].color=new Color(1,.4f,.7f,reduced?0:gem*.8f);
         }
         Rect safe = UnityEngine.Device.Screen.safeArea;
         title.rectTransform.sizeDelta = new Vector2(Mathf.Min(430, Mathf.Max(1, safe.width/scale - 24)), 95);
@@ -164,6 +225,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
         if(!IsPlaying) return;
         IsPlaying=false;Phase="Idle";Cover=0;input?.Dispose();input=null;
         if(Active==this) Active=null;
+        arrivalArt = null;
         clouds.Clear();cloudPositions.Clear();sparks.Clear();
         if(controls!=null && controls.IsModalOpen) controls.RestoreTimeAfterTransition(priorScale);
         else if(Time.timeScale==0) Time.timeScale=priorScale;

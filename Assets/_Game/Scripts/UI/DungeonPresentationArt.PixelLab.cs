@@ -7,21 +7,25 @@ public sealed partial class DungeonPresentationArt
 {
     Canvas pixelLabWorld;
     RectTransform pixelLabContent, pixelLabBoardFrame, pixelLabPortraitBanner;
-    string pixelLabGeometry;
     bool pixelLabCellsReady;
+    EnemyActor visualOwner;
+    Image actorVisual;
 
     void UpdatePixelLabDungeon()
     {
         var layout = GetComponent<GameplayPixelLayoutController>();
-        var art = DungeonPixelLabBattleArt.Current;
+        var art = dungeonArt;
         if (!layout || !layout.Current.Fits || !art || !Camera.main) return;
-        var player = GameObject.Find("PlayerSection");
+        var player = PlayerSection;
         if (!player) return;
-        var actor = layout.TopHud.GetComponentsInChildren<EnemySlotUI>()
-            .FirstOrDefault(s => s.CurrentEnemy && s.EnemySpawnAnchor);
+        var actor = FirstOccupiedSlot(layout);
         if (!actor) return;
-        var visual = actor.EnemySpawnAnchor.GetComponentsInChildren<Image>().FirstOrDefault(i => i.name == "VisualRoot" && i.sprite);
-        if (!visual) return;
+        if (visualOwner != actor.CurrentEnemy || !actorVisual)
+        {
+            visualOwner = actor.CurrentEnemy;
+            actorVisual = actor.EnemySpawnAnchor.GetComponentsInChildren<Image>().FirstOrDefault(i => i.name == "VisualRoot" && i.sprite);
+        }
+        if (!actorVisual) return;
         if(!pixelLabCellsReady) { FindFirstObjectByType<BoardVisuals>().RefreshPresentationFrame(); pixelLabCellsReady=true; }
         int scale = DungeonPixelLabBattleArt.PhysicalPixelScale;
         var viewport = layout.Current.Viewport;
@@ -30,10 +34,8 @@ public sealed partial class DungeonPresentationArt
             BattleFloorAnchor.EnemyFloorInset * scale;
         int width = Mathf.CeilToInt(viewport.width / scale), height = Mathf.CeilToInt(viewport.height / scale);
         int floor = Mathf.RoundToInt((viewport.yMax - floorScreen) / scale);
-        string key = UnityEngine.Device.Screen.width + "x" + UnityEngine.Device.Screen.height + ":" + viewport + ":" + width + ":" + height + ":" + floor + ":" + scale;
-        if (pixelLabGeometry != key)
+        if (GeometryChanged(viewport, default, floor))
         {
-            pixelLabGeometry = key;
             if (pixelLabWorld) { pixelLabWorld.gameObject.SetActive(false); Destroy(pixelLabWorld.gameObject); }
             var go = new GameObject("DungeonPixelLabEnvironment", typeof(RectTransform), typeof(Canvas));
             pixelLabWorld = go.GetComponent<Canvas>(); pixelLabWorld.renderMode = RenderMode.WorldSpace;

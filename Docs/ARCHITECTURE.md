@@ -347,7 +347,11 @@ stores the destination checkpoint before reloading Game. `ZoneTransitionView` is
 a persistent presentation canvas and input/time hold; it never selects a region
 or edits the board. Settings and modal canvases render above it. Upgrade UI binds
 to the gameplay scene canvas, never this temporary curtain. Scene restoration
-rebinds themes, audio and gameplay owners beneath opaque smoke. See
+rebinds themes, audio and gameplay owners beneath opaque smoke. The curtain
+preloads the destination's scenery assembly and survives asynchronous scene
+replacement. Only the committed destination's opening formation can spawn under
+cover. Input and combat stay held until the formation is stable, the scene
+camera has rendered the assembled scenery, and the reveal finishes. See
 [travel and carryover details](Forest/CRYSTAL_TRAVEL.md).
 
 `BoardController.ZoneEnvironment` uses the existing mutation queue and mined-cell
@@ -400,7 +404,9 @@ queue. Vines are cell-based presentation overlays in the board's saved state,
 separate from chain/pin maps. Roots reuse structural occupancy, durability,
 safe-placement/refill and the same mutation queue. The first vine clear records
 an opened side after this clear's root-hit check; a later clear can hit through it.
-The environment growth deadline advances independently of forced surges. Board
+A destroyed gem removes its own and orthogonally adjacent overlays in the shared
+clear pass. Vines never propagate a clear into another gem. Fractional growth
+uses the run's saved RNG. The environment growth deadline advances independently of forced surges. Board
 photos preserve that deadline and solved/damaged root progress.
 
 The expanded roster uses definition-selected ForestCombatAbility (rage, independent

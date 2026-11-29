@@ -21,6 +21,7 @@ public sealed class IronveinBattleAssembly : ScriptableObject
     [Tooltip("Optional full upper-screen cave canvas, drawn at native environment scale.")]
     public Sprite cavernBackdrop;
     public Piece[] pieces;
+    internal const string ResourcePath = "UI/BattlePresentation/IronveinAssembly";
     public static IronveinBattleAssembly Current => RunSession.Current?.Zone?.Definition?.zoneId == "ironvein-excavation"
-        ? Resources.Load<IronveinBattleAssembly>("UI/BattlePresentation/IronveinAssembly") : null;
+        ? Resources.Load<IronveinBattleAssembly>(ResourcePath) : null;
 }

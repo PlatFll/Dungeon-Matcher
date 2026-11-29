@@ -101,5 +101,6 @@ public sealed class ZoneDefinition : ScriptableObject
     [Min(3)] public int crumbleCadenceMoves = 4;
     [Min(1)] public int vineCadenceMoves = 2;
     [Range(1,4)] public int maximumVineSpreadPerPulse = 2;
+    [Range(0,100)] public int vineBonusGrowthPercent;
     [Range(4,64)] public int maximumVineOverlays = 12;
 }

@@ -133,12 +133,28 @@ public sealed partial class ForestFoundationPlayTests
         yield return Launch(1, true); QuietKitFixture(); var board = Run.Board;
         var owner = Enemy("orc_rootbinder"); owner.SetSpecialTurnRequirement(100);
         board.QueueEnvironmentalVine(board.GetGem(3,3)); yield return Stable();
+        int bonus = Run.Zone.Definition.vineBonusGrowthPercent;
+        Assert.That(bonus, Is.EqualTo(15));
+        var roll = (System.Func<int,int,int>)typeof(BoardController)
+            .GetMethod("VineGrowthBudget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+            .CreateDelegate(typeof(System.Func<int,int,int>));
+        var replay = new SavedRandom(Run.Continuation.Random.State);
+        int edgeSeeds = 0, frontier = 0;
+        for (int i = 0; i < 4096; i++)
+        {
+            int edge = roll(1, bonus), spread = roll(2, bonus);
+            Assert.That(edge, Is.EqualTo(1 + (replay.Next(100) < 15 ? 1 : 0)));
+            Assert.That(spread, Is.EqualTo(2 + (replay.Next(100) < 30 ? 1 : 0)));
+            edgeSeeds += edge; frontier += spread;
+        }
+        Assert.That(edgeSeeds / 4096f, Is.EqualTo(1.15f).Within(.03f));
+        Assert.That(frontier / 4096f, Is.EqualTo(2.30f).Within(.04f));
         int before = board.VineCount;
         Assert.That(board.QueueVineSurge(owner, null), Is.True); yield return Stable();
-        Assert.That(board.VineCount - before, Is.EqualTo(2), "spread reduced from four to two");
+        Assert.That(board.VineCount - before, Is.InRange(2,3), "a two-vine frontier can earn one extra placement");
         before = board.VineCount;
         yield return board.AdvanceVineNetworks(2); yield return Stable();
-        Assert.That(board.VineCount - before, Is.InRange(1,3), "at most two frontier additions plus one edge seed");
+        Assert.That(board.VineCount - before, Is.InRange(1,5), "both frontier and edge growth respect their fractional budgets");
         for (int i = 0; i < 10; i++) { board.QueueVineSurge(owner, null); yield return Stable(); }
         Assert.That(board.VineCount, Is.EqualTo(12), "growth cap reduced from 24 to 12");
         var prior = board.CaptureVines(Run.Waves.ContinuationOwnerSlot);

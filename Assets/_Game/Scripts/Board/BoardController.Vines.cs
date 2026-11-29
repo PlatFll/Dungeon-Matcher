@@ -50,8 +50,8 @@ public partial class BoardController
     }
     private void PruneVines()
     {
-        foreach(var node in new List<VineNodeSnapshot>(vineNodes))
-            if(!IsCellPlayable(node.x,node.y)) RemoveVine(node);
+        for (int i = vineNodes.Count - 1; i >= 0; i--)
+            if (!IsCellPlayable(vineNodes[i].x, vineNodes[i].y)) RemoveVine(vineNodes[i]);
     }
     public bool IsVineGem(Gem gem, out bool anchor)
     { anchor=false;return gem!=null && vineNodes.Exists(n=>n.x==gem.Column && n.y==gem.Row); }
@@ -165,17 +165,14 @@ public partial class BoardController
             bool playerClear=columnPlayerClearReceipts.Remove(gem.BoardIdentity);
             if(preserved!=null && preserved.Contains(gem))continue;
             AnswerCellResponse(new Vector2Int(gem.Column,gem.Row),false,playerClear);
-            var node=vineNodes.Find(n=>n.x==gem.Column && n.y==gem.Row);
-            if(node==null) continue;
-            // Opening is recorded after this clear's root-hit check. This clear
-            // opens a side; a later distinct clear must actually strike it.
-            foreach(var d in BarricadeHitDirections)
+            // Removal affects overlays only. A freed neighbour is not a new clear.
+            // Root durability was already checked against the pre-clear board.
+            for (int i = vineNodes.Count - 1; i >= 0; i--)
             {
-                var cell=new Vector2Int(node.x+d.x,node.y+d.y);
-                if(barricadeCells.TryGetValue(cell,out var state) && IsRoot(state))
-                    state.OpenRootSides |= SideBit(-d);
+                var vine = vineNodes[i];
+                if (Mathf.Abs(vine.x - gem.Column) + Mathf.Abs(vine.y - gem.Row) <= 1)
+                    RemoveVine(vine, true);
             }
-            RemoveVine(node,true);
         }
     }
     private static int SideBit(Vector2Int direction)
@@ -218,6 +215,13 @@ public partial class BoardController
         EnqueueBoardMutation(new BoardMutationRequest {Kind=BoardMutationKind.AdvanceVines,EnvironmentalPin=true});
         TryStartBoardMutationProcessor();while(IsBusy) yield return null;
     }
+    private static int VineGrowthBudget(int baseline, int bonusPercent)
+    {
+        int bonus = baseline * Mathf.Clamp(bonusPercent, 0, 100);
+        return baseline + bonus / 100 +
+            (bonus % 100 > 0 && GameplayRandom.Range(0, 100) < bonus % 100 ? 1 : 0);
+    }
+
     private void ExecuteVineGrowth(BoardMutationRequest request)
     {
         if(request.OwnerActor!=null && !TelegraphOwnerCanExecute(request.OwnerActor)) return;
@@ -234,6 +238,9 @@ public partial class BoardController
                 ownerId=entry.Value.RootOwnerId,rootId=entry.Value.RootId});
         int cap=RunSession.Current?.Zone?.Definition?.maximumVineOverlays ?? 12;
         int spreadLimit=RunSession.Current?.Zone?.Definition?.maximumVineSpreadPerPulse ?? 2;
+        int bonusPercent = RunSession.Current?.Zone?.Definition?.vineBonusGrowthPercent ?? 0;
+        if (candidates.Count > 0 && vineNodes.Count < cap)
+            spreadLimit = VineGrowthBudget(spreadLimit, bonusPercent);
         int added=0;
         // Use only the initial frontier: no recursive growth in the same pulse.
         while(candidates.Count>0 && vineNodes.Count<cap && added<spreadLimit)
@@ -247,7 +254,13 @@ public partial class BoardController
             var edges=new List<Vector2Int>();
             for(int y=0;y<height;y++) for(int x=0;x<width;x++)
                 if((x==0||y==0||x==width-1||y==height-1) && IsCellPlayable(x,y) && GetGem(x,y)!=null && !IsCellVined(x,y)) edges.Add(new Vector2Int(x,y));
-            if(edges.Count>0) AddVine(edges[GameplayRandom.Range(0,edges.Count)],0,0,false,true);
+            int seeds = VineGrowthBudget(1, bonusPercent);
+            for (int i = 0; i < seeds && edges.Count > 0 && vineNodes.Count < cap; i++)
+            {
+                int index = GameplayRandom.Range(0, edges.Count);
+                AddVine(edges[index], 0, 0, false, true);
+                edges.RemoveAt(index);
+            }
         }
         request.Succeeded=true;
     }

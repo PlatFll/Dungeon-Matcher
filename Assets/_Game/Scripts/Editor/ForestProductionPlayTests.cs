@@ -19,6 +19,112 @@ public sealed partial class ForestFoundationPlayTests
             Set(enemy.GetComponent<EnemyStagger>(),"remainingImmunityTime",99f);
         }
     }
+    [UnityTest] public IEnumerator ForestLayoutSurvivesRepeatedResumeWithoutRebuilding()
+    {
+        yield return Launch(1,true); QuietKitFixture();
+        var art = Object.FindFirstObjectByType<DungeonPresentationArt>();
+        var controls = Run.GetComponent<RunControlsUI>();
+        yield return Until(()=>art.HasRenderedScenery,"Forest rendered");
+        var scenery = (RectTransform)Get(art,"pixelLabContent");
+        var layout = art.GetComponent<GameplayPixelLayoutController>();
+        int move = Run.Board.CompletedValidPlayerMoves;
+        var game = Object.FindFirstObjectByType<GameManager>();
+        for (int i=0; i<5; i++)
+        {
+            Call(game,"OnApplicationPause",true);
+            Call(Run.Continuation,"OnApplicationPause",true);
+            yield return null;
+            Assert.That(controls.IsModalOpen,Is.True);
+            Call(game,"OnApplicationPause",false);
+            Call(Run.Continuation,"OnApplicationPause",false);
+            controls.Close();
+            yield return null; yield return null;
+            Assert.That((RectTransform)Get(art,"pixelLabContent"),Is.SameAs(scenery));
+            Assert.That(art.HasRenderedScenery,Is.True);
+        }
+        Assert.That(Run.Board.CompletedValidPlayerMoves,Is.EqualTo(move));
+        var rect = layout.TopHud;
+        var expected = GameplayPixelLayoutController.ScreenRect(rect);
+        // The previous helper allocated a fresh corner buffer for every query.
+        int oldAllocations=CountMainThreadAllocations(() => {
+            for(int i=0;i<512;i++) rect.GetWorldCorners(new Vector3[4]);
+        });
+        Rect actual=default;
+        int allocations=CountMainThreadAllocations(() => {
+            for(int i=0;i<512;i++) actual=GameplayPixelLayoutController.ScreenRect(rect);
+        });
+        Assert.That(actual,Is.EqualTo(expected));
+        TestContext.WriteLine($"Unity GC.Alloc samples for 512 calls: {oldAllocations} for the previous corner buffers, {allocations} for current screen-rect queries.");
+        Assert.That(oldAllocations,Is.GreaterThanOrEqualTo(512),"positive allocation control");
+        Assert.That(allocations,Is.Zero);
+    }
+
+    private static int CountMainThreadAllocations(System.Action sample)
+    {
+        var recorder=UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+        recorder.enabled=false;
+        recorder.FilterToCurrentThread();
+        recorder.enabled=true;
+        try { sample(); }
+        finally { recorder.enabled=false; recorder.CollectFromAllThreads(); }
+        return recorder.sampleBlockCount;
+    }
+
+    [UnityTest] public IEnumerator ForestVinesRespondToAnAcceptedSwapAndAbilityTriggeredRowBomb()
+    {
+        yield return Launch(1,true); QuietKitFixture();
+        var board = Run.Board;
+        PrepareSafeMove();
+        var besideMatch = safeMoveTo + new Vector2Int(-2,-1);
+        board.QueueEnvironmentalVine(board.GetGem(besideMatch.x,besideMatch.y));
+        yield return Stable();
+        Assert.That(board.IsCellVined(besideMatch.x,besideMatch.y),Is.True);
+        yield return Move();
+        Assert.That(board.IsCellVined(besideMatch.x,besideMatch.y),Is.False);
+
+        // An actual player impact clears an ordinary gem, then detonates a row
+        // bomb. Inspect adjacent overlays in the hit callback before refill.
+        for (int i=0; i<2; i++)
+        {
+            PrepareSafeMove();
+            var target=new Vector2Int(3,3);
+            var beside=i==0 ? target+Vector2Int.up : new Vector2Int(0,4);
+            var survivor=board.GetGem(beside.x,beside.y);
+            if (i==1) board.GetGem(target.x,target.y).SetSpecialType(GemSpecialType.RowBomb);
+            board.QueueEnvironmentalVine(survivor); yield return Stable();
+            Assert.That(board.IsCellVined(beside.x,beside.y),Is.True);
+            bool observed=false;
+            Assert.That(board.TryPlayerImpactSequence(new PlayerBoardImpactSequence {
+                Count=1, Select=(_,__)=>target,
+                Impacted=(_,__,___)=>observed=!board.IsCellVined(beside.x,beside.y) &&
+                    board.GetGem(beside.x,beside.y)==survivor
+            }),Is.True);
+            yield return Stable();
+            Assert.That(observed,Is.True,i==0 ? "ordinary ability hit" : "far end of bomb blast");
+        }
+    }
+
+    [UnityTest] public IEnumerator VinesClearFromOrthogonalDestructionOnly()
+    {
+        yield return Launch(1, true); QuietKitFixture();
+        var board = Run.Board;
+        var center = board.GetGem(3,3);
+        var neighbor = board.GetGem(4,3);
+        var cells = new[] {new Vector2Int(3,3),new Vector2Int(4,3),new Vector2Int(2,3),
+            new Vector2Int(3,4),new Vector2Int(3,2),new Vector2Int(4,4),new Vector2Int(5,3)};
+        foreach (var cell in cells) board.QueueEnvironmentalVine(board.GetGem(cell.x,cell.y));
+        yield return Stable();
+        Assert.That(cells.All(c => board.IsCellVined(c.x,c.y)),Is.True);
+        var clears = new System.Collections.Generic.HashSet<Gem> {center};
+        Call(board,"ClearVinesForDestruction",clears,clears);
+        Assert.That(cells.All(c => board.IsCellVined(c.x,c.y)),Is.True,"a gem kept for special creation did not clear");
+        yield return (IEnumerator)Call(board,"ClearMatches",clears,null,false);
+        Assert.That(board.GetGem(4,3),Is.SameAs(neighbor));
+        foreach (var cell in cells)
+            Assert.That(board.IsCellVined(cell.x,cell.y),
+                Is.EqualTo(Mathf.Abs(cell.x-3)+Mathf.Abs(cell.y-3)>1),cell.ToString());
+    }
+
     [UnityTest] public IEnumerator ProductionMusicUsesOnePlayerCrossfadesPausesAndHonorsSettings()
     {
         bool muted=AudioPreferences.MusicMuted;
