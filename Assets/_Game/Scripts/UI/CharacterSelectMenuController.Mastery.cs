@@ -68,7 +68,7 @@ public sealed partial class CharacterSelectMenuController
         var paper = Picture("Instructions", masteryPage, Art("Parchment"), 10, 0, 340, 51);
         buildOwner = Text("BuildOwner", paper.transform, "", 16, 6, 308, 20, 23);
         buildOwner.color = Ink;
-        Text("ShapeInstructions", paper.transform, "Choose a five-gem shape, then assign its reward.",
+        Text("ShapeInstructions", paper.transform, "Pick a five-gem shape and its reward.",
             16, 26, 308, 18, 19).color = Ink;
 
         shapePanel = Picture("Shapes", masteryPage, Art("Stats"), 8, 72, 344, 96).rectTransform;

@@ -581,7 +581,7 @@ public sealed class GameOverPresentationController : MonoBehaviour
         }
 
         TMP_FontAsset font =
-            ResolveUiFont();
+            GameUi.TmpFont;
 
         CreateLabel(
             "GameOverTitle",
@@ -836,26 +836,7 @@ public sealed class GameOverPresentationController : MonoBehaviour
         return label;
     }
 
-    private TMP_FontAsset ResolveUiFont()
-    {
-        TMP_Text[] existingLabels =
-            Object.FindObjectsByType<TMP_Text>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None
-            );
 
-        foreach (TMP_Text label in
-                 existingLabels)
-        {
-            if (label != null &&
-                label.font != null)
-            {
-                return label.font;
-            }
-        }
-
-        return null;
-    }
 
     private Rect GetPlayerBoundsInOverlay(
         Image playerImage)

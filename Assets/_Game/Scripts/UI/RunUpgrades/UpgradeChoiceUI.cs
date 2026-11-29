@@ -238,7 +238,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
             Destroy(existing.gameObject);
         }
 
-        uiFont = ResolveUiFont();
+        uiFont = GameUi.TmpFont;
         fallbackArtwork = CreateFallbackArtwork();
 
         GameObject overlayObject = CreateUiObject(
@@ -502,23 +502,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         return label;
     }
 
-    private TMP_FontAsset ResolveUiFont()
-    {
-        TMP_Text[] labels = UnityEngine.Object.FindObjectsByType<TMP_Text>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None
-        );
 
-        for (int index = 0; index < labels.Length; index++)
-        {
-            if (labels[index] != null && labels[index].font != null)
-            {
-                return labels[index].font;
-            }
-        }
-
-        return null;
-    }
 
     private Sprite CreateFallbackArtwork()
     {

@@ -65,21 +65,18 @@ public sealed partial class CharacterSelectMenuController
         heroIdle.runtimeAnimatorController = definition.BattleAnimatorController;
     }
 
-    private TMP_FontAsset readingFont;
-
     private TMP_Text Text(string name, Transform parent, string text, float x, float y, float w, float h,
         int em, TextAlignmentOptions align = TextAlignmentOptions.Midline, bool wrap = false)
     {
         var label = Box(name,parent,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-        bool useReadingFace = em <= 25 && readingFont != null;
-        if (useReadingFace)
+        // The narrower stat, card and mastery fields need intermediate sizes
+        // on compact phones. Keep their fit separate from the shared font face.
+        if (em <= 25)
         {
-            label.font = readingFont;
-            label.fontSharedMaterial = readingFont.material;
+            label.font = GameUi.TmpFont;
+            label.fontSize = label.fontSizeMax = em;
+            label.fontSizeMin = Mathf.Min(em, 10);
             label.enableAutoSizing = true;
-            label.fontSizeMax = Mathf.Round(em * .72f);
-            label.fontSizeMin = Mathf.Min(name == "Name" ? 9 : 10, label.fontSizeMax);
-            label.fontSize = label.fontSizeMax;
             label.overflowMode = TextOverflowModes.Truncate;
         }
         else GlobalMenuSkin.StyleText(label,em);
@@ -88,7 +85,6 @@ public sealed partial class CharacterSelectMenuController
         label.color = Cream;
         label.alignment = align;
         label.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
-        if (!useReadingFace) PixelTextFitter.ApplyNativeMenu(label,em);
         return label;
     }
 
@@ -109,7 +105,6 @@ public sealed partial class CharacterSelectMenuController
 
     private void BuildScreen()
     {
-        readingFont = Resources.Load<TMP_FontAsset>("UI/CharacterChamber/PixelifyReading");
         var wall = Picture("StoneCourses",transform,Art("Masonry"),0,0,0,0);
         wall.type = Image.Type.Tiled;
         wall.rectTransform.anchorMax = Vector2.one;

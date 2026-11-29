@@ -48,6 +48,9 @@ public sealed class CharacterChamberPlayTests
             Click("CharactersButton"); yield return null;
             var panel = Object.FindFirstObjectByType<CharacterSelectMenuController>();
             Assert.NotNull(panel);
+            foreach(var label in panel.GetComponentsInChildren<TMP_Text>(true))
+                Assert.That(label.font,Is.SameAs(GameUi.TmpFont),label.name);
+            Assert.That(TMP_Settings.defaultFontAsset,Is.SameAs(GameUi.TmpFont));
             var gems = Resources.Load<EnemyWeaknessIndicatorConfig>("UI/EnemyWeaknessIndicatorConfig");
             for(int i=0;i<ids.Length;i++)
             {

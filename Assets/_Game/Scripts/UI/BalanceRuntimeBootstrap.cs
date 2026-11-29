@@ -31,7 +31,7 @@ public sealed class BalanceRuntimeBootstrap : MonoBehaviour
             if (label.font != GameUi.Font) label.font = GameUi.Font;
         foreach (var label in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            // These menu screens own their reading fonts and responsive type sizes.
+            // These screens use the shared face at creation and own their responsive sizes.
             if (gameObject.scene.name == "MainMenu" && (label.GetComponentInParent<ShopMenuController>(true) ||
                 label.GetComponentInParent<CharacterSelectMenuController>(true))) continue;
             PixelTextFitter.Apply(label);

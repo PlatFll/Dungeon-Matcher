@@ -9,8 +9,8 @@ public static class GameUi
     private static TMP_FontAsset tmpFont;
     private static UiTypography typography;
     private static UiTypography Typography => typography != null ? typography : typography = Resources.Load<UiTypography>("UI/Typography");
-    public static Font Font => font != null ? font : font = Typography != null && Typography.regularFont != null ? Typography.regularFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-    public static TMP_FontAsset TmpFont => tmpFont != null ? tmpFont : tmpFont = Typography != null && Typography.textMeshProFont != null ? Typography.textMeshProFont : Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+    public static Font Font => font != null ? font : font = Typography != null && Typography.regularFont != null ? Typography.regularFont : TMP_Settings.defaultFontAsset?.sourceFontFile;
+    public static TMP_FontAsset TmpFont => tmpFont != null ? tmpFont : tmpFont = Typography != null && Typography.textMeshProFont != null ? Typography.textMeshProFont : TMP_Settings.defaultFontAsset;
     public static readonly Color Face = new Color32(28, 21, 39, 255);
     public static readonly Color Purple = new Color32(86, 49, 109, 255);
 
