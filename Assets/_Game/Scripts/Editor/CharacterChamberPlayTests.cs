@@ -76,6 +76,8 @@ public sealed class CharacterChamberPlayTests
             Assert.NotNull(Find<Image>(panel,"Artwork").sprite);
             var seen = Resources.Load<RunUpgradeCatalog>("RunUpgrades/PrototypeRunUpgradeCatalog").Upgrades
                 .Where(card => AccountProgression.Current.HasDiscoveredCard(card.UpgradeId)).ToArray();
+            foreach (var card in seen)
+                Assert.AreSame(card.Artwork, Find<Image>(panel,card.UpgradeId).transform.Find("Socket/Artwork").GetComponent<Image>().sprite);
             string[] RowNames() => panel.GetComponentsInChildren<TMP_Text>().Where(label=>label.name=="CardTitle")
                 .Select(label=>label.text).ToArray();
             CollectionAssert.AreEqual(seen.OrderBy(card=>card.Rarity).Select(card=>card.DisplayTitle.ToUpperInvariant()), RowNames());

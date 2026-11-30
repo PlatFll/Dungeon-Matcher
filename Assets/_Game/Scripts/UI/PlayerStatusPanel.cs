@@ -35,7 +35,17 @@ public sealed class PlayerStatusPanel : MonoBehaviour
         }
     }
 
-    private int UnifiedColumns => Mathf.Clamp(Mathf.FloorToInt((((RectTransform)transform).rect.width - 8) / 28), 1, 8);
+    private int UnifiedColumns
+    {
+        get
+        {
+            float width = ((RectTransform)transform).rect.width;
+            // The compact player's inner panel is 59px. Two 24px badges and
+            // their 4px gap fit even when the usual side margins do not.
+            int minimum = width >= 24 * 2 + 4 ? 2 : 1;
+            return Mathf.Clamp(Mathf.FloorToInt((width - 8) / 28), minimum, 8);
+        }
+    }
 
     private void LegacyMetrics(out float stepX, out float stepY, out int columns)
     {

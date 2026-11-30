@@ -1,0 +1,235 @@
+{
+  "source": "ab79be780349d1a7818ddf77fdb70800273e3e9e",
+  "unity": "6000.3.19f1",
+  "validatorExit": 0,
+  "validatorLog": "DungeonMatcher-UnityValidation-c5837ebe-3e99-4acd-bef1-5a37b19f40d9.log",
+  "unityTestJob": "Checks-867be285a3ea4e07af50eb13f6eed5ce",
+  "tests": {
+    "result": "Passed",
+    "total": "43",
+    "passed": "43",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "14.0952722",
+    "start-time": "2026-11-30 01:50:28Z",
+    "end-time": "2026-11-30 01:50:42Z"
+  },
+  "lifecycle": "Executed in Unity Play Mode: 93 passed; 0 failed.",
+  "cases": [
+    {
+      "name": "BalanceLifecyclePlayTests.ExistingLifecycleAssertionsWithActualUnityCallbacks",
+      "result": "Passed",
+      "seconds": "3.746405"
+    },
+    {
+      "name": "CharacterChamberPlayTests.BrowseUpgradeAndNavigateFromMainMenu",
+      "result": "Passed",
+      "seconds": "11.234997"
+    },
+    {
+      "name": "CharacterChamberPlayTests.IndependentBuildsAndVisibleCardsSurviveReload",
+      "result": "Passed",
+      "seconds": "0.060910"
+    },
+    {
+      "name": "DesignV2ContinuationTests.DraftRefinementAndSelectedBuildSurviveRepeatedContinue",
+      "result": "Passed",
+      "seconds": "12.109127"
+    },
+    {
+      "name": "ForestFoundationPlayTests.CrystalResonanceExhaustedCatalogConsumesNotchWithoutInvisibleGate",
+      "result": "Passed",
+      "seconds": "6.447963"
+    },
+    {
+      "name": "ForestFoundationPlayTests.StatusPanelFitsPortraitsAndSafeAreaWithAllEightEffects",
+      "result": "Passed",
+      "seconds": "7.138976"
+    },
+    {
+      "name": "GameOverRecoveryTests.AStaleDefeatNotificationCannotStartGameOverForALivingPlayer",
+      "result": "Passed",
+      "seconds": "0.008689"
+    },
+    {
+      "name": "GameOverRecoveryTests.CleanupDoesNotOverwriteANewerNonzeroTimeScale",
+      "result": "Passed",
+      "seconds": "0.002040"
+    },
+    {
+      "name": "GameOverRecoveryTests.CleanupDoesNotReleaseBoardOwnershipOrOtherInputTokens",
+      "result": "Passed",
+      "seconds": "0.005485"
+    },
+    {
+      "name": "GameOverRecoveryTests.CleanupRestoresExactlyTheCapturedTimeScale(0.0f)",
+      "result": "Passed",
+      "seconds": "0.002735"
+    },
+    {
+      "name": "GameOverRecoveryTests.CleanupRestoresExactlyTheCapturedTimeScale(0.5f)",
+      "result": "Passed",
+      "seconds": "0.002543"
+    },
+    {
+      "name": "GameOverRecoveryTests.CleanupRestoresExactlyTheCapturedTimeScale(1.0f)",
+      "result": "Passed",
+      "seconds": "0.002684"
+    },
+    {
+      "name": "GameOverRecoveryTests.DeathVisualExitDoesNotSnapBackToAnOldLayoutPosition",
+      "result": "Passed",
+      "seconds": "0.005854"
+    },
+    {
+      "name": "GameOverRecoveryTests.DestroyedVisualReferencesCannotStrandTheTimeFreeze",
+      "result": "Passed",
+      "seconds": "0.004440"
+    },
+    {
+      "name": "GameOverRecoveryTests.DestroyingTheComponentDoesNotOrphanItsCanvasOverlay",
+      "result": "Passed",
+      "seconds": "3.980439"
+    },
+    {
+      "name": "GameOverRecoveryTests.DisabledComponentCannotResubscribeThroughRefresh",
+      "result": "Passed",
+      "seconds": "0.003465"
+    },
+    {
+      "name": "GameOverRecoveryTests.ExistingMenuEasingIsUnchanged(0.0f,0.0f)",
+      "result": "Passed",
+      "seconds": "0.002625"
+    },
+    {
+      "name": "GameOverRecoveryTests.ExistingMenuEasingIsUnchanged(0.5f,1.087698f)",
+      "result": "Passed",
+      "seconds": "0.001608"
+    },
+    {
+      "name": "GameOverRecoveryTests.ExistingMenuEasingIsUnchanged(1.0f,1.0f)",
+      "result": "Passed",
+      "seconds": "0.001547"
+    },
+    {
+      "name": "GameOverRecoveryTests.FiveEnableDisableMessagesAndRepeatedSubscribeKeepOneHandler",
+      "result": "Passed",
+      "seconds": "0.002818"
+    },
+    {
+      "name": "GameOverRecoveryTests.LifecycleCleanupReleasesOnlyItsPresentation(\"OnDisable\")",
+      "result": "Passed",
+      "seconds": "0.002592"
+    },
+    {
+      "name": "GameOverRecoveryTests.LifecycleCleanupReleasesOnlyItsPresentation(\"OnDestroy\")",
+      "result": "Passed",
+      "seconds": "0.001950"
+    },
+    {
+      "name": "GameOverRecoveryTests.PlayerReinitializationKeepsTheNewHealthOverride",
+      "result": "Passed",
+      "seconds": "0.003406"
+    },
+    {
+      "name": "GameOverRecoveryTests.RealReviveEventClearsOverlayWithoutChangingRestoredHealth",
+      "result": "Passed",
+      "seconds": "0.001821"
+    },
+    {
+      "name": "GameOverRecoveryTests.RecoveryOfAnotherPlayerDoesNotClearThisDeath",
+      "result": "Passed",
+      "seconds": "0.004420"
+    },
+    {
+      "name": "GameOverRecoveryTests.RecoveryRestoresAffinityVisibilityWithoutRecapturingHiddenState(True)",
+      "result": "Passed",
+      "seconds": "0.005077"
+    },
+    {
+      "name": "GameOverRecoveryTests.RecoveryRestoresAffinityVisibilityWithoutRecapturingHiddenState(False)",
+      "result": "Passed",
+      "seconds": "0.002073"
+    },
+    {
+      "name": "GameOverRecoveryTests.RecoveryRestoresTheImageEnabledStateItChanged(True)",
+      "result": "Passed",
+      "seconds": "0.012103"
+    },
+    {
+      "name": "GameOverRecoveryTests.RecoveryRestoresTheImageEnabledStateItChanged(False)",
+      "result": "Passed",
+      "seconds": "0.002071"
+    },
+    {
+      "name": "GameOverRecoveryTests.ReenableReconciliationDoesNotReopenAMissedRevival",
+      "result": "Passed",
+      "seconds": "0.002151"
+    },
+    {
+      "name": "GameOverRecoveryTests.RejectedReviveDoesNotRemoveGameOver",
+      "result": "Passed",
+      "seconds": "0.001897"
+    },
+    {
+      "name": "GameOverRecoveryTests.RepeatedCleanupDoesNotOwnTheClockAgain",
+      "result": "Passed",
+      "seconds": "0.001769"
+    },
+    {
+      "name": "GameOverRecoveryTests.RetryGuardRequiresADeadReadyUncommittedSession",
+      "result": "Passed",
+      "seconds": "0.001933"
+    },
+    {
+      "name": "GameOverRecoveryTests.StaleRetryAfterRecoveryCannotRequestASceneLoad",
+      "result": "Passed",
+      "seconds": "0.002231"
+    },
+    {
+      "name": "PhoneAccountStorageTests.MigrationPreservesWalletAndImportsOnlyOnce",
+      "result": "Passed",
+      "seconds": "0.059382"
+    },
+    {
+      "name": "RunUpgradeSystemTests.AbilityEligibilityUsesStablePlayerAndAbilityIds",
+      "result": "Passed",
+      "seconds": "0.018524"
+    },
+    {
+      "name": "RunUpgradeSystemTests.DraftProducesThreeUniqueLegalChoicesWithoutEncounterRng",
+      "result": "Passed",
+      "seconds": "0.004876"
+    },
+    {
+      "name": "RunUpgradeSystemTests.ExternalInputBlockUsesDisposableTokens",
+      "result": "Passed",
+      "seconds": "0.002729"
+    },
+    {
+      "name": "RunUpgradeSystemTests.MaxedUpgradeIsExcludedAndMissingRuntimePreservesBaseValues",
+      "result": "Passed",
+      "seconds": "0.002769"
+    },
+    {
+      "name": "RunUpgradeSystemTests.StackCountModifiersAndMaximumHealthApplyAuthoritatively",
+      "result": "Passed",
+      "seconds": "0.002652"
+    },
+    {
+      "name": "RunUpgradeSystemTests.UpgradeCadenceGivesAnEarlyChoiceThenUninterruptedPlay",
+      "result": "Passed",
+      "seconds": "0.000639"
+    },
+    {
+      "name": "UpgradePickPresentationTests.EveryCatalogPortraitIsUniqueNativeArtwork",
+      "result": "Passed",
+      "seconds": "0.006070"
+    },
+    {
+      "name": "UpgradePickPresentationTests.PickThroughTheGameCanvasInEveryZone",
+      "result": "Passed",
+      "seconds": "17.584175"
+    }
+  ]
+}

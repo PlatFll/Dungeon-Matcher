@@ -8,27 +8,10 @@ using UnityEngine.UI;
 public sealed class UpgradeChoiceUI : MonoBehaviour
 {
     private const string OverlayName = "RuntimeUpgradeChoiceOverlay";
-    private const float CardGap = 12f;
-    private const float CardStep = UpgradeCardView.CardHeight + CardGap;
-
-    private static readonly Color32 BorderColor =
-        new Color32(154, 70, 190, 255);
-    private static readonly Color32 BodyColor =
-        new Color32(43, 20, 59, 255);
-    private static readonly Color32 SectionColor =
-        new Color32(58, 27, 77, 255);
-    private static readonly Color32 HighlightColor =
-        new Color32(218, 83, 225, 255);
-    private static readonly Color32 PressedColor =
-        new Color32(237, 111, 235, 255);
-    private static readonly Color32 DisabledColor =
-        new Color32(91, 62, 101, 255);
-    private static readonly Color32 TextColor =
-        new Color32(247, 230, 255, 255);
-
+    private const float CardStep = UpgradeCardView.CardHeight + 8f;
+    private const float ModalWidth = 344f;
     private Canvas rootCanvas;
     private RectTransform overlayRect;
-    private RectTransform offerLayout;
     private readonly UpgradeCardView[] cardViews =
         new UpgradeCardView[UpgradeDraftGenerator.DefaultChoiceCount];
     private Func<RunUpgradeDefinition, bool> trySelect;
@@ -36,13 +19,10 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
     private IReadOnlyList<RunUpgradeDefinition> unsavedOffer;
     private int visibleOfferCount;
     private object choiceSession;
-    private TMP_FontAsset uiFont;
-    private Sprite fallbackArtwork;
-    private Texture2D fallbackArtworkTexture;
-    private RunUpgradeCoordinator refinement;
-    private readonly List<Button> refineButtons = new List<Button>();
-    private TMP_Text refineHelp;
-    public void SetRefinement(RunUpgradeCoordinator coordinator) { refinement = coordinator; }
+    private RectTransform shell;
+    private RectTransform header;
+    private RectTransform seal;
+    private TMP_Text retryMessage;
 
     public event Action Hidden;
     public bool IsOpen => isActiveAndEnabled && overlayRect != null &&
@@ -59,7 +39,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         if (overlayRect != null && rootCanvas != null)
         {
             overlayRect.SetParent(rootCanvas.transform, false);
-            StretchToParent(overlayRect, 0f);
+            StretchToParent(overlayRect);
         }
         BuildIfNeeded();
         Hide();
@@ -99,6 +79,10 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         selectionPending = false;
         object session = new object();
         choiceSession = session;
+        bool tall = false;
+        for (int index = 0; index < count; index++)
+            tall |= cardViews[index].NeedsExtraHeight(choices[index].Description);
+        float step = CardStep + (tall ? UpgradeCardView.ExtraHeight : 0);
 
         for (int index = 0; index < cardViews.Length; index++)
         {
@@ -109,13 +93,13 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
                 RectTransform cardRect = card.transform as RectTransform;
                 cardRect.anchoredPosition = new Vector2(
                     0f,
-                    ((count - 1) * 0.5f - index) * CardStep
+                    ((count - 1) * 0.5f - index) * step - 44f
                 );
+                card.FitRow(tall);
                 card.Bind(choices[index], definition =>
                 {
                     if (ReferenceEquals(choiceSession, session)) HandleCardSelected(definition);
                 });
-                ApplyArtwork(card, choices[index]);
             }
             else
             {
@@ -124,8 +108,14 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         }
 
         overlayRect.gameObject.SetActive(true);
-        for(int i=0;i<refineButtons.Count;i++) refineButtons[i].interactable = refinement != null && refinement.CanRefineTheme((RunUpgradeTheme)i);
-        if(refineHelp!=null) refineHelp.text=refinement!=null && refinement.CanRefine ? "Free, once per run: redraw toward a theme" : "Refine used this run";
+        if (shell != null)
+        {
+            float height = 112f + count * step;
+            shell.sizeDelta = new Vector2(ModalWidth, height);
+            header.anchoredPosition = new Vector2(0f, height / 2f - 42f);
+            seal.anchoredPosition = new Vector2(0f, -height / 2f + 3f);
+            retryMessage.transform.parent.gameObject.SetActive(false);
+        }
         overlayRect.SetAsLastSibling();
         visibleOfferCount = count;
         unsavedOffer = RunSession.Current != null && !AccountProgression.Current.RememberCardOffer(choices, count) ? choices : null;
@@ -171,7 +161,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         object session = choiceSession;
         if (unsavedOffer != null && !AccountProgression.Current.RememberCardOffer(unsavedOffer, visibleOfferCount))
         {
-            refineHelp.text = "Couldn’t save the offer. Tap your card to retry.";
+            ShowRetry("Couldn’t save the offer. Tap to retry.");
             MenuSoundPlayer.Play(MenuCue.Denied);
             return;
         }
@@ -193,7 +183,8 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         }
 
         selectionPending = false;
-        if (AccountProgression.Current.LastError != null) refineHelp.text = "Couldn’t save. Tap your card to retry.";
+        ShowRetry(AccountProgression.Current.LastError != null
+            ? "Couldn’t save. Tap to retry." : "Card unavailable. Choose again.");
         SetCardsInteractable(true);
     }
 
@@ -238,357 +229,91 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
             Destroy(existing.gameObject);
         }
 
-        uiFont = GameUi.TmpFont;
-        fallbackArtwork = CreateFallbackArtwork();
+        overlayRect = GameUi.Rect(OverlayName, rootCanvas.transform, Vector2.zero, Vector2.zero);
+        StretchToParent(overlayRect);
+        var dimmer = overlayRect.gameObject.AddComponent<Image>();
+        dimmer.color = new Color32(16, 14, 24, 146);
+        // Stay on the game canvas so the settings gear can suspend a pending draft.
 
-        GameObject overlayObject = CreateUiObject(
-            OverlayName,
-            rootCanvas.transform,
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image)
-        );
+        float fullHeight = 112f + cardViews.Length * (CardStep + UpgradeCardView.ExtraHeight);
+        var offerLayout = GlobalMenuSkin.Root(overlayRect, "OfferLayout", new Vector2(ModalWidth, fullHeight + 8), true);
+        shell = Art("Shell", offerLayout, "Shell", new Vector2(ModalWidth, fullHeight), Vector2.zero).rectTransform;
+        shell.GetComponent<Image>().type = Image.Type.Sliced;
+        header = Art("CrestAndLaurels", shell, "Header", new Vector2(316, 90), Vector2.zero).rectTransform;
+        seal = Art("Seal", shell, "Seal", new Vector2(39,13), Vector2.zero).rectTransform;
+        var heading = Label("UpgradeHeading", header, "CHOOSE AN", new Vector2(226, 38), new Vector2(0, 9), 32);
+        var secondLine = Label("UpgradeHeadingSecondLine", header, "UPGRADE", new Vector2(226, 38), new Vector2(0, -8), 32);
+        heading.color = secondLine.color = new Color32(255, 238, 202, 255);
+        var pick = Label("PickOneLabel", header, "PICK 1", new Vector2(80, 18), new Vector2(0, -29), 18);
+        pick.color = new Color32(42, 29, 40, 255);
 
-        overlayRect = overlayObject.GetComponent<RectTransform>();
-        StretchToParent(overlayRect, 0f);
-
-        offerLayout = GlobalMenuSkin.Root(overlayRect, "OfferLayout", new Vector2(348, 520), true);
-        GameUi.Panel("OfferPanel", offerLayout, offerLayout.sizeDelta);
-
-        Image dimmer = overlayObject.GetComponent<Image>();
-        dimmer.color = new Color32(12, 5, 18, 181);
-        dimmer.raycastTarget = true;
-
-        CreateLabel(
-            "UpgradeHeading",
-            offerLayout,
-            "CHOOSE AN UPGRADE",
-            28f,
-            FontStyles.Bold,
-            new Vector2(0f, 223f),
-            new Vector2(320f, 46f)
-        );
-
-        CreateLabel(
-            "PickOneLabel",
-            offerLayout,
-            "PICK 1",
-            13f,
-            FontStyles.Bold,
-            new Vector2(0f, 187f),
-            new Vector2(160f, 24f)
-        );
-
-        for (int index = 0; index < cardViews.Length; index++)
-        {
-            cardViews[index] = CreateCard(index);
-        }
-        refineHelp=GameUi.Label("RefineHelp", offerLayout, "Free, once per run: redraw toward a theme", new Vector2(318,32), new Vector2(0,-188), 16);
-        foreach (RunUpgradeTheme theme in Enum.GetValues(typeof(RunUpgradeTheme)))
-        {
-            var selectedTheme = theme;
-            refineButtons.Add(GameUi.Button("Refine" + theme, offerLayout, "Refine\n" + theme,
-                new Vector2(102,44), new Vector2(((int)theme-1)*112,-228),
-                () =>
-                {
-                    if (refinement != null && refinement.TryRefine(selectedTheme)) MenuSoundPlayer.Play(MenuCue.Page);
-                }));
-            GameplayThemeSkin.Button(refineButtons[refineButtons.Count-1]);
-        }
+        var retry = GameUi.Rect("RetryNotice", header, new Vector2(300, 23), new Vector2(0, -29));
+        var background = retry.gameObject.AddComponent<Image>();
+        background.color = new Color32(48, 34, 43, 255);
+        background.raycastTarget = false;
+        retryMessage = Label("Message", retry, "", new Vector2(292, 22), Vector2.zero, 16);
+        retry.gameObject.SetActive(false);
+        for (int index = 0; index < cardViews.Length; index++) cardViews[index] = CreateCard(index);
         overlayRect.gameObject.SetActive(false);
+    }
+
+    private void ShowRetry(string message)
+    {
+        if (retryMessage == null) return;
+        retryMessage.text = message;
+        retryMessage.transform.parent.gameObject.SetActive(true);
     }
 
     private UpgradeCardView CreateCard(int index)
     {
-        GameObject cardObject = CreateUiObject(
-            $"UpgradeCard_{index + 1}",
-            offerLayout,
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image),
-            typeof(Button),
-            typeof(UpgradeCardView)
-        );
+        var rect = GameUi.Rect($"UpgradeCard_{index + 1}", shell,
+            new Vector2(UpgradeCardView.CardWidth, UpgradeCardView.CardHeight), Vector2.zero);
+        var frame = rect.gameObject.AddComponent<Image>();
+        var button = rect.gameObject.AddComponent<Button>();
+        button.targetGraphic = frame;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        MenuButtonFeedback.Attach(button);
 
-        RectTransform cardRect = cardObject.GetComponent<RectTransform>();
-        AnchorAtCenter(
-            cardRect,
-            Vector2.zero,
-            new Vector2(UpgradeCardView.CardWidth, UpgradeCardView.CardHeight)
-        );
-
-        Image border = cardObject.GetComponent<Image>();
-        border.color = BorderColor;
-
-        Button button = cardObject.GetComponent<Button>();
-        button.targetGraphic = border;
-        Navigation navigation = button.navigation;
-        navigation.mode = Navigation.Mode.None;
-        button.navigation = navigation;
-        ColorBlock colors = button.colors;
-        colors.normalColor = BorderColor;
-        colors.highlightedColor = HighlightColor;
-        colors.selectedColor = HighlightColor;
-        colors.pressedColor = PressedColor;
-        colors.disabledColor = DisabledColor;
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.06f;
-        button.colors = colors;
-
-        RectTransform body = CreatePanel(
-            "CardBody",
-            cardRect,
-            BodyColor,
-            4f
-        );
-        if (FinalizedUiSkin.Load("PanelTall") != null)
-        {
-            FinalizedUiSkin.Panel(border, true);
-            GameplayThemeSkin.Panel(border);
-            body.GetComponent<Image>().enabled = false;
-            var cardColors = button.colors;
-            cardColors.normalColor = Color.white;
-            cardColors.highlightedColor = new Color(1.15f,1.15f,1.15f);
-            cardColors.selectedColor = cardColors.highlightedColor;
-            cardColors.pressedColor = new Color(.75f,.75f,.75f);
-            button.colors = cardColors;
-        }
-
-        TMP_Text title = CreateLabel(
-            "Title",
-            body,
-            string.Empty,
-            17f,
-            FontStyles.Bold,
-            new Vector2(43f, 24f),
-            new Vector2(210f, 27f)
-        );
-
-        RectTransform artworkSection = CreateFixedPanel(
-            "ArtworkSection",
-            body,
-            SectionColor,
-            new Vector2(-113f, 0f),
-            new Vector2(76f, 72f)
-        );
-
-        GameObject artObject = CreateUiObject(
-            "Artwork",
-            artworkSection,
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image)
-        );
-        RectTransform artRect = artObject.GetComponent<RectTransform>();
-        AnchorAtCenter(artRect, Vector2.zero, new Vector2(48f, 48f));
-        Image art = artObject.GetComponent<Image>();
-        art.sprite = fallbackArtwork;
-        art.preserveAspect = true;
-        art.raycastTarget = false;
-        art.gameObject.AddComponent<NativePixelUiSurface>();
-
-        TMP_Text description = CreateLabel(
-            "Description",
-            body,
-            string.Empty,
-            14f,
-            FontStyles.Normal,
-            new Vector2(43f, -12f),
-            new Vector2(210f, 43f)
-        );
-        title.alignment = TextAlignmentOptions.MidlineLeft;
-        description.alignment = TextAlignmentOptions.MidlineLeft;
-        description.textWrappingMode = TextWrappingModes.Normal;
-        description.overflowMode = TextOverflowModes.Ellipsis;
-
-        UpgradeCardView view = cardObject.GetComponent<UpgradeCardView>();
-        view.Initialize(button, title, art, description);
+        var portrait = Art("Artwork", rect, null, new Vector2(64, 64), new Vector2(-116, 0));
+        portrait.preserveAspect = true;
+        var title = Label("Title", rect, "", new Vector2(216, 27), new Vector2(37, 25), 26);
+        var effect = Label("Description", rect, "", new Vector2(216, 43), new Vector2(37, -14), 19);
+        effect.lineSpacing = -12;
+        title.alignment = effect.alignment = TextAlignmentOptions.MidlineLeft;
+        title.color = new Color32(255, 239, 211, 255);
+        effect.color = new Color32(43, 32, 45, 255);
+        var glint = Art("EdgeGlint", rect, "Glint", new Vector2(9, 9), new Vector2(141, 42));
+        var view = rect.gameObject.AddComponent<UpgradeCardView>();
+        view.Initialize(button, title, portrait, effect, glint, index);
         return view;
     }
 
-    private void ApplyArtwork(
-        UpgradeCardView card,
-        RunUpgradeDefinition definition)
+    private static Image Art(string name, Transform parent, string spriteName, Vector2 size, Vector2 position)
     {
-        Image artwork = card.transform.Find("CardBody/ArtworkSection/Artwork")
-            ?.GetComponent<Image>();
-
-        if (artwork == null)
-        {
-            return;
-        }
-
-        artwork.sprite = definition != null && definition.Artwork != null
-            ? definition.Artwork
-            : fallbackArtwork;
-        artwork.enabled = true;
-    }
-
-    private RectTransform CreatePanel(
-        string objectName,
-        RectTransform parent,
-        Color color,
-        float inset)
-    {
-        GameObject panelObject = CreateUiObject(
-            objectName,
-            parent,
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image)
-        );
-        RectTransform rect = panelObject.GetComponent<RectTransform>();
-        StretchToParent(rect, inset);
-        Image image = panelObject.GetComponent<Image>();
-        image.color = color;
+        var image = GameUi.Rect(name, parent, size, position).gameObject.AddComponent<Image>();
+        if (spriteName != null) image.sprite = Resources.Load<Sprite>("UI/UpgradePick/" + spriteName);
         image.raycastTarget = false;
-        return rect;
+        return image;
     }
 
-    private RectTransform CreateFixedPanel(
-        string objectName,
-        RectTransform parent,
-        Color color,
-        Vector2 position,
-        Vector2 size)
+    private static TMP_Text Label(string name, Transform parent, string value, Vector2 size, Vector2 position, int fontSize)
     {
-        GameObject panelObject = CreateUiObject(
-            objectName,
-            parent,
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image)
-        );
-        RectTransform rect = panelObject.GetComponent<RectTransform>();
-        AnchorAtCenter(rect, position, size);
-        Image image = panelObject.GetComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return rect;
-    }
-
-    private TMP_Text CreateLabel(
-        string objectName,
-        RectTransform parent,
-        string value,
-        float fontSize,
-        FontStyles style,
-        Vector2 position,
-        Vector2 size)
-    {
-        GameObject labelObject = CreateUiObject(
-            objectName,
-            parent,
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(TextMeshProUGUI)
-        );
-        RectTransform rect = labelObject.GetComponent<RectTransform>();
-        AnchorAtCenter(rect, position, size);
-        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
-        label.text = value;
-        label.fontSize = fontSize;
-        label.fontStyle = style;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = TextColor;
-        label.raycastTarget = false;
-        label.overflowMode = TextOverflowModes.Overflow;
-
-        if (uiFont != null)
-        {
-            label.font = uiFont;
-        }
-
-        return label;
-    }
-
-
-
-    private Sprite CreateFallbackArtwork()
-    {
-        var nativeGem = FinalizedUiSkin.Load("SplitStoryGem");
-        if (nativeGem != null) return nativeGem;
-        fallbackArtworkTexture = new Texture2D(
-            64,
-            64,
-            TextureFormat.RGBA32,
-            mipChain: false
-        );
-        fallbackArtworkTexture.name = "Runtime_Upgrade_Placeholder_64x64";
-        fallbackArtworkTexture.filterMode = FilterMode.Point;
-        fallbackArtworkTexture.wrapMode = TextureWrapMode.Clamp;
-
-        Color32 transparent = new Color32(0, 0, 0, 0);
-        Color32 dark = new Color32(78, 31, 105, 255);
-        Color32 light = new Color32(218, 83, 225, 255);
-        Color32[] pixels = new Color32[64 * 64];
-
-        for (int y = 0; y < 64; y++)
-        {
-            for (int x = 0; x < 64; x++)
-            {
-                int distance = Mathf.Abs(x - 31) + Mathf.Abs(y - 31);
-                pixels[y * 64 + x] = distance <= 23
-                    ? (distance <= 16 ? light : dark)
-                    : transparent;
-            }
-        }
-
-        fallbackArtworkTexture.SetPixels32(pixels);
-        fallbackArtworkTexture.Apply(updateMipmaps: false, makeNoLongerReadable: true);
-
-        Sprite sprite = Sprite.Create(
-            fallbackArtworkTexture,
-            new Rect(0f, 0f, 64f, 64f),
-            new Vector2(0.5f, 0.5f),
-            64f
-        );
-        sprite.name = "Runtime_Upgrade_Placeholder_64x64";
-        return sprite;
+        var text = GameUi.Label(name, parent, value, size, position, fontSize);
+        PixelTextFitter.ApplyNativeMenu(text, fontSize);
+        text.raycastTarget = false;
+        return text;
     }
 
     private void OnDestroy()
     {
         Hide();
-        if (fallbackArtwork != null && fallbackArtworkTexture != null)
-        {
-            Destroy(fallbackArtwork);
-        }
-
-        if (fallbackArtworkTexture != null)
-        {
-            Destroy(fallbackArtworkTexture);
-        }
+        if (overlayRect != null) Destroy(overlayRect.gameObject);
     }
 
-    private static GameObject CreateUiObject(
-        string objectName,
-        Transform parent,
-        params Type[] componentTypes)
-    {
-        GameObject created = new GameObject(objectName, componentTypes);
-        created.transform.SetParent(parent, false);
-        return created;
-    }
-
-    private static void AnchorAtCenter(
-        RectTransform rect,
-        Vector2 position,
-        Vector2 size)
-    {
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-    }
-
-    private static void StretchToParent(RectTransform rect, float inset)
+    private static void StretchToParent(RectTransform rect)
     {
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.offsetMin = new Vector2(inset, inset);
-        rect.offsetMax = new Vector2(-inset, -inset);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 }
