@@ -604,6 +604,7 @@ public class Gem :
         );
     }
 
+#if UNITY_EDITOR
     [ContextMenu("Debug/Show Row Bomb")]
     private void DebugShowRowBomb()
     {
@@ -694,4 +695,5 @@ public class Gem :
             GemSpecialType.ShieldBomb
         );
     }
+#endif
 }

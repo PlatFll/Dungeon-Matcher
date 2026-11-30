@@ -1209,6 +1209,7 @@ public sealed partial class WaveController :
         return isValid;
     }
 
+#if UNITY_EDITOR
     [ContextMenu("Prototype/Spawn Current Wave")]
     private void DebugSpawnCurrentWave()
     {
@@ -1289,4 +1290,5 @@ public sealed partial class WaveController :
 
         ClearCurrentWave();
     }
+#endif
 }

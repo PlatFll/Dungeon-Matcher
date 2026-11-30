@@ -456,6 +456,7 @@ public sealed partial class PlayerActor : MonoBehaviour
         revivalCount = Mathf.Max(0, revivalCount);
     }
 
+#if UNITY_EDITOR
     [ContextMenu("Prototype/Take 25 Damage")]
     private void DebugTakeDamage()
     {
@@ -491,4 +492,5 @@ public sealed partial class PlayerActor : MonoBehaviour
             TryRevive(50);
         }
     }
+#endif
 }

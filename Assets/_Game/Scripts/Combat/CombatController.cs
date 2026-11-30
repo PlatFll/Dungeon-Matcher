@@ -451,6 +451,7 @@ public sealed class CombatController : MonoBehaviour
         debugCascadeDepth = Mathf.Max(0, debugCascadeDepth);
     }
 
+#if UNITY_EDITOR
     [ContextMenu("Prototype/Resolve Debug Gem Clear")]
     private void DebugResolveGemClear()
     {
@@ -499,4 +500,5 @@ public sealed class CombatController : MonoBehaviour
             return;
         }
     }
+#endif
 }

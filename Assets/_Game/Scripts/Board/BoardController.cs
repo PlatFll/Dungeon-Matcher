@@ -2860,6 +2860,7 @@ public partial class BoardController : MonoBehaviour
         selectedGem = null;
     }
 
+#if UNITY_EDITOR
     [ContextMenu("Force Reshuffle")]
     private void ForceReshuffle()
     {
@@ -2875,6 +2876,7 @@ public partial class BoardController : MonoBehaviour
             ForceReshuffleRoutine()
         );
     }
+#endif
 
     private IEnumerator ForceReshuffleRoutine()
     {

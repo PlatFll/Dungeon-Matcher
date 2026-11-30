@@ -209,7 +209,7 @@ public sealed class DesignV2ContinuationTests
             Assert.That(account.Owned(ConsumableKind.Bomb),Is.EqualTo(2));
             Assert.That(account.AcceptRecordedAction(id,tape,ConsumableKind.Bomb),Is.True);
             string accepted=File.ReadAllText(path);
-            account.BeginContinuationReplay(snapshot);
+            account.BeginContinuationReplay();
             Assert.That(account.TrySpendCharge(id,ConsumableKind.Bomb),Is.True);
             Assert.That(account.EndContinuationReplay(false),Is.True);
             Assert.That(File.ReadAllText(path),Is.EqualTo(accepted));

@@ -96,6 +96,9 @@ public sealed class AccountProgression
     private readonly PhoneAccountStorage protectedStorage;
     private AccountSave state;
     private AccountSave beforeReplay;
+    private AccountMemorySeal memorySeal;
+    private AccountMemorySeal beforeReplaySeal;
+    private bool replayIntegrityFailed;
     private bool loadedFromBackup;
     public bool IsPractice { get; private set; }
     public event Action Changed;
@@ -165,7 +168,12 @@ public sealed class AccountProgression
             }
         }
         Normalize(state);
-        if (enrolling) storage.Enroll(JsonUtility.ToJson(state));
+        if (storage != null)
+        {
+            string json = JsonUtility.ToJson(state);
+            if (enrolling) storage.Enroll(json);
+            memorySeal = new AccountMemorySeal(json);
+        }
         // Older saves have rewards/charges but no combat state. Settle that
         // legacy journal once; current runs survive process interruption.
         if (state.run != null && !state.run.supportsContinuation) FinalizeRun(state.run.id, "Interrupted (legacy run)");
@@ -220,7 +228,8 @@ public sealed class AccountProgression
 
     internal bool SaveMastery(string id, GemMasteryLoadout build)
     {
-        if (!CharacterSelectionSettings.IsSelectableCharacter(id)) return false;
+        if (!CharacterSelectionSettings.IsSelectableCharacter(id) || !IsUnlocked(build.StraightFive) ||
+            !IsUnlocked(build.LShape) || !IsUnlocked(build.TShape) || !IsUnlocked(build.CrossShape)) return false;
         return Commit(next =>
         {
             var entry = next.characters.Find(character => character.id == id);
@@ -369,19 +378,38 @@ public sealed class AccountProgression
         if(state.run==null || state.run.id!=runId || checkpoint==null) return false;
         return Commit(next=>
         {
-            next.run.checkpoint=checkpoint; next.run.tape=new RunReplayTape();
+            // The scene retains its own capture. The durable account must never
+            // share a mutable board, status list or reward journal with the scene.
+            next.run.checkpoint=Clone(checkpoint);
+            next.run.checkpoint.completedWaves=next.run.completedWaves;
+            next.run.checkpoint.milestones=next.run.milestoneCount;
+            next.run.checkpoint.kingCleared=next.run.kingCleared;
+            next.run.checkpoint.potionCharges=next.run.potionCharges;
+            next.run.checkpoint.bombCharges=next.run.bombCharges;
+            next.run.tape=new RunReplayTape();
             next.run.draftWave=checkpoint.draftWave; next.run.draft=new List<string>(checkpoint.draft);
             next.run.refinementUsed=checkpoint.refinementUsed;
         });
     }
-    public bool StoreReplayTape(string runId,RunReplayTape tape)
+    public bool StoreReplayTape(string runId,RunReplayTape tape, bool cancelLastAbility = false)
     {
         if(state.run==null || state.run.id!=runId || state.run.checkpoint==null) return false;
+        var update = cancelLastAbility ? RunReplayTape.UpdateKind.CancelAbility : RunReplayTape.UpdateKind.SaveFrames;
+        if (!TapeMatchesCharges(tape, null) || !tape.Follows(state.run.tape, update)) return false;
         return Commit(next=>next.run.tape=Clone(tape));
     }
     public bool AcceptRecordedAction(string runId,RunReplayTape tape,ConsumableKind? supply)
     {
         if(state.run==null || state.run.id!=runId || state.run.checkpoint==null) return false;
+        var frames = tape?.frames;
+        if (frames == null || frames.Count == 0) return false;
+        var actions = frames[frames.Count - 1]?.actions;
+        if (actions == null || actions.Count == 0 || actions[actions.Count - 1] == null) return false;
+        var kind = actions[actions.Count - 1].kind;
+        ConsumableKind? expected = kind == RunActionKind.Potion ? RunPotion :
+            kind == RunActionKind.Bomb ? RunBomb : (ConsumableKind?)null;
+        if (supply != expected || !TapeMatchesCharges(tape, supply) ||
+            !tape.Follows(state.run.tape, RunReplayTape.UpdateKind.AcceptInput)) return false;
         if(supply.HasValue && (Charges(runId,supply.Value)<=0 || Owned(supply.Value)<=0)) return false;
         return Commit(next=>
         {
@@ -389,9 +417,33 @@ public sealed class AccountProgression
             if (supply.HasValue) Spend(next, supply.Value);
         });
     }
-    public void BeginContinuationReplay(RunCombatSnapshot saved)
+    private bool TapeMatchesCharges(RunReplayTape tape, ConsumableKind? pending)
     {
-        if(beforeReplay!=null || state.run==null) throw new InvalidOperationException("Cannot start continuation recovery.");
+        if (tape?.frames == null) return false;
+        var run = state.run;
+        int potions = run.checkpoint.potionCharges - run.potionCharges + (pending == RunPotion ? 1 : 0);
+        int bombs = run.checkpoint.bombCharges - run.bombCharges + (pending == RunBomb ? 1 : 0);
+        foreach (var frame in tape.frames)
+        {
+            if (frame?.actions == null || float.IsNaN(frame.delta) || float.IsInfinity(frame.delta) || frame.delta < 0) return false;
+            foreach (var action in frame.actions)
+            {
+                if (action == null || (uint)action.kind > (uint)RunActionKind.RefineDraft) return false;
+                if (action.kind == RunActionKind.Potion) potions--;
+                if (action.kind == RunActionKind.Bomb) bombs--;
+            }
+        }
+        return potions == 0 && bombs == 0;
+    }
+
+    public void BeginContinuationReplay()
+    {
+        if(beforeReplay!=null || state.run?.checkpoint==null) throw new InvalidOperationException("Cannot start continuation recovery.");
+        if (memorySeal != null && !VerifyAccount(JsonUtility.ToJson(state))) throw new InvalidOperationException(LastError);
+        var saved = state.run.checkpoint;
+        if (!TapeMatchesCharges(state.run.tape, null)) throw new InvalidOperationException("Saved item uses do not match the run's charges.");
+        beforeReplaySeal = memorySeal;
+        replayIntegrityFailed = false;
         beforeReplay=state; state=Clone(state);
         // Rebuild pre-action stock in memory. Durable inventory is replaced only
         // after the same accepted actions run through their gameplay owners.
@@ -401,11 +453,21 @@ public sealed class AccountProgression
         state.run.completedWaves=saved.completedWaves; state.run.milestoneCount=saved.milestones;
         state.run.kingCleared=saved.kingCleared; state.run.draftWave=saved.draftWave;
         state.run.draft=new List<string>(saved.draft); state.run.refinementUsed=saved.refinementUsed;
+        if (beforeReplaySeal != null) memorySeal = new AccountMemorySeal(JsonUtility.ToJson(state));
     }
     public bool EndContinuationReplay(bool commit)
     {
         if(beforeReplay==null) return false;
+        bool verified = !commit || (!replayIntegrityFailed && (memorySeal == null || VerifyAccount(JsonUtility.ToJson(state))));
+        if (commit && verified)
+        {
+            foreach (ConsumableKind kind in Enum.GetValues(typeof(ConsumableKind)))
+                if (Stock(state, kind) != Stock(beforeReplay, kind)) { verified = false; break; }
+        }
         var recovered=state; state=beforeReplay; beforeReplay=null;
+        memorySeal?.Dispose();
+        memorySeal=beforeReplaySeal; beforeReplaySeal=null;
+        if (!verified) { LastError="The replay did not match the saved account. Your saved run was kept."; return false; }
         if(!commit) { PublishChanged(); return true; }
         return Commit(next=>
         {
@@ -445,6 +507,7 @@ public sealed class AccountProgression
 
     public RunRewardSummary PreviewReward(string reason)
     {
+        if (memorySeal != null && !VerifyAccount(JsonUtility.ToJson(state))) return null;
         if (state.run == null) return LastReward;
         var r = state.run;
         var balance = BalanceV1.Current;
@@ -463,6 +526,7 @@ public sealed class AccountProgression
     {
         if (state.run == null || state.run.id != runId) return false;
         var summary = PreviewReward(reason);
+        if (summary == null) return false;
         return Commit(next =>
         {
             next.gold = (int)Math.Min(int.MaxValue, (long)next.gold + summary.Total);
@@ -482,15 +546,22 @@ public sealed class AccountProgression
 
     private bool Commit(Action<AccountSave> change)
     {
-        var next = Clone(state);
+        string currentJson = JsonUtility.ToJson(state);
+        if (!VerifyAccount(currentJson)) return false;
+        var next = Clone(state, currentJson);
         change(next);
-        if (IsPractice || beforeReplay!=null) { state = next; PublishChanged(); return true; }
+        string protectedJson = memorySeal != null ? JsonUtility.ToJson(next) : null;
+        if (IsPractice || beforeReplay!=null)
+        {
+            memorySeal?.Accept(protectedJson);
+            state = next; PublishChanged(); return true;
+        }
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
             string temporary = file + ".tmp";
             if (protectedStorage != null)
-                protectedStorage.Write(temporary, JsonUtility.ToJson(next), false);
+                protectedStorage.Write(temporary, protectedJson, false);
             else
             {
                 using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -502,6 +573,7 @@ public sealed class AccountProgression
             if (File.Exists(file)) ReplaceSaveFile(temporary);
             else File.Move(temporary, file);
             loadedFromBackup = false;
+            memorySeal?.Accept(protectedJson);
             state = next;
             LastError = null;
         }
@@ -585,10 +657,28 @@ public sealed class AccountProgression
             try { callback(); } catch (Exception exception) { Debug.LogException(exception); }
     }
 
-    private static T Clone<T>(T value) where T : class
+    private bool VerifyAccount(string json)
+    {
+        if (memorySeal == null || memorySeal.Matches(json)) return true;
+        if (beforeReplay != null) replayIntegrityFailed = true;
+        string verified = memorySeal.VerifiedCopy();
+        if (verified != null)
+        {
+            state = JsonUtility.FromJson<AccountSave>(verified);
+            if (string.IsNullOrEmpty(state.run?.id)) state.run = null;
+            if (string.IsNullOrEmpty(state.lastReward?.runId)) state.lastReward = null;
+            // Unity can expand null nested objects on JSON round trips.
+            memorySeal.Accept(JsonUtility.ToJson(state));
+        }
+        LastError = verified == null ? "Reopen the game to reload your saved account." :
+            "Account values changed unexpectedly. Your previous progress was restored. Try again.";
+        return false;
+    }
+
+    private static T Clone<T>(T value, string json = null) where T : class
     {
         if (value == null) return null;
-        var copy = JsonUtility.FromJson<T>(JsonUtility.ToJson(value));
+        var copy = JsonUtility.FromJson<T>(json ?? JsonUtility.ToJson(value));
         // Unity serializes null inline classes as empty value objects. Preserve
         // the absent-journal meaning both in transaction snapshots and on load.
         if (value is AccountSave original && copy is AccountSave account)
