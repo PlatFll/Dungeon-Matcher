@@ -1,3 +1,7 @@
+## Upgrade choice screen on the review branch, 2026-11-30
+
+Resonance drafts use one centered stack of illustrated cards in all five zones. The 29 catalog entries supply the artwork and live effect text. The journal uses the same portraits. Silver, emerald, sapphire and amethyst frames gain detail with rarity. The visible actions are the offered cards themselves. Saved drafts and historical refinement actions remain readable. [Validation and screenshots](Validation/UPGRADE_CARD_PICK_POLISH.md)
+
 ## Current production integration, 2026-11-29
 
 The mobile save-hardening branch keeps the account and active run offline. Android uses app-private storage and Keystore signing. iOS uses Application Support and a device-only Keychain key. Existing phone saves migrate once, with a verified local backup and a retry screen if the account cannot be opened. Phone transactions now check live account integrity, and Continue reconciles recorded supply uses with inventory. See the [account storage contract](ARCHITECTURE.md#balance-v1-account-and-run-boundary).

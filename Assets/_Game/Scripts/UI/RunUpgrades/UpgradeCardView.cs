@@ -6,23 +6,13 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class UpgradeCardView : MonoBehaviour
 {
-    public const float CardWidth = 332f;
-    public const float CardHeight = 100f;
+    public const float CardWidth = 316f;
+    public const float CardHeight = 92f;
+    public const float ExtraHeight = 24f;
 
-    private static readonly Color32 CommonColor =
-        new Color32(245, 245, 250, 255);
-    private static readonly Color32 UncommonColor =
-        new Color32(82, 198, 89, 255);
-    private static readonly Color32 RareColor =
-        new Color32(69, 139, 230, 255);
-    private static readonly Color32 EpicColor =
-        new Color32(180, 83, 225, 255);
-
-    private static readonly Color32 LightTextColor =
-        new Color32(247, 240, 255, 255);
-    private static readonly Color32 DarkTextColor =
-        new Color32(39, 29, 48, 255);
-
+    private Image glint;
+    private int slot;
+    private bool tall;
     private Button button;
     private TMP_Text titleText;
     private Image artworkImage;
@@ -34,8 +24,12 @@ public sealed class UpgradeCardView : MonoBehaviour
         Button cardButton,
         TMP_Text title,
         Image artwork,
-        TMP_Text description)
+        TMP_Text description,
+        Image edgeGlint = null,
+        int rowIndex = 0)
     {
+        glint = edgeGlint;
+        slot = rowIndex;
         button = cardButton;
         titleText = title;
         artworkImage = artwork;
@@ -83,6 +77,28 @@ public sealed class UpgradeCardView : MonoBehaviour
         gameObject.SetActive(upgrade != null);
     }
 
+    public bool NeedsExtraHeight(string text)
+    {
+        if (descriptionText == null) return false;
+        // Measure the actual bitmap face at its native em. Four-line effects
+        // get more paper; short offers keep the compact composition.
+        float previous = descriptionText.fontSize;
+        descriptionText.fontSize = 16f;
+        float height = descriptionText.GetPreferredValues(text, 216f, Mathf.Infinity).y;
+        descriptionText.fontSize = previous;
+        return height > 43f;
+    }
+
+    public void FitRow(bool extended)
+    {
+        tall = extended;
+        float extra = tall ? ExtraHeight : 0f;
+        ((RectTransform)transform).sizeDelta = new Vector2(CardWidth, CardHeight + extra);
+        if (titleText != null) titleText.rectTransform.anchoredPosition = new Vector2(37, 25 + extra / 2);
+        if (descriptionText != null) descriptionText.rectTransform.sizeDelta = new Vector2(216, 43 + extra);
+        if (glint != null) glint.rectTransform.anchoredPosition = new Vector2(141, 42 + extra / 2);
+    }
+
     public void SetInteractable(bool interactable)
     {
         if (button != null)
@@ -93,125 +109,29 @@ public sealed class UpgradeCardView : MonoBehaviour
 
     private void ApplyRarityTheme(RunUpgradeDefinition upgrade)
     {
-        if (upgrade == null)
-        {
-            return;
-        }
-
-        Color rarityColor = GetRarityColor(upgrade.Rarity);
-        bool isCommon = upgrade.Rarity == RunUpgradeRarity.Common;
-
-        Image frame = GetComponent<Image>();
-        Image body = transform.Find("CardBody")?.GetComponent<Image>();
-        Image artworkSection = transform
-            .Find("CardBody/ArtworkSection")?.GetComponent<Image>();
-
-        if (frame != null && frame.sprite != null && (frame.sprite == FinalizedUiSkin.Load("PanelTall") || frame.sprite == GameplayThemeSkin.Current?.panelShell))
-        {
-            frame.color = Color.white;
-            if (body != null) body.enabled = false;
-            FinalizedUiSkin.Panel(artworkSection);
-            GameplayThemeSkin.Panel(artworkSection);
-            if (titleText != null) titleText.color = Color.Lerp(rarityColor, Color.white, .7f);
-            if (descriptionText != null) descriptionText.color = LightTextColor;
-            if (button != null)
-            {
-                var skinColors = button.colors;
-                skinColors.normalColor = Color.white;
-                skinColors.highlightedColor = skinColors.selectedColor = new Color(1.15f,1.15f,1.15f);
-                skinColors.pressedColor = new Color(.8f,.8f,.8f);
-                skinColors.disabledColor = new Color(.55f,.55f,.55f);
-                button.colors = skinColors;
-            }
-            return;
-        }
-
-        if (frame != null)
-        {
-            frame.color = rarityColor;
-        }
-
-        if (isCommon)
-        {
-            if (body != null)
-            {
-                body.color = new Color32(226, 226, 234, 255);
-            }
-
-            if (artworkSection != null)
-            {
-                artworkSection.color = new Color32(202, 202, 214, 255);
-            }
-
-            if (titleText != null)
-            {
-                titleText.color = DarkTextColor;
-            }
-
-            if (descriptionText != null)
-            {
-                descriptionText.color = DarkTextColor;
-            }
-        }
-        else
-        {
-            if (body != null)
-            {
-                body.color = Color.Lerp(rarityColor, Color.black, 0.66f);
-            }
-
-            if (artworkSection != null)
-            {
-                artworkSection.color = Color.Lerp(
-                    rarityColor,
-                    Color.black,
-                    0.76f
-                );
-            }
-
-            if (titleText != null)
-            {
-                titleText.color = LightTextColor;
-            }
-
-            if (descriptionText != null)
-            {
-                descriptionText.color = LightTextColor;
-            }
-        }
-
-        if (button == null)
-        {
-            return;
-        }
-
-        ColorBlock colors = button.colors;
-        colors.normalColor = rarityColor;
-        colors.highlightedColor =
-            Color.Lerp(rarityColor, Color.white, 0.22f);
-        colors.selectedColor = colors.highlightedColor;
-        colors.pressedColor =
-            Color.Lerp(rarityColor, Color.black, 0.18f);
-        colors.disabledColor =
-            Color.Lerp(rarityColor, Color.black, 0.52f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.06f;
-        button.colors = colors;
+        if (glint != null) glint.enabled = false;
+        if (upgrade == null || button == null || !(button.targetGraphic is Image frame)) return;
+        frame.sprite = Resources.Load<Sprite>("UI/UpgradePick/" + upgrade.Rarity + (tall ? "Tall" : ""));
+        frame.color = Color.white;
     }
 
-    public static Color GetRarityColor(RunUpgradeRarity rarity)
+    private void Update()
     {
-        switch (rarity)
+        if (glint == null || definition == null) return;
+        bool motion = !PresentationPreferences.ReducedMotion && Time.timeScale > 0;
+        var tier = definition.Rarity;
+        if (!motion || tier == RunUpgradeRarity.Common)
         {
-            case RunUpgradeRarity.Uncommon:
-                return UncommonColor;
-            case RunUpgradeRarity.Rare:
-                return RareColor;
-            case RunUpgradeRarity.Epic:
-                return EpicColor;
-            default:
-                return CommonColor;
+            glint.enabled = false;
+            return;
         }
+        // Give each row its own beat, leaving the text and illustration still.
+        float period = tier == RunUpgradeRarity.Epic ? 3.8f : tier == RunUpgradeRarity.Rare ? 5.2f : 6.6f;
+        float phase = (Time.unscaledTime + slot * 1.3f) % period;
+        glint.enabled = phase < .32f;
+        if (!glint.enabled) return;
+        float alpha = Mathf.Sin(Mathf.PI * phase / .32f);
+        glint.color = new Color(1, 1, 1, alpha * (tier == RunUpgradeRarity.Uncommon ? .35f : .95f));
     }
 
     private void OnDestroy()

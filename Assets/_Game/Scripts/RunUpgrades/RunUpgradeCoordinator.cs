@@ -75,7 +75,7 @@ public sealed partial class RunUpgradeCoordinator :
         isHoldingProgression=true; selectionCommitted=false; heldCompletedWave=saved.wave;
         activeChoiceSession=new object(); offeredChoices.UnionWith(choices);
         object session=activeChoiceSession;
-        inputBlock=boardController.AcquireExternalInputBlock(); choiceUI.SetRefinement(this);
+        inputBlock=boardController.AcquireExternalInputBlock();
         if(!choiceUI.Show(choices,card=>ReferenceEquals(activeChoiceSession,session)&&TrySelectUpgrade(card)))
             throw new InvalidOperationException("The saved card choice could not be presented.");
     }
@@ -255,7 +255,6 @@ public sealed partial class RunUpgradeCoordinator :
             }
         }
         RunSession.Current?.Resonance?.Record("card_offer", string.Join("+", choices.ConvertAll(c => c.UpgradeId)), heldResonanceNotch);
-        choiceUI.SetRefinement(this);
         inputBlock = boardController != null
             ? boardController.AcquireExternalInputBlock()
             : null;
