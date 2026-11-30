@@ -21,8 +21,17 @@ public sealed class DesignV2ContinuationTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        yield return ResumeProtectedAccount();
+        Time.timeScale=1; yield return new ExitPlayMode();
+    }
+
+    private static IEnumerator ResumeProtectedAccount()
+    {
         string path=Profile();
-        using(AccountProgression.UseDisposableProfile(path))
+        using var deviceKey = new System.Security.Cryptography.HMACSHA256();
+        AccountProgression Reopen() => AccountProgression.OpenPhoneFixture(path + ".private", path,
+            (digest, create) => deviceKey.ComputeHash(digest));
+        using(AccountProgression.UseDisposableProfile(Reopen()))
         using(CharacterSelectionSettings.UseTemporarySelection("bardley"))
         {
             SceneManager.LoadScene("Game"); yield return Stable();
@@ -33,14 +42,17 @@ public sealed class DesignV2ContinuationTests
             var enemy=run.Waves.ActiveEnemies[0];
             (enemy.GetComponent<EnemyPoisonStatus>() ?? enemy.gameObject.AddComponent<EnemyPoisonStatus>()).Apply(7,2,1);
             enemy.GetComponent<EnemyStagger>().ApplyStagger(1.5f,1.5f);
-            Time.timeScale=0;
-            Assert.That(run.Continuation.SaveNow(),Is.True);
+            run.Continuation.SendMessage("OnApplicationPause", true);
+            Assert.That(run.Continuation.Error, Is.Null);
             string id=run.RunId;
             var saved=AccountProgression.Current.ActiveRun.checkpoint;
             string board=JsonUtility.ToJson(saved.board);
+            var paused = Reopen().ActiveRun.checkpoint;
+            Assert.That(paused.player.health, Is.EqualTo(run.Player.CurrentHealth));
+            Assert.That(JsonUtility.ToJson(paused.board), Is.EqualTo(board));
             int gold=AccountProgression.Current.Gold;
             Assert.That(run.SuspendToMenu(),Is.True); yield return null;
-            using(AccountProgression.UseDisposableProfile(path))
+            using(AccountProgression.UseDisposableProfile(Reopen()))
             {
                 Assert.That(AccountProgression.Current.ActiveRun.id,Is.EqualTo(id));
                 SceneManager.LoadScene("Game"); yield return Restored();
@@ -61,7 +73,6 @@ public sealed class DesignV2ContinuationTests
                 Assert.That(run.ExitTo("MainMenu"),Is.True); yield return null;
             }
         }
-        Time.timeScale=1; yield return new ExitPlayMode();
     }
 
     [UnityTest] public IEnumerator AcceptedBombAndBardleyCastSurviveRestartExactlyOnce()

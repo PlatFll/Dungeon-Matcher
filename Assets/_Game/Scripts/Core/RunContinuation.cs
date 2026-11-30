@@ -125,7 +125,8 @@ public sealed class RunContinuation : MonoBehaviour
         if(!CanCapture)
         {
             bool stored=checkpoint!=null && account.StoreReplayTape(session.RunId,tape);
-            if(!stored) Error=account.LastError;
+            if(stored) Error=null;
+            else if(account.LastError!=null) Error=account.LastError;
             return stored;
         }
         var saved=Capture();

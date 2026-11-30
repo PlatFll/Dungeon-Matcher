@@ -93,6 +93,7 @@ public sealed class AccountProgression
 {
     private static AccountProgression current;
     private readonly string file;
+    private readonly PhoneAccountStorage protectedStorage;
     private AccountSave state;
     private AccountSave beforeReplay;
     private bool loadedFromBackup;
@@ -100,8 +101,18 @@ public sealed class AccountProgression
     public event Action Changed;
     public event Action<GemSpecialType> Unlocked;
     public string LastError { get; private set; }
-    public static AccountProgression Current => current ??= new AccountProgression(
-        Path.Combine(Application.persistentDataPath, "account-v1.json"), true);
+    public static AccountProgression Current => current ??= OpenCurrent();
+
+    private static AccountProgression OpenCurrent()
+    {
+        string legacy = Path.Combine(Application.persistentDataPath, "account-v1.json");
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        var storage = PhoneAccountStorage.ForDevice();
+        return new AccountProgression(storage.Primary, true, storage, legacy);
+#else
+        return new AccountProgression(legacy, true);
+#endif
+    }
 
     public int Gold => state.gold;
     public int BestWave => state.bestWave;
@@ -119,17 +130,24 @@ public sealed class AccountProgression
 
     // A distinct file permits disposable automated/Play Mode profiles without touching real preferences.
     public AccountProgression(string saveFile, bool migrateLegacy = false)
+        : this(saveFile, migrateLegacy, null, null) { }
+
+    private AccountProgression(string saveFile, bool migrateLegacy, PhoneAccountStorage storage, string legacy)
     {
         file = saveFile;
-        state = Load(saveFile);
+        protectedStorage = storage;
+        bool enrolling = storage != null && !storage.Enrolled;
+        string source = enrolling ? legacy : file;
+        var reader = enrolling ? null : storage;
+        state = Load(source, reader, enrolling);
         if (state == null)
         {
-            state = Load(saveFile + ".bak");
-            loadedFromBackup = state != null;
+            state = Load(source + ".bak", reader, enrolling);
+            loadedFromBackup = state != null && !enrolling;
         }
         if (state == null)
         {
-            if (File.Exists(saveFile) || File.Exists(saveFile + ".bak"))
+            if (reader != null || File.Exists(source) || File.Exists(source + ".bak"))
                 throw new IOException("Account save and backup could not be read; originals were preserved.");
             state = new AccountSave();
 
@@ -147,17 +165,28 @@ public sealed class AccountProgression
             }
         }
         Normalize(state);
+        if (enrolling) storage.Enroll(JsonUtility.ToJson(state));
         // Older saves have rewards/charges but no combat state. Settle that
         // legacy journal once; current runs survive process interruption.
         if (state.run != null && !state.run.supportsContinuation) FinalizeRun(state.run.id, "Interrupted (legacy run)");
     }
 
-    public static IDisposable UseDisposableProfile(string path)
+#if UNITY_EDITOR
+    public static AccountProgression OpenPhoneFixture(string root, string legacy, Func<byte[], bool, byte[]> sign)
+    {
+        var storage = new PhoneAccountStorage(root, sign);
+        return new AccountProgression(storage.Primary, false, storage, legacy);
+    }
+
+    public static IDisposable UseDisposableProfile(string path) => UseDisposableProfile(new AccountProgression(path));
+
+    public static IDisposable UseDisposableProfile(AccountProgression account)
     {
         var prior = current;
-        current = new AccountProgression(path);
+        current = account;
         return new RestoreProfile(() => current = prior);
     }
+#endif
 
     private sealed class RestoreProfile : IDisposable
     {
@@ -460,10 +489,15 @@ public sealed class AccountProgression
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
             string temporary = file + ".tmp";
-            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-            using (var writer = new StreamWriter(stream))
+            if (protectedStorage != null)
+                protectedStorage.Write(temporary, JsonUtility.ToJson(next), false);
+            else
             {
-                writer.Write(JsonUtility.ToJson(next, true)); writer.Flush(); stream.Flush(true);
+                using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(stream))
+                {
+                    writer.Write(JsonUtility.ToJson(next, true)); writer.Flush(); stream.Flush(true);
+                }
             }
             if (File.Exists(file)) ReplaceSaveFile(temporary);
             else File.Move(temporary, file);
@@ -564,17 +598,25 @@ public sealed class AccountProgression
         }
         return copy;
     }
-    private static AccountSave Load(string path)
+    private static AccountSave Load(string path, PhoneAccountStorage storage, bool importingPhoneSave)
     {
         string json;
         for (int attempt = 0; ; attempt++)
         {
-            try { json = File.ReadAllText(path); break; }
+            try
+            {
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                if (importingPhoneSave && stream.Length > PhoneAccountStorage.MaxFileBytes) return null;
+                if (storage != null) json = storage.Read(stream);
+                else { using var reader = new StreamReader(stream); json = reader.ReadToEnd(); }
+                break;
+            }
             catch (FileNotFoundException) { return null; }
             catch (DirectoryNotFoundException) { return null; }
             catch (IOException exception) when (attempt < 3 && IsTemporaryReplaceLock(exception))
             { System.Threading.Thread.Sleep(20 * (attempt + 1)); }
         }
+        if (string.IsNullOrEmpty(json)) return null;
         try { return JsonUtility.FromJson<AccountSave>(json); }
         catch (ArgumentException) { return null; }
     }
@@ -592,6 +634,7 @@ public sealed class AccountProgression
         save.characters ??= new List<CharacterProgress>();
         save.unlocked ??= new List<GemSpecialType>();
         save.challengeRecords ??= new List<ChallengeRecord>();
+        save.challengeRecords.RemoveAll(record => record == null || !Enum.IsDefined(typeof(RunChallenge), record.challenge));
         save.gold = Math.Max(0, save.gold);
         save.potions = Mathf.Clamp(save.potions, 0, 9999);
         save.bombs = Mathf.Clamp(save.bombs, 0, 9999);
@@ -611,12 +654,15 @@ public sealed class AccountProgression
         if (Stock(save, save.bombKind) == 0) save.equipBombs = false;
         if (save.run != null)
         {
+            save.run.level = Mathf.Clamp(save.run.level, 1, BalanceV1.Current.levelCap);
             save.run.potionKind = SupplyCatalog.PotionOrDefault(save.run.potionKind);
             save.run.bombKind = SupplyCatalog.BombOrDefault(save.run.bombKind);
             save.run.completedWaves = Mathf.Clamp(save.run.completedWaves, 0, 10000);
             save.run.milestoneCount = Mathf.Clamp(save.run.milestoneCount, 0, save.run.completedWaves);
             save.run.potionCharges = Mathf.Clamp(save.run.potionCharges, 0, Math.Min(3, Stock(save, save.run.potionKind)));
             save.run.bombCharges = Mathf.Clamp(save.run.bombCharges, 0, Math.Min(3, Stock(save, save.run.bombKind)));
+            save.run.initialPotionCharges = Mathf.Clamp(save.run.initialPotionCharges, save.run.potionCharges, 3);
+            save.run.initialBombCharges = Mathf.Clamp(save.run.initialBombCharges, save.run.bombCharges, 3);
         }
         foreach (var p in save.characters) p.level = Mathf.Clamp(p.level, 1, BalanceV1.Current.levelCap);
         UnlockMilestones(save);
