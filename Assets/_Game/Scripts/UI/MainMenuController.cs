@@ -1,4 +1,5 @@
 using System.Linq;
+using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -34,10 +35,12 @@ public sealed class MainMenuController : MonoBehaviour
     private RectTransform challengePanel;
     private Button endSavedRun;
     private MainMenuArtwork menuArtwork;
+    private AccountProgression loadedAccount;
+    private RectTransform saveNotice;
 
     private void Start()
     {
-        if (RunLaunchOptions.ChangeBuild) { RunLaunchOptions.ChangeBuild = false; ShowCharacterSelect(); }
+        if (loadedAccount != null && RunLaunchOptions.ChangeBuild) { RunLaunchOptions.ChangeBuild = false; ShowCharacterSelect(); }
     }
 
     private void Awake()
@@ -47,6 +50,25 @@ public sealed class MainMenuController : MonoBehaviour
             return;
         }
 
+        OpenAccount();
+    }
+
+    private void OpenAccount()
+    {
+        try { loadedAccount = AccountProgression.Current; }
+        catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException)
+        {
+            Debug.LogWarning("Local account unavailable: " + e.Message);
+            if (saveNotice != null) return;
+            homeScreen.SetActive(false);
+            gemMasteryScreen.SetActive(false);
+            saveNotice = GameUi.Panel("SaveUnavailable", homeScreen.transform.parent, new Vector2(440, 300));
+            saveNotice.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(saveNotice.sizeDelta, true);
+            GameUi.Label("Message", saveNotice, "Your save could not be opened.\nYour progress files have been kept.\nUnlock your phone and try again.", new Vector2(390, 150), new Vector2(0, 32), 20);
+            GameUi.Button("Retry", saveNotice, "Try again", new Vector2(230, 52), new Vector2(0, -85), OpenAccount);
+            return;
+        }
+        if (saveNotice != null) Destroy(saveNotice.gameObject);
         MenuButtonFeedback.Attach(playButton);
         MenuButtonFeedback.Attach(gemMasteryButton);
         playButton.onClick.AddListener(
@@ -63,7 +85,7 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void OnDestroy()
     {
-        AccountProgression.Current.Changed -= RefreshAccount;
+        if (loadedAccount != null) loadedAccount.Changed -= RefreshAccount;
         CharacterSelectionSettings.Changed -= RefreshAccount;
         if (playButton != null)
         {
@@ -202,7 +224,7 @@ public sealed class MainMenuController : MonoBehaviour
             FinalizedUiSkin.Button(playButton);
             FinalizedUiSkin.Button(gemMasteryButton);
         }
-        AccountProgression.Current.Changed += RefreshAccount;
+        loadedAccount.Changed += RefreshAccount;
         CharacterSelectionSettings.Changed += RefreshAccount;
     }
     private void RefreshAccount()

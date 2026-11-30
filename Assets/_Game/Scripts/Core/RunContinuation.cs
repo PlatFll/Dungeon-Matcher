@@ -14,6 +14,7 @@ public sealed class RunContinuation : MonoBehaviour
     private RunReplayTape tape=new RunReplayTape();
     private int replayFrame;
     private bool replayFrameOpened;
+    private bool pendingAbilityCancellation;
     public SavedRandom Random { get; private set; }
     public bool IsRestoring { get; private set; }
     public bool IsReplaying { get; private set; }
@@ -124,12 +125,14 @@ public sealed class RunContinuation : MonoBehaviour
         if(IsRestoring || session==null || session.IsFinished) return false;
         if(!CanCapture)
         {
-            bool stored=checkpoint!=null && account.StoreReplayTape(session.RunId,tape);
-            if(!stored) Error=account.LastError;
+            bool stored=checkpoint!=null && account.StoreReplayTape(session.RunId,tape,pendingAbilityCancellation);
+            if(stored) { Error=null; pendingAbilityCancellation=false; }
+            else if(account.LastError!=null) Error=account.LastError;
             return stored;
         }
         var saved=Capture();
         if(!account.StoreCheckpoint(session.RunId,saved)) { Error=account.LastError; return false; }
+        pendingAbilityCancellation=false;
         session.Board.ReplayLegacyBoardFeel = false;
         checkpoint=saved; tape=NewTape(); Error=null; return true;
     }
@@ -158,6 +161,7 @@ public sealed class RunContinuation : MonoBehaviour
         session.Board.PrepareZoneArrival(saved.board, zone);
         if(!SupportsSnapshot(saved)) return false;
         if(!account.StoreCheckpoint(session.RunId,saved)) {Error=account.LastError;return false;}
+        pendingAbilityCancellation=false;
         session.Board.ReplayLegacyBoardFeel = false;
         checkpoint=saved;tape=NewTape();Error=null;
         session.Resonance?.Record("travel_committed", destination);
@@ -189,7 +193,7 @@ public sealed class RunContinuation : MonoBehaviour
         if(ExecutingReplayAction) return true;
         if(IsRestoring || session==null || session.IsFinished) return false;
         bool newBoundary=CanCapture;
-        if(newBoundary && !SaveNow()) return false;
+        if((newBoundary || pendingAbilityCancellation) && !SaveNow()) return false;
         if(checkpoint==null) return false;
         if(tape.frames.Count==0) tape.frames.Add(new RunReplayFrame {delta=newBoundary?0:Time.deltaTime});
         var actions=tape.frames[tape.frames.Count-1].actions; actions.Add(action);
@@ -220,13 +224,18 @@ public sealed class RunContinuation : MonoBehaviour
                 if(!session.Waves.GetComponent<RunUpgradeCoordinator>().SelectRecordedCard(action.card)) throw new InvalidOperationException("Saved card choice was not accepted."); break;
             case RunActionKind.RefineDraft:
                 if(!session.Waves.GetComponent<RunUpgradeCoordinator>().TryRefine(action.theme)) throw new InvalidOperationException("Saved refinement was not accepted."); break;
+            default: throw new InvalidOperationException("Unsupported saved action.");
         }
     }
     public void DiscardRejectedAction(RunRecordedAction action)
     {
         if(IsReplaying || checkpoint==null) return;
-        foreach(var frame in tape.frames) frame.actions.Remove(action);
-        if(!account.StoreReplayTape(session.RunId,tape)) Error=account.LastError;
+        if (action?.kind != RunActionKind.Ability || tape.frames.Count == 0) return;
+        var actions = tape.frames[tape.frames.Count-1].actions;
+        if (actions.Count == 0 || actions[actions.Count-1] != action) return;
+        actions.RemoveAt(actions.Count-1);
+        pendingAbilityCancellation = !account.StoreReplayTape(session.RunId,tape,true);
+        if(pendingAbilityCancellation) Error=account.LastError;
     }
     private void SetReplayDelta(float delta)
     {
@@ -261,7 +270,7 @@ public sealed class RunContinuation : MonoBehaviour
             session.Player.GetComponent<ChronoShutterRuntime>()?.RestoreContinuation(saved.boardMemory);
             var coordinator=session.Waves.GetComponent<RunUpgradeCoordinator>();
             coordinator?.RestoreContinuation(saved);
-            account.BeginContinuationReplay(saved);
+            account.BeginContinuationReplay();
         }
         catch(Exception exception)
         {

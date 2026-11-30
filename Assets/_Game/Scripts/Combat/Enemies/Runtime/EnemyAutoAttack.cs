@@ -1242,6 +1242,7 @@ public sealed class EnemyAutoAttack : MonoBehaviour
         Unsubscribe();
     }
 
+#if UNITY_EDITOR
     [ContextMenu("Prototype/Attack Player Now")]
     private void DebugAttackImmediately()
     {
@@ -1250,4 +1251,5 @@ public sealed class EnemyAutoAttack : MonoBehaviour
             PerformAttackImmediately();
         }
     }
+#endif
 }

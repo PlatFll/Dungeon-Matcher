@@ -1,5 +1,7 @@
 ## Current production integration, 2026-11-29
 
+The mobile save-hardening branch keeps the account and active run offline. Android uses app-private storage and Keystore signing. iOS uses Application Support and a device-only Keychain key. Existing phone saves migrate once, with a verified local backup and a retry screen if the account cannot be opened. Phone transactions now check live account integrity, and Continue reconciles recorded supply uses with inventory. See the [account storage contract](ARCHITECTURE.md#balance-v1-account-and-run-boundary).
+
 Magical Forest vines clear when their own gem or an orthogonal neighbor is destroyed. Eligible growth attempts have a 15% bonus, within the existing cap. Zone travel keeps the artifact smoke opaque through scene replacement, opening formation assembly and the destination camera's first complete scenery frame. Combat and board input resume after the reveal.
 
 ### In-combat warning cues
