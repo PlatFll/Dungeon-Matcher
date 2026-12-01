@@ -79,16 +79,61 @@ public sealed partial class ForestFoundationPlayTests
         yield return LaunchFrostwakeKit("iceborn_raider");StopAmbientFrost();var board=Run.Board;
         var gem=board.GetGem(2,2);FixtureIce(gem,FrostStage.Bifrost);
         int hp=Run.Player.CurrentHealth;
-        Call(board,"DamageFrostFromClears",new HashSet<Gem>{board.GetGem(2,3)},null,true);
+        var neighbors=new HashSet<Gem>{board.GetGem(2,3),board.GetGem(1,2)};
+        Call(board,"DamageFrostFromClears",neighbors,null,true);
         Assert.That(board.IceStage(gem),Is.EqualTo(FrostStage.HeavyIce));Assert.That(Run.Player.CurrentHealth,Is.EqualTo(hp));
+        Assert.That(Ice[gem.BoardIdentity].fracture,Is.EqualTo(IceFracture.LeakingBifrost));
+        var cracked=Run.Continuation.Capture().board;
+        Call(board,"RestoreFrost",cracked);
+        Assert.That(Ice[gem.BoardIdentity].fracture,Is.EqualTo(IceFracture.LeakingBifrost));
+        Call(board,"DamageFrostFromClears",new HashSet<Gem>{gem},null,true);
+        Assert.That(board.IceStage(gem),Is.EqualTo(FrostStage.None));Assert.That(Run.Player.CurrentHealth,Is.EqualTo(hp));
+        Assert.That(Run.Player.Statuses.Has(PlayerStatusKind.Frostbite),Is.False);
+        FixtureIce(gem,FrostStage.Frost);
+        Call(board,"DamageFrostFromClears",new HashSet<Gem>{board.GetGem(1,1)},null,true);
+        Assert.That(board.IceStage(gem),Is.EqualTo(FrostStage.Frost),"diagonal does not thaw");
+        Call(board,"DamageFrostFromClears",neighbors,null,true);
+        Assert.That(board.IceStage(gem),Is.EqualTo(FrostStage.None));
         FixtureIce(gem,FrostStage.Bifrost);Call(board,"DamageFrostFromClears",new HashSet<Gem>{gem},null,false);
         Assert.That(board.IceStage(gem),Is.EqualTo(FrostStage.None));Assert.That(Run.Player.CurrentHealth,Is.EqualTo(hp));
-        FixtureIce(gem,FrostStage.Bifrost);Call(board,"DamageFrostFromClears",new HashSet<Gem>{gem},null,true);
+        FixtureIce(gem,FrostStage.Bifrost);Call(board,"DamageFrostFromClears",new HashSet<Gem>{gem,board.GetGem(2,3)},null,true);
         Assert.That(Run.Player.CurrentHealth,Is.EqualTo(hp-10));Assert.That(board.IceStage(gem),Is.EqualTo(FrostStage.None));
+        Assert.That(Run.Player.Statuses.Has(PlayerStatusKind.Frostbite),Is.True);
         FixtureIce(board.GetGem(0,0),FrostStage.Frost);
         var saved=Run.Continuation.Capture().board;
         board.PrepareZoneArrival(saved,Resources.Load<ZoneDefinition>("Zones/dungeon"));
         Assert.That(saved.frost,Is.Empty);Assert.That(saved.aquatic,Is.Null);
+    }
+    [UnityTest] public IEnumerator AcceptedSwapBreaksIntactAndDischargedBifrostDifferently()
+    {
+        yield return LaunchFrostwakeKit("iceborn_raider");
+        QuietKitFixture();
+        StopAmbientFrost();
+        var board=Run.Board;
+        foreach(bool intact in new[]{false,true})
+        {
+            PrepareSafeMove();
+            // The encased gem stays fixed; an ordinary neighbor swaps into its line.
+            var target=board.GetGem(safeMoveTo.x-1,safeMoveTo.y);
+            FixtureIce(target,FrostStage.Bifrost);
+            if(!intact)Call(board,"DamageFrostFromClears",new HashSet<Gem>{
+                board.GetGem(target.Column,target.Row-1)},null,true);
+            int id=target.BoardIdentity;
+            int move=board.CompletedValidPlayerMoves;
+            int contacts=0;
+            void OnDamage(PlayerActor actor,int amount) { contacts++; }
+            Run.Player.DamageTaken+=OnDamage;
+            try
+            {
+                board.StartCoroutine((IEnumerator)Call(board,"TrySwap",
+                    board.GetGem(safeMoveFrom.x,safeMoveFrom.y),board.GetGem(safeMoveTo.x,safeMoveTo.y)));
+                yield return Until(()=>board.CompletedValidPlayerMoves>move && Run.Continuation.CanCapture,"ice match settles");
+                Assert.That(board.FindGemIdentity(id),Is.Null);
+                Assert.That(contacts,Is.EqualTo(intact?1:0));
+                Assert.That(Run.Player.Statuses.Has(PlayerStatusKind.Frostbite),Is.EqualTo(intact));
+            }
+            finally { Run.Player.DamageTaken-=OnDamage; }
+        }
     }
     [UnityTest] public IEnumerator RevisionMageSharesIceOwnsExactlyThreeAndReleasesWithoutPenalty()
     {

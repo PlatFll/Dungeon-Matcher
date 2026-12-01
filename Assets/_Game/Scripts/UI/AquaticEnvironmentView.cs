@@ -13,6 +13,8 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     private GameplayThemeDefinition theme;
     private readonly Dictionary<string, SpriteRenderer> overlays = new Dictionary<string, SpriteRenderer>();
     private readonly Dictionary<string, TMP_Text> captions = new Dictionary<string, TMP_Text>();
+    private readonly Dictionary<int, FrostwakeGemView> bubbleViews = new Dictionary<int, FrostwakeGemView>();
+    private readonly List<int> retiredBubbles = new List<int>();
     private MaterialPropertyBlock overlayTexture;
     private RectTransform strip, water;
     private TMP_Text airLabel, tideLabel;
@@ -82,12 +84,28 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
             }
         }
         var used=new HashSet<string>();
+        retiredBubbles.Clear();
+        foreach(var pair in bubbleViews)
+            if(pair.Value==null || state==null || !state.bubbles.Contains(pair.Key))
+                retiredBubbles.Add(pair.Key);
+        foreach(int id in retiredBubbles)
+        {
+            if(bubbleViews[id]!=null)bubbleViews[id].ShowBubble(false,null);
+            bubbleViews.Remove(id);
+        }
         if(state!=null)
         {
             foreach(int id in state.bubbles)
             {
                 var gem=board.FindAquaticGem(id);if(gem==null)continue;
-                Show("bubble"+id,theme.airBubble,gem.transform.position,1,used);
+                if(bubbleViews.TryGetValue(id,out var old) && old!=null)
+                {
+                    if(old.gameObject==gem.gameObject)continue;
+                    old.ShowBubble(false,null);
+                }
+                var view=gem.GetComponent<FrostwakeGemView>() ?? gem.gameObject.AddComponent<FrostwakeGemView>();
+                view.ShowBubble(true,theme.airBubble);
+                bubbleViews[id]=view;
             }
             foreach(var snare in state.snares)
             {
@@ -148,4 +166,9 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     {if(board!=null)board.AirReceipt-=AnimateAirReceipt;
      if(strip!=null)Destroy(strip.gameObject);if(water!=null)Destroy(water.gameObject);
      BackgroundMusicPlayer.Instance?.SetUnderwaterMix(false);}
+    private void OnDisable()
+    {
+        foreach(var view in bubbleViews.Values)if(view!=null)view.ShowBubble(false,null);
+        bubbleViews.Clear();
+    }
 }

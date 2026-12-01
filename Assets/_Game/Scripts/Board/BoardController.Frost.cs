@@ -28,7 +28,11 @@ public partial class BoardController
             var gem=gems[x,y];if(gem==null)continue;
             var stage=IceStage(gem);var view=gem.GetComponent<FrostwakeGemView>();
             if(view==null && stage!=FrostStage.None)view=gem.gameObject.AddComponent<FrostwakeGemView>();
-            view?.Show(stage,FrostRules,frozenGemOverlaySprite);
+            if(view!=null)
+            {
+                var fracture=stage==FrostStage.None ? IceFracture.Intact : frostGems[gem.BoardIdentity].fracture;
+                view.Show(stage,fracture,FrostRules,frozenGemOverlaySprite);
+            }
         }
         FrostChanged?.Invoke();
     }
@@ -120,7 +124,14 @@ public partial class BoardController
     {
         var rules=FrostRules;if(rules==null)return;
         bool changed=false;
-        foreach(var ice in frostGems.Values)changed|=ice.Advance(move,rules.movesPerStage);
+        bool hardened=false;
+        foreach(var ice in frostGems.Values)
+        {
+            if(!ice.Advance(move,rules.movesPerStage))continue;
+            changed=true;
+            hardened|=ice.stage==FrostStage.HeavyIce;
+        }
+        if(hardened)CombatAudioController.PlayMechanism(CombatSoundCue.IceFreeze);
         bool ambient=RunSession.Current?.Zone?.Definition?.frostwakeRules!=null;
         if(ambient && nextFrostSeedMove<=0)nextFrostSeedMove=move+Mathf.Max(1,rules.seedCadence);
         if(ambient && move>=nextFrostSeedMove)
@@ -154,8 +165,8 @@ public partial class BoardController
             else {ice.Hit(FrostMove);if(ice.stage==FrostStage.None)frostGems.Remove(ice.identity);}
             changed=true;
         }
-        // Ordinary direct matching is the only dangerous ice clear. A nearby
-        // clear thaws one stage; cascades, specials and free skills are safe.
+        // A manual match that includes intact Bifrost wins over adjacency in
+        // the same clear. Fracturing it first has already discharged that stage.
         if(retaliations>0 && FrostRules!=null)
         {
             var player=combatController?.PlayerActor;

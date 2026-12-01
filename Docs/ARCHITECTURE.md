@@ -74,7 +74,7 @@ original sizing path for existing players.
 `BoardController.Frost` owns gem-identity ice, queued encasement/consumption and
 move-owned worsening. `GlacierCleaveRuntime` owns Haldra's channel/deadline,
 ordinary attack pause and single consumed outcome. Generic snapshots preserve
-both. A photo keeps present-day ice on surviving identities; solved ice and
+both. An optional fracture value in each ice snapshot records intact, cracked or discharged Bifrost. Both cracked variants have Heavy Ice strength, cease growing and break on the next adjacent hit. Old saves default to intact. A photo keeps present-day ice on surviving identities; solved ice and
 response deadlines do not rewind. Zone arrival clears ice and emergency
 reshuffling releases it. Optional overlay art never owns ice state or timing.
 

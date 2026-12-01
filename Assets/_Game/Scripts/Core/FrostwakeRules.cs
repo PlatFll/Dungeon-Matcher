@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 
 public enum FrostStage { None=0,Frost=1,HeavyIce=2,Bifrost=3 }
+public enum IceFracture { Intact, Cracked, LeakingBifrost }
 
 [CreateAssetMenu(menuName="Dungeon Matcher/Zones/Frostwake Rules")]
 public sealed class FrostwakeRules : ScriptableObject
@@ -24,16 +25,30 @@ public sealed class FrostGemSnapshot
     public long ownerId;
     public int identity;
     public FrostStage stage;
+    // Missing on older saves, where every surviving stage was intact.
+    public IceFracture fracture;
     public int ignoredMoves,lastAdvancedMove,lastHitMove=-1;
     public bool Advance(int move,int cadence)
     {
         if(move<=lastAdvancedMove)return false;
         lastAdvancedMove=move;
-        if(lastHitMove>=move || stage>=FrostStage.Bifrost)return false;
+        if(lastHitMove>=move || stage==FrostStage.None || stage>=FrostStage.Bifrost || fracture!=IceFracture.Intact)return false;
         if(++ignoredMoves<Mathf.Max(1,cadence))return false;
         stage++;ignoredMoves=0;return true;
     }
-    public void Hit(int move) {stage=(FrostStage)Mathf.Max(0,(int)stage-1);ignoredMoves=0;lastHitMove=move;}
+    public void Hit(int move)
+    {
+        ignoredMoves=0;
+        lastHitMove=move;
+        if(stage<=FrostStage.Frost || fracture!=IceFracture.Intact)
+        {
+            stage=FrostStage.None;
+            fracture=IceFracture.Intact;
+            return;
+        }
+        fracture=stage==FrostStage.Bifrost ? IceFracture.LeakingBifrost : IceFracture.Cracked;
+        stage=FrostStage.HeavyIce;
+    }
     public FrostGemSnapshot Copy() => (FrostGemSnapshot)MemberwiseClone();
     public static bool Supports(BoardCombatSnapshot saved)
     {
@@ -43,6 +58,8 @@ public sealed class FrostGemSnapshot
         foreach(var ice in saved.frost)
             if(ice==null || ice.identity<=0 || ice.ownerId<0 || !seen.Add(ice.identity) ||
                 ice.stage<FrostStage.Frost || ice.stage>FrostStage.Bifrost ||
+                (ice.fracture!=IceFracture.Intact && (ice.stage!=FrostStage.HeavyIce ||
+                (ice.fracture!=IceFracture.Cracked && ice.fracture!=IceFracture.LeakingBifrost))) ||
                 ice.ignoredMoves<0 || ice.lastAdvancedMove<0 || ice.lastHitMove < -1 ||
                 !saved.cells.Exists(c=>c!=null && c.hasGem && c.identity==ice.identity))return false;
         return true;
