@@ -36,7 +36,7 @@ public sealed class DesignV2ContinuationTests
         {
             SceneManager.LoadScene("Game"); yield return Stable();
             var run=RunSession.Current;
-            Assert.That(run.Player.GetComponent<PlayerAbilityEnergy>().CurrentEnergy,Is.EqualTo(16),"new Bardley receives the opening charge after initialization");
+            Assert.That(run.Player.GetComponent<PlayerAbilityEnergy>().CurrentEnergy, Is.Zero);
             run.Player.TryTakeDamage(17); run.Player.GrantShield(11);
             run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(19);
             var enemy=run.Waves.ActiveEnemies[0];
@@ -46,6 +46,7 @@ public sealed class DesignV2ContinuationTests
             Assert.That(run.Continuation.Error, Is.Null);
             string id=run.RunId;
             var saved=AccountProgression.Current.ActiveRun.checkpoint;
+            Assert.That(saved.player.energy, Is.EqualTo(19), "The checkpoint contains the energy gained after starting.");
             string board=JsonUtility.ToJson(saved.board);
             var paused = Reopen().ActiveRun.checkpoint;
             Assert.That(paused.player.health, Is.EqualTo(run.Player.CurrentHealth));
@@ -232,7 +233,7 @@ public sealed class DesignV2ContinuationTests
                 using(var fixture=ResonanceEncounterFixture.OnNextGame(new[]{AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/Enemy_Farmer.asset")},"Owner restoration diagnostic"))
                 {SceneManager.LoadScene("Game");yield return Stable();}
                 yield return LegacyCombatTestProfile.Load();var run=RunSession.Current;
-                Assert.That(run.Player.GetComponent<PlayerAbilityEnergy>().CurrentEnergy,Is.EqualTo(20));
+                Assert.That(run.Player.GetComponent<PlayerAbilityEnergy>().CurrentEnergy, Is.Zero);
                 foreach(string name in pair)
                 {
                     var data=AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/Enemy_"+name+".asset");

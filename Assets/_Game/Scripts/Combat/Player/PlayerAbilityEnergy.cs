@@ -8,9 +8,6 @@ public sealed class PlayerAbilityEnergy : MonoBehaviour
     [SerializeField, Min(1)]
     private int maximumEnergy = 100;
 
-    [SerializeField, Min(0)]
-    private int startingEnergy = 0;
-
     public event Action<int, int> EnergyChanged;
 
     public int CurrentEnergy { get; private set; }
@@ -19,16 +16,6 @@ public sealed class PlayerAbilityEnergy : MonoBehaviour
 
     public bool IsFull =>
         CurrentEnergy >= maximumEnergy;
-
-    private void Awake()
-    {
-        CurrentEnergy =
-            Mathf.Clamp(
-                startingEnergy,
-                0,
-                maximumEnergy
-            );
-    }
 
     public void AddEnergy(int amount)
     {
@@ -89,13 +76,6 @@ public sealed class PlayerAbilityEnergy : MonoBehaviour
         maximumEnergy =
             Mathf.Max(
                 1,
-                maximumEnergy
-            );
-
-        startingEnergy =
-            Mathf.Clamp(
-                startingEnergy,
-                0,
                 maximumEnergy
             );
     }

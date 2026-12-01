@@ -58,6 +58,7 @@ public sealed partial class ForestFoundationPlayTests
             Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo(zone),"explicit Editor-only launch");
             Assert.That(Run.Travel.State.enabled,Is.True);
             Assert.That(RunLaunchOptions.StartingZone,Is.Null);
+            Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(17);
             string id=Run.RunId;var before=Run.Continuation.Capture();
             Assert.That(Run.SuspendToMenu(),Is.True);yield return null;yield return null;
             // Bypass menu clearing to prove the checkpoint itself wins over a developer request.
@@ -68,6 +69,7 @@ public sealed partial class ForestFoundationPlayTests
             var after=Run.Continuation.Capture();AssertBoardCarryover(before.board,after.board);
             Assert.That(after.player.health,Is.EqualTo(before.player.health));
             Assert.That(after.player.shield,Is.EqualTo(before.player.shield));
+            Assert.That(after.player.energy, Is.EqualTo(17));
             var comparable=after.resonance.Copy();
             // Continue opens paused, then this fixture resumes to a stable board.
             // Observe that elapsed clocks advance normally; every non-clock field is exact.
@@ -81,6 +83,7 @@ public sealed partial class ForestFoundationPlayTests
             RunLaunchOptions.StartingZone=zone;
             Assert.That(Run.ExitTo("Game"),Is.True);yield return Stable();
             Assert.That(Run.RunId,Is.Not.EqualTo(id));Assert.That(Run.Waves.CurrentWave,Is.EqualTo(1));
+            Assert.That(Run.Player.GetComponent<PlayerAbilityEnergy>().CurrentEnergy, Is.Zero, "Retry starts a fresh run.");
             Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("dungeon"));
             Assert.That(RunLaunchOptions.StartingZone,Is.Null);
             Assert.That(Run.ExitTo("MainMenu"),Is.True);yield return null;yield return null;

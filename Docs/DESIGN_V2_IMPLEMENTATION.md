@@ -9,7 +9,7 @@ The user’s current instructions supersede the older attachment’s preserve-co
 | Area | Delivered behavior / control values |
 |---|---|
 | Bardley | 80 energy; five cracked centers, 20 base matching-color damage each. Complete cast refunds, including chained explosions and cards, share a ceiling of 50% of effective accepted cost. Base ceiling 40; two Efficient Casting stacks give cost 64 / ceiling 32. Cancellation does not release an accepted board action’s refund budget. |
-| Opening charge | Both characters start at 20% of base cost: Bardley 16, RattleBones 20. Grant happens after player initialization, once per fresh scene/run, and never on Continue. |
+| Opening charge (historical) | This revision granted 20% of base cost. The current rule starts every fresh run at zero and restores saved energy on Continue. |
 | Draft direction | First choice after wave 2 offers Board, Ability and Survival when eligible. Later drafts remain weighted. Existing eight-choice cadence and rarity/stack/character/mastery eligibility remain. |
 | Refine | One free use per run. Redraw eligible unoffered cards in the chosen theme; a small remaining pool can yield fewer than three. No eligible cards means no use spent. Result and allowance persist. |
 | Combat continuation | Suspend preserves the attempt. Continue restores original character/level/mastery, board and restrictions, enemy roster/ownership/HP/shield/status/timers, build, Royal Decree, supplies/cooldowns, draft and random positions. No offline combat time. |
