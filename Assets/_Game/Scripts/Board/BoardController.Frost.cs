@@ -26,7 +26,9 @@ public partial class BoardController
         if(gems!=null)for(int y=0;y<height;y++)for(int x=0;x<width;x++)
         {
             var gem=gems[x,y];if(gem==null)continue;
-            var stage=IceStage(gem);var view=gem.GetComponent<FrostwakeGemView>();
+            var stage=IceStage(gem);
+            if (stage == FrostStage.Bifrost) RunCardEffects.Live?.Seen(RunUpgradeMechanic.SilverThaw);
+            var view = gem.GetComponent<FrostwakeGemView>();
             if(view==null && stage!=FrostStage.None)view=gem.gameObject.AddComponent<FrostwakeGemView>();
             if(view!=null)
             {
@@ -162,7 +164,8 @@ public partial class BoardController
                 if(manual && ice.stage==FrostStage.Bifrost)retaliations++;
                 frostGems.Remove(ice.identity);
             }
-            else {ice.Hit(FrostMove);if(ice.stage==FrostStage.None)frostGems.Remove(ice.identity);}
+            else {if (ice.stage == FrostStage.Bifrost && RunCardEffects.Live?.Has(RunUpgradeMechanic.SilverThaw) == true) RunCardEffects.Live.Shield(10);
+                ice.Hit(FrostMove);if(ice.stage==FrostStage.None)frostGems.Remove(ice.identity);}
             changed=true;
         }
         // A manual match that includes intact Bifrost wins over adjacency in

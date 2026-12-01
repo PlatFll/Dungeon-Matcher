@@ -47,6 +47,9 @@ public partial class BoardController
             }
         }
 
+        if (directionalBombCount >= 2 && RunCardEffects.Live?.Has(RunUpgradeMechanic.CrossfireSeal) == true)
+            RunCardEffects.Live.Chain(System.Linq.Enumerable.Any(expandedClearSet, g => g != null && g.SpecialType == GemSpecialType.RowBomb),
+                System.Linq.Enumerable.Any(expandedClearSet, g => g != null && g.SpecialType == GemSpecialType.ColumnBomb));
         RunUpgradeSpecialClearPrepared?.Invoke(
             new RunUpgradeSpecialClearContext(
                 specialCount,

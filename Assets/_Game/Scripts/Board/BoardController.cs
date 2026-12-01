@@ -707,12 +707,14 @@ public partial class BoardController : MonoBehaviour
                 interactionSecond,
                 out crystalGem,
                 out crystalTargetGem,
-                out createdSpecialType
+                out createdSpecialType,
+                out int creationGroupSize
             );
 
         if (createdSpecial)
         {
-            NotifyValidPlayerMoveAccepted(first, interactionSecond);
+            NotifyValidPlayerMoveAccepted(first, interactionSecond, newlyFormed: true);
+            RunCardEffects.Live?.Created(crystalTargetGem, creationGroupSize >= 5, completedValidPlayerMoves + 1);
             EmitProgression(0, false, ResonanceMastery.DeliberateMatch);
             /*
              * A straight five, L, or T creates a new crystal.
@@ -1082,6 +1084,7 @@ public partial class BoardController : MonoBehaviour
                     SpriteRenderer
                 >();
 
+            RunCardEffects.Live?.ForgetBomb(gem.BoardIdentity);
             gem.CancelCreationFeedback();
             gem.SetFlashAmount(0f);
 
@@ -1286,6 +1289,9 @@ public partial class BoardController : MonoBehaviour
             gem.SetSpecialType(
                 specialGem.Value
             );
+            var creation = specialGemCreationRequests.Find(r => r.GemToPreserve == gem);
+            RunCardEffects.Live?.Created(gem, creation.GroupSize >= 5 && RunCardEffects.Live.OpeningGem(gem),
+                completedValidPlayerMoves + (progressionManualAction ? 1 : 0));
             if (specialGem.Value != GemSpecialType.ColorCrystal)
                 gem.PlayCreationFeedback();
 

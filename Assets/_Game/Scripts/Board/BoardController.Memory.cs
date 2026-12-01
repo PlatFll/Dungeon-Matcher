@@ -11,10 +11,13 @@ public partial class BoardController
     public event Action<int> ValidPlayerMoveAccepted;
     public event Action BoardStateRestored;
 
-    private void NotifyValidPlayerMoveAccepted(Gem first = null, Gem second = null)
+    private void NotifyValidPlayerMoveAccepted(Gem first = null, Gem second = null, bool newlyFormed = false)
     {
+        RunCardEffects.Live?.BeginMove();
         BeginProgressionMove(first, second);
         ValidPlayerMoveAccepted?.Invoke(completedValidPlayerMoves + 1);
+        if (!newlyFormed && IsSpecialPairSwap(first, second) && RunCardEffects.Live?.Has(RunUpgradeMechanic.TwinFuses) == true)
+            RunCardEffects.Live.HitFirst(10);
     }
 
     private SavedRandom RefillRandom => refillRandom ??=

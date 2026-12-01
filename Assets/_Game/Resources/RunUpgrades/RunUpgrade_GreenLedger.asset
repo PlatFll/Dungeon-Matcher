@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a6fd06b25614f26955cabf2c123a002, type: 3}
+  m_Name: RunUpgrade_GreenLedger
+  m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
+  upgradeId: green-ledger
+  displayTitle: "Green Ledger"
+  description: "If poison deals the finishing damage to an enemy, add 1 gem damage per gem to your next manual match."
+  artwork: {fileID: 21300000, guid: 3f05d6efc74152a4b6aa794c70cedb72, type: 3}
+  rarity: 2
+  weight: 1
+  maxStacks: 1
+  minimumWave: 1
+  maximumWave: 0
+  theme: 0
+  requiredPlayerId:
+  requiredAbilityId:
+  requiredSpecial: 4
+  requiresEnergyBudget: 0
+  prerequisiteUpgradeIds: []
+  excludedUpgradeIds: []
+  modifiers: []
+  mechanicGrants:
+  - mechanic: 34

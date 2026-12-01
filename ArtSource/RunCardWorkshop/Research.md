@@ -1,6 +1,8 @@
 # Run card expansion study
 
-**Recommendation.** Start with the 16 cards marked *First pass* in the [illustrated catalog](Review.html). Keep the remaining 48 as a reserve for gaps that show up in play. A single visit offers only three picks. An interesting new card can make an existing build harder to assemble simply by entering the pool.
+All 64 designs were selected for the live catalog. The following study records the pre-implementation options and baseline.
+
+**Original recommendation.** Start with the 16 cards marked *First pass* in the [illustrated catalog](Review.html). Keep the remaining 48 as a reserve for gaps that show up in play. A single visit offers only three picks. An interesting new card can make an existing build harder to assemble simply by entering the pool.
 
 [View all 64 portraits together](PortraitSheet.png) · [Browse the native PNGs](Portraits/)
 

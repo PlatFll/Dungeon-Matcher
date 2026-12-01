@@ -162,6 +162,8 @@ public sealed class EnemyPoisonStatus : MonoBehaviour
         EnemyDamageResult result =
             enemyActor.ResolveDamageWithoutFeedback(resolvedTickDamage);
 
+        if (result.HealthDamage > 0 && result.Recipient != null && result.Recipient.IsDefeated && RunCardEffects.Live?.Has(RunUpgradeMechanic.GreenLedger) == true)
+            RunCardEffects.Live.State.ledger = true;
         if (result.Applied)
             RunSession.Current?.Resonance?.Record("enemy_poison_tick", "existing poison", result.HealthDamage,
                 enemyActor, result.ShieldDamage);

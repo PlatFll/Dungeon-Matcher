@@ -50,6 +50,10 @@ public partial class BoardController
     }
     internal void CancelTelegraphGem(Gem gem)
     {
+        if (RunCardEffects.Live?.OpeningGem(gem) == true)
+            foreach (var pair in gemPairThreats)
+                if (!pair.Ended && pair.Owner != null && !pair.Owner.IsDefeated && (pair.First == gem || pair.Second == gem))
+                    RunCardEffects.Live.Interrupted();
         foreach (var threat in new List<GemSetThreat>(gemSetThreats))
         {
             bool removed=threat.Targets.Remove(gem);
@@ -57,6 +61,9 @@ public partial class BoardController
                 ReportProgressionCounter(gem);
             if(removed && threat.CancelOnAnyTargetLost) CancelGemSetThreat(threat);
             if(threat.Vine && (threat.ParentGemId==gem.BoardIdentity || threat.Targets.Count==0)) CancelGemSetThreat(threat);
+            if (removed && (threat.Ended || threat.Targets.Count == 0) && !threat.Environmental &&
+                threat.Owner != null && !threat.Owner.IsDefeated && RunCardEffects.Live?.OpeningGem(gem) == true)
+                RunCardEffects.Live.Interrupted();
         }
     }
 

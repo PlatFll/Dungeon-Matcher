@@ -21,6 +21,9 @@ public partial class BoardController
 
     public event Action<BoardClearOutcome>
         BoardClearOutcomeResolved;
+    private readonly List<Gem> damageLines = new List<Gem>();
+    private readonly Dictionary<GemType,int> lineDamage = new Dictionary<GemType,int>();
+    private readonly Dictionary<GemType,int> agedCounts = new Dictionary<GemType,int>();
     public bool ReportingManualClear { get; private set; }
 
     private void ReportMatchesToCombat(
@@ -35,6 +38,8 @@ public partial class BoardController
             return;
         }
 
+        var matchGroups = BuildConnectedMatchGroups(matches);
+        RunCardEffects.Live?.ReadGroups(matchGroups, deliberatePlayerClear, cascadeDepth);
         if (deliberatePlayerClear) MarkDeliberateClear(matches);
         RegisterAquaticClear(matches, deliberatePlayerClear);
         RegisterMinePlayerMatch(matches, deliberatePlayerClear);
@@ -42,9 +47,6 @@ public partial class BoardController
         BreakPinsAdjacentToMatches(matches);
         if (deliberatePlayerClear && pinnedGemOwners.Count < pinsBefore) EmitProgression(0, false, ResonanceMastery.TacticalCounter);
         DamageBarricadesForClear(matches, null, deliberatePlayerClear);
-
-        List<List<Gem>> matchGroups =
-            BuildConnectedMatchGroups(matches);
 
         foreach (List<Gem> group in matchGroups)
         {
@@ -101,6 +103,12 @@ public partial class BoardController
                     triggerGemCount
                 );
 
+            if (deliberatePlayerClear)
+            {
+                RunCardEffects.Live?.BeginGroup(group, width, height);
+                foreach (var gem in group)
+                    if (crumbleBreakMoves.ContainsKey(new Vector2Int(gem.Column, gem.Row))) RunCardEffects.Live?.MatchedWarning();
+            }
             ReportProgressionMatch(clearContext, deliberatePlayerClear);
             BoardClearResolved?.Invoke(clearContext);
 
@@ -113,6 +121,7 @@ public partial class BoardController
                 finally { ReportingManualClear = false; }
             }
 
+            if (deliberatePlayerClear) RunCardEffects.Live?.EndGroup(damagedMatchingEnemy);
             BoardClearOutcomeResolved?.Invoke(
                 new BoardClearOutcome(
                     clearContext,
@@ -155,6 +164,13 @@ public partial class BoardController
             Dictionary<GemType, int> clearedGemCounts =
                 new Dictionary<GemType, int>();
 
+            var cards = RunCardEffects.Live;
+            damageLines.Clear();
+            lineDamage.Clear();
+            agedCounts.Clear();
+            if (cards != null && (cards.Has(RunUpgradeMechanic.TimeFuse) || cards.Has(RunUpgradeMechanic.FarFuse) || cards.Has(RunUpgradeMechanic.PlumbDrop)))
+                foreach (var source in expandedClearSet)
+                    if (source != null && (source.SpecialType == GemSpecialType.RowBomb || source.SpecialType == GemSpecialType.ColumnBomb)) damageLines.Add(source);
             foreach (Gem gem in expandedClearSet)
             {
                 if (gem == null)
@@ -178,6 +194,13 @@ public partial class BoardController
                 }
 
                 clearedGemCounts[gem.Type]++;
+                if (damageLines.Count > 0)
+                {
+                    int extra = cards.LineBonus(damageLines, gem, width, height, completedValidPlayerMoves, out bool aged);
+                    lineDamage.TryGetValue(gem.Type, out int prior);
+                    lineDamage[gem.Type] = prior + extra;
+                    if (aged) { agedCounts.TryGetValue(gem.Type, out int count); agedCounts[gem.Type] = count + 1; }
+                }
             }
 
             int safeCascadeDepth = Mathf.Max(0, cascadeDepth);
@@ -201,8 +224,9 @@ public partial class BoardController
 
                 if (combatController != null)
                 {
-                    damagedMatchingEnemy =
-                        combatController.ResolveGemClear(clearContext);
+                    lineDamage.TryGetValue(result.Key, out int extra);
+                    agedCounts.TryGetValue(result.Key, out int aged);
+                    damagedMatchingEnemy = combatController.ResolveLineGemClear(clearContext, extra, aged);
                 }
 
                 BoardClearOutcomeResolved?.Invoke(
@@ -215,6 +239,7 @@ public partial class BoardController
         }
         finally
         {
+            damageLines.Clear();
             ReportRunUpgradeSpecialClearFinished();
         }
     }

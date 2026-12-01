@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>Move-telegraphed forest attacks; board owns target identities, actors own damage/shield.</summary>
 [DisallowMultipleComponent]
-public sealed class ForestPressureAbility : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed class ForestPressureAbility : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility,IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -16,6 +16,7 @@ public sealed class ForestPressureAbility : MonoBehaviour, IEnemySpecialAbilityR
     private BoardController.GemSetThreat bough;
     private ForestRosterSnapshot state=new ForestRosterSnapshot();
     private bool pending,released;
+    bool ICounterableWarning.HasWarning => IsPreparing;
     public bool IsPreparing => IsTreant?bough!=null && !bough.Ended:warning!=null && !warning.Ended;
     public int ResponseMoves => IsPreparing?Mathf.Max(0,(IsTreant?bough.DueMove:warning.DueMove)-board.CompletedValidPlayerMoves):0;
     public string CastName => IsTreant?"BOUGH":"VOLLEY";

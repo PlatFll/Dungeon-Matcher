@@ -40,7 +40,12 @@ public abstract class SequentialBoardAbilityRuntime : MonoBehaviour,IPlayerAbili
         sequence.Striking=(step,cell)=>Striking?.Invoke(step,cell);
         sequence.Impacted=(step,cell,survived)=>{impact?.Invoke(step,cell,survived);Impacted?.Invoke(step,cell,survived);};
         sequence.Cancelled=()=>!IsActive || Player==null || Player.IsDefeated || !isActiveAndEnabled;
-        sequence.Completed=Finish;
+        var settled = sequence.Completed;
+        sequence.Completed = () =>
+        {
+            if (IsActive && Player != null && !Player.IsDefeated && isActiveAndEnabled) settled?.Invoke();
+            Finish();
+        };
         sequence.Recovering=()=>{if(IsActive)Present("Recovery");};
         IsActive=true;
         animationState="Ability";AnimationRevision++;

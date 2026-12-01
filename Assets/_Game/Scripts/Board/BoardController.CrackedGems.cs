@@ -142,6 +142,9 @@ public partial class BoardController
                 yield break;
             }
 
+            RunCardEffects.Live?.BeginFreeAction();
+            centersTriggeringSpecials.Clear();
+            crackedCastActivatedSpecial = false;
             HashSet<Gem> crackedCenters;
             List<BombTriggeredCrystalRequest>
                 triggeredCrystalRequests;
@@ -226,13 +229,18 @@ public partial class BoardController
             {
                 yield return ReshuffleBoard();
             }
+            RunCardEffects.Live?.EndCenters(crackedCastActivatedSpecial);
         }
         finally
         {
             isBusy = false;
+            RunCardEffects.Live?.SettleBombs();
             completed?.Invoke();
         }
     }
+
+    private readonly HashSet<int> centersTriggeringSpecials = new HashSet<int>();
+    private bool crackedCastActivatedSpecial;
 
     private bool HasAnyGemForCrackedAbility()
     {
@@ -453,6 +461,7 @@ public partial class BoardController
                 continue;
             }
 
+            if (seed.SpecialType != GemSpecialType.Cracked && seed.SpecialType != GemSpecialType.None) crackedCastActivatedSpecial = true;
             if (seed.SpecialType == GemSpecialType.ColorCrystal)
             {
                 // Preserve a directly selected crystal in the all-special
@@ -625,6 +634,8 @@ public partial class BoardController
                 triggeringSpecial.SpecialType ==
                     GemSpecialType.Cracked)
             {
+                if (!crackedActivatedCrystals.Contains(gem)) centersTriggeringSpecials.Add(triggeringSpecial.BoardIdentity);
+                crackedCastActivatedSpecial = true;
                 ActivateColorCrystalFromCrackedGem(
                     gem,
                     triggeringSpecial.Type,
@@ -652,6 +663,12 @@ public partial class BoardController
             IsCrackedResolverSpecial(
                 gem.SpecialType))
         {
+            if (gem.SpecialType != GemSpecialType.Cracked)
+            {
+                crackedCastActivatedSpecial = true;
+                if (triggeringSpecial != null && triggeringSpecial.SpecialType == GemSpecialType.Cracked)
+                    centersTriggeringSpecials.Add(triggeringSpecial.BoardIdentity);
+            }
             pendingSpecials.Enqueue(gem);
         }
     }
@@ -850,9 +867,8 @@ public partial class BoardController
             return;
         }
 
-        DamageBarricadesAdjacentToClears(
-            expandedClearSet
-        );
+        DamageBarricadesWithExtraHits(expandedClearSet, null, false, true,
+            RunCardEffects.Live?.Has(RunUpgradeMechanic.TuningFork) == true ? crackedCenters : null);
 
         // Use the same authoritative special counts as ordinary bomb reporting.
         // Cracked collateral retains Ability source and its explicit entitlement;
@@ -940,6 +956,8 @@ public partial class BoardController
             CompareGemsByGridPosition
         );
 
+        var cards = RunCardEffects.Live;
+        cards?.StartCenters(orderedCenters.Count);
         foreach (Gem crackedGem in orderedCenters)
         {
             if (crackedGem == null)
@@ -961,8 +979,9 @@ public partial class BoardController
             ReportCrackedCombatContext(
                 context,
                 true,
-                fixedDamagePerCrackedGem
+                cards?.CenterDamage(crackedGem.Type, fixedDamagePerCrackedGem, centersTriggeringSpecials.Contains(crackedGem.BoardIdentity)) ?? fixedDamagePerCrackedGem
             );
+            cards?.EndCenter();
         }
     }
 

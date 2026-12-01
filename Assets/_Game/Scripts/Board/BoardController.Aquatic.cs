@@ -61,6 +61,7 @@ public partial class BoardController
             bool bubble = aquatic.bubbles.Remove(id);
             bool snared = aquatic.snares.RemoveAll(s => s.gemId == id) > 0;
             if (!player) continue; // Environmental removal never creates collection rewards.
+            if (bubble || snared) RunCardEffects.Live?.Water();
             if (bubble) CollectAir(2);
             if (snared && manual) aquatic.SnaredManualClear();
             AquaticAnswer?.Invoke(id, bubble, false);
@@ -178,6 +179,7 @@ public partial class BoardController
         while (aquatic.bubbles.Count < Mathf.Clamp(target,1,8) && choices.Count > 0)
         {
             int index = BoardRandomRange(0, choices.Count);
+            RunCardEffects.Live?.Seen(RunUpgradeMechanic.SoundingLine);
             aquatic.bubbles.Add(choices[index].BoardIdentity); choices.RemoveAt(index);
         }
     }
@@ -194,6 +196,7 @@ public partial class BoardController
             int replace=aquatic.bubbles.FindLastIndex(id=>!IsProtectedWarningTarget(FindAquaticGem(id)));
             if(replace<0)return; // Never move a caster's physical response for presentation convenience.
             aquatic.bubbles.RemoveAt(replace);
+            RunCardEffects.Live?.Seen(RunUpgradeMechanic.SoundingLine);
             aquatic.bubbles.Add(available[0].BoardIdentity);
         }
     }
@@ -241,6 +244,7 @@ public partial class BoardController
             var snare = new AquaticSnareState { gemId = gem.BoardIdentity,
                 ownerId = owner.PersistentId, expiresMove = completedValidPlayerMoves + 3 };
             aquatic.snares.Add(snare);
+            RunCardEffects.Live?.Seen(RunUpgradeMechanic.SoundingLine);
             bool safe = RetainsUsefulResponse() && (!IsFlooded || AirCandidates().Any(g =>
                 aquatic.bubbles.Contains(g.BoardIdentity)) || aquatic.bubbles.Count == 0);
             if (!safe) { aquatic.snares.Remove(snare); continue; }

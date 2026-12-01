@@ -110,7 +110,9 @@ public sealed class CombatController : MonoBehaviour
     public PlayerActor PlayerActor => playerActor;
     public WaveController WaveController => waveController;
 
-    public bool ResolveGemClear(BoardClearContext clearContext)
+    public bool ResolveGemClear(BoardClearContext clearContext) => ResolveLineGemClear(clearContext, 0, 0);
+
+    internal bool ResolveLineGemClear(BoardClearContext clearContext, int lineBonus, int agedGems)
     {
         if (!CanResolveCombat() || clearContext.GemCount <= 0)
         {
@@ -118,6 +120,8 @@ public sealed class CombatController : MonoBehaviour
         }
 
         int calculatedDamage = CalculateGemClearDamage(clearContext);
+        calculatedDamage = RunCardEffects.Live?.GroupDamage(calculatedDamage, clearContext.GemCount) ?? calculatedDamage;
+        calculatedDamage += lineBonus + Mathf.RoundToInt(calculatedDamage * .25f * agedGems / clearContext.GemCount);
         return ResolveGemDamage(clearContext, calculatedDamage);
     }
 
@@ -199,8 +203,12 @@ public sealed class CombatController : MonoBehaviour
                 continue;
             }
 
-            EnemyDamageResult result =
-                enemy.ResolveDirectDamage(resolvedTargetDamage);
+            var cards = RunCardEffects.Live;
+            var previousColor = cards?.DamageColor;
+            if (cards != null) cards.DamageColor = clearContext.GemType;
+            EnemyDamageResult result;
+            try { result = enemy.ResolveDirectDamage(resolvedTargetDamage); }
+            finally { if (cards != null) cards.DamageColor = previousColor; }
 
             if (!result.Applied)
             {
@@ -214,6 +222,7 @@ public sealed class CombatController : MonoBehaviour
                 : "defeated enemy";
 
             enemiesHit++;
+            if (clearContext.IsFixedDamageExplosionCenter) RunCardEffects.Live?.CenterHit(damagedEnemy);
 
             EnemyDamagedByGemClear?.Invoke(
                 damagedEnemy,

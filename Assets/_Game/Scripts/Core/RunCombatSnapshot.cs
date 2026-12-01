@@ -27,6 +27,7 @@ public sealed class RunCombatSnapshot
     public BoardCombatSnapshot board = new BoardCombatSnapshot();
     public List<EnemyCombatSnapshot> enemies = new List<EnemyCombatSnapshot>();
     public List<OwnedCardSnapshot> cards = new List<OwnedCardSnapshot>();
+    public RunCardEffectsSnapshot cardEffects;
     public int baseHealth, resonantCount;
     public bool emergencyUsed;
     public float potionCooldown, bombCooldown;

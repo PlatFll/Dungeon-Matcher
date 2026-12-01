@@ -25,7 +25,7 @@ public sealed class AquaticEnemySnapshot
 
 /// <summary>Data-selected court actions. Board placement and clear rewards remain board-owned.</summary>
 [DisallowMultipleComponent]
-public sealed class AquaticEnemyAbility : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed class AquaticEnemyAbility : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility, IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -40,6 +40,7 @@ public sealed class AquaticEnemyAbility : MonoBehaviour, IEnemySpecialAbilityRun
     private readonly HashSet<EnemyAutoAttack> buffed = new HashSet<EnemyAutoAttack>();
     private static readonly HashSet<AquaticEnemyAbility> rallies = new HashSet<AquaticEnemyAbility>();
     private static readonly object RallyKey = new object();
+    bool ICounterableWarning.HasWarning => IsPreparing;
     public bool IsPreparing => state.stage == 1;
     public bool BlocksBasic => pending || (IsPreparing && Kind != EnemySpecialAbilityKind.SpineGuard);
     public int ResponseMoves => IsPreparing ? Mathf.Max(0, state.dueMove - board.CompletedValidPlayerMoves) : 0;

@@ -16,7 +16,8 @@ using Object = UnityEngine.Object;
 
 public sealed class UpgradePickPresentationTests
 {
-    private const string Output = "Docs/Validation/UpgradeCardPick";
+    private static string Output => Environment.GetEnvironmentVariable("DUNGEON_MATCHER_UPGRADE_CAPTURE_DIR")
+        ?? "Docs/Validation/UpgradeCardPick";
     private static readonly string[] Zones = { "dungeon", "magical-forest", "ironvein-excavation", "frostwake-peaks", "drowned-court" };
 
     [Test]

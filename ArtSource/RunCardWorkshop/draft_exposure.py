@@ -14,12 +14,12 @@ def field(source, key, default=""):
     return match.group(1).strip() if match else default
 
 
-def base_pool():
+def base_pool(expansion_ids):
     catalog = (CATALOG / "PrototypeRunUpgradeCatalog.asset").read_text()
     pool = []
     for file in sorted(CATALOG.glob("*.asset")):
         s = file.read_text()
-        if not field(s, "upgradeId"):
+        if not field(s, "upgradeId") or field(s, "upgradeId") in expansion_ids:
             continue
         guid = re.search(r"guid: (\w+)", Path(str(file) + ".meta").read_text())[1]
         assert guid in catalog, file
@@ -38,7 +38,7 @@ def base_pool():
 if __name__ == "__main__":
     proposals = json.loads((HERE / "cards.json").read_text(encoding="utf8"))
     for label in ("Current", "Shortlist", "All"):
-        pool = base_pool()
+        pool = base_pool({card["id"] for card in proposals})
         for card in proposals:
             if label == "Current" or (label == "Shortlist" and not card["first"]):
                 continue

@@ -5,6 +5,9 @@ using UnityEngine;
 
 public partial class BoardController
 {
+    internal bool HasMineStoneAt(Vector2Int cell) =>
+        barricadeCells.TryGetValue(cell,out var barrier) && IsMineStone(barrier);
+
     private MineEnvironmentState mine;
     public MineEnvironmentState Mine => mine;
     public event Action MineChanged;

@@ -55,7 +55,7 @@ public sealed class RunContinuation : MonoBehaviour
     }
     public static bool SupportsSnapshot(RunCombatSnapshot saved)
     {
-        if(saved==null || !CrystalResonanceSnapshot.Supports(saved.resonance, saved) || saved.board?.forestRulesVersion>2 || saved.board?.dungeonRulesVersion>2 ||
+        if(saved==null || !RunCardEffectsSnapshot.Supports(saved.cardEffects) || !CrystalResonanceSnapshot.Supports(saved.resonance, saved) || saved.board?.forestRulesVersion>2 || saved.board?.dungeonRulesVersion>2 ||
             saved.board?.aquatic?.version>AquaticEnvironmentState.CurrentVersion ||
             !MineEnvironmentState.Supports(saved.board) || !FrostGemSnapshot.Supports(saved.board)) return false;
         if (saved.enemies != null) foreach (var enemy in saved.enemies)
@@ -264,6 +264,7 @@ public sealed class RunContinuation : MonoBehaviour
             });
             RunUpgradeGameplayHooks.Current?.RestoreContinuation(saved);
             session.RestoreContinuation(saved);
+            RunUpgradeRuntime.Current.CardEffects.ObserveBoardOnContinue(session.Board);
             session.Player.GetComponent<RoyalDecreeRuntime>()?.RestoreContinuation(saved.decreeRemaining,
                 session.Waves.ContinuationEnemy(saved.decreeTarget),session.Player.ActiveAbility);
             session.Player.GetComponent<RoyalDecreeRuntime>()?.RestoreMoveExpiry(saved.decreeAppliedMove);

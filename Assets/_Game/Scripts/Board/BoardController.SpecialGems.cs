@@ -162,7 +162,7 @@ public partial class BoardController
             requests.Add(
                 new SpecialGemCreationRequest(
                     gemToPreserve,
-                    specialType
+                    specialType, group.Count
                 )
             );
         }
@@ -465,8 +465,10 @@ public partial class BoardController
             Gem second,
             out Gem crystalGem,
             out Gem targetGem,
-            out GemSpecialType createdSpecialType)
+            out GemSpecialType createdSpecialType,
+            out int groupSize)
     {
+        groupSize = 0;
         crystalGem = null;
         targetGem = null;
 
@@ -548,6 +550,7 @@ public partial class BoardController
                 createdSpecialType
             );
 
+            groupSize = request.GroupSize;
             Debug.Log(
                 $"Crystal swap created " +
                 $"{createdSpecialType} at " +
@@ -1589,6 +1592,7 @@ public partial class BoardController
             yield break;
         }
 
+        RunCardEffects.Live?.Crystal(request.TriggerGemType);
         HashSet<Gem> crystalTargetSet =
             BuildBombTriggeredCrystalTargetSet(
                 request
@@ -1750,6 +1754,7 @@ public partial class BoardController
                 crystalClearSet
             );
 
+        RunCardEffects.Live?.Crystal(targetGemType);
         if (targetSpecialType ==
             GemSpecialType.None)
         {

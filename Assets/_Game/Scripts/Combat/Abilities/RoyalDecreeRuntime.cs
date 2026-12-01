@@ -27,7 +27,7 @@ public sealed class RoyalDecreeRuntime :
     public void ExpireAcceptedMove(int move)
     {
         if (!CombatMoveClock.MoveEffects || !IsActive || move <= moveApplied) return;
-        if (--moveRemaining <= 0) FinishAbility();
+        if (--moveRemaining <= 0) ExpireNaturally();
         else StateChanged?.Invoke();
     }
 
@@ -103,6 +103,13 @@ public sealed class RoyalDecreeRuntime :
             return false;
         }
 
+        var cards = RunCardEffects.Live;
+        if (cards != null)
+        {
+            cards.State.wax = cards.State.heir = cards.State.gavel = false;
+            cards.State.audienceRemainder = 0;
+            cards.State.decreeColors = 0;
+        }
         activeDefinition = royalDefinition;
         IsActive = true;
 
@@ -148,6 +155,13 @@ public sealed class RoyalDecreeRuntime :
     {
         yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
         durationCoroutine = null;
+        ExpireNaturally();
+    }
+
+    private void ExpireNaturally()
+    {
+        if (currentTarget != null && !currentTarget.IsDefeated && RunCardEffects.Live?.Has(RunUpgradeMechanic.EmptyThrone) == true)
+            RunCardEffects.Live.State.emptyThrone = true;
         FinishAbility();
     }
 
@@ -209,6 +223,24 @@ public sealed class RoyalDecreeRuntime :
             return;
         }
 
+        var cards = RunCardEffects.Live;
+        if (cards?.ManualGroup == true && currentTarget != null && !currentTarget.IsDefeated)
+        {
+            if (!cards.State.wax && cards.Has(RunUpgradeMechanic.WaxWarrant))
+            {
+                cards.State.wax = true;
+                currentTarget.GetComponent<EnemyStagger>()?.RegisterDamage(8);
+            }
+            if (!cards.ivoryPaid && currentTarget != null && currentTarget.AssignedGemType == context.GemType && cards.Has(RunUpgradeMechanic.IvoryStandard))
+            { cards.ivoryPaid = true; cards.Shield(5); }
+            if (!cards.decreeMoveColor && cards.Has(RunUpgradeMechanic.CourtColors) && cards.State.decreeColors >= 0)
+            {
+                cards.decreeMoveColor = true;
+                cards.State.decreeColors |= 1 << cards.MainColor;
+                if (RunCardEffects.CountColors(cards.State.decreeColors) >= 3)
+                { cards.Energy(10); cards.State.decreeColors = -1; }
+            }
+        }
         int requestedDamagePerGem =
             CombatMoveClock.MoveEffects && !CombatMoveClock.Unified ? 5 : activeDefinition.CalculateDamagePerGem(context);
 
@@ -241,9 +273,19 @@ public sealed class RoyalDecreeRuntime :
 
             EnemyActor damagedTarget = currentTarget;
 
+            int gemDamage = requestedDamagePerGem;
+            if (moveRemaining == 1 && cards?.Has(RunUpgradeMechanic.LastAudience) == true)
+            {
+                // Carry sub-step damage across the final volley. Rounding 35% on each
+                // individual five-damage skull would erase the entire card at level one.
+                cards.State.audienceRemainder += requestedDamagePerGem * 35;
+                int unit = CombatAmounts.Step * 100;
+                gemDamage += cards.State.audienceRemainder / unit * CombatAmounts.Step;
+                cards.State.audienceRemainder %= unit;
+            }
             int resolvedTargetDamage =
                 RunUpgradeResolver.ResolveEnemyDamage(
-                    requestedDamagePerGem,
+                    gemDamage,
                     damagedTarget
                 );
 
@@ -301,6 +343,26 @@ public sealed class RoyalDecreeRuntime :
             return;
         }
 
+        var cards = RunCardEffects.Live;
+        if (cards != null)
+        {
+            if (cards.Has(RunUpgradeMechanic.RoyalPardon) && cards.Player.CurrentHealth * 2L < cards.Player.MaximumHealth)
+                cards.Heal(5);
+            cards.State.decreeColors = 0;
+            if (!cards.State.heir && cards.Has(RunUpgradeMechanic.HeirApparent))
+            {
+                var successor = cards.FirstEnemy(e => e != defeatedEnemy);
+                if (successor != null)
+                {
+                    cards.State.heir = true;
+                    moveRemaining = Mathf.Max(1, moveRemaining);
+                    moveApplied = CombatMoveClock.EffectAction;
+                    SetTarget(successor);
+                    StateChanged?.Invoke();
+                    return;
+                }
+            }
+        }
         SetTarget(FindRandomAliveEnemy());
     }
 

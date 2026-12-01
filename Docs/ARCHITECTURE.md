@@ -884,6 +884,8 @@ ability-energy gain/cost, barricade durability damage, and Cracked Gems target
 count. Typed mechanic capabilities are the extension boundary for non-numeric
 behavior.
 
+The expanded catalog grants typed mechanics at the same pick transaction. `RunUpgradeRuntime` owns `RunCardEffects` and its optional checkpoint snapshot. Accepted swaps supply opening groups, physical gem identities and actual line clears. Character abilities supply their own center, route and recipient receipts. The actor, board and ability owners still apply health, shield, energy, status durations, durability and enemy damage. Settled checkpoints retain banked effects, visited hazards and directional bomb creation moves. Restoring ownership does not grant a pick or replay its effects.
+
 ## HP and shield system separation
 
 `CombatAmounts` defines final combat quantities in five-point steps. Actor damage, healing, grants, caps and revival enforce it; `EnemyRuntimeStats` and `DifficultyProfile` normalize scaled enemy values. Continuation restores old odd-valued resources into the same units. Float scaling coefficients remain internal until resolution. Energy and board durability are outside this policy.

@@ -611,6 +611,16 @@ public sealed partial class EnemyActor : MonoBehaviour
                target.CanReceiveDamage;
     }
 
+    internal void StripShield(int amount)
+    {
+        if (!isInitialized || isDefeated) return;
+        int lost = Mathf.Min(currentShield, CombatAmounts.Round(amount));
+        if (lost == 0) return;
+        currentShield -= lost;
+        ShieldDamaged?.Invoke(this, lost);
+        ShieldChanged?.Invoke(this, currentShield, EnemyMaximumShield);
+    }
+
     public int GrantShield(int amount)
     {
         if (!isInitialized ||
