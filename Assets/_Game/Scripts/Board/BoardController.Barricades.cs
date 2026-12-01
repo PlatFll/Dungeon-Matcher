@@ -861,7 +861,7 @@ public partial class BoardController
                 : 1f;
 
         float desiredSize =
-            cellSize * 0.88f;
+            cellSize * (state.Style == EnemyBarricadeStyle.Thorn || state.Style == EnemyBarricadeStyle.HearthEmber ? .88f : 1f);
 
         float scale =
             spriteExtent > 0.0001f

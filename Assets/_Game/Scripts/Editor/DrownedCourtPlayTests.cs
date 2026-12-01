@@ -48,6 +48,17 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(state.bubbles.Count,Is.EqualTo(Mathf.Min(Run.Zone.Definition.initialAirBubbles,reachable.Count)));
         Assert.That(state.bubbles,Is.Not.Empty);
         Assert.That(state.bubbles.All(id=>reachable.Any(g=>g.BoardIdentity==id)),Is.True);
+        yield return null;
+        foreach(int identity in state.bubbles)
+        {
+            var bubble=Run.Board.FindAquaticGem(identity);
+            var face=bubble.transform.Find("FrostwakeIce").GetComponent<SpriteRenderer>();
+            Assert.That(face.enabled,Is.True);
+            Assert.That(face.sprite.name,Does.StartWith("bubble-front-r"));
+            Assert.That(bubble.transform.Find("EnclosedGem").GetComponent<SpriteRenderer>().sprite,
+                Is.EqualTo(bubble.GetComponent<SpriteRenderer>().sprite));
+        }
+        yield return CaptureEnvironment("court-approved-bubbles");
         int remaining=state.wetMoves;
         float observeUntil=Time.time+.15f;yield return Until(()=>Time.time>=observeUntil,"thinking does not advance tide");
         Assert.That(state.wetMoves,Is.EqualTo(remaining));

@@ -117,7 +117,6 @@ public sealed partial class ForestFoundationPlayTests
         neighbor=new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right}
             .Select(d=>board.GetGem(target.Column+d.x,target.Row+d.y)).First(g=>g!=null);
         Call(board,"DamageFrostFromClears",new HashSet<Gem>{neighbor},null,false);
-        Call(board,"DamageFrostFromClears",new HashSet<Gem>{neighbor},null,false);
         Assert.That(kit.IsChanneling,Is.False);Assert.That(kit.Outcome,Is.EqualTo("Thawed"));
         Assert.That(actor.GetComponent<EnemyStagger>().IsStaggered,Is.True);
         Assert.That(board.FindGemIdentity(identity),Is.SameAs(target),"thaw does not replace the target gem");

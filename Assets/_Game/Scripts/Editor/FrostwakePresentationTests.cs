@@ -10,6 +10,36 @@ using UnityEngine.UI;
 
 public sealed partial class ForestFoundationPlayTests
 {
+    [UnityTest] public IEnumerator IceEnclosuresShowCracksAndDischargeOnTheGameBoard()
+    {
+        yield return LaunchFrostwakeKit("iceborn_raider");
+        var board=Run.Board;
+        var row=Enumerable.Range(1,5).Select(x=>board.GetGem(x,3)).ToArray();
+        FixtureIce(row[3],FrostStage.HeavyIce);
+        FixtureIce(row[4],FrostStage.Bifrost);
+        var adjacent=new System.Collections.Generic.HashSet<Gem>{board.GetGem(4,4),board.GetGem(5,4)};
+        Call(board,"DamageFrostFromClears",adjacent,null,true);
+        FixtureIce(row[0],FrostStage.Frost);
+        FixtureIce(row[1],FrostStage.HeavyIce);
+        FixtureIce(row[2],FrostStage.Bifrost);
+        yield return null;
+        string[] faces={null,"heavy-ice-front","bifrost-front","cracked-front","cracked-front"};
+        for(int i=0;i<row.Length;i++)
+        {
+            var face=row[i].transform.Find("FrostwakeIce").GetComponent<SpriteRenderer>();
+            var fx=row[i].transform.Find("EnclosureEffect").GetComponent<SpriteRenderer>();
+            Assert.That(row[i].GetComponent<SpriteRenderer>().forceRenderingOff,Is.EqualTo(i>0));
+            if(i>0) Assert.That(face.sprite.name,Is.EqualTo(faces[i]));
+            if(i==0 || i==2 || i==4)
+                Assert.That(fx.sprite.name,Does.StartWith(i==0 ? "rime-" : i==2 ? "aurora-" : "seep-"));
+            else Assert.That(fx.enabled,Is.False);
+        }
+        yield return CaptureEnvironment("ice-fracture-states");
+        var clear=new System.Collections.Generic.HashSet<Gem>{row[4]};
+        Call(board,"DamageFrostFromClears",clear,null,true);
+        Assert.That(row[4].GetComponent<SpriteRenderer>().forceRenderingOff,Is.False);
+        Assert.That(Run.Player.Statuses.Has(PlayerStatusKind.Frostbite),Is.False);
+    }
     [UnityTest] public IEnumerator FrostwakeSceneryIceAndMinotaurFitPortraits()
     {
         using var player=CharacterSelectionSettings.UseTemporarySelection("dungeon_attender");

@@ -1,3 +1,7 @@
+## Board blocker art and ice counterplay, 2026-12-01
+
+The Game board uses the approved Dungeon barricades, Forest roots, Ironvein stone and ritual core damage stages, and the spined-oyster pearl family. Court bubbles lift the enclosed gem. Frost and Court Mage True Ice share a facet rime effect. Heavy Ice freezes silver and Bifrost glows blue. One adjacent clear thaws Frost or cracks thicker ice. Cracking Bifrost discharges its retaliation into the silver shell. A second adjacent clear removes the cracked shell, and a direct match always breaks it. The crack state follows the gem through Continue and board memories. [Ice rules](GAME_DESIGN.md#frostwake-and-new-playable-contracts-2026-10-11)
+
 ## Upgrade choice screen on the review branch, 2026-11-30
 
 Resonance drafts use one centered stack of illustrated cards in all five zones. The 29 catalog entries supply the artwork and live effect text. The journal uses the same portraits. Silver, emerald, sapphire and amethyst frames gain detail with rarity. The visible actions are the offered cards themselves. Saved drafts and historical refinement actions remain readable. [Validation and screenshots](Validation/UPGRADE_CARD_PICK_POLISH.md)

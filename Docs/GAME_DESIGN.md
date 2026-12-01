@@ -48,11 +48,17 @@ its own board clears to refund energy; activation spends energy only on acceptan
 
 Prototype ice tuning is separate data: three ignored moves per stage, a new
 Frost seed every three moves up to four encased gems and the shared restriction
-cap. Adjacent clears thaw one stage; a direct clear removes the encasement with
-the gem. Only deliberate direct Bifrost matching retaliates (10 damage plus
-Frostbite); cascades, specials and abilities are safe. Cleave bands are 20/35/50.
-These numbers and clearing details are provisional implementation choices for
-testing, not additional user-finalized balance locks.
+cap. One orthogonally adjacent clear removes level-one Frost or True Ice. An
+adjacent clear cracks intact Heavy Ice. An adjacent clear discharges intact
+Bifrost into cracked Heavy Ice, with blue light visible inside its fractures.
+Multiple neighbors in one clear deal one hit. The next distinct adjacent clear
+removes a cracked shell and leaves the gem. Cracks persist through ignored moves
+and Continue. Direct matching breaks any shell immediately. Deliberately matching
+intact Bifrost deals 10 retaliation damage and applies the existing Frostbite
+status. A direct match that also touches a neighboring tile still counts as
+direct. A cracked shell, cascade, special or ability clear is safe. Cleave bands are 20/35/50.
+The clearing rules apply in both Frostwake and Court Mage encounters. The damage
+values and escalation cadence remain provisional tuning.
 
 ### Frostwake roster production (2026-10-11)
 
@@ -86,7 +92,7 @@ unchanged. No forced new formation is introduced.
 
 Court Mage uses the shared Frostwake True Ice stages on at most three owned gems.
 Three ignored accepted moves escalate each stage. Fixed positions, adjacent
-layer thaw, dangerous ordinary Bifrost breaks and safe indirect clears follow
+cracking, dangerous intact Bifrost breaks and safe indirect clears follow
 the same authoritative rules. Mage death releases only its ice without penalty;
 Dungeon does not acquire ambient Frostwake spawning.
 

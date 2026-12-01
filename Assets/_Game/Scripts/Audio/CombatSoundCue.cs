@@ -9,7 +9,7 @@ public enum CombatSoundCue
     MineFuse, MineBlast, MineOre, MineRivet, MineHammer, MinePiston, MineMechBreak,
     AttenderJump, AttenderStep, AttenderCrash, KoboldSpin, KoboldShot, KoboldRicochet,
     Swap, InvalidSwap, SpecialCreated, BlockerHit, BlockerBreak, CrystalCharge, CrystalImpact,
-    ResonanceMastery, ResonanceNotch, CapstoneApproach, ResonanceFull
+    ResonanceMastery, ResonanceNotch, CapstoneApproach, ResonanceFull, IceFreeze
 }
 
 /// <summary>Small, fixed mix policy. All clips have the same authored peak ceiling.</summary>
@@ -27,6 +27,7 @@ public static class CombatSoundMix
     {
         switch (cue)
         {
+            case CombatSoundCue.IceFreeze: return .20f;
             case CombatSoundCue.ResonanceMastery: return .16f;
             case CombatSoundCue.ResonanceNotch: return .22f;
             case CombatSoundCue.CapstoneApproach: return .18f;

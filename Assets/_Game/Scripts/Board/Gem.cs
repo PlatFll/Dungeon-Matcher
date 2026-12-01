@@ -67,6 +67,7 @@ public class Gem :
         materialPropertyBlock;
 
     private float normalScale;
+    internal float CellToLocalScale => board!=null && normalScale>0 ? board.CellSize/normalScale : 1f;
     private bool selected;
     private bool pointerPressed;
     private Coroutine creationFeedback;
