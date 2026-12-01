@@ -1271,7 +1271,7 @@ The connected live zones are Dungeon, Magical Forest, Drowned Court, Ironvein Ex
 
 ## Bardley production balance (testing override retired)
 
-The user explicitly retired the 1-energy testing override on 2026-09-15. The committed Cracked Gems cost is **80**, with three sequential 20-damage cracked centers and a **50% shared cast-refund ceiling**. The 2026-10-04 revision removes bubble delivery and keeps the board held through all three beats before refill. At effective cost 64, the complete cast returns at most 32 energy. New runs start with 20% charge. These are production control values for human tuning, not a reason to force an early defeat.
+The user explicitly retired the 1-energy testing override on 2026-09-15. The committed Cracked Gems cost is **80**, with three sequential 20-damage cracked centers and a **50% shared cast-refund ceiling**. The 2026-10-04 revision removes bubble delivery and keeps the board held through all three beats before refill. At effective cost 64, the complete cast returns at most 32 energy. Every character starts a fresh run with an empty ability bar. Continue restores saved energy. These are production control values for human tuning, not a reason to force an early defeat.
 
 Energy cards are eligible at normal costs. Tests may use isolated low-cost fixtures but must not restore a testing override to the production asset.
 

@@ -82,6 +82,28 @@ public sealed class AbilityReadinessTests
         }
         Object.Destroy(shot);Assert.That(count,Is.EqualTo(expected).Within(1),"Visible fill width: "+path);
     }
+    [UnityTest] public IEnumerator FreshRunShowsAnEmptyMeterForEveryCharacter()
+    {
+        string directory = Path.GetFullPath(Path.Combine(Root, "FreshRuns", Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(directory);
+        foreach (string id in new[] { "skeleton", "dungeon_attender", "kobold_gunner", "bardley" })
+        {
+            yield return Load(id, "dungeon");
+            var run = RunSession.Current;
+            var ability = run.Player.GetComponent<PlayerAbilityController>();
+            var view = Object.FindFirstObjectByType<StoneAbilityButtonView>();
+            Assert.That(run.Player.GetComponent<PlayerAbilityEnergy>().CurrentEnergy, Is.Zero, id);
+            Assert.That(ability.ChargeNormalized, Is.Zero, id);
+            Assert.That(ability.CanActivate, Is.False, id);
+            Assert.That(Mask(view).rect.width, Is.Zero, id);
+
+            string path = Path.Combine(directory, id + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            yield return Until(() => File.Exists(path));
+            yield return null;
+            AssertVisibleFill(path, BarBounds(view), 0);
+        }
+    }
     [UnityTest] public IEnumerator FourCharactersWhiteChargingColorReadyAndVisibleMeter()
     {
         foreach(string id in new[]{"skeleton","dungeon_attender","kobold_gunner","bardley"})
@@ -153,7 +175,7 @@ public sealed class AbilityReadinessTests
     [UnityTest] public IEnumerator OrdinaryMatchChargesTheVisibleMeter()
     {
         yield return Load("skeleton","dungeon");var run=RunSession.Current;
-        var energy=run.Player.GetComponent<PlayerAbilityEnergy>();energy.ResetEnergy();yield return Wait(.8f);
+        var energy=run.Player.GetComponent<PlayerAbilityEnergy>();Assert.That(energy.CurrentEnergy,Is.Zero);
         Assert.That(run.Board.TryGetRandomHintMove(out var from,out var to),Is.True);
         int moves=run.Board.CompletedValidPlayerMoves;
         var action=(IEnumerator)typeof(BoardController).GetMethod("TrySwap",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(run.Board,new object[]{from,to});
@@ -163,7 +185,7 @@ public sealed class AbilityReadinessTests
         var view=Object.FindFirstObjectByType<StoneAbilityButtonView>();
         float charge=run.Player.GetComponent<PlayerAbilityController>().ChargeNormalized;
         Assert.That(Mask(view).rect.width,Is.EqualTo(Mathf.Round(charge*117)));
-        string path=Path.GetFullPath(Root+"/OrdinaryMatch.png");ScreenCapture.CaptureScreenshot(path);
+        string path=Path.GetFullPath(Root+"/OrdinaryMatch-"+Guid.NewGuid().ToString("N")+".png");ScreenCapture.CaptureScreenshot(path);
         yield return Until(()=>File.Exists(path));yield return null;AssertVisibleFill(path,BarBounds(view),charge);
     }
     [Serializable]public class Crop{public int x,y,width,height,screenWidth,screenHeight,fps,frames;public string icon;}

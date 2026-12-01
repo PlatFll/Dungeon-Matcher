@@ -114,12 +114,9 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
 
     private IEnumerator Start()
     {
-        // Wave 1 can spawn before PlayerActor.Start selects its definition.
-        // Wait for scene initialization so the opening charge is never skipped.
+        // The first checkpoint needs the selected character's initialized stats.
         yield return null;
         while(Player!=null && !Player.IsInitialized) yield return null;
-        if(!Continuation.IsRestoring && Player?.ActiveAbility!=null)
-            Player.GetComponent<PlayerAbilityEnergy>()?.AddEnergy(Mathf.FloorToInt(Player.ActiveAbility.EnergyCost*.2f));
         InitialStateReady=true;
     }
     private void Update()

@@ -571,7 +571,7 @@ Two Gideon-only, one-stack Epic cards use the Ability theme:
 #### Resolution
 
 - Each cracked center produces a 3x3 explosion.
-- Each cracked center deals 20 base matching-color damage to enemies whose weakness matches that cracked gem's color, scaled by permanent ability growth and current run modifiers. The three selected centers retain established special chaining. Cracked Gems costs 80 energy. One cast's complete explosions, chains and card effects share a refund ceiling of 50% of its effective accepted cost (40 at base cost, 32 at cost 64). Cost and ceiling are production starting values for further human tuning. Both characters start a new run at 20% ability charge; Continue never grants this again.
+- Each cracked center deals 20 base matching-color damage to enemies whose weakness matches that cracked gem's color, scaled by permanent ability growth and current run modifiers. The three selected centers retain established special chaining. Cracked Gems costs 80 energy. One cast's complete explosions, chains and card effects share a refund ceiling of 50% of its effective accepted cost (40 at base cost, 32 at cost 64). Cost and ceiling are production starting values for further human tuning. Every character starts a fresh run with zero ability energy. Continue restores the energy in the saved run.
 - Ordinary collateral destruction follows the established normal board/combat-clear behavior.
 - Existing specials caught in the explosion chain using their established behavior.
 - Obstacles use their established interaction semantics.
