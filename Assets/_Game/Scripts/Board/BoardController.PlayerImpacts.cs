@@ -22,6 +22,9 @@ public sealed class PlayerBoardImpactSequence
     public bool ImmediateImpact;
     public Func<int, IReadOnlyList<PlayerBoardImpactTarget>, Vector2Int?> Select;
     public Func<bool> Cancelled;
+    public Action<Vector2Int> BarrierDestroyed;
+    public Action<int, PlayerBoardImpactTarget> BeforeImpact;
+    public Func<int, Vector2Int, int> ExtraBarrierDamage;
     public Action<int, Vector2Int> Approaching;
     public Action<int, Vector2Int> Striking;
     public Action<int, Vector2Int, bool> Impacted;
@@ -31,6 +34,8 @@ public sealed class PlayerBoardImpactSequence
 
 public partial class BoardController
 {
+    private Action<Vector2Int> impactBarrierDestroyed;
+
     // A generic player sequence owns the board through every impact, chain and
     // refill. Character runtimes select targets; they never mutate occupancy.
     public List<PlayerBoardImpactTarget> CollectPlayerImpactTargets(bool includeEmpty = false)
@@ -65,6 +70,7 @@ public partial class BoardController
     public bool TryPlayerImpactSequence(PlayerBoardImpactSequence request)
     {
         if (request==null || request.Select==null || request.Count<1 || !CanAcceptPlayerImpactSequence) return false;
+        RunCardEffects.Live?.BeginFreeAction();
         isBusy=true;
         ClearSelection();
         StartCoroutine(ResolvePlayerImpactSequence(request));
@@ -75,6 +81,7 @@ public partial class BoardController
     {
         var deferredCrystals=new List<BombTriggeredCrystalRequest>();
         var reservedCrystals=new HashSet<Gem>();
+        impactBarrierDestroyed = request.BarrierDestroyed;
         try
         {
             // Acceptance returns before effects, so the controller can spend
@@ -94,9 +101,11 @@ public partial class BoardController
                 float travel=step==0 && request.FirstStepSeconds>0 ? request.FirstStepSeconds : request.StepSeconds;
                 if (travel>0) yield return new WaitForSeconds(travel);
                 if (request.Cancelled?.Invoke()==true || combatController.PlayerActor.IsDefeated) break;
+                var original = candidates.Find(candidate => candidate.Cell == cell);
+                request.BeforeImpact?.Invoke(step, original);
                 request.Striking?.Invoke(step,cell);
                 if (barricadeCells.TryGetValue(cell,out var barrier))
-                    DamageBarricadeCell(cell,barrier,true,false);
+                    DamageBarricadeCell(cell,barrier,true,false, request.ExtraBarrierDamage?.Invoke(step,cell) ?? 0);
                 else
                 {
                     var gem=GetGem(cell.x,cell.y);
@@ -132,6 +141,8 @@ public partial class BoardController
         }
         finally
         {
+            impactBarrierDestroyed = null;
+            RunCardEffects.Live?.SettleBombs();
             isBusy=false;
             request.Completed?.Invoke();
         }

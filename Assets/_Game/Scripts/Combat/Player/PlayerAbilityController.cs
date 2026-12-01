@@ -199,6 +199,7 @@ public sealed class PlayerAbilityController :
             return false;
         }
 
+        RunCardEffects.Live?.CastAccepted();
         AbilityActivated?.Invoke();
         StateChanged?.Invoke();
 

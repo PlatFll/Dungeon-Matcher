@@ -46,6 +46,7 @@ public partial class BoardController
         try { committed = commitUse(); }
         finally { if (!committed) isBusy = false; }
         if (!committed) return false;
+        RunCardEffects.Live?.BeginFreeAction();
         targetSelection = null;
         StartCoroutine(ResolvePlayerAreaClear(targets, matchColor));
         return true;
@@ -64,6 +65,6 @@ public partial class BoardController
             if (matches.Count > 0) yield return ResolveCascades(matches, null, null);
             else if (!HasAvailableMove()) yield return ReshuffleBoard();
         }
-        finally { isBusy = false; }
+        finally { RunCardEffects.Live?.SettleBombs(); isBusy = false; }
     }
 }

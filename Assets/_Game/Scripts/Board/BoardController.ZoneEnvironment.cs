@@ -123,6 +123,7 @@ public partial class BoardController
                 var selected = candidates[GameplayRandom.Range(0, candidates.Count)];
                 minedCellOwners[selected] = CrumblingTileOwner;
                 crumbleBreakMoves[selected] = move + 1;
+                RunCardEffects.Live?.Seen(RunUpgradeMechanic.FaultReader);
                 warning.Add(selected);
             }
         }

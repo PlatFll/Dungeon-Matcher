@@ -31,6 +31,14 @@ public sealed class PlayerStatusRuntime : IDisposable
     public IReadOnlyList<PlayerStatusEntry> Effects => effects;
     public PlayerStatusRuntime(PlayerActor owner) { player = owner; }
 
+    public void ShortenOldest()
+    {
+        var oldest = effects.OrderBy(effect => effect.appliedMove).FirstOrDefault();
+        if (oldest == null) return;
+        if (--oldest.remainingMoves <= 0) { effects.Remove(oldest); ReleaseUnusedSources(); }
+        Changed?.Invoke();
+    }
+
     public bool Has(PlayerStatusKind kind) => effects.Any(e => e.kind == kind);
     public int Remaining(PlayerStatusKind kind) => effects.Where(e => e.kind == kind).Select(e => e.remainingMoves).DefaultIfEmpty(0).Max();
     public float HealingMultiplier => Minimum(PlayerStatusKind.Wounded);

@@ -1,3 +1,7 @@
+## Run upgrade expansion, 2026-12-01
+
+The production Resonance picker and Cards journal share 93 cards. The expansion supplies 16 matching, survival and hazard cards, 16 bomb cards and eight exclusive upgrades each for Sir Rattlebones, Bardley, Dungeon Attender and Kobold Gunner. Each new card has one stack. Character, board challenge, mastery and observed hazard gates filter the live offers. Conditional rewards and physical bomb ages travel with the saved run. [Card rules and portraits](../ArtSource/RunCardWorkshop/Research.md) · [Runtime ownership](ARCHITECTURE.md#run-upgrade-ownership-and-resolution)
+
 ## Board blocker art and ice counterplay, 2026-12-01
 
 The Game board uses the approved Dungeon barricades, Forest roots, Ironvein stone and ritual core damage stages, and the spined-oyster pearl family. Court bubbles lift the enclosed gem. Frost and Court Mage True Ice share a facet rime effect. Heavy Ice freezes silver and Bifrost glows blue. One adjacent clear thaws Frost or cracks thicker ice. Cracking Bifrost discharges its retaliation into the silver shell. A second adjacent clear removes the cracked shell, and a direct match always breaks it. The crack state follows the gem through Continue and board memories. [Ice rules](GAME_DESIGN.md#frostwake-and-new-playable-contracts-2026-10-11)

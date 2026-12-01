@@ -370,7 +370,13 @@ public sealed class EnemyStagger : MonoBehaviour
         remainingBuildupGraceTime = 0f;
         SetMeterNormalized(1f);
 
+        var cards = RunCardEffects.Live;
+        var warning = cards?.ManualGroup == true && cards.Has(RunUpgradeMechanic.QuietBell)
+            ? enemyActor.GetComponent<ICounterableWarning>() : null;
+        bool wasWarned = warning?.HasWarning == true;
         StaggerApplied?.Invoke(this, duration, remainingStaggerTime);
+        if (wasWarned && !warning.HasWarning && !enemyActor.IsDefeated) cards.Interrupted();
+        cards?.Staggered(enemyActor, cards.DamageColor == enemyActor.AssignedGemType || (cards.ManualGroup && cards.GroupColor == enemyActor.AssignedGemType));
     }
 
     private void FinishStagger()

@@ -572,7 +572,7 @@ public partial class BoardController
         if (!request.WaitForAnimationImpact) MaterializeBarricades(selectedCells);
 
         yield return ResolveEnvironmentalBoardChange();
-        if (request.BarricadeStyle == EnemyBarricadeStyle.MineStone) MineChanged?.Invoke();
+        if (request.BarricadeStyle == EnemyBarricadeStyle.MineStone) { RunCardEffects.Live?.Seen(RunUpgradeMechanic.LeafThroughStone); MineChanged?.Invoke(); }
         if(roots)
         {
             foreach(var cell in selectedCells) if(barricadeCells.TryGetValue(cell,out var state)) SeedRoot(cell,state,request.OwnerActor);
@@ -608,7 +608,11 @@ public partial class BoardController
         => DamageBarricadesFromSource(clearedGems, ignoredGems, deliberatePlayerClear, false);
 
     private void DamageBarricadesFromSource(HashSet<Gem> clearedGems, HashSet<Gem> ignoredGems,
-        bool deliberatePlayerClear, bool specialClear)
+        bool deliberatePlayerClear, bool specialClear) =>
+        DamageBarricadesWithExtraHits(clearedGems, ignoredGems, deliberatePlayerClear, specialClear, null);
+
+    private void DamageBarricadesWithExtraHits(HashSet<Gem> clearedGems, HashSet<Gem> ignoredGems,
+        bool deliberatePlayerClear, bool specialClear, HashSet<Gem> extraHitSources)
     {
         DamageFrostFromClears(clearedGems,ignoredGems,deliberatePlayerClear);
         if(clearedGems!=null) foreach(var threat in gemSetThreats)
@@ -623,6 +627,7 @@ public partial class BoardController
 
         HashSet<Vector2Int> cellsHit =
             new HashSet<Vector2Int>();
+        var extraHits = extraHitSources == null ? null : new HashSet<Vector2Int>();
         var thornHits=new HashSet<Vector2Int>();
         var safeHits=new HashSet<Vector2Int>();
 
@@ -650,6 +655,7 @@ public partial class BoardController
                 if (barricadeCells.TryGetValue(adjacentCell,out var adjacent) &&
                     (!IsRoot(adjacent) || RootAcceptsHit(adjacentCell,adjacent,gem)))
                 {
+                    if (extraHitSources != null && extraHitSources.Contains(gem)) extraHits.Add(adjacentCell);
                     cellsHit.Add(
                         adjacentCell
                     );
@@ -688,20 +694,20 @@ public partial class BoardController
             }
 
             DamageBarricadeCell(cell, state, deliberatePlayerClear || specialClear,
-                thornHits.Contains(cell) && !safeHits.Contains(cell));
+                thornHits.Contains(cell) && !safeHits.Contains(cell), extraDamage: extraHits?.Contains(cell) == true ? 1 : 0, manual: deliberatePlayerClear);
         }
     }
 
     // Shared normal-clear durability path, also used by direct player impacts.
     private void DamageBarricadeCell(Vector2Int cell, BarricadeCellState state,
-        bool defuseCharge, bool retaliate)
+        bool defuseCharge, bool retaliate, int extraDamage = 0, bool manual = false)
     {
         // Answering a charge consumes this interaction, never also hits its host.
         if (defuseCharge && DefuseMineCharge(state)) return;
         int durabilityDamage = IsRoot(state) || state.Style==EnemyBarricadeStyle.AirCoffer
             ? 1 : RunUpgradeResolver.ResolveBarricadeDurabilityDamage(1);
 
-        state.RemainingDurability -= durabilityDamage;
+        state.RemainingDurability -= durabilityDamage + extraDamage;
         if (IsMineStone(state)) state.MineStone?.RecordHit(MineMove);
 
         if (state.RemainingDurability <= 0)
@@ -715,6 +721,8 @@ public partial class BoardController
                 cell
             );
 
+            impactBarrierDestroyed?.Invoke(cell);
+            if (manual) RunCardEffects.Live?.BrokenBlocker(IsMineStone(state));
             RootDestroyed(state);
             AquaticCofferBroken(cell);
             HearthBroken(cell,state);

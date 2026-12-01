@@ -73,6 +73,10 @@ public sealed class RunUpgradeDefinition : ScriptableObject
     private RunUpgradeMechanicGrant[] mechanicGrants =
         new RunUpgradeMechanicGrant[0];
 
+    public RunUpgradeMechanic WorkshopMechanic => mechanicGrants != null && mechanicGrants.Length == 1 && mechanicGrants[0] != null
+        ? mechanicGrants[0].Mechanic : RunUpgradeMechanic.None;
+    public bool IsWorkshopCard => (int)WorkshopMechanic >= (int)RunUpgradeMechanic.GentleLanding;
+
     public string UpgradeId => upgradeId;
     public string DisplayTitle => displayTitle;
     public string Description => DescribeEffects(CombatMoveClock.Unified, CombatMoveClock.MoveEffects);
@@ -115,9 +119,8 @@ public sealed class RunUpgradeDefinition : ScriptableObject
         requiredPlayerId = NormalizeId(requiredPlayerId);
         requiredAbilityId = NormalizeId(requiredAbilityId);
 
-        // Ability-modifying cards are always Epic. Keep this invariant in the
-        // data model so a misconfigured asset cannot render/draft as a lower tier.
-        if (!string.IsNullOrEmpty(requiredAbilityId))
+        // Original ability upgrades are Epic. The expansion authors rarity per conditional effect.
+        if (!string.IsNullOrEmpty(requiredAbilityId) && !IsWorkshopCard)
         {
             rarity = RunUpgradeRarity.Epic;
         }

@@ -5,7 +5,7 @@ using UnityEngine;
 // Haldra's fixed-identity response uses board-owned ice and the existing move
 // coordinator. Future animation may observe this state but cannot release it.
 [DisallowMultipleComponent]
-public sealed class GlacierCleaveRuntime : MonoBehaviour,IEnemySpecialAbilityRuntime,IAcceptedMoveEnemyAbility,IEnemyContinuationOwner
+public sealed class GlacierCleaveRuntime : MonoBehaviour, ICounterableWarning,IEnemySpecialAbilityRuntime,IAcceptedMoveEnemyAbility,IEnemyContinuationOwner
 {
     private EnemyActor actor;
     private BoardController board;
@@ -15,6 +15,7 @@ public sealed class GlacierCleaveRuntime : MonoBehaviour,IEnemySpecialAbilityRun
     private GlacierCleaveSnapshot state=new GlacierCleaveSnapshot();
     public event Action Changed;
     public bool BlocksBasic => pending || state.channeling;
+    bool ICounterableWarning.HasWarning => IsChanneling;
     public bool IsChanneling => state.channeling;
     public int ResponseMoves => state.channeling && board!=null?Mathf.Max(0,state.deadlineMove-board.CompletedValidPlayerMoves):0;
     public Gem Target => board!=null?board.FindGemIdentity(state.targetIdentity):null;

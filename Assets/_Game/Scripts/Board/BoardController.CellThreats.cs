@@ -107,6 +107,9 @@ public partial class BoardController
             if(threat.Cells.Remove(cell))
             {
                 if (!threat.Answered && playerClear) ReportProgressionCounter(cell);
+                if (threat.FrostColumn >= 0 && !threat.Answered && threat.Owner != null && !threat.Owner.IsDefeated && playerClear &&
+                    RunCardEffects.Live?.OpeningGem(GetGem(cell.x, cell.y)) == true)
+                    RunCardEffects.Live.Interrupted();
                 threat.Answered=true;
             }
         }

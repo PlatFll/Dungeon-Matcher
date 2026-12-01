@@ -14,7 +14,7 @@ public sealed class ShieldbreakerSnapshot
 
 /// <summary>One saved channel, two ordinary damage packets, then move-owned recovery.</summary>
 [DisallowMultipleComponent]
-public sealed class ShieldbreakerChargeRuntime : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed class ShieldbreakerChargeRuntime : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility, IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -24,6 +24,7 @@ public sealed class ShieldbreakerChargeRuntime : MonoBehaviour, IEnemySpecialAbi
     private ShieldbreakerSnapshot state = new ShieldbreakerSnapshot();
     private bool releasing, disposed;
     private int Move => CombatMoveClock.Current?.Tick ?? board?.CompletedValidPlayerMoves ?? 0;
+    bool ICounterableWarning.HasWarning => IsChanneling;
     public bool IsChanneling => state.channeling;
     public int ResponseMoves => IsChanneling ? Mathf.Max(0,state.deadline-Move) : 0;
     public int RecoveryMoves => Mathf.Max(0,state.recoveryUntil-Move);

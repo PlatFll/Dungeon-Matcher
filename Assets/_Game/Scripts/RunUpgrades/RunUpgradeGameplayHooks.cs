@@ -283,6 +283,7 @@ public sealed class RunUpgradeGameplayHooks : MonoBehaviour
 
     private void HandleWaveStarted(int wave)
     {
+        runtime?.CardEffects.Wave(wave);
         observedWave = wave;
         emergencyPlatingUsedThisWave = false;
         resonantCrackCount = 0;
@@ -304,6 +305,7 @@ public sealed class RunUpgradeGameplayHooks : MonoBehaviour
     {
         int previousShield = observedShield;
         observedShield = currentShield;
+        if (currentShield == 0 && runtime != null) runtime.CardEffects.State.mirror = false;
 
         if (changedPlayer != player ||
             previousShield <= 0 ||

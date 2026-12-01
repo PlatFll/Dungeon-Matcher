@@ -18,7 +18,7 @@ public sealed class EnemyChannelSnapshot
 
 /// <summary>Cancelable fixed-target heal; animation never authorizes completion.</summary>
 [DisallowMultipleComponent]
-public sealed class EnemyChannelRuntime : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed class EnemyChannelRuntime : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility, IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -31,6 +31,7 @@ public sealed class EnemyChannelRuntime : MonoBehaviour, IEnemySpecialAbilityRun
     private static EnemyChannelSnapshot NewChannel() => new EnemyChannelSnapshot { version = 1 };
     private EnemyChannelSnapshot value = NewChannel();
     public event Action Changed;
+    bool ICounterableWarning.HasWarning => IsChanneling;
     public bool IsChanneling => value.state == 1;
     public bool BlocksBasic => IsChanneling;
     public int ResponseMoves => IsChanneling ? Mathf.Max(0,value.deadlineMove-(CombatMoveClock.Current?.Tick ?? 0)) : 0;

@@ -266,6 +266,7 @@ public partial class BoardController
             return;
         }
 
+        RunCardEffects.Live?.Poison();
         combatController.ApplyPoisonToAllEnemies();
     }
 
@@ -276,7 +277,8 @@ public partial class BoardController
             return;
         }
 
-        combatController.HealPlayerFromBomb();
+        int actual = combatController.HealPlayerFromBomb();
+        RunCardEffects.Live?.HealingBomb(actual);
     }
 
     private void ApplyShieldBombEffect()
@@ -286,6 +288,8 @@ public partial class BoardController
             return;
         }
 
-        combatController.GrantPlayerShieldFromBomb();
+        int before = combatController.PlayerActor?.CurrentShield ?? 0;
+        int actual = combatController.GrantPlayerShieldFromBomb();
+        RunCardEffects.Live?.ShieldBomb(before, actual);
     }
 }

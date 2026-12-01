@@ -28,6 +28,8 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
     public event Action<RunUpgradeDefinition, int> UpgradeChanged;
     public event Action RunReset;
 
+    private RunCardEffects effects;
+    internal RunCardEffects CardEffects => effects ??= new RunCardEffects(this);
     public RunUpgradeCatalog Catalog => catalog;
     public PlayerActor Player => playerActor;
     public int CardSeed => cardSeed;
@@ -35,6 +37,7 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
     public int RunRevision { get; private set; }
     public void CaptureContinuation(RunCombatSnapshot saved)
     {
+        saved.cardEffects = CardEffects.Capture();
         saved.baseHealth=baseMaximumHealth;
         var random=GetDraftRandom() as SavedRandom;
         saved.cardSeed=cardSeed; saved.cardRandom=random.State;
@@ -56,6 +59,7 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
                 }
             if(!found) throw new System.InvalidOperationException("A saved build card is unavailable: "+card.id);
         }
+        CardEffects.Restore(saved.cardEffects);
         // Do not reapply purchase effects or heal the actor during restoration.
     }
 
@@ -150,6 +154,7 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
     private void ClearOwnedRunState()
     {
         ownedUpgrades.Clear();
+        effects = null;
         draftRandom = null;
         cardSeed = 0;
     }
@@ -203,6 +208,8 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
         {
             return false;
         }
+
+        if (definition.IsWorkshopCard && !CardEffects.Eligible(definition)) return false;
 
         PlayerDefinition playerDefinition =
             runPlayer != null ? runPlayer.Definition : null;
@@ -301,6 +308,7 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
         }
 
         owned.Stacks++;
+        CardEffects.Grant(definition.WorkshopMechanic);
 
         int maximumHealthAfter =
             RunUpgradeResolver.ResolveMaximumHealth(

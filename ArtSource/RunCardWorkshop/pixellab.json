@@ -1,0 +1,338 @@
+{
+  "provider": "PixelLab",
+  "tool": "create_1_direction_object",
+  "objectId": "3722d2f8-90d2-4344-b0f0-134e6e905a2b",
+  "chargedGenerations": 15,
+  "jobs": 1,
+  "nativeSize": [
+    40,
+    40
+  ],
+  "styleInputs": [
+    "PixelLab original prototype_mana_spark",
+    "PixelLab original aegis_reservoir"
+  ],
+  "stylePreparation": "Occupied bounds fit to 36 pixels with nearest neighbor on transparent 40px canvas",
+  "frames": [
+    {
+      "id": "gentle-landing",
+      "frame": 0,
+      "originalSHA256": "6de820d9a749b2b691d8c357b340864b8546df4c96eed0519690d4c85ec40f1e"
+    },
+    {
+      "id": "split-decision",
+      "frame": 1,
+      "originalSHA256": "751eb4ac559f038936af58363829e8ee04a07ed4504dd3bc86694a53b353a2b8"
+    },
+    {
+      "id": "three-color-braid",
+      "frame": 2,
+      "originalSHA256": "6818bef0175874dcfacb5f2789dcb1c52e6d4e155a219c744bfa8d7cffef4785"
+    },
+    {
+      "id": "cornerstone",
+      "frame": 3,
+      "originalSHA256": "7a9c7e2630c2085e335368e2b282b6de8523de04dbc07dd28dd0671281713e66"
+    },
+    {
+      "id": "cross-stitch",
+      "frame": 4,
+      "originalSHA256": "e2ca149ced8b1c5a72755ef2a3c36fd7b4095db7501431c0ce78f69831464b9a"
+    },
+    {
+      "id": "quiet-bell",
+      "frame": 5,
+      "originalSHA256": "8d5ab33ac4d259a8391455df00413e6eddcbeded581f16736a6a09f4ca20f2ca"
+    },
+    {
+      "id": "counterfoil",
+      "frame": 6,
+      "originalSHA256": "82c1f45107c4543303cc94190ee73e3a4fb3985801361c05a36c4234c71a1e2f"
+    },
+    {
+      "id": "spare-wick",
+      "frame": 7,
+      "originalSHA256": "e5e4b60a699aa0089a228d6701b02589bfb2af02dcfc5597847f4769d0e9de92"
+    },
+    {
+      "id": "second-helping",
+      "frame": 8,
+      "originalSHA256": "6d31731b08e905b8e7ed5bf1998b2fa42da2cb3c0f156e723533a95e0829a61c"
+    },
+    {
+      "id": "masons-apron",
+      "frame": 9,
+      "originalSHA256": "d8936a73bc16f9710a41889aa58092628cb5089eaf9365eafb13d5d979804a1f"
+    },
+    {
+      "id": "last-lantern",
+      "frame": 10,
+      "originalSHA256": "bde74052e39f93f22cd26aa3b16a6c490cb8434f5b3849e09027075da7be6214"
+    },
+    {
+      "id": "gemwrights-loupe",
+      "frame": 11,
+      "originalSHA256": "f89c1be3f1268de6cef9a5d0c6496d4f56ab8f26fe7b483f1054335dc04ac284"
+    },
+    {
+      "id": "sounding-line",
+      "frame": 12,
+      "originalSHA256": "a63aab4e0f2a9d045fef28f98e2d42c6e55d7b02bb8e8018bcce14998769f0b8"
+    },
+    {
+      "id": "silver-thaw",
+      "frame": 13,
+      "originalSHA256": "7b22d2244579c883ae65688d141c374cf30fa6bf8bbe549fe178a761763a7835"
+    },
+    {
+      "id": "leaf-through-stone",
+      "frame": 14,
+      "originalSHA256": "f90ed8b5977bd5dab4741e19ca88b9e305110ec00666d4b7eb3254cb1d6b0e41"
+    },
+    {
+      "id": "fault-reader",
+      "frame": 15,
+      "originalSHA256": "c8b1d46c68043098686816427a072fb61ff9e3bd0bac94c8946c3b83dc96d563"
+    },
+    {
+      "id": "far-fuse",
+      "frame": 16,
+      "originalSHA256": "93aa918c6c491ebde1ed8f5999af548c94005e7cee85d676f44c2aaaff29e477"
+    },
+    {
+      "id": "plumb-drop",
+      "frame": 17,
+      "originalSHA256": "e53a99bd74b1f43a46d3b27ccf9cc9633cb474e092fb6a7d6abcbabb9f122ed0"
+    },
+    {
+      "id": "crossfire-seal",
+      "frame": 18,
+      "originalSHA256": "76c6b18ddb1317e8281a5a9558ce7089ac53dc4074278fab58679acc7dff22b4"
+    },
+    {
+      "id": "spare-socket",
+      "frame": 19,
+      "originalSHA256": "fa9e1d7de9e3ec189c909e2673418c511b184a44c531b02d98604f89d40abc8c"
+    },
+    {
+      "id": "time-fuse",
+      "frame": 20,
+      "originalSHA256": "e962ca63e0a03053a4d29e8c356f289347fe8e90b351e01edca2be3ac8fe80e6"
+    },
+    {
+      "id": "feverfew",
+      "frame": 21,
+      "originalSHA256": "4fe21fa2c8b5875cdcb02abb9a8c0b471703622a52c837ea308136fe98044a69"
+    },
+    {
+      "id": "green-ledger",
+      "frame": 22,
+      "originalSHA256": "4d79a9b9ae22f2d31f043dc243426a732983dfa0ed571b97397adaf21dcae63d"
+    },
+    {
+      "id": "antidote-spoon",
+      "frame": 23,
+      "originalSHA256": "458e0e74999cca3f3a8845bdb259570641227dd7ffa0fc33c4088d3e9abd8907"
+    },
+    {
+      "id": "bottle-bank",
+      "frame": 24,
+      "originalSHA256": "ece70ce5e8f4a4cad1a21192bf2252515475c16eb721948002c3a311de252cc5"
+    },
+    {
+      "id": "heart-relay",
+      "frame": 25,
+      "originalSHA256": "e3e9ee12fb8fbc8f1120ba9e9c86f6fcdafa3268f5ed6639b9357bf63881c880"
+    },
+    {
+      "id": "shield-rivet",
+      "frame": 26,
+      "originalSHA256": "27e53bc0970b6d1c8a7bcb9f70ce58e65742fa3839863862e24597e575cc38c4"
+    },
+    {
+      "id": "mirror-buckler",
+      "frame": 27,
+      "originalSHA256": "af86b3f7a66b50b6654e4bcf6d3d3ae0eb9f94b945a1e87206c61349480d5567"
+    },
+    {
+      "id": "prism-key",
+      "frame": 28,
+      "originalSHA256": "f9a04c3d10da37ea8f41c30883df4433c65ca50e1aefe9c0a452c539e59adaeb"
+    },
+    {
+      "id": "dark-spectrum",
+      "frame": 29,
+      "originalSHA256": "c60afe087e5eb8fc92aadaee2733c5c0f288bf682ed2a9868290e4dfcaafda6b"
+    },
+    {
+      "id": "twin-fuses",
+      "frame": 30,
+      "originalSHA256": "0714e699fa1c8f769e82cc03fdd65a959592dc52e058ecd7f6816466839aaa04"
+    },
+    {
+      "id": "bomb-nursery",
+      "frame": 31,
+      "originalSHA256": "80a226822d50884083311f41b456b112062971e747d26cd29dba434ace96bb2a"
+    },
+    {
+      "id": "wax-warrant",
+      "frame": 32,
+      "originalSHA256": "0cb6878c95507e4817fb4c5e4a8b065ea036f78646c43a3e2bff4af7ab07ec00"
+    },
+    {
+      "id": "court-colors",
+      "frame": 33,
+      "originalSHA256": "d669ecc894e6a17aa93ee4f59d53e5eed97d844b1fb789fe35d6585247cdb328"
+    },
+    {
+      "id": "royal-pardon",
+      "frame": 34,
+      "originalSHA256": "32b97c62ab01055421ea06ef5f9345952fbc29107ff55b836038527b89036d41"
+    },
+    {
+      "id": "bone-gavel",
+      "frame": 35,
+      "originalSHA256": "549cb037053c7a5b40a0c4a08f1c17fd2194f898518f392a9368b8cbc51003c0"
+    },
+    {
+      "id": "last-audience",
+      "frame": 36,
+      "originalSHA256": "edfdd4e3a49c2543ddcf6843f494fd6b8ef753f99e089eb3f54ef05c21c7f4a9"
+    },
+    {
+      "id": "heir-apparent",
+      "frame": 37,
+      "originalSHA256": "ab9b71e82f49edb66cbbe4850dbb763e2183c4bfcc6572b2a1a50b58058f73c1"
+    },
+    {
+      "id": "ivory-standard",
+      "frame": 38,
+      "originalSHA256": "fdb9e8c882897c4cdaa95bfee7ed73125d3686e78fcefec2918d628ebe573c28"
+    },
+    {
+      "id": "empty-throne",
+      "frame": 39,
+      "originalSHA256": "4b727634b332b7f3f587c57c1b7d8fba1886cf880b1f5af6b43bc1290f0c0449"
+    },
+    {
+      "id": "downbeat",
+      "frame": 40,
+      "originalSHA256": "02addc08c2ffbab52bee40335e87974a4af4670f716e5d3e6c3b9048fd824886"
+    },
+    {
+      "id": "rest-note",
+      "frame": 41,
+      "originalSHA256": "2a1215c35b63484d045c130a7a2783d3f22d73ca0ff575a20f7e9083e1e12c2e"
+    },
+    {
+      "id": "chord-book",
+      "frame": 42,
+      "originalSHA256": "65357314c0e5b20d51e0792efd2b101d32c81669fb43bd45e7099cf96cad64ef"
+    },
+    {
+      "id": "tuning-fork",
+      "frame": 43,
+      "originalSHA256": "6e7cd1b29a906fe131517957e67c3d7db9b57f16e341b348a4b2631dcdbcf39a"
+    },
+    {
+      "id": "echo-chamber",
+      "frame": 44,
+      "originalSHA256": "55135775870271094899ede9a955c049047362087e0755225b9dfeaf32f9cc09"
+    },
+    {
+      "id": "silk-mute",
+      "frame": 45,
+      "originalSHA256": "e0b6850528f8e7ed62bd2a850bbc55754e1c9c74d0ec7afeb92d3b38df3c578f"
+    },
+    {
+      "id": "coda-lantern",
+      "frame": 46,
+      "originalSHA256": "d0c0719c7b190cef817d709134af932d75b301896dd43125f378bd016f3b560b"
+    },
+    {
+      "id": "duet-pin",
+      "frame": 47,
+      "originalSHA256": "983da1a127c11237443319e763549d5b08b808b9a8ba0bb0c96d41fe24f41abe"
+    },
+    {
+      "id": "brass-hoof",
+      "frame": 48,
+      "originalSHA256": "e4f03eec446553a961f8af01d7a7a0400a6148246963a6fe3b0b2118357e8e03"
+    },
+    {
+      "id": "cornering-bell",
+      "frame": 49,
+      "originalSHA256": "7435ed727a3566fa9b10bccc367ff4925ad3e69e5e91d60df3800b4ab6153a68"
+    },
+    {
+      "id": "dust-cloak",
+      "frame": 50,
+      "originalSHA256": "df0edc454120104a6efc56f3afa6f4cef61b0d7a506b5a1edcf5dd24400e99d6"
+    },
+    {
+      "id": "gatecrasher",
+      "frame": 51,
+      "originalSHA256": "a0280f82d698c46fdadb8b125712b031a1a648630ac9ad2d2d7ee901e5aec559"
+    },
+    {
+      "id": "short-runway",
+      "frame": 52,
+      "originalSHA256": "e54820aad524e13452b6ca14e89b6335ab8fafaf68a664445f271d3137e1903f"
+    },
+    {
+      "id": "horn-guard",
+      "frame": 53,
+      "originalSHA256": "0697e4ad34b58ee3d1e122f352a142c6eeb40772cf0293ece418241cbc8fdb4b"
+    },
+    {
+      "id": "winding-horn",
+      "frame": 54,
+      "originalSHA256": "ae8d02ce79744e9014802b0f029545cbd08714ea74f93d90755cf7cc827c1737"
+    },
+    {
+      "id": "victory-lap",
+      "frame": 55,
+      "originalSHA256": "17f7282e3f9c8439e32539e88f8e132b95e6dc2fea87592adb52ff7de8d83478"
+    },
+    {
+      "id": "sixth-bell",
+      "frame": 56,
+      "originalSHA256": "c0550f2a6f343466e447ea4e94f4e5e1911d941c4cc161fa8c68f27a97f93edd"
+    },
+    {
+      "id": "split-purse",
+      "frame": 57,
+      "originalSHA256": "db54eb0f196703a4928430aa4137b0071d3d4a8d49d98f9f0d5a07093b385c7b"
+    },
+    {
+      "id": "bullseye-token",
+      "frame": 58,
+      "originalSHA256": "f8f8a327d0e8cf422c14e076855518f348dfa4e62383113159006d7428009182"
+    },
+    {
+      "id": "soft-holster",
+      "frame": 59,
+      "originalSHA256": "f7f50ce3a6608f95da64f6ee55a94a3d82eab613a009daf8a897d688d3e0b834"
+    },
+    {
+      "id": "chalk-line",
+      "frame": 60,
+      "originalSHA256": "d5011f156fc912d8bc11d3db685156b55df6dda7a70267b5895d368507713f59"
+    },
+    {
+      "id": "last-cartridge",
+      "frame": 61,
+      "originalSHA256": "d58da800df1b8d89a2978d6e8650a5d8b70643b0d6bed4da2c421669697cb814"
+    },
+    {
+      "id": "trick-shot",
+      "frame": 62,
+      "originalSHA256": "d8d91639c7f853b56c5e7d091e60e8632ba1ae017ca41a4340032c1d425a26b7"
+    },
+    {
+      "id": "powder-dividend",
+      "frame": 63,
+      "originalSHA256": "4613a5c19c5645bc092aa51d78db4440df0fe4ece5eeca0b561414ab082ac24d"
+    }
+  ]
+}

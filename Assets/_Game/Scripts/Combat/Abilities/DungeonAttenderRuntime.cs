@@ -13,9 +13,55 @@ public sealed class DungeonAttenderRuntime : SequentialBoardAbilityRuntime
     {
         var ability=(DungeonAttenderAbilityDefinition)definition;
         position=null;retry=null;direction=Vector2Int.zero;
+        var cards = RunCardEffects.Live;
+        var visited = new HashSet<Vector2Int>();
+        var breaks = new HashSet<Vector2Int>();
+        Vector2Int? lastCell = null;
+        var heading = Vector2Int.zero;
+        int turns = 0, impacts = 0;
+        bool barrier = false, bonusSpent = false, stumbled = false;
         return new PlayerBoardImpactSequence {Count=ability.MovementBudget,LeadSeconds=ability.JumpSeconds,
             StepSeconds=ability.StepSeconds,FirstStepSeconds=ability.LandingSeconds,RecoverySeconds=ability.RecoverySeconds,Select=SelectStep,
-            Impacted=(step,cell,survived)=>{retry=survived?cell:(Vector2Int?)null;if(!survived)position=cell;}};
+            BarrierDestroyed = cell =>
+            {
+                if (breaks.Add(cell) && breaks.Count == 2 && cards?.Has(RunUpgradeMechanic.Gatecrasher) == true) cards.HitFirst(10);
+            },
+            BeforeImpact = (step, target) =>
+            {
+                barrier = target.Barrier;
+                visited.Add(target.Cell);
+                if (lastCell.HasValue && lastCell.Value != target.Cell)
+                {
+                    var delta = target.Cell-lastCell.Value;
+                    if (heading != Vector2Int.zero && (heading.x * delta.x + heading.y * delta.y) == 0) turns++;
+                    heading = delta;
+                }
+                lastCell = target.Cell;
+            },
+            ExtraBarrierDamage = (step, cell) =>
+            {
+                int extra = step == 0 && cards?.Has(RunUpgradeMechanic.BrassHoof) == true ? 1 : 0;
+                if (turns > 0 && !bonusSpent && cards?.Has(RunUpgradeMechanic.WindingHorn) == true)
+                { bonusSpent = true; extra += 2; }
+                return extra;
+            },
+            Impacted = (step, cell, survived) =>
+            {
+                impacts++;
+                retry = survived ? cell : (Vector2Int?)null;
+                if (!survived) position = cell;
+                if (barrier && survived && !stumbled && cards?.Has(RunUpgradeMechanic.HornGuard) == true)
+                { stumbled = true; cards.Shield(5); }
+            },
+            Completed = () =>
+            {
+                if (cards == null || impacts == 0) return;
+                if (turns >= 2 && cards.Has(RunUpgradeMechanic.CorneringBell)) cards.State.turnEnergy = true;
+                if (visited.Count >= 4 && cards.Has(RunUpgradeMechanic.DustCloak)) cards.Shield(5);
+                if (visited.Count <= 3 && cards.Has(RunUpgradeMechanic.ShortRunway)) cards.Heal(5);
+                if (impacts == ability.MovementBudget && breaks.Count > 0 && cards.Has(RunUpgradeMechanic.VictoryLap)) cards.State.lap = true;
+            }
+        };
     }
     public static int Priority(PlayerBoardImpactTarget target, GemType affinity)
     {

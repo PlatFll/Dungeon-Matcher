@@ -11,7 +11,7 @@ public sealed class FrostwakeEnemySnapshot
 
 /// <summary>Data-selected rime placement and interruptible strikes; board owns every target and clear.</summary>
 [DisallowMultipleComponent]
-public sealed class FrostwakeEnemyAbility : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed class FrostwakeEnemyAbility : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility, IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -22,6 +22,7 @@ public sealed class FrostwakeEnemyAbility : MonoBehaviour, IEnemySpecialAbilityR
     private BoardController.CellResponseThreat column;
     private FrostwakeEnemySnapshot state=new FrostwakeEnemySnapshot();
     private bool pending,disposed;
+    bool ICounterableWarning.HasWarning => IsPreparing;
     public bool IsPreparing => (warning!=null && !warning.Ended) || (column!=null && !column.Ended);
     public bool BlocksBasic => pending || IsPreparing;
     public int ResponseMoves => IsPreparing?Mathf.Max(0,(column?.DueMove ?? warning.DueMove)-board.CompletedValidPlayerMoves):0;

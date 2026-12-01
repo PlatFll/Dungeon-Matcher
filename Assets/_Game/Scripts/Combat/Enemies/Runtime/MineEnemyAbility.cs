@@ -21,7 +21,7 @@ public sealed class MineEnemySnapshot
 
 /// <summary>Data-selected mine choreography; all structural changes stay in BoardController.</summary>
 [DisallowMultipleComponent]
-public sealed partial class MineEnemyAbility : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed partial class MineEnemyAbility : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility, IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -31,6 +31,7 @@ public sealed partial class MineEnemyAbility : MonoBehaviour, IEnemySpecialAbili
     private IReadOnlyList<EnemyActor> roster;
     private MineEnemySnapshot state = new MineEnemySnapshot();
     private bool pending, disposed;
+    bool ICounterableWarning.HasWarning => IsPreparing;
     public bool IsPreparing => state.stage == 1;
     // The board may complete its owned motion before this coroutine commits
     // the saved cycle/hold cleanup on the next frame. Keep the move gate held.

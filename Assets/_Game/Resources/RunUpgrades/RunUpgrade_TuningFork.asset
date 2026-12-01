@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a6fd06b25614f26955cabf2c123a002, type: 3}
+  m_Name: RunUpgrade_TuningFork
+  m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
+  upgradeId: tuning-fork
+  displayTitle: "Tuning Fork"
+  description: "A blocker next to a cracked center takes +1 durability damage."
+  artwork: {fileID: 21300000, guid: 3ac112492ae05affb0333f8c57b64322, type: 3}
+  rarity: 1
+  weight: 1
+  maxStacks: 1
+  minimumWave: 1
+  maximumWave: 0
+  theme: 0
+  requiredPlayerId: bardley
+  requiredAbilityId: cracked_gems
+  requiredSpecial: 0
+  requiresEnergyBudget: 0
+  prerequisiteUpgradeIds: []
+  excludedUpgradeIds: []
+  modifiers: []
+  mechanicGrants:
+  - mechanic: 55

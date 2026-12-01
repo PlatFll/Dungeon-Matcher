@@ -16,7 +16,8 @@ using Object = UnityEngine.Object;
 
 public sealed class UpgradePickPresentationTests
 {
-    private const string Output = "Docs/Validation/UpgradeCardPick";
+    private static string Output => Environment.GetEnvironmentVariable("DUNGEON_MATCHER_UPGRADE_CAPTURE_DIR")
+        ?? "Docs/Validation/UpgradeCardPick";
     private static readonly string[] Zones = { "dungeon", "magical-forest", "ironvein-excavation", "frostwake-peaks", "drowned-court" };
 
     [Test]
@@ -111,15 +112,18 @@ public sealed class UpgradePickPresentationTests
                     {
                         PresentationPreferences.SetReducedMotion(true);
                         AudioPreferences.SetSfxMuted(true);
+                        var layoutFailures = new List<string>();
                         for (int i = 0; i < catalog.Count; i += 3)
                         {
                             var batch = catalog.Skip(i).Take(3).ToArray();
                             Assert.That(ui.Show(batch, _ => false), Is.True);
                             yield return null; yield return null;
-                            CheckRows(batch);
+                            try { CheckRows(batch); }
+                            catch (AssertionException error) { layoutFailures.Add(error.Message); }
                             foreach (var row in VisibleRows())
                                 Assert.That(row.transform.Find("EdgeGlint").GetComponent<Image>().enabled, Is.False);
                         }
+                        Assert.That(layoutFailures, Is.Empty, string.Join("\n", layoutFailures));
                         ui.Hide();
                     }
                     finally

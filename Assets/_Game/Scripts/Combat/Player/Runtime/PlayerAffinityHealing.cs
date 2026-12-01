@@ -112,6 +112,7 @@ public sealed class PlayerAffinityHealing :
             return;
         }
 
+        attemptedHealing += RunCardEffects.Live?.AffinityBonus(attemptedHealing, playerActor.CurrentHealth == playerActor.MaximumHealth) ?? 0;
         int actualHealing =
             playerActor.Heal(
                 attemptedHealing

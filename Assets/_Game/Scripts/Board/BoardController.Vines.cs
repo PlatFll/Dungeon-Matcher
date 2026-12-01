@@ -121,7 +121,7 @@ public partial class BoardController
         if(!IsCellPlayable(cell.x,cell.y) || GetGem(cell.x,cell.y)==null || IsCellVined(cell.x,cell.y)) return;
         var node=new VineNodeSnapshot {cellOverlay=true,x=cell.x,y=cell.y,rootId=rootId,ownerId=ownerId,
             bornMove=completedValidPlayerMoves,nonSpreading=nonSpreading,environmental=environmental};
-        vineNodes.Add(node);CreateVineView(node,true);
+        vineNodes.Add(node);RunCardEffects.Live?.Seen(RunUpgradeMechanic.LeafThroughStone);CreateVineView(node,true);
     }
     private GameplayThemeDefinition VineTheme => GameplayThemeSkin.Current ?? Resources.Load<GameplayThemeDefinition>("Zones/ForestTheme");
     private void CreateVineView(VineNodeSnapshot node,bool animate=false)
@@ -171,7 +171,10 @@ public partial class BoardController
             {
                 var vine = vineNodes[i];
                 if (Mathf.Abs(vine.x - gem.Column) + Mathf.Abs(vine.y - gem.Row) <= 1)
+                {
+                    if (RunCardEffects.Live?.OpeningGem(gem) == true) RunCardEffects.Live.BrokenVine();
                     RemoveVine(vine, true);
+                }
             }
         }
     }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-public sealed class RunUpgradeSystemTests
+public sealed partial class RunUpgradeSystemTests
 {
     private readonly List<GameObject> createdObjects = new List<GameObject>();
 

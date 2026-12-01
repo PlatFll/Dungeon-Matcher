@@ -12,7 +12,7 @@ public sealed class ForestMilestoneSnapshot
 
 /// <summary>Forest milestone casts; board owns roots/vines and EnemyStagger owns all interruption.</summary>
 [DisallowMultipleComponent]
-public sealed class ForestMilestoneEnemyAbility : MonoBehaviour, IEnemySpecialAbilityRuntime,
+public sealed class ForestMilestoneEnemyAbility : MonoBehaviour, ICounterableWarning, IEnemySpecialAbilityRuntime,
     IAcceptedMoveEnemyAbility, IEnemyContinuationOwner
 {
     private EnemyActor actor;
@@ -25,6 +25,7 @@ public sealed class ForestMilestoneEnemyAbility : MonoBehaviour, IEnemySpecialAb
     private bool pending;
     private WaveController waves;
     private bool Ritual => actor.Definition.SpecialAbilityKind==EnemySpecialAbilityKind.GroveRenewal;
+    bool ICounterableWarning.HasWarning => IsPreparing;
     public bool IsPreparing => value.state==1;
     public bool IsProtected => isActiveAndEnabled && actor!=null && !actor.IsDefeated && !Ritual && board!=null && board.OwnedRootCount(actor)>0;
     public bool BlocksBasic => pending || IsPreparing;
