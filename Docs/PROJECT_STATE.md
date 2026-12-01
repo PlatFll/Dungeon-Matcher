@@ -1,3 +1,7 @@
+## Enemy animation repairs, 2026-12-02
+
+Across the five zones, 45 enemy clips have local repairs to cloth, armor, hands, props and outlines. The updated masters and game sheets carry 438 pixel corrections across 99 exposures. Reef Netweaver retains the eye opening that follows its head during the cast. Town Marshal retains its hand-edited action masters.
+
 ## Run upgrade expansion, 2026-12-01
 
 The production Resonance picker and Cards journal share 93 cards. The expansion supplies 16 matching, survival and hazard cards, 16 bomb cards and eight exclusive upgrades each for Sir Rattlebones, Bardley, Dungeon Attender and Kobold Gunner. Each new card has one stack. Character, board challenge, mastery and observed hazard gates filter the live offers. Conditional rewards and physical bomb ages travel with the saved run. [Card rules and portraits](../ArtSource/RunCardWorkshop/Research.md) · [Runtime ownership](ARCHITECTURE.md#run-upgrade-ownership-and-resolution)
