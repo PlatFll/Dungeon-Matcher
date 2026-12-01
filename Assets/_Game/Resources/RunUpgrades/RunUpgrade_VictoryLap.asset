@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: victory-lap
   displayTitle: "Victory Lap"
-  description: "Spend the full charge budget and break a blocker. Your next manual match deals 40% more gem damage."
+  description: "Use a full charge and break a blocker. Your next manual match deals +40% damage."
   artwork: {fileID: 21300000, guid: 246426d5798d528e8c468b81aa0f81b2, type: 3}
   rarity: 3
   weight: 1

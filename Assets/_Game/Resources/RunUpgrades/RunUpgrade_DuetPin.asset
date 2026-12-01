@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: duet-pin
   displayTitle: "Duet Pin"
-  description: "When a cracked center sets off an existing special, the next cracked center in that cast deals 50% more center damage."
+  description: "If a cracked center sets off a special, the next center this cast deals +50% damage."
   artwork: {fileID: 21300000, guid: c00588459d43521c96576ad9fbdf90df, type: 3}
   rarity: 3
   weight: 1

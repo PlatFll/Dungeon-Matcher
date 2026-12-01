@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: tuning-fork
   displayTitle: "Tuning Fork"
-  description: "A cracked center next to a durable blocker deals +1 durability damage to that blocker."
+  description: "A blocker next to a cracked center takes +1 durability damage."
   artwork: {fileID: 21300000, guid: 3ac112492ae05affb0333f8c57b64322, type: 3}
   rarity: 1
   weight: 1

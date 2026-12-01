@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: fault-reader
   displayTitle: "Fault Reader"
-  description: "Save a gem from a warned Dungeon floor tile by matching it before the tile breaks. Gain 6 energy."
+  description: "Match a gem on a shaking Dungeon tile before it breaks to gain 6 energy."
   artwork: {fileID: 21300000, guid: f7c428adb10255a99981a385ab99a7cc, type: 3}
   rarity: 2
   weight: 1

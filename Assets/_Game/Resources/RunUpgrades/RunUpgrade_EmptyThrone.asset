@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: empty-throne
   displayTitle: "Empty Throne"
-  description: "Let a Royal Decree expire with its target alive. Your next affinity match heals 10 extra HP."
+  description: "If Decree expires with its target alive, your next affinity match heals 10 extra HP."
   artwork: {fileID: 21300000, guid: c2baa69883b4539db173d2c1d0374c67, type: 3}
   rarity: 2
   weight: 1

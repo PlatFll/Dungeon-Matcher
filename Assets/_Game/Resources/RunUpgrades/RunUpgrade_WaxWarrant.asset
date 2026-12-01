@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: wax-warrant
   displayTitle: "Wax Warrant"
-  description: "Your first manual match during each Royal Decree adds 8 bonus Stagger buildup to the marked enemy."
+  description: "Your first manual match each Decree adds 8 Stagger to the marked foe."
   artwork: {fileID: 21300000, guid: 2c18310b6ccf5f819291cc05e7a5c070, type: 3}
   rarity: 0
   weight: 1

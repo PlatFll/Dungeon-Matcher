@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: dark-spectrum
   displayTitle: "Dark Spectrum"
-  description: "Use a Color Crystal on a living enemy\u2019s weakness. Your next manual match of a different color adds 8 Stagger buildup to that enemy."
+  description: "Hit a weakness with a Color Crystal. Match another color to give that foe 8 Stagger."
   artwork: {fileID: 21300000, guid: 158578a6914554e4a55b018313b2ad9c, type: 3}
   rarity: 3
   weight: 1

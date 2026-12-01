@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: antidote-spoon
   displayTitle: "Antidote Spoon"
-  description: "Trigger a Poison Bomb and a Healing Bomb in one move to shorten your oldest removable negative status by one move."
+  description: "Fire Poison and Healing Bombs in one move. Your oldest removable debuff loses 1 turn."
   artwork: {fileID: 21300000, guid: f7fe194e532e5d4798e81efdaf7ea61a, type: 3}
   rarity: 2
   weight: 1

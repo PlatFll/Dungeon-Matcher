@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: trick-shot
   displayTitle: "Trick Shot"
-  description: "The first ricochet each cast to hit a different enemy from the previous ricochet deals 35% more damage."
+  description: "Once per cast, switching ricochet targets deals +35% damage on that hit."
   artwork: {fileID: 21300000, guid: b3eebd1a0bf2593793b0b55e1b22238f, type: 3}
   rarity: 2
   weight: 1

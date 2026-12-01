@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: winding-horn
   displayTitle: "Winding Horn"
-  description: "After the first turn in a charge, its next obstacle contact deals +2 durability damage."
+  description: "After your charge turns, its next obstacle takes +2 durability damage."
   artwork: {fileID: 21300000, guid: cac9838b63525232a9491cabc77b7ba0, type: 3}
   rarity: 2
   weight: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: mirror-buckler
   displayTitle: "Mirror Buckler"
-  description: "After a Shield Bomb grants shield, your next manual match while still shielded deals +25% gem damage."
+  description: "Gain shield from a Shield Bomb. Your next manual match deals +25% if still shielded."
   artwork: {fileID: 21300000, guid: 25578a3bc5de53e5823ec34a118239aa, type: 3}
   rarity: 2
   weight: 1

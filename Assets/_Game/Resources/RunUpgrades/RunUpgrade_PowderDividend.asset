@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: powder-dividend
   displayTitle: "Powder Dividend"
-  description: "If one volley hits at least three different gem colors, bank +2 damage per gem for your next deliberate match of exactly three."
+  description: "Hit 3 gem colors in one volley. Your next manual match of 3 deals +2 damage per gem."
   artwork: {fileID: 21300000, guid: c09dd297d1c05924abf6319c8138e425, type: 3}
   rarity: 3
   weight: 1

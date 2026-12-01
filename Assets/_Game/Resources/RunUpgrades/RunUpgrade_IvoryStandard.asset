@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: ivory-standard
   displayTitle: "Ivory Standard"
-  description: "Manually match the marked foe\u2019s original weakness to gain 5 shield, once per move."
+  description: "Match the marked foe\u2019s original weakness to gain 5 shield, once per move."
   artwork: {fileID: 21300000, guid: e6dce62e028d5b63bf92e66a67c4405d, type: 3}
   rarity: 1
   weight: 1

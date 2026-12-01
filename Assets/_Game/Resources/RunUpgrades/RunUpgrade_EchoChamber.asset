@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: echo-chamber
   displayTitle: "Echo Chamber"
-  description: "If two actual cracked centers share a color, the second deals +12 matching-color center damage."
+  description: "The first cracked center to repeat a color each cast deals +12 center damage."
   artwork: {fileID: 21300000, guid: 2debc8e11b345f6486e6fb0726347e53, type: 3}
   rarity: 2
   weight: 1

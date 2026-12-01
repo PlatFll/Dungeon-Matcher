@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: cornering-bell
   displayTitle: "Cornering Bell"
-  description: "If your charge takes two right-angle turns, gain 6 extra energy on your next manual match."
+  description: "Turn twice in one charge. Your next manual match grants 6 extra energy."
   artwork: {fileID: 21300000, guid: 1a255d45007252a1937ff2ca81aec6b1, type: 3}
   rarity: 1
   weight: 1

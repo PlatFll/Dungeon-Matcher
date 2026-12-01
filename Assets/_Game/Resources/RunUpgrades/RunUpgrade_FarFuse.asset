@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: far-fuse
   displayTitle: "Far Fuse"
-  description: "A Row Bomb started in either outside column deals +4 gem damage on the opposite half of its row."
+  description: "Fire a Row Bomb from the left or right edge for +4 damage per gem on the far half."
   artwork: {fileID: 21300000, guid: 536b41690ffb532bb4158c668c7b776e, type: 3}
   rarity: 1
   weight: 1

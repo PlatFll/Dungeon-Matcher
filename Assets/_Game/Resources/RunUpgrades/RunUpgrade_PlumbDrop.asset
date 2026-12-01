@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunUpgradeDefinition
   upgradeId: plumb-drop
   displayTitle: "Plumb Drop"
-  description: "Set off a Column Bomb in the top or bottom two rows to deal +3 damage per gem it clears in that column."
+  description: "Fire a Column Bomb in the top or bottom 2 rows for +3 damage per gem in its column."
   artwork: {fileID: 21300000, guid: 0918ec3f45e15465a935c86f85e967ec, type: 3}
   rarity: 1
   weight: 1
