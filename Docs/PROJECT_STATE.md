@@ -1,3 +1,7 @@
+## Enemy-by-enemy sprite cleanup, 2026-12-04
+
+Integrated the reviewed repairs from Farmer through the final five-zone outline and tear cleanup. The pass updates 444 animation clips and 3,621 timed exposures. The game imports the repaired sheets through their existing texture GUIDs, sprite IDs, pivots, and animation cues. Town Marshal's saved shading now carries through his mace and bell animations. [Integration and coverage](ArtDirection/AnimationSweep/RosterCleanup.md)
+
 ## Enemy animation repairs, 2026-12-02
 
 Across the five zones, 45 enemy clips have local repairs to cloth, armor, hands, props and outlines. The updated masters and game sheets carry 438 pixel corrections across 99 exposures. Reef Netweaver retains the eye opening that follows its head during the cast. Town Marshal retains its hand-edited action masters.
