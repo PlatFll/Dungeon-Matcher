@@ -6,6 +6,8 @@ Rattlebones is explicitly primary by the current user instruction. Farmer and Pa
 
 The current Farmer and Pan Villager stills include Ali's November 23 hand edits. The earlier [Farmer](EnemyCohesion2026-10/farmer-still.png) and [Pan Villager](EnemyCohesion2026-10/pan_villager-still.png) stills remain available for tracing earlier art jobs.
 
+The December 4 enemy cleanup updates the extracts and source hashes below to match the registered game sprites. The reference roles and their approval statuses carry forward.
+
 ## Exact current images
 
 Each convenience PNG is a lossless extraction of the currently bound fallback/ready sprite, using its Unity GUID/fileID and imported rectangle. It is not a regenerated interpretation or a new approved replacement. Current motion sources are the linked controller and `ArtSource/EnemyArtCohesion/jobs.json` / `unity-import-manifest.json`. `Audit2026-10/bindings.json` remains the immutable pre-edit ledger, with old rectangles and hashes. Recheck hashes before a future art task; if production/reference authority changes, update this register rather than relying on a dated gallery.
@@ -37,7 +39,7 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 
 - Current native image: [farmer-still.png](DungeonHandEdits2026-11/farmer-still.png) (112×88).
 - Extracted PNG SHA-256: `f8dc60ea0fc46b2ed9e1ff9fbd2da9360ec2591f63908351b35e0dd9ed3a983b`.
-- Production source: `Assets/_Game/Art/CombatIdles/Farmer_Idle.png`; SHA-256 `849e3d1116370c543cefec6b691e12af3bb2996d34e911ea6f0123b53ca7647c`.
+- Production source: `Assets/_Game/Art/CombatIdles/Farmer_Idle.png`; SHA-256 `4fd7896bc3ea2c78a6e4935d72db0c5f97c089a9e2ceb4148811650105c377f1`.
 - Unity GUID `f9bceeac2ee99d542bf3ca0aa1583b2f`, fileID `99358554080292503`, sprite `Farmer_Idle_00`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 112, 88]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (56, 4).
 - Current controller: `Assets/_Game/Animations/CombatIdles/Farmer_Idle.controller`.
@@ -51,8 +53,8 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 **Do not copy:** The pan remains cookware, not a heraldic shield; do not normalize her face/gender presentation.
 
 - Current native image: [pan_villager-still.png](DungeonHandEdits2026-11/pan_villager-still.png) (112×88).
-- Extracted PNG SHA-256: `9d2964ac6a489072cc562bbc62516710b64fb89ed2f98d5d29e926280037b1a8`.
-- Production source: `Assets/_Game/Art/CombatIdles/PanVillager_Idle.png`; SHA-256 `7afd00d1b2001a703c8dd7085b2253182ac314f28b21481da9cacc1e38b7e6d6`.
+- Extracted PNG SHA-256: `f025af27d2433cbbe6b1a72375a9dbe79d50e36d9a94131a2fa5b6194c0c7640`.
+- Production source: `Assets/_Game/Art/CombatIdles/PanVillager_Idle.png`; SHA-256 `38f6cf13d1f2aed72e91398bf59afbb9de56c6fe2a1a157cb0f481ecc47c5c40`.
 - Unity GUID `3c27279675a73fa4483e90748a589ab2`, fileID `2638720417487856195`, sprite `PanVillager_Idle_00`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 112, 88]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (56, 4).
 - Current controller: `Assets/_Game/Animations/CombatIdles/PanVillager_Idle.controller`.
@@ -66,8 +68,8 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 **Do not copy:** Not universal white armor, closed faces, or a universal melee pose.
 
 - Current native image: [royal_swordsman-still.png](EnemyCohesion2026-10/royal_swordsman-still.png) (112×88).
-- Extracted PNG SHA-256: `f7d4896847862dd507afefcf3853854b5115d5578d4235012564cc0e05f46b77`.
-- Production source: `Assets/_Game/Art/CombatIdles/RoyalSwordsman_Idle.png`; SHA-256 `509ef3ca1748a6559129ecd62b573cfb75659001a457c81d2874df99c1eb6a34`. The frame-2 sword-edge repair changed six pixels in the production sheet. The December 2 repair also closes the gaps in frames 5 and 6. The registered first drawing and its extracted PNG retain their approved hashes.
+- Extracted PNG SHA-256: `1a757021f1082377cdea75f56abde68791b62a2087d67bdb8bad924eb19e6f20`.
+- Production source: `Assets/_Game/Art/CombatIdles/RoyalSwordsman_Idle.png`; SHA-256 `55b9e1dea2139f3219d179d2c04e512207315a9278b1482ee49ea4a8ff4cf24c`. The frame-2 sword-edge repair changed six pixels in the production sheet. The December 2 repair also closes the gaps in frames 5 and 6. The registered first drawing and its extracted PNG retain their approved hashes.
 - Unity GUID `515d6081feed5644fb014b27bfe1c414`, fileID `-4154602047249404397`, sprite `RoyalSwordsman_Idle_00`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 112, 88]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (56, 4).
 - Current controller: `Assets/_Game/Animations/CombatIdles/RoyalSwordsman_Idle.controller`.
@@ -81,8 +83,8 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 **Do not copy:** Not mandatory elf anatomy, cream/rose costume or identical casting hands.
 
 - Current native image: [elven_mender-still.png](EnemyCohesion2026-10/elven_mender-still.png) (112×88).
-- Extracted PNG SHA-256: `f5b3d67796b1b65fdbf4d0d8043cfbeaa08371c2cd1b03fcf58f9b82d46348fa`.
-- Production source: `Assets/_Game/Art/Forest/Elven_Mender.png`; SHA-256 `80e0a4bba8993b617aff9d186eb1542565de5afbcb584d6112dad2329cdfaae2`.
+- Extracted PNG SHA-256: `e55d84377762f4b78065e264aefa043112409ef34779f971de4af5bd1ba9979c`.
+- Production source: `Assets/_Game/Art/Forest/Elven_Mender.png`; SHA-256 `e55d84377762f4b78065e264aefa043112409ef34779f971de4af5bd1ba9979c`.
 - Unity GUID `1849556a95e20914ab7cf00cb59fab9f`, fileID `21300000`, sprite `Elven_Mender`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 112, 88]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (56, 4).
 - Current controller: `Assets/_Game/Animations/Forest/Elven_Mender.controller`.
@@ -96,8 +98,8 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 **Do not copy:** Not mandatory olive skin, muscular width or axe equipment.
 
 - Current native image: [orc_trailguard-still.png](EnemyCohesion2026-10/orc_trailguard-still.png) (112×88).
-- Extracted PNG SHA-256: `e8621e70149e13c19c1db958c6a190fa40cf76b6b9e2f69ad4dcba56f02e295d`.
-- Production source: `Assets/_Game/Art/Forest/Orc_Trailguard.png`; SHA-256 `710a1316bc9c40506368a45aa7032a62535d0cb45482c597f99503fe290f7622`.
+- Extracted PNG SHA-256: `1928dff9313c43221742747457c0123e18f5efef0129a25098f13bbd426cfd2c`.
+- Production source: `Assets/_Game/Art/Forest/Orc_Trailguard.png`; SHA-256 `1928dff9313c43221742747457c0123e18f5efef0129a25098f13bbd426cfd2c`.
 - Unity GUID `3f27ba57600c5ee449d4481892e799a0`, fileID `21300000`, sprite `Orc_Trailguard`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 112, 88]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (56, 4).
 - Current controller: `Assets/_Game/Animations/Forest/Orc_Trailguard.controller`.
@@ -111,8 +113,8 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 **Do not copy:** Not a purple palette, tentacles or a generic cute-face template for every creature.
 
 - Current native image: [pearl_thief-still.png](EnemyCohesion2026-10/pearl_thief-still.png) (128×104).
-- Extracted PNG SHA-256: `0ef10c489e66d242d5d2e083bf1ae9adb1d84fd25f053e0cea79aef7e0701d5c`.
-- Production source: `Assets/_Game/Art/DrownedCourt/pearl_thief.png`; SHA-256 `c63c63ec82d9bdb2acb85280ad58237d6853065037a58a241ed6a9b3bc726229`.
+- Extracted PNG SHA-256: `219c10e1f989fbaadf45a0ccdf690fd32e21fc9001b97de2171b56ab90e65600`.
+- Production source: `Assets/_Game/Art/DrownedCourt/pearl_thief.png`; SHA-256 `219c10e1f989fbaadf45a0ccdf690fd32e21fc9001b97de2171b56ab90e65600`.
 - Unity GUID `ee4e03895a7a87449b53ae7f3e4a0752`, fileID `21300000`, sprite `pearl_thief`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 128, 104]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (64, 4).
 - Current controller: `Assets/_Game/Animations/DrownedCourt/pearl_thief.controller`.
@@ -126,8 +128,8 @@ Each convenience PNG is a lossless extraction of the currently bound fallback/re
 **Do not copy:** Do not copy its wider idle movement to the whole cast; Mender already covers the core elf/cloth role.
 
 - Current native image: [elven_scout-still.png](EnemyCohesion2026-10/elven_scout-still.png) (112×88).
-- Extracted PNG SHA-256: `0ef5ab68f5f455c6b4ccee46bda19cc7be5b35d84a389930f26ae5980b8098ac`.
-- Production source: `Assets/_Game/Art/Forest/Elven_Scout.png`; SHA-256 `937a7b3be1443365d2594e061ef374b0f283c6ef9430ccc9cdc5f9a470e0839e`.
+- Extracted PNG SHA-256: `cdabe2902325aa63fd021acd4054b8e2eef97bb0b09aff747eda8363920d4cb6`.
+- Production source: `Assets/_Game/Art/Forest/Elven_Scout.png`; SHA-256 `cdabe2902325aa63fd021acd4054b8e2eef97bb0b09aff747eda8363920d4cb6`.
 - Unity GUID `e51d5254d34cf2140a590edb8774a2ac`, fileID `21300000`, sprite `Elven_Scout`.
 - Extraction rectangle in PNG top-left coordinates: `[0, 0, 112, 88]` (right/bottom exclusive). Full expanded canvas; no scaling/trimming. Unity source-floor pivot: (56, 4).
 - Current controller: `Assets/_Game/Animations/Forest/Elven_Scout.controller`.
