@@ -1,0 +1,207 @@
+{
+  "status": "Review stills; both Grandma Werewolf poses retained as approved",
+  "pixellab_jobs": [
+    {
+      "job": "5d94fe54-d66f-49d5-ba63-573a557417e2",
+      "asset": "287ea8e0-e568-5cbe-b5b9-7195a0bd8b15",
+      "generations": 5,
+      "seed": 12421,
+      "description": "A SEPARATE ITEM sprite only, one royal porcelain mechanical ballerina music-box pedestal, with its lid closed flat so a character can stand on it. At eye-level in 3/4 front orthographic projection with a small visible oval top. Low wide cylinder 54 pixels wide and about 30 pixels high. Large uninterrupted front face with a single open inset DARK NAVY jewel socket perfectly centered on its front, 17 pixels wide and 17 pixels tall, specifically leave it EMPTY. Tiny antique gold bezel around the empty socket, scalloped ivory rim, muted cornflower-blue and ivory porcelain enamel, symmetrical small blue curling motifs ONLY at the outer corners, 2 chunky short gold feet. Compact oval flat cream lid, level at top. No doll, no winding key, no characters, no gem, no floating particles. Clean flat midtone masses, top left highlights. Broad flat colors, true native pixel art side-view game prop. Transparent background; whole object straight-on, centered with padding."
+    },
+    {
+      "job": "4f391567-b6a4-4125-a784-bd33fb3e1fe4",
+      "asset": "b1c9852a-a651-59e8-bc7d-d5a1d11f473c",
+      "generations": 5,
+      "seed": 12422,
+      "description": "Redesign the SILHOUETTE of this same cute eldritch playable mage. A distinct hooked hood like a long swept-back crest slopes low to screen LEFT, rising above a broad brow, with a fine gold rim; two violet eyes and three short, separate green squid facial tentacles on a dark face. The large midnight-blue robe sweeps back to the left into a split fishtail hem; a shorter right side reveals a single green tentacle-foot. Asymmetrical shoulders, clear negative space between sleeves and head. His far hand on screen LEFT is held OUT AND UP, proudly cupping ONE purple crystal orb at temple height, a gap of air separates the orb from his face. His casting arm on screen RIGHT bends out from a bell sleeve, green tapered tentacle tip hanging in a distinct small S, ready to reach. Both hands are tentacles. Clear front three-quarter readable face angled toward the right, same character height approximately 58-62 pixels, maintain a strong recognizable simplified silhouette at tiny pixel resolution. Same eyes, orb, flat gold-trimmed navy cloth and green face as original. One complete idle battle sprite. No portal, no magic wisps, no letters, no ground shadow. Preserve hard outlines and few broad flat colors."
+    },
+    {
+      "job": "733bf573-0236-42c2-902a-e554dabc5aae",
+      "asset": "e31a3a87-a146-5ad1-9f8f-bbbe74186f05",
+      "generations": 6,
+      "seed": 12423,
+      "description": "Single action key pose of this EXACT blue-hooded tentacle oracle. He keeps the crystal ball in his raised RIGHT-OF-IMAGE hand on the RIGHT of his hood. On the LEFT of the image he leans and pushes his other green TENTACLE ARM DEEP INTO a small vertical oval purple portal. The near rim of the portal passes IN FRONT of the tentacle and HIDES THE TIP. The opaque near rim occludes the green arm where it ends. Diagram of spatial order from right to left: body, extended navy LEFT sleeve, short green forearm, near purple rim with its dark violet interior, TRANSPARENT EMPTY SPACE to the LEFT. NO green tip or tentacle anywhere on the far edge or emerging from this portal. His tentacle's far end will emerge ELSEWHERE on the board and is entirely off this sprite. The arm is nearly horizontal reaching firmly, bends at sleeve; weight shifts toward portal with spread planted feet and cloak pulling tight. The cyan-violet portal ring is vertical at a three quarter angle. Do not depict a long summoned tentacle, a second portal, green tail, beams, smoke or lettering. Keep clearly separated large crescent hood silhouette, exposed violet eyes and face tassels, orb held clear of head, chibi scale. Restrained flat sprite colors, sparse broad folds, single hard contour and transparent surrounding space. Leave padding at every edge."
+    },
+    {
+      "job": "fca38b84-e225-4084-b314-8077a743ae46",
+      "asset": "9f71b03e-732d-5351-a88d-528f8bfb737b",
+      "generations": 5,
+      "seed": 12424,
+      "description": "IDLE resting stance, full body, facing RIGHT, for THIS same compact chibi elder squid sorcerer, keeping facial tentacles, silhouette and character exactly recognizable. Orb-bearing tentacle is on the LEFT of the image, raised to the left and below head height; casting sleeve and low relaxed S-curled green tentacle hand on the RIGHT. Artistically strong silhouette: broad hood with long soft hooked pointed tip swept backward LEFT, light through the crook under the tip; mantle falling on a diagonal to the ground sweeping LEFT; one visible green foot to the right. Make large visible AIR GAPS between the purple orb and hood tip and between the resting right hand and robe. Orb hand holding crystal ball out well to the LEFT. Eye glints bright violet. No portal in idle, remove the entire ring and all VFX, clean transparent background. Weight settled, gold-edged deep midnight blue robe, simple chunky three-tone shadow planes and crisp limited clusters. A strong silhouette at 60 native pixels high; all extremities complete. This is the resting pose in a pair with the casting image."
+    }
+  ],
+  "style_reference_sha256": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+  "guide_sha256": "d50a7a7e3b0c0ac03c1ff20bfc6a805faffddd266eb7e1f37224a3d4cd835d99",
+  "pairs_ground_pivots_top_left": {
+    "marionette": [
+      31,
+      83
+    ],
+    "cthulhu": [
+      37,
+      65
+    ],
+    "doll": [
+      35,
+      69
+    ]
+  },
+  "music_box": {
+    "canvas": [
+      56,
+      38
+    ],
+    "icon_origin_top_left": [
+      20,
+      12
+    ],
+    "icon_size": [
+      16,
+      16
+    ],
+    "toe_contact": [
+      28,
+      5
+    ],
+    "doll_body_origin_in_example": [
+      0,
+      0
+    ],
+    "box_origin_in_example": [
+      7,
+      64
+    ]
+  },
+  "files": {
+    "cthulhu-action.png": {
+      "sha256": "d9305b06357a533bce4a6fc4096be1b8c939ccba38c3f37418657822e956b2c4",
+      "size": [
+        91,
+        69
+      ],
+      "bounds": [
+        4,
+        4,
+        87,
+        65
+      ]
+    },
+    "cthulhu-idle.png": {
+      "sha256": "75f068a8c8c7cf89891649abeb24abe99aa4008658c9c2c1f4d0245a59816593",
+      "size": [
+        91,
+        69
+      ],
+      "bounds": [
+        8,
+        4,
+        68,
+        65
+      ]
+    },
+    "doll-action.png": {
+      "sha256": "643dd6fc7d6a79184e3c93cfa21c99aa047988e587a9882bf2659af685860167",
+      "size": [
+        69,
+        73
+      ],
+      "bounds": [
+        4,
+        4,
+        65,
+        69
+      ]
+    },
+    "doll-idle.png": {
+      "sha256": "c01253f5908baa612efd126309dbe0fef0afaf66aa53f3a82bf966cf646a661e",
+      "size": [
+        69,
+        73
+      ],
+      "bounds": [
+        14,
+        7,
+        55,
+        69
+      ]
+    },
+    "marionette-action.png": {
+      "sha256": "c9d97c2a9417c1d1273a7dd4a8b3a85629b334e9fb0e94b3a07e83e920cead09",
+      "size": [
+        63,
+        87
+      ],
+      "bounds": [
+        4,
+        4,
+        59,
+        83
+      ]
+    },
+    "marionette-idle.png": {
+      "sha256": "2b5ead57a073cdc2c23cb4e79571d8b6c516e5a8abd21ab2a170e907ce7fb183",
+      "size": [
+        63,
+        87
+      ],
+      "bounds": [
+        8,
+        9,
+        54,
+        83
+      ]
+    },
+    "music-box-empty.png": {
+      "sha256": "85ebe9fa756a05bf396853a04911c2753222898dfd158bf2223dd52d02349dc1",
+      "size": [
+        56,
+        38
+      ],
+      "bounds": [
+        0,
+        0,
+        56,
+        38
+      ]
+    },
+    "werewolf-action.png": {
+      "sha256": "aada7959ab4107c0c58972756bf00bc5d3c4851bfcd3d7dc2dc70e0452160fbd",
+      "size": [
+        98,
+        74
+      ],
+      "bounds": [
+        17,
+        4,
+        94,
+        70
+      ]
+    },
+    "werewolf-idle.png": {
+      "sha256": "6dcda8a6a23e94d91b922c95274c28a998451803a0aa5e7224e385a31b3cf451",
+      "size": [
+        98,
+        74
+      ],
+      "bounds": [
+        4,
+        11,
+        59,
+        70
+      ]
+    }
+  },
+  "qa": {
+    "all_six_gems_fit_at_1x": true,
+    "wolf_exports_match_approved_sha256": true,
+    "binary_alpha": true
+  },
+  "marionette_face": {
+    "decision": "Restore the original reviewed faces in idle and Pull the Strings",
+    "source_files": [
+      "idle-marionette-reviewed.png",
+      "action-marionette-reviewed.png"
+    ],
+    "new_generations": 0
+  }
+}

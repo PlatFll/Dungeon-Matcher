@@ -25,6 +25,7 @@ public partial class BoardController
     private readonly Dictionary<GemType,int> lineDamage = new Dictionary<GemType,int>();
     private readonly Dictionary<GemType,int> agedCounts = new Dictionary<GemType,int>();
     public bool ReportingManualClear { get; private set; }
+    public CombatController Combat => combatController;
 
     private void ReportMatchesToCombat(
         HashSet<Gem> matches,
@@ -39,6 +40,10 @@ public partial class BoardController
         }
 
         var matchGroups = BuildConnectedMatchGroups(matches);
+        if (IsResolvingSkillClear) AbilityCascadeResolved?.Invoke();
+        if (deliberatePlayerClear)
+            foreach (var group in matchGroups)
+                if (group.Count > 0) DeliberateColorCleared?.Invoke(group[0].Type, group.Count);
         RunCardEffects.Live?.ReadGroups(matchGroups, deliberatePlayerClear, cascadeDepth);
         if (deliberatePlayerClear) MarkDeliberateClear(matches);
         RegisterAquaticClear(matches, deliberatePlayerClear);
@@ -152,6 +157,7 @@ public partial class BoardController
         // specials participating in this authoritative expanded clear. It is
         // deliberately emitted from combat reporting rather than VFX.
         ReportProgressionSpecial(expandedClearSet, cascadeDepth == 0);
+        ObserveSkillBombs(expandedClearSet);
         ReportRunUpgradeSpecialClearPrepared(expandedClearSet);
 
         try

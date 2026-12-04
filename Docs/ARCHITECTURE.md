@@ -1,5 +1,13 @@
 # Dungeon Matcher Architecture Reference
 
+## Playable expansion integration
+
+The four playables use ordinary player definitions and ability definitions. The selection chamber loads the extra selectable entries from the production player registry. Each definition binds its own combat runtime, idle and action controller, affinity and ability engravings. The music-box gem is a HUD overlay driven by the note recorded in the performance. Its render position and animation never determine a match.
+
+PlayerAbilityEnergy owns storage. PlayerAbilityController computes its capacity from effective cost and permanent level, and records the confirmed target in the existing action tape. The shared match-energy receiver tracks eligible refunds between consecutive casts. BoardController owns skill-originated clears, physical bomb identity, settled cascades and refill. The portal runtime listens only for the duration of its accepted clear. Direct area hits use EnemyActor’s normal damage and defeat processing once per living recipient.
+
+PuppetTether redirects actions before their hostile payload. CombatMoveClock expires the tether after enemy turns settle. Final Bow consumes the tether before applying its result. The bonus manual Yank listens to the combat controller’s actual recipient. Existing combat checkpoints hold Appetite, Rift Hunger, Waltz progress, actor-local tethers and the energy refund already used. Legacy snapshots default these fields to zero.
+
 ## Global menu presentation (2026-10-12)
 
 - MainMenuController retains navigation, character/account refresh, saved-run

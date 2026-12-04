@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdc694b828c22224ca4b552b383f553b, type: 3}
+  m_Name: Player_cthulhu
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDefinition
+  playerId: cthulhu
+  displayName: Cthulhu
+  description: Choose a gem to cast from two edges. Crossings, cascades and detonations
+    from this cast feed Rift Hunger. Every three unleash a slam.
+  playerPrefab: {fileID: 0}
+  battleFrameSprite: {fileID: 0}
+  battleCharacterSprite: {fileID: 1781711289642816827, guid: 8ba30535634480b44854aab35c5402de, type: 3}
+  battleAnimatorController: {fileID: 9100000, guid: fd6c63d46d07da44081c54f818aac4b9, type: 2}
+  battleReferenceCanvas: {x: 64, y: 64}
+  menuPortrait: {fileID: 1781711289642816827, guid: 8ba30535634480b44854aab35c5402de, type: 3}
+  baseMaxHealth: 100
+  healthPerLevel: 10
+  baseGemDamage: 11
+  gemDamagePerLevel: 0.55
+  abilityDamageGrowth: 0.06
+  baseShieldCap: 45
+  shieldCapPerLevel: 3
+  affinityGemType: 3
+  activeAbility: {fileID: 11400000, guid: fba3a208ea70d4c418c0aad93be1da33, type: 2}
+  passiveAbility: {fileID: 0}

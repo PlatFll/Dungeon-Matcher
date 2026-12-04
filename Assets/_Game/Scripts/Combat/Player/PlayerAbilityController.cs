@@ -44,6 +44,15 @@ public sealed class PlayerAbilityController :
         IsRuntimeAlive(activeRuntime) &&
         activeRuntime.IsActive;
 
+    public int ChargeCapacity => PlayerAbilityEnergy.ChargeCapacity(playerActor != null ? playerActor.PermanentLevel : 1);
+    public int StoredCharges => RequiredEnergy > 0 ? CurrentEnergy / RequiredEnergy : 0;
+
+    internal void RefreshEnergyCapacity()
+    {
+        if (playerAbilityEnergy != null && playerActor != null && playerActor.IsInitialized)
+            playerAbilityEnergy.ConfigureStorage(RequiredEnergy, playerActor.PermanentLevel);
+    }
+
     public float ChargeNormalized
     {
         get
@@ -58,7 +67,7 @@ public sealed class PlayerAbilityController :
 
             return Mathf.Clamp01(
                 (float)CurrentEnergy /
-                requiredEnergy
+                (requiredEnergy * (float)ChargeCapacity)
             );
         }
     }
@@ -106,6 +115,7 @@ public sealed class PlayerAbilityController :
         ResolveReferences();
         SubscribeToPlayer();
         SubscribeToEnergy();
+        RefreshEnergyCapacity();
         RefreshRuntime();
     }
 
@@ -119,6 +129,7 @@ public sealed class PlayerAbilityController :
 
     private void OnDisable()
     {
+        CancelAim();
         if (IsRuntimeAlive(activeRuntime) &&
             activeRuntime.IsActive)
         {
@@ -130,7 +141,48 @@ public sealed class PlayerAbilityController :
         UnsubscribeFromEnergy();
     }
 
-    public bool TryActivate()
+    private bool choosingCell;
+    public bool IsChoosingCell => choosingCell && RunSession.Current?.Board?.IsSelectingTarget == true;
+    public void CancelAim()
+    {
+        bool changed = IsChoosingEnemy || choosingCell;
+        if (IsChoosingCell) RunSession.Current.Board.SetTargetSelection(null);
+        IsChoosingEnemy = false;
+        choosingCell = false;
+        if (changed) StateChanged?.Invoke();
+    }
+    public bool IsChoosingEnemy { get; private set; }
+
+    public bool RequestActivation()
+    {
+        if (!(activeRuntime is AimedExpansionRuntime aimed)) return TryActivate();
+        if (IsChoosingEnemy || IsChoosingCell) { CancelAim(); return false; }
+        if (!CanActivate) return false;
+        if (aimed.UsesBoardTarget)
+        {
+            var board = RunSession.Current.Board;
+            choosingCell = true;
+            board.SetTargetSelection(gem => {
+                if (gem == null) return false;
+                CancelAim();
+                return TryActivateAt(gem.Column, gem.Row);
+            });
+        }
+        else IsChoosingEnemy = true;
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool SelectEnemy(EnemyActor enemy)
+    {
+        if (!IsChoosingEnemy || enemy == null || !enemy.CanReceivePlayerAttack) return false;
+        IsChoosingEnemy = false;
+        return TryActivateAt(RunSession.Current.Waves.ContinuationSlot(enemy), 0);
+    }
+
+    public bool TryActivate() => TryActivateAt(-1, -1);
+
+    public bool TryActivateAt(int x, int y)
     {
         if (CombatMoveClock.Current?.IsBlockingWaveProgression == true) return false;
         if (RunSession.Current != null && RunSession.Current.Challenge == RunChallenge.BoardOnly) return false;
@@ -171,6 +223,13 @@ public sealed class PlayerAbilityController :
         }
 
         var recordedAction=new RunRecordedAction {kind=RunActionKind.Ability};
+        if (activeRuntime is AimedExpansionRuntime aimed)
+        {
+            if (x < 0 || y < 0) return false;
+            aimed.Aim = new Vector2Int(x,y);
+            recordedAction.x = x;
+            recordedAction.y = y;
+        }
         if(RunSession.Current?.Continuation!=null && !RunSession.Current.Continuation.RecordAction(recordedAction)) return false;
         var generation = GetComponent<PlayerAbilityMatchEnergyGain>();
         if (generation != null) generation.BeginAbilityRefund(energyCost, definition.MaximumSelfRefundFraction);
@@ -445,6 +504,7 @@ public sealed class PlayerAbilityController :
     private void HandlePlayerInitialized(
         PlayerActor initializedPlayer)
     {
+        RefreshEnergyCapacity();
         if (IsRuntimeAlive(activeRuntime) &&
             activeRuntime.IsActive)
         {

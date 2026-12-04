@@ -1,0 +1,251 @@
+{
+  "provider": "PixelLab",
+  "endpoint": "create_1_direction_object",
+  "objectId": "0421a737-1f3a-4154-8357-d8e2f021df5a",
+  "view": "sidescroller",
+  "size": [
+    64,
+    64
+  ],
+  "chargedGenerations": 10,
+  "prompt": "A single centered 16-bit dungeon fantasy upgrade-card inventory icon per cell, in the attached reference set's native rendering. Silhouette fills about four fifths of the square, full edges with equal breathing room. Chunky dark ink outline, broad jewel-tone material planes, warm gold fittings, bright upper-left pixel glints, crisp stepped edges, readable on dark purple. One emblematic object and at most one small effect. Transparent around it. Each unique icon has NO writing, frame, floor, portraits or full-body characters.",
+  "guideSHA256": {
+    "Docs/ArtDirection/Dungeon_Matcher_Art_Direction.txt": "d50a7a7e3b0c0ac03c1ff20bfc6a805faffddd266eb7e1f37224a3d4cd835d99",
+    "Docs/ArtDirection/Golden_Reference_Register.md": "7e678a9a64270f9f5d909026ec795a68be8551be275bc2826889289726cee624"
+  },
+  "styleImages": [
+    {
+      "path": "ArtSource/UpgradeCardPick/PixelLab/prototype_horrible_encore.png",
+      "sha256": "8d3a4105e1aa2ea5d376e08f03e98197d64d3ef5fa717c6dec26991e221d3070",
+      "originalJob": "3447497b-1a7f-439e-a514-6e1a1d9a89e2"
+    },
+    {
+      "path": "ArtSource/UpgradeCardPick/PixelLab/aegis_reservoir.png",
+      "sha256": "bfcefa8a8cce57dfad2a7b98d460370c2cc78fcf729caa14e2dbbca3b8f96fd7",
+      "originalJob": "14e502dc-7d50-4e4b-8910-d57184421358"
+    },
+    {
+      "path": "ArtSource/UpgradeCardPick/PixelLab/executioner.png",
+      "sha256": "b85e38a84b920b27950cedac6e5f61b03407b685e390727062266523d633e354",
+      "originalJob": "359dbda6-f72b-4f62-bc08-5da1dbc92c7f"
+    }
+  ],
+  "selected": [
+    {
+      "id": "sharper_teeth",
+      "frame": 0,
+      "galleryObject": "5956a842-8ae4-41c3-9593-0623652b6bf8",
+      "prompt": "A single wicked curved ivory WEREWOLF FANG clamped in a dark silver and garnet setting, small red notch near the root, bright cut edge. A fang execution talisman.",
+      "sourceSHA256": "f723bf25c2331751bd484d1739e4b2ce05d820619452bb5386db408f2682be38",
+      "centeredSHA256": "139ab0886778ae476bd78916bf7f2a3a65a92a81f095ce19aa1677df7e05276c",
+      "bounds": [
+        19,
+        6,
+        45,
+        57
+      ]
+    },
+    {
+      "id": "grandmas_cooking",
+      "frame": 1,
+      "galleryObject": "769b5615-2b5a-43db-821e-c716e50b29f7",
+      "prompt": "Grandma wolf's squat plum-enamel STEWPOT with brass handles, thick orange stew and a single curl of steam in a clear heart shape; warm red checked cloth tied to the handle.",
+      "sourceSHA256": "7302732c680c3bc870ecc410afeed9524eafdef6e71537f88de21876f0b4b562",
+      "centeredSHA256": "935610665edf148cc22d7faadf8874d017ee919e072de91c9a9bddc90626bde3",
+      "bounds": [
+        4,
+        4,
+        59,
+        60
+      ]
+    },
+    {
+      "id": "sharing_is_caring",
+      "frame": 2,
+      "galleryObject": "59524435-bd96-4321-b218-4b71cb194922",
+      "prompt": "A horizontal meaty brown roast bone bitten through the middle into TWO fat halves, with tooth-shaped ivory bite scallops and one small outward gold accent on each side.",
+      "sourceSHA256": "7134cbca4827877dcef5a057eb955c57e8e3f07c16079e5bd26556b1b841505a",
+      "centeredSHA256": "fbcd5a2ee197b99a118d6fc696788c6dedfa46a3daaa635229dbf330d915e126",
+      "bounds": [
+        3,
+        6,
+        61,
+        57
+      ]
+    },
+    {
+      "id": "what_a_big_appetite",
+      "frame": 3,
+      "galleryObject": "e04b4e24-3078-46dd-9a6d-f5c52868adeb",
+      "prompt": "A little open silver wolf-jaw brooch biting through a LARGE bright faceted magenta ruby; two hot pink gem shards flying. Strong diagonal, the gemstone is the focal point.",
+      "sourceSHA256": "7030769a8c362decc26a1658ed8add26effc23af18fffc5b7a20c5e999db55c3",
+      "centeredSHA256": "02e1132df891d4e9220cefb48def1dfb0880952eb86b73ac809c7fb2877b0c78",
+      "bounds": [
+        4,
+        8,
+        59,
+        55
+      ]
+    },
+    {
+      "id": "cut_the_strings",
+      "frame": 4,
+      "galleryObject": "53f0bd40-556e-4c68-9fa5-4653b20628bf",
+      "prompt": "An open diagonal pair of bronze-handled tailor's SHEARS cutting one stretched PURPLE marionette cord. Two severed cord tips curl apart by the silver blade.",
+      "sourceSHA256": "529041fb8a0cea7cfbd457f1066e5a2fc4828f4c4cac1c02e3366b9feab643d1",
+      "centeredSHA256": "5474024b730d00b9ee8520a1335d9e98b6097ead6bcbfb1f10f91444a5eb7ace",
+      "bounds": [
+        4,
+        3,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "encore",
+      "frame": 5,
+      "galleryObject": "a06bb5dd-fb55-4a1e-b4f3-7dd24f5dae4e",
+      "prompt": "TWO overlapping ivory and plum theatrical half-masks on a short gilt handle. One large bright leading mask and a smaller lilac echo just behind. Haunted puppet theatre.",
+      "sourceSHA256": "d957cd213ee840bf235d5c68c4b5d85fec4453d8967f19c00099e80cced8c80e",
+      "centeredSHA256": "af296f2c6cfbd8d2db63af645982249ab1ef46ca708552b801c4378a82d4e33b",
+      "bounds": [
+        4,
+        3,
+        60,
+        61
+      ]
+    },
+    {
+      "id": "tangled_strings",
+      "frame": 6,
+      "galleryObject": "b087f26a-f5e8-4ccf-a962-ce4d3b818bee",
+      "prompt": "Two dark walnut marionette control sticks, lashed into a diagonal X with gold ferrules and intertwined purple cords tied into a single big central knot. The knot is very clear.",
+      "sourceSHA256": "77a1a8cd14b0aecf71831a380ffac5defd88bd2f647a369d0c7ca82bc47cf7ee",
+      "centeredSHA256": "1591f5486144cb1f1d5506e765a3111db35490a7ec39c0db08c5c23ef6d7e9ef",
+      "bounds": [
+        6,
+        7,
+        58,
+        57
+      ]
+    },
+    {
+      "id": "dance_puppet_dance",
+      "frame": 7,
+      "galleryObject": "6c60d1bb-b794-4070-94e6-32eb820663ac",
+      "prompt": "ONE expressive articulated wooden puppet hand jerked upward by two tight violet strings from the fingertips; raised wrist, gold hinge pegs and purple cuff. An emphatic upward yank.",
+      "sourceSHA256": "43a0d9362b26416a1f4e3e096b9a30f9fcb81e221104162b37620bcc3017ad68",
+      "centeredSHA256": "6f67615ec90a6804a62aebacdec8df299caf171fa716765f17f94c420796d9ee",
+      "bounds": [
+        13,
+        3,
+        50,
+        61
+      ]
+    },
+    {
+      "id": "standing_ovation",
+      "frame": 8,
+      "galleryObject": "f332fde1-e336-4683-b265-167244c6f87f",
+      "prompt": "A fan-shaped bouquet of three red roses thrown onto the stage, fanned green leaves, ivory paper, sweeping powder-blue ribbon and a single gold sparkle.",
+      "sourceSHA256": "d974e3b3a4fa8ccd9453e1cc715a41885c1cc604674c59a18e438bdc04ef2df1",
+      "centeredSHA256": "7fd5eedea90b3c3420a6807ae15f1e9d1f2ff13c1675968567987dcd73ec1a25",
+      "bounds": [
+        5,
+        4,
+        59,
+        60
+      ]
+    },
+    {
+      "id": "center_stage",
+      "frame": 9,
+      "galleryObject": "853442bc-683e-4981-a29b-e944b2134b85",
+      "prompt": "A small oval raised theatrical stage in perspective with a gold star on its dark blue floor, framed at the sides by drawn plum velvet curtains gathered with golden ties.",
+      "sourceSHA256": "9f55fb531addac51b89c25aba8cd423532cac937b45861ec8fda10614e07179b",
+      "centeredSHA256": "f2a58c08fe7d7371df35d35216356dc068fc52f77fc2922e1c3c24863dc940d4",
+      "bounds": [
+        4,
+        3,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "never_ending_melody",
+      "frame": 10,
+      "galleryObject": "63b21d8c-069c-4e7f-9568-ded2b550ab8c",
+      "prompt": "A small open blue enameled MUSIC BOX with a visible golden comb roller and a large looping infinity-shaped golden winding key to its right. One small cyan note rising from the box.",
+      "sourceSHA256": "fd8eff58364a470e8df241424885736b2798c48f802ed11600aabcda557ca166",
+      "centeredSHA256": "e841b498ad416a7b241b61c9d0c131b45113562525b1044717614a2f2dcdb51e",
+      "bounds": [
+        5,
+        4,
+        59,
+        60
+      ]
+    },
+    {
+      "id": "perfect_pirouette",
+      "frame": 11,
+      "galleryObject": "f92ddcc3-f640-44ba-88a8-f5f43d12cd85",
+      "prompt": "A single pale blue satin pointe slipper balanced sharply on its toe, long gold-edged ribbon spirals once around its ankle; clear circular motion arc.",
+      "sourceSHA256": "f4f80b7b64e3f3e433864fd97da5cefbcdefce67200190bee2253c6cc294d66f",
+      "centeredSHA256": "d5f424f4612308e40613d4af9cab01311fd46913b732a6572d16c468f0251e9f",
+      "bounds": [
+        9,
+        3,
+        55,
+        61
+      ]
+    },
+    {
+      "id": "porcelain_grace",
+      "frame": 12,
+      "galleryObject": "972547ad-6fc3-4d02-8dda-3eb59b9952a5",
+      "prompt": "A convex elegant ivory PORCELAIN SHIELD. Broad white ceramic planes, simple cobalt blue flower painted at its center, fine gold rim. Focal shield stands upright in three-quarter view.",
+      "sourceSHA256": "e89572c1fab34e166d0f756b96041cd19ed22ab4120b1cfee600521007ab654e",
+      "centeredSHA256": "5300bd1b6cee3f381cf955d09e2e0a5d50498d6f97f9224a93b4bd63277a6f6d",
+      "bounds": [
+        10,
+        3,
+        53,
+        60
+      ]
+    },
+    {
+      "id": "eldritch_crescendo",
+      "frame": 13,
+      "galleryObject": "b8f8c973-35bd-42d7-a439-fb2bde1934b7",
+      "prompt": "One bulky curled olive-green tentacle with pale suction cups SLAMMING down along a strong diagonal into a chipped violet crystal slab. Two short gold impact rays at the point of impact.",
+      "sourceSHA256": "5a0e727c2e243e5a16bc8d07eb5193a69ef3d56ff99c300d3c4bd67ab605319a",
+      "centeredSHA256": "d2ab63482e8311548b6e7cc59222e03ac41dc7fcce818f2ca5d3473afa77679d",
+      "bounds": [
+        5,
+        3,
+        59,
+        60
+      ]
+    },
+    {
+      "id": "the_veil_thins",
+      "frame": 14,
+      "galleryObject": "deb1222f-31be-4d82-aaa8-f29f7db571cd",
+      "prompt": "A vertical torn violet portal like a large open eye-shaped rift, its black-green center pierced by two short green tentacle tips crossing inside the opening. Wide indigo rim with lavender highlights.",
+      "sourceSHA256": "72f03e474502c851258d0bec46af579c655e4ab86221fc494ddbd1b1bb4ddf0e",
+      "centeredSHA256": "b43e3cd74f924c767e55baa2c6546b6f33c1d2e3e3f234956d513b1b793dd7e8",
+      "bounds": [
+        11,
+        2,
+        53,
+        61
+      ]
+    }
+  ],
+  "unusedFrames": [
+    {
+      "frame": 15,
+      "description": "Alternate fang pendant"
+    }
+  ]
+}

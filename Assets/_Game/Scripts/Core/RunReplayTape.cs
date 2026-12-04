@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-public enum RunActionKind { Swap, Ability, Potion, Bomb, ChooseCard, RefineDraft }
+public enum RunActionKind { Swap, Ability, Potion, Bomb, ChooseCard, RefineDraft, CutTether }
 [Serializable] public sealed class RunRecordedAction
 {
     public RunActionKind kind;

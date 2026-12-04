@@ -33,7 +33,7 @@ public sealed class GlacierCleaveRuntime : MonoBehaviour, ICounterableWarning,IE
         if(state.channeling)
         {
             if(board.IceStage(Target)==FrostStage.None){Finish("Thawed",true);return;}
-            if(board.CompletedValidPlayerMoves<state.deadlineMove || !actor.TryBeginSpecialAbilityAnimationAction())return;
+            if(board.CompletedValidPlayerMoves<state.deadlineMove || !actor.TryBeginSpecialAbilityAnimationAction(() => Finish("Controlled",false)))return;
             pending=true;actor.SpecialIdleState=null;actor.PrepareSpecialMotion("Release");Publish();
             if(!board.TryQueueConsumeEncasedGem(actor,state.targetIdentity,Impact,
                 ok=>{pending=false;actor.EndSpecialAbilityAnimationAction();if(!ok)Finish("Target lost",false);Publish();},Cancelled))

@@ -63,7 +63,7 @@ public sealed partial class MineEnemyAbility
         if (!disposed && !pending && IsPreparing && TargetGone) { LostTarget(); return; }
         if (disposed || pending || !IsPreparing || (state.action != "SLAM" && state.action != "CORE") || Move < state.dueMove ||
             actor.IsDefeated || stagger?.IsStaggered == true || board.IsBusy || Time.timeScale <= 0 ||
-            !CombatMoveClock.CanOffer(actor) || !actor.TryBeginSpecialAbilityAnimationAction()) return;
+            !CombatMoveClock.CanOffer(actor) || !actor.TryBeginSpecialAbilityAnimationAction(Finish)) return;
         pending=true;StartCoroutine(Release());
     }
 }

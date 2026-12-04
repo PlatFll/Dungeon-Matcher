@@ -49,7 +49,7 @@ public sealed class ForestPressureAbility : MonoBehaviour, ICounterableWarning, 
         {Finish();return;}
         if(IsPreparing)
         {
-            if(ResponseMoves>0 || !actor.TryBeginSpecialAbilityAnimationAction()) return;
+            if(ResponseMoves>0 || !actor.TryBeginSpecialAbilityAnimationAction(Finish)) return;
             pending=true;actor.SpecialIdleState=null;actor.PrepareSpecialMotion("Release");
             if(IsTreant)
             {

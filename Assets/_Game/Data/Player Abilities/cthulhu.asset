@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6148a6ee525cf38488beff9a50e58da4, type: 3}
+  m_Name: cthulhu
+  m_EditorClassIdentifier: Assembly-CSharp::ExpansionAbilityDefinition
+  abilityId: cthulhu
+  displayName: Tentacle Portals
+  description: Choose a gem to cast from two edges. Crossings, cascades and detonations
+    from this cast feed Rift Hunger. Every three unleash a slam.
+  icon: {fileID: 21300000, guid: 2ab25ce44c6d8cf4ca0e57d32a64408c, type: 3}
+  stoneEngraving: {fileID: 21300000, guid: 8254f436567f9e14eaef26dedb1f68ac, type: 3}
+  readyStoneEngraving: {fileID: 21300000, guid: 2ab25ce44c6d8cf4ca0e57d32a64408c, type: 3}
+  buttonLabel: PORTAL
+  meterDisplay: 1
+  kit: 3
+  energyCost: 90
+  baseDamage: 24

@@ -59,7 +59,16 @@ public sealed class EnemyChannelRuntime : MonoBehaviour, ICounterableWarning, IE
         {
             if(!ValidTarget()) { Finish("Target lost",false); return; }
             if(stagger!=null && stagger.IsStaggered) { Finish("Interrupted",false); return; }
-            if(move>=value.deadlineMove) Finish("Healed",true);
+            if(move>=value.deadlineMove)
+            {
+                var tether=actor.GetComponent<PuppetTether>();
+                if(tether!=null && tether.Moves>0)
+                {
+                    if (actor.TryBeginSpecialAbilityAnimationAction(() => Finish("Controlled",false)))
+                        actor.EndSpecialAbilityAnimationAction();
+                }
+                else Finish("Healed",true);
+            }
             return;
         }
         if(!actor.IsSpecialReady || (stagger!=null && stagger.IsStaggered)) return;

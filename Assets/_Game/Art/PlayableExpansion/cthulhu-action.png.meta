@@ -1,0 +1,456 @@
+fileFormatVersion: 2
+guid: d3a6256c6c7983c4288ae8f660306a0a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -586691779373578808
+    second: cthulhu-action_0
+  - first:
+      213: 5076281900206417718
+    second: cthulhu-action_1
+  - first:
+      213: -7197459812910306591
+    second: cthulhu-action_2
+  - first:
+      213: -120985186052558481
+    second: cthulhu-action_3
+  - first:
+      213: -7020366275905632541
+    second: cthulhu-action_4
+  - first:
+      213: -2869865881680292470
+    second: cthulhu-action_5
+  - first:
+      213: 796944508645702702
+    second: cthulhu-action_6
+  - first:
+      213: 9030431481297352815
+    second: cthulhu-action_7
+  - first:
+      213: 2742579176614158536
+    second: cthulhu-action_8
+  - first:
+      213: 6864752495431480245
+    second: cthulhu-action_9
+  - first:
+      213: 1341275454190844733
+    second: cthulhu-action_10
+  - first:
+      213: 185209124659100565
+    second: cthulhu-action_00
+  - first:
+      213: 2502408712418575150
+    second: cthulhu-action_01
+  - first:
+      213: -8375197442164527615
+    second: cthulhu-action_02
+  - first:
+      213: -7666640555967352211
+    second: cthulhu-action_03
+  - first:
+      213: 2754359843901728103
+    second: cthulhu-action_04
+  - first:
+      213: -9101338256150160766
+    second: cthulhu-action_05
+  - first:
+      213: -1655199748112462125
+    second: cthulhu-action_06
+  - first:
+      213: -2556915168017365381
+    second: cthulhu-action_07
+  - first:
+      213: -2145066004418230003
+    second: cthulhu-action_08
+  - first:
+      213: 6251482070292117640
+    second: cthulhu-action_09
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cthulhu-action_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59b7774b7bef19200800000000000000
+      internalID: 185209124659100565
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_01
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e234d8237775ab220800000000000000
+      internalID: 2502408712418575150
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_02
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10ee500dc4255cb80800000000000000
+      internalID: -8375197442164527615
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_03
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6276f0b80f9a9590800000000000000
+      internalID: -7666640555967352211
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_04
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 765ec5f4fa3793620800000000000000
+      internalID: 2754359843901728103
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_05
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28a1f75b31d81b180800000000000000
+      internalID: -9101338256150160766
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_06
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dec075499c8709e0800000000000000
+      internalID: -1655199748112462125
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_07
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b764489a333048cd0800000000000000
+      internalID: -2556915168017365381
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_08
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0982e285d13b32e0800000000000000
+      internalID: -2145066004418230003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_09
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8883c7732d9b1c650800000000000000
+      internalID: 6251482070292117640
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cthulhu-action_10
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 0
+        width: 91
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.057971016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3bfef05bea2d9210800000000000000
+      internalID: 1341275454190844733
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cthulhu-action_0: -586691779373578808
+      cthulhu-action_00: 185209124659100565
+      cthulhu-action_01: 2502408712418575150
+      cthulhu-action_02: -8375197442164527615
+      cthulhu-action_03: -7666640555967352211
+      cthulhu-action_04: 2754359843901728103
+      cthulhu-action_05: -9101338256150160766
+      cthulhu-action_06: -1655199748112462125
+      cthulhu-action_07: -2556915168017365381
+      cthulhu-action_08: -2145066004418230003
+      cthulhu-action_09: 6251482070292117640
+      cthulhu-action_1: 5076281900206417718
+      cthulhu-action_10: 1341275454190844733
+      cthulhu-action_2: -7197459812910306591
+      cthulhu-action_3: -120985186052558481
+      cthulhu-action_4: -7020366275905632541
+      cthulhu-action_5: -2869865881680292470
+      cthulhu-action_6: 796944508645702702
+      cthulhu-action_7: 9030431481297352815
+      cthulhu-action_8: 2742579176614158536
+      cthulhu-action_9: 6864752495431480245
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

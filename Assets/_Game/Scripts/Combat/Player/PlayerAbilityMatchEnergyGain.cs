@@ -92,8 +92,20 @@ public sealed class PlayerAbilityMatchEnergyGain :
     private int nonDamagingSpecialEnergyPerGem = 1;
 
     private readonly AbilityRefundBudget refundBudget = new AbilityRefundBudget();
+    private int burstRefundSpent;
+    public int BurstRefundSpent => burstRefundSpent;
+    public void RestoreBurst(int spent) => burstRefundSpent = Mathf.Max(0, spent);
+    private void StartManualMove(int move)
+    {
+        burstRefundSpent = 0;
+        refundBudget.End();
+    }
 
-    public void BeginAbilityRefund(int cost, float fraction) => refundBudget.Begin(cost, fraction);
+    public void BeginAbilityRefund(int cost, float fraction)
+    {
+        refundBudget.Begin(cost, fraction);
+        if (refundBudget.IsLimited) refundBudget.Take(burstRefundSpent);
+    }
     public void RejectAbilityRefund() => refundBudget.End();
 
     private void Update()
@@ -105,8 +117,18 @@ public sealed class PlayerAbilityMatchEnergyGain :
 
     public void GrantGeneratedEnergy(int amount)
     {
-        if (playerAbilityEnergy != null) playerAbilityEnergy.AddEnergy(refundBudget.Take(
-            playerActor != null ? playerActor.Statuses.GeneratedEnergy(amount) : amount));
+        if (playerAbilityEnergy == null) return;
+        int grant = refundBudget.Take(playerActor != null ? playerActor.Statuses.GeneratedEnergy(amount) : amount);
+        if (refundBudget.IsLimited) burstRefundSpent += grant;
+        playerAbilityEnergy.AddEnergy(grant);
+    }
+
+    public void GrantPerformanceRefund(int amount)
+    {
+        if (playerAbilityController == null || refundBudget.IsLimited) { GrantGeneratedEnergy(amount); return; }
+        BeginAbilityRefund(playerAbilityController.RequiredEnergy, playerAbilityController.ActiveAbility.MaximumSelfRefundFraction);
+        try { GrantGeneratedEnergy(amount); }
+        finally { refundBudget.End(); }
     }
 
     private void Awake()
@@ -149,6 +171,8 @@ public sealed class PlayerAbilityMatchEnergyGain :
 
         boardController.BoardClearOutcomeResolved +=
             HandleBoardClearOutcomeResolved;
+        boardController.ValidPlayerMoveAccepted -= StartManualMove;
+        boardController.ValidPlayerMoveAccepted += StartManualMove;
     }
 
     private void UnsubscribeFromBoard()
@@ -160,6 +184,7 @@ public sealed class PlayerAbilityMatchEnergyGain :
 
         boardController.BoardClearOutcomeResolved -=
             HandleBoardClearOutcomeResolved;
+        boardController.ValidPlayerMoveAccepted -= StartManualMove;
     }
 
     private void HandleBoardClearOutcomeResolved(
@@ -181,6 +206,12 @@ public sealed class PlayerAbilityMatchEnergyGain :
             CalculateEnergyGain(
                 outcome
             );
+        if (boardController != null && boardController.IsResolvingSkillClear)
+        {
+            if (outcome.ClearContext.Source == BoardClearSource.Ability)
+                gainedEnergy = CalculateSpecialClearEnergy(outcome.ClearContext.GemCount, outcome.DamagedMatchingEnemy);
+            gainedEnergy = Mathf.CeilToInt(gainedEnergy * 0.35f);
+        }
 
         gainedEnergy =
             RunUpgradeResolver.ResolveAbilityEnergyGain(

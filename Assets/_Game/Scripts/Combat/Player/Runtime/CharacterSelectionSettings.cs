@@ -98,6 +98,7 @@ public static class CharacterSelectionSettings
     public static bool IsKnownCharacter(
         string playerId)
     {
+        if (playerId=="grandma_werewolf" || playerId=="haunted_marionette" || playerId=="music_box_doll" || playerId=="cthulhu") return true;
         if (string.Equals(playerId, GideonPlayerId, StringComparison.Ordinal)) return true;
         if (string.Equals(playerId, MinotaurPlayerId, StringComparison.Ordinal) ||
             string.Equals(playerId, KoboldPlayerId, StringComparison.Ordinal)) return true;

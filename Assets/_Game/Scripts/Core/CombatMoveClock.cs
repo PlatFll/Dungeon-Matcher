@@ -211,6 +211,7 @@ public sealed class CombatMoveClock : MonoBehaviour, IWaveProgressionGate
             run.AdvanceSupplyCooldowns();
             run.Board.FinishAquaticMove(Tick);
             foreach (var actor in acceptedActors) if (Living(actor)) actor.SettleGuildTaunt(Tick);
+            foreach (var actor in acceptedActors) if (Living(actor)) actor.GetComponent<PuppetTether>()?.NextMove();
             RunCardEffects.Live?.SettleBombs();
             RunCardEffects.Live?.AfterCombatMove();
             ActionSettled?.Invoke(Tick);

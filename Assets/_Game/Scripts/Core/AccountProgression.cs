@@ -428,7 +428,7 @@ public sealed class AccountProgression
             if (frame?.actions == null || float.IsNaN(frame.delta) || float.IsInfinity(frame.delta) || frame.delta < 0) return false;
             foreach (var action in frame.actions)
             {
-                if (action == null || (uint)action.kind > (uint)RunActionKind.RefineDraft) return false;
+                if (action == null || (uint)action.kind > (uint)RunActionKind.CutTether) return false;
                 if (action.kind == RunActionKind.Potion) potions--;
                 if (action.kind == RunActionKind.Bomb) bombs--;
             }

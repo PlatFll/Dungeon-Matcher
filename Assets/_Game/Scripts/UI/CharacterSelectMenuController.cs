@@ -36,6 +36,13 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
             gemIcons = Resources.Load<EnemyWeaknessIndicatorConfig>("UI/EnemyWeaknessIndicatorConfig");
             roster = roster.Where(e => e.definition != null &&
                 CharacterSelectionSettings.IsSelectableCharacter(e.definition.PlayerId)).ToArray();
+            var listed = new HashSet<string>(roster.Select(e => e.definition.PlayerId));
+            roster = roster.Concat(Resources.LoadAll<PlayerDefinition>("Players")
+                .Where(d => CharacterSelectionSettings.IsSelectableCharacter(d.PlayerId) && !listed.Contains(d.PlayerId))
+                .OrderBy(d => d.PlayerId, StringComparer.Ordinal)
+                .Select(d => new RosterEntry { definition=d, title=d.DisplayName, cardName=d.ActiveAbility is ExpansionAbilityDefinition ability ? ability.Kit switch {
+                    ExpansionKit.Werewolf => "Werewolf", ExpansionKit.Marionette => "Marionette",
+                    ExpansionKit.MusicBox => "Music Doll", _ => d.DisplayName } : d.DisplayName })).ToArray();
             BuildScreen();
         }
         OpenCharacters();
@@ -127,6 +134,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
             RoyalDecreeAbilityDefinition mark => mark.DamagePerGem,
             CrackedGemsAbilityDefinition cracks => cracks.CrackedGemDamage,
             RicochetAbilityDefinition shots => shots.BaseEnemyDamage,
+            ExpansionAbilityDefinition ability => ability.BaseDamage,
             _ => 0
         };
         return CombatAmounts.Round(Mathf.RoundToInt(hit * def.AbilityMultiplierAtLevel(level)));

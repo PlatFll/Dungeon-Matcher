@@ -47,7 +47,7 @@ public sealed class FrostwakeEnemyAbility : MonoBehaviour, ICounterableWarning, 
         if(InvalidTarget || column?.Answered==true){Finish(true);return;}
         if(IsPreparing)
         {
-            if(ResponseMoves>0 || !actor.TryBeginSpecialAbilityAnimationAction())return;
+            if(ResponseMoves>0 || !actor.TryBeginSpecialAbilityAnimationAction(() => Finish(false)))return;
             pending=true;actor.SpecialIdleState=null;actor.PrepareSpecialMotion("Release");
             if(column!=null)
             {

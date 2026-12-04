@@ -157,6 +157,7 @@ public sealed class PlayerBattleCharacterPresenter : MonoBehaviour
 
     private void HandleAbilityActivated()
     {
+        if (subscribedAbility?.ActiveAbility is ExpansionAbilityDefinition doll && doll.Kit == ExpansionKit.MusicBox) return;
         if (subscribedAbility?.AbilityPresentation != null) { RefreshAbilityPresentation(); return; }
         if (characterAnimator == null || !characterAnimator.isActiveAndEnabled ||
             characterAnimator.runtimeAnimatorController == null) return;
@@ -197,6 +198,10 @@ public sealed class PlayerBattleCharacterPresenter : MonoBehaviour
             definition != null
                 ? definition.BattleAnimatorController
                 : null;
+        var noteView=GetComponent<MusicBoxNoteView>();
+        var dancer=playerActor!=null?playerActor.GetComponent<ClockworkWaltzRuntime>():null;
+        if (noteView==null && dancer!=null) noteView=gameObject.AddComponent<MusicBoxNoteView>();
+        if (noteView!=null) noteView.Bind(characterImage,dancer);
 
         if (characterAnimator != null)
         {

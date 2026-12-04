@@ -16,6 +16,14 @@ public readonly struct CombatStatusDisplay
         if (player == null) return;
         foreach (var kind in player.Statuses.Effects.Select(e=>e.kind).Distinct().OrderBy(k=>k))
             output.Add(new CombatStatusDisplay(kind.ToString(),kind.ToString(),player.Statuses.Remaining(kind).ToString(),"Accepted moves remaining."));
+        var wolf=player.GetComponent<GrandmaBiteRuntime>();
+        if (wolf != null && wolf.Appetite > 0)
+            output.Add(new CombatStatusDisplay("Appetite","Appetite",wolf.Appetite.ToString(),
+                "Three executions empower your next bite."));
+        var portal=player.GetComponent<TentaclePortalsRuntime>();
+        if (portal != null && portal.Hunger > 0)
+            output.Add(new CombatStatusDisplay("RiftHunger","Rift Hunger",portal.Hunger.ToString(),
+                "At three, tentacles strike every foe. Crossings and chains caused by your portals feed Hunger."));
         var decree=player.GetComponent<RoyalDecreeRuntime>();
         if (decree?.IsActive == true) output.Add(new CombatStatusDisplay("RoyalDecree","Royal Decree",
             Duration(decree.RemainingDuration,CombatMoveClock.MoveEffects),"Bonus damage through the complete remaining moves, including cascades."));
@@ -33,6 +41,10 @@ public readonly struct CombatStatusDisplay
         var charge=actor.GetComponent<ShieldbreakerChargeRuntime>();
         if(charge?.RecoveryMoves>0)output.Add(new CombatStatusDisplay("MarshalRetreat","Recovering",charge.RecoveryMoves.ToString(),
             "Shieldbreaker recovery: no attacks or new channel until the remaining accepted moves finish."));
+        var tether = actor.GetComponent<PuppetTether>();
+        if (tether != null && tether.Moves > 0)
+            output.Add(new CombatStatusDisplay("PuppetTether", "PULL THE STRINGS", tether.Moves.ToString(),
+                "Enemy actions are redirected in your favor. A new cast yanks again and adds two moves, up to six."));
         if (actor.GuildTauntMoves > 0)
             output.Add(new CombatStatusDisplay("RoyalStandard", "TAUNT", actor.GuildTauntMoves.ToString(),
                 "Only this warrior can receive new attacks. Defeat or stagger it to expose its allies."));

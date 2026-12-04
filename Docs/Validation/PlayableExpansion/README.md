@@ -1,0 +1,42 @@
+# Four playable characters
+
+Use **Characters** on the main menu and swipe the portrait shelf. Select a character and start a run. Everyone starts with zero ability energy. At permanent levels 7 and 15 the character gains room for another earned charge.
+
+## Game-scene checks
+
+![The four characters in the production Game scene](Game.png)
+
+[Two casts at gameplay scale](AbilityCasts.png) show the required gem on the Doll’s box and the portal cast crossing the board as a Rift Hunger slam reaches the two enemies.
+
+| Character | Interaction exercised |
+| --- | --- |
+| Grandma Werewolf | Aim at a living enemy, accept a bite, and execute a shielded target within its HP threshold. The enemy goes through its normal defeat path and Appetite rises. |
+| Haunted Marionette | Select a target for Pull the Strings and check the cost, immediate Yank, duration and saved tether. In a separate Forest encounter, a controlled Bloomcaller reaches its summon on its final tethered move. The reinforcement is suppressed and a hostile recipient takes damage. An uncontrolled caller still summons. |
+| Music Box Doll | Start Clockwork Waltz, spend a second charge, and follow three displayed colors using legal board swaps. The first act resolves together; the extended act remains queued. |
+| Cthulhu | Select a gem in the production board, check that the cast owns the board until it settles, and reconcile Rift Hunger with the crossing, bombs and cascades observed during the cast. |
+
+The automated fixtures use disposable player profiles. They supply energy and set up HP, enemy formations and counters for repeatability. These checks exercise the production scenes and combat logic; they do not measure ordinary time to charge or comparative character strength.
+
+## Validation results
+
+Unity 6000.3.19f1 passed `Tools/Validate-Unity.ps1`. The two final Edit Mode runner batches passed **150 of 150 tests**, with zero skipped or inconclusive cases. Scene-based cases enter Play Mode in the editor.
+
+| Batch | Passed | Coverage |
+| --- | ---: | --- |
+| Character and integration regression | 143 | Four Game-scene casts, charge boundaries, the character chamber, replay and continuation, accepted moves, combat damage, Bardley chains, upgrade lifecycle and presentation, and controlled and uncontrolled Forest summons. The picker rendered all 108 card definitions. |
+| Channel and recovery regression | 7 | Court and Forest channel expiry, recipient loss and stagger, collected bubbles reducing a pending heal, normal cooldown cadence and resuming legacy channel states. |
+
+The first broad pass found that Cut the Strings wrapped beyond its description box. The final pass used shorter player-facing copy with the original layout assertions. Static asset inspection also verified 15 distinct 64 × 64 card portraits and the sprite references in all eight primary animation clips.
+
+## PixelLab card art review
+
+The [15 approved PixelLab icons and three existing references](CardIcons.png) are shown at native size. Each shipped PNG matched the centered SHA-256 in the generation record. A Unity test loaded the production catalogue, checked each sprite's asset path and opened **Main Menu → Characters → Cards** with a disposable profile. It verified the 15 discovered rows, then displayed the same 15 cards across five offers in the Game scene and checked each row's artwork. These [Cards tab and upgrade picker captures](UnityCardIcons.png) use the installed sprites. The 14 existing character, chamber and upgrade-picker regression cases also passed.
+
+## Device playtesting
+
+- From a fresh level-one run, compare how many accepted moves it takes each character to earn a first cast. At levels 7 and 15, bank charges and compare spending freely with saving them for an elite.
+- Check whether the red execute cue, upper-HUD tether duration and required gem on the music box read clearly on a small phone. Test selecting a foe and cancelling the cast with a thumb.
+- During a long Doll performance, check whether the three immediate pulses and grouped finishing attacks read at combat speed. With Cthulhu, watch a long portal chain and distinguish a crossing from a slam.
+- Try conversions against late bosses and mixed formations. The focused summon scenario covers one concrete control interaction. Physical touch, sustained frame rate and balance across all five zones still need device play.
+
+[Gameplay rules and prototype values](../../GAME_DESIGN.md#playable-expansion-and-stored-charges) · [Approved stills, animations and generation lineage](../../../ArtSource/PlayableExpansion/README.md)

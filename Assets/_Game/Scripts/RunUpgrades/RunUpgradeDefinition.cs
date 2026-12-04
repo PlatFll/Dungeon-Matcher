@@ -91,6 +91,7 @@ public sealed class RunUpgradeDefinition : ScriptableObject
         return description;
     }
     public Sprite Artwork => artwork;
+    [SerializeField] private bool usesAuthoredAbilityRarity;
     public RunUpgradeRarity Rarity => rarity;
     public float Weight => weight;
     public int MaxStacks => maxStacks;
@@ -120,7 +121,7 @@ public sealed class RunUpgradeDefinition : ScriptableObject
         requiredAbilityId = NormalizeId(requiredAbilityId);
 
         // Original ability upgrades are Epic. The expansion authors rarity per conditional effect.
-        if (!string.IsNullOrEmpty(requiredAbilityId) && !IsWorkshopCard)
+        if (!string.IsNullOrEmpty(requiredAbilityId) && !IsWorkshopCard && !usesAuthoredAbilityRarity)
         {
             rarity = RunUpgradeRarity.Epic;
         }
