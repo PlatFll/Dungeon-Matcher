@@ -455,13 +455,18 @@ public sealed partial class EnemyActor : MonoBehaviour
         damageRedirectTarget = null;
     }
 
+    public EnemyDamageResult ResolveAreaDamage(int amount) =>
+        ResolveDamageInternal(amount, true, false, true, area: true);
+
+    public EnemyDamageResult ResolveExecution() => ResolveDamageInternal(1,true,false,false,execute:true);
+
     private EnemyDamageResult ResolveDamageInternal(
         int amount,
         bool notifyDamageReceived,
         bool allowDamageRedirect,
-        bool fortifiedEligible)
+        bool fortifiedEligible, bool execute = false, bool area = false)
     {
-        if (!CanReceiveDamage || (notifyDamageReceived && IsProtectedByTaunt) ||
+        if (!CanReceiveDamage || (notifyDamageReceived && !area && IsProtectedByTaunt) ||
             amount <= 0)
         {
             return default;
@@ -507,7 +512,7 @@ public sealed partial class EnemyActor : MonoBehaviour
         {
             resolvedDamage *= 1f - EnemyShieldDamageReduction;
         }
-        int finalDamage = CombatAmounts.Round(resolvedDamage);
+        int finalDamage = execute ? (int)Math.Min(int.MaxValue,(long)currentHealth + currentShield) : CombatAmounts.Round(resolvedDamage);
         consumeFortified &= finalDamage>0;
         if(consumeFortified)fortifiedStacks--;
 
@@ -536,7 +541,7 @@ public sealed partial class EnemyActor : MonoBehaviour
             );
         }
 
-        int healthDamage = shieldWasActive ? 0 : finalDamage;
+        int healthDamage = execute ? currentHealth : shieldWasActive ? 0 : finalDamage;
 
         int actualHealthDamage = 0;
         int healthBeforeDamage = currentHealth;
@@ -768,7 +773,10 @@ public sealed partial class EnemyActor : MonoBehaviour
         return true;
     }
 
-    public bool TryBeginSpecialAbilityAnimationAction()
+    public bool TryBeginSpecialAbilityAnimationAction() => TryBeginSpecialAbilityAnimationAction(null);
+
+    // A prepared effect supplies its normal terminal cleanup if control replaces its release.
+    public bool TryBeginSpecialAbilityAnimationAction(Action onConverted)
     {
         if (!isInitialized ||
             isDefeated ||
@@ -782,6 +790,12 @@ public sealed partial class EnemyActor : MonoBehaviour
         specialAbilityAnimationActionId = specialAbilityAnimationActionId == int.MaxValue
             ? 1 : specialAbilityAnimationActionId + 1;
         specialMotionId = 0;
+        var tether = GetComponent<PuppetTether>();
+        if (tether != null && tether.Moves > 0)
+        {
+            tether.BeginConvertedSpecial(onConverted);
+            return false;
+        }
         return true;
     }
 

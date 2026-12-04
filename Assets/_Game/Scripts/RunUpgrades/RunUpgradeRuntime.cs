@@ -60,6 +60,7 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
             if(!found) throw new System.InvalidOperationException("A saved build card is unavailable: "+card.id);
         }
         CardEffects.Restore(saved.cardEffects);
+        playerActor?.GetComponent<PlayerAbilityController>()?.RefreshEnergyCapacity();
         // Do not reapply purchase effects or heal the actor during restoration.
     }
 
@@ -321,6 +322,7 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
         if (playerActor != null) playerActor.SetMaximumHealth(maximumHealthAfter, healAddedAmount: true);
 
         if (playerActor != null) playerActor.RefreshShieldCap(this);
+        playerActor?.GetComponent<PlayerAbilityController>()?.RefreshEnergyCapacity();
         UpgradeChanged?.Invoke(definition, owned.Stacks);
         return true;
     }

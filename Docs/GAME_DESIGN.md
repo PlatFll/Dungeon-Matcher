@@ -1,5 +1,18 @@
 # Dungeon Matcher Game Design Reference
 
+## Playable expansion and stored charges
+
+The permanent level cap is 20. A character at levels 1–6 can store one cast, at 7–14 two, and at 15–20 three. Capacity increases storage alone. Each charge costs the current effective price and requires its own energy. Aimed abilities spend one charge on a valid target. New runs start empty. Consecutive ability casts share their applicable refund allowance until the next accepted manual move.
+
+| Character | Ability and starting cost | Progress and signature cards |
+| --- | --- | --- |
+| Grandma Werewolf | **What Big Teeth You Have!**, 90 energy. Bite one foe. At or below 20% of maximum HP for normal and special enemies, 15% for minibosses, or 10% for bosses and Heroes, the bite executes. Eligible HP bars glow red. | Three executions prime a 2.5× bite. Sharper Teeth raises the thresholds to 25%, 17.5% and 12.5%. Grandma’s Cooking heals on execution, Sharing Is Caring hits adjacent enemies and What a Big Appetite! detonates gems of the defeated foe’s weakness. |
+| Haunted Marionette | **Pull the Strings**, 80 energy. Aim at an enemy to force an immediate strike against another foe, or itself when alone. Add two controlled moves per cast, up to six. The final controlled move includes its enemy actions. | A controlled summon cancels the reinforcement and strikes a hostile recipient. Heals, protective abilities and hazard placements have beneficial conversions. Final Bow strikes, removes hazards or grants shield in that order. The four cards add a voluntary detonation, a reduced repeat, a weaker secondary tether or a bonus Yank on manual gem damage. |
+| Music Box Doll | **Clockwork Waltz**, 80 energy per three-note act. Her box shows a color available through a legal player match or special. Each correct deliberate move produces a small group pulse. After note three the group takes three larger hits together, at 1×, 1.5× and 3×. | A further paid act adds three notes to the same performance. Extended acts strike at 3× three times. Standing Ovation grants one encore per performance. Center Stage, Never-Ending Melody, Perfect Pirouette and Porcelain Grace enhance the strongest-target hit, energy, shockwave and shield respectively. |
+| Cthulhu | **Tentacle Portals**, 90 energy. Aim at a gem. The nearest horizontal and vertical board edges send tentacles down its row and column. Reach starts at four cells and grows by one at levels 5, 9, 13 and 17. | A crossing, a cascade from this cast or a distinct bomb detonated by this cast adds one Rift Hunger. Three units cause a slam against the formation. The Veil Thins doubles crossing credit. Eldritch Crescendo adds 20% per consecutive slam of that cast, up to 100%. |
+
+Initial unit damage, in the same row order, is 32, 17, 12 and 24 before character and card modifiers. The Doll’s smaller pulse starts at 4. These values and the portal reach curve are initial tuning.
+
 ## Shared stone controls and temporary roster availability (2026-11-01)
 
 Every zone uses one stone control family. Supply buttons retain their potion/bomb

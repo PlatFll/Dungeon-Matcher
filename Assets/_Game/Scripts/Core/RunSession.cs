@@ -156,6 +156,7 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
     {
         if (Board != null && Board.IsSelectingTarget) { CancelTargeting(); return true; }
         if (!CanUse(BombKind)) return false;
+        CancelTargeting();
         Board.SetTargetSelection(PreviewBomb);
         return true;
     }
@@ -183,7 +184,12 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
         var action=new RunRecordedAction {kind=RunActionKind.Bomb,x=gem.Column,y=gem.Row};
         return Board.TryClearPlayerArea(gem, BalanceV1.Current.consumableBombRadius, () => CommitUse(BombKind, action), BombKind == ConsumableKind.ColorBomb);
     }
-    public void CancelTargeting() { HasBombPreview = false; if (Board != null) Board.SetTargetSelection(null); }
+    public void CancelTargeting()
+    {
+        if (Player != null) Player.GetComponent<PlayerAbilityController>()?.CancelAim();
+        HasBombPreview = false;
+        if (Board != null) Board.SetTargetSelection(null);
+    }
     private bool CommitUse(ConsumableKind kind,RunRecordedAction action)
     {
         bool committed=Continuation==null || Continuation.ExecutingReplayAction

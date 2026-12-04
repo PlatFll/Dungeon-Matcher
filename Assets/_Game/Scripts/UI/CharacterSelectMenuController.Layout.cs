@@ -171,11 +171,18 @@ public sealed partial class CharacterSelectMenuController
         collection = Box("RosterSection",page,0,442,360,143);
         var shelf = Picture("Shelf",collection,ShopArt("Footer"),0,-3,360,10);
         shelf.type = Image.Type.Tiled;
-        float cardWidth = (340f - 4*(roster.Length-1)) / Mathf.Max(1,roster.Length);
+        int visible = Mathf.Clamp(roster.Length,1,4);
+        float cardWidth = (340f-4*(visible-1))/visible;
+        var rosterWindow = Box("RosterWindow",collection,10,9,340,94);
+        rosterWindow.gameObject.AddComponent<RectMask2D>();
+        var strip=Box("Characters",rosterWindow,0,0,roster.Length*(cardWidth+4)-4,94);
+        var scroll=rosterWindow.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport=rosterWindow; scroll.content=strip; scroll.vertical=false;
+        scroll.horizontal=roster.Length>visible; scroll.movementType=ScrollRect.MovementType.Clamped;
         for (int i=0;i<roster.Length;i++)
         {
             var entry = roster[i];
-            var button = Control(entry.cardName+"Button",collection,Art("Roster"),10+i*(cardWidth+4),10,cardWidth,92,() => Select(entry), MenuCue.None);
+            var button = Control(entry.cardName+"Button",strip,Art("Roster"),i*(cardWidth+4),1,cardWidth,92,() => Select(entry), MenuCue.None);
             entry.frame = button.image;
             var portrait = Picture("Portrait",button.transform,null,0,0,0,0,true);
             Ground(portrait,entry.definition.BattleCharacterSprite,cardWidth / 2,55,.74f);

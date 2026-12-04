@@ -34,6 +34,8 @@ public sealed class RunCombatSnapshot
     public float decreeRemaining;
     public int decreeTarget = -1;
     public BoardMemoryAbilitySnapshot boardMemory;
+    public int appetite, riftHunger;
+    public WaltzProgress waltz;
     public int completedWaves, milestones, potionCharges, bombCharges;
     public bool kingCleared, refinementUsed;
     public int draftWave;
@@ -44,6 +46,7 @@ public sealed class RunCombatSnapshot
 {
     public PlayerStatusSnapshot statuses;
     public int health, maximumHealth, shield, maximumShield, revivalCount, energy;
+    public int burstRefundSpent;
     public int potionShield, potionShieldMoves;
     public string lastDamage;
 }
@@ -96,6 +99,8 @@ public sealed class RunCombatSnapshot
 [Serializable] public sealed class EnemyCombatSnapshot
 {
     public int guildTauntRemaining, guildTauntLastMove;
+    public int puppetMoves;
+    public bool secondaryPuppet;
     public GlacierCleaveSnapshot glacierCleave;
     public FrostwakeEnemySnapshot frostwakeEnemy;
     public ShieldbreakerSnapshot shieldbreaker;

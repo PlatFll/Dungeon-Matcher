@@ -8,7 +8,8 @@ public sealed partial class PlayerActor
         statuses=Statuses.Capture(),
         health=currentHealth, maximumHealth=maximumHealth, shield=currentShield,
         maximumShield=maximumShield, revivalCount=revivalCount, lastDamage=LastDamageSummary,
-        energy=GetComponent<PlayerAbilityEnergy>()?.CurrentEnergy ?? 0
+        energy=GetComponent<PlayerAbilityEnergy>()?.CurrentEnergy ?? 0,
+        burstRefundSpent=GetComponent<PlayerAbilityMatchEnergyGain>()?.BurstRefundSpent ?? 0
     };
 
     public void RestoreContinuation(PlayerCombatSnapshot saved)
@@ -24,6 +25,7 @@ public sealed partial class PlayerActor
         isDefeated=false;
         var energy=GetComponent<PlayerAbilityEnergy>();
         if(energy!=null) { energy.ResetEnergy(); energy.AddEnergy(saved.energy); }
+        GetComponent<PlayerAbilityMatchEnergyGain>()?.RestoreBurst(saved.burstRefundSpent);
         MaximumHealthChanged?.Invoke(this,currentHealth,maximumHealth);
         HealthChanged?.Invoke(this,currentHealth,maximumHealth);
         ShieldChanged?.Invoke(this,currentShield,maximumShield);

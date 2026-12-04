@@ -56,6 +56,7 @@ public sealed class AbilityButtonUI : MonoBehaviour
     private Sprite croppedSource, croppedIcon;
     private bool pixelLabSkin;
     private StoneAbilityButtonView stoneView;
+    private TMPro.TMP_Text chargeCount;
     private void LateUpdate()
     {
         if(BattlePresentationSkin.HasUnifiedControls){ApplyUnifiedSkin();return;}
@@ -287,7 +288,7 @@ public sealed class AbilityButtonUI : MonoBehaviour
             return;
         }
 
-        playerAbilityController.TryActivate();
+        playerAbilityController.RequestActivation();
 
         RefreshVisuals();
     }
@@ -299,6 +300,20 @@ public sealed class AbilityButtonUI : MonoBehaviour
 
     private void RefreshVisuals()
     {
+        bool showCount = playerAbilityController != null && playerAbilityController.ChargeCapacity > 1;
+        if (showCount && chargeCount == null)
+        {
+            chargeCount = GameUi.Label("StoredCharges", transform, "", new Vector2(42, 21), Vector2.zero, 17);
+            var rect = chargeCount.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 0);
+            rect.anchoredPosition = new Vector2(-9, 6);
+            chargeCount.raycastTarget = false;
+        }
+        if (chargeCount != null)
+        {
+            chargeCount.gameObject.SetActive(showCount);
+            if (showCount) chargeCount.text = $"{playerAbilityController.StoredCharges}/{playerAbilityController.ChargeCapacity}";
+        }
         CharacterAbilityDefinition ability =
             playerAbilityController != null
                 ? playerAbilityController.ActiveAbility
@@ -356,8 +371,7 @@ public sealed class AbilityButtonUI : MonoBehaviour
 
         if (abilityButton != null)
         {
-            abilityButton.interactable =
-                canActivate;
+            abilityButton.interactable = canActivate || playerAbilityController?.IsChoosingCell == true;
         }
 
         if (abilityIcon != null)

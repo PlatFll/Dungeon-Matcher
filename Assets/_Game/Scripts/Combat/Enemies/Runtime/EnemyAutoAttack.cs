@@ -189,9 +189,11 @@ public sealed class EnemyAutoAttack : MonoBehaviour
         return result;
     }
     private int contactInSequence;
+    private int puppetSequence;
     private float ConsumeSequenceDamageMultiplier()
     {
         contactInSequence = 0;
+        puppetSequence++;
         float result = Product(damageModifiers) * Product(nextSequenceModifiers) * commandDamageMultiplier;
         activeSequenceModifierOwners.Clear();
         foreach (var entry in nextSequenceModifiers) activeSequenceModifierOwners.Add(entry.Key);
@@ -794,6 +796,8 @@ public sealed class EnemyAutoAttack : MonoBehaviour
     private bool ResolveAttackDamage(
         int attackDamage)
     {
+        if (enemyActor.GetComponent<PuppetTether>()?.ConvertBasic(puppetSequence, attackDamage) == true)
+            return true;
         bool damageApplied =
             playerTarget.TryTakeAttributedDamage(
                 attackDamage,

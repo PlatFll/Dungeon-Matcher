@@ -1,0 +1,508 @@
+fileFormatVersion: 2
+guid: dfaae0a75ffcffe4aa72b972368c0253
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7700478398965120040
+    second: doll-action_0
+  - first:
+      213: -3353307601834918439
+    second: doll-action_1
+  - first:
+      213: -7972464124523056739
+    second: doll-action_2
+  - first:
+      213: 421945184785262220
+    second: doll-action_3
+  - first:
+      213: -6208200803888177317
+    second: doll-action_4
+  - first:
+      213: 4642622604702553364
+    second: doll-action_5
+  - first:
+      213: 5992281355799776726
+    second: doll-action_6
+  - first:
+      213: -5681095935277690774
+    second: doll-action_7
+  - first:
+      213: -7106980459226998393
+    second: doll-action_8
+  - first:
+      213: 3472813695763609839
+    second: doll-action_9
+  - first:
+      213: -1983958753915153811
+    second: doll-action_10
+  - first:
+      213: 5459575105055555959
+    second: doll-action_11
+  - first:
+      213: 8432409531498295045
+    second: doll-action_12
+  - first:
+      213: 662676743847411144
+    second: doll-action_00
+  - first:
+      213: -5406034643358066822
+    second: doll-action_01
+  - first:
+      213: -7298080845089311420
+    second: doll-action_02
+  - first:
+      213: 8189381268617702667
+    second: doll-action_03
+  - first:
+      213: 3739180294804481620
+    second: doll-action_04
+  - first:
+      213: -7825914277318458648
+    second: doll-action_05
+  - first:
+      213: 3240568397047378140
+    second: doll-action_06
+  - first:
+      213: -4530712243616424221
+    second: doll-action_07
+  - first:
+      213: -2970042522424478884
+    second: doll-action_08
+  - first:
+      213: 5559171881373068814
+    second: doll-action_09
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: doll-action_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cdffedccfc423900800000000000000
+      internalID: 662676743847411144
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_01
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a77df2f5228e9f4b0800000000000000
+      internalID: -5406034643358066822
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_02
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4457e56632208ba90800000000000000
+      internalID: -7298080845089311420
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_03
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0d2236efd686a170800000000000000
+      internalID: 8189381268617702667
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_04
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45626f6caac34e330800000000000000
+      internalID: 3739180294804481620
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_05
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e286c1ad64c46390800000000000000
+      internalID: -7825914277318458648
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_06
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd0bd50b9cfc8fc20800000000000000
+      internalID: 3240568397047378140
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_07
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3eedabb183daf11c0800000000000000
+      internalID: -4530712243616424221
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_08
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c537513df0a48c6d0800000000000000
+      internalID: -2970042522424478884
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_09
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0ee4925f55262d40800000000000000
+      internalID: 5559171881373068814
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_10
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d625cd756009774e0800000000000000
+      internalID: -1983958753915153811
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_11
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7710769c1ae44cb40800000000000000
+      internalID: 5459575105055555959
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-action_12
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50fe295cacfe50570800000000000000
+      internalID: 8432409531498295045
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      doll-action_0: 7700478398965120040
+      doll-action_00: 662676743847411144
+      doll-action_01: -5406034643358066822
+      doll-action_02: -7298080845089311420
+      doll-action_03: 8189381268617702667
+      doll-action_04: 3739180294804481620
+      doll-action_05: -7825914277318458648
+      doll-action_06: 3240568397047378140
+      doll-action_07: -4530712243616424221
+      doll-action_08: -2970042522424478884
+      doll-action_09: 5559171881373068814
+      doll-action_1: -3353307601834918439
+      doll-action_10: -1983958753915153811
+      doll-action_11: 5459575105055555959
+      doll-action_12: 8432409531498295045
+      doll-action_2: -7972464124523056739
+      doll-action_3: 421945184785262220
+      doll-action_4: -6208200803888177317
+      doll-action_5: 4642622604702553364
+      doll-action_6: 5992281355799776726
+      doll-action_7: -5681095935277690774
+      doll-action_8: -7106980459226998393
+      doll-action_9: 3472813695763609839
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

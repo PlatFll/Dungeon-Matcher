@@ -117,6 +117,10 @@ public sealed class RunContinuation : MonoBehaviour
         session.Waves.GetComponent<RunUpgradeCoordinator>()?.CaptureContinuation(saved);
         var decree=session.Player.GetComponent<RoyalDecreeRuntime>();
         saved.boardMemory=session.Player.GetComponent<ChronoShutterRuntime>()?.CaptureContinuation();
+        saved.appetite=session.Player.GetComponent<GrandmaBiteRuntime>()?.Appetite ?? 0;
+        saved.riftHunger=session.Player.GetComponent<TentaclePortalsRuntime>()?.Hunger ?? 0;
+        var dancer=session.Player.GetComponent<ClockworkWaltzRuntime>();
+        if(dancer!=null) saved.waltz=JsonUtility.FromJson<WaltzProgress>(JsonUtility.ToJson(dancer.Progress));
         if(decree!=null) { saved.decreeRemaining=decree.RemainingDuration; saved.decreeAppliedMove=decree.AppliedMove; saved.decreeTarget=session.Waves.ContinuationSlot(decree.CurrentTarget); }
         return saved;
     }
@@ -215,7 +219,9 @@ public sealed class RunContinuation : MonoBehaviour
             case RunActionKind.Swap:
                 session.Board.ReplayPlayerSwap(action.x,action.y,action.targetX,action.targetY); break;
             case RunActionKind.Ability:
-                if(!session.Player.GetComponent<PlayerAbilityController>().TryActivate()) throw new InvalidOperationException("Saved ability was not accepted."); break;
+                if(!session.Player.GetComponent<PlayerAbilityController>().TryActivateAt(action.x,action.y)) throw new InvalidOperationException("Saved ability was not accepted."); break;
+            case RunActionKind.CutTether:
+                if(session.Player.GetComponent<MarionetteRuntime>()?.TryCut(action.x)!=true) throw new InvalidOperationException("Saved tether was not accepted."); break;
             case RunActionKind.Potion:
                 if(!session.TryUsePotion()) throw new InvalidOperationException("Saved Potion was not accepted."); break;
             case RunActionKind.Bomb:
@@ -269,6 +275,9 @@ public sealed class RunContinuation : MonoBehaviour
                 session.Waves.ContinuationEnemy(saved.decreeTarget),session.Player.ActiveAbility);
             session.Player.GetComponent<RoyalDecreeRuntime>()?.RestoreMoveExpiry(saved.decreeAppliedMove);
             session.Player.GetComponent<ChronoShutterRuntime>()?.RestoreContinuation(saved.boardMemory);
+            session.Player.GetComponent<GrandmaBiteRuntime>()?.Restore(saved.appetite);
+            session.Player.GetComponent<TentaclePortalsRuntime>()?.Restore(saved.riftHunger);
+            session.Player.GetComponent<ClockworkWaltzRuntime>()?.Restore(saved.waltz);
             var coordinator=session.Waves.GetComponent<RunUpgradeCoordinator>();
             coordinator?.RestoreContinuation(saved);
             account.BeginContinuationReplay();

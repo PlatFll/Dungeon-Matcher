@@ -14,6 +14,18 @@ public sealed class PlayerAbilityEnergy : MonoBehaviour
 
     public int MaximumEnergy => maximumEnergy;
 
+    public static int ChargeCapacity(int level) => level >= 15 ? 3 : level >= 7 ? 2 : 1;
+
+    public void ConfigureStorage(int cost, int level)
+    {
+        if (cost < 1) return;
+        int capacity = (int)Math.Min(int.MaxValue, (long)cost * ChargeCapacity(level));
+        if (capacity == maximumEnergy) return;
+        maximumEnergy = capacity;
+        CurrentEnergy = Mathf.Min(CurrentEnergy, maximumEnergy);
+        EnergyChanged?.Invoke(CurrentEnergy, maximumEnergy);
+    }
+
     public bool IsFull =>
         CurrentEnergy >= maximumEnergy;
 
@@ -25,7 +37,7 @@ public sealed class PlayerAbilityEnergy : MonoBehaviour
         }
 
         SetEnergy(
-            CurrentEnergy + amount
+            (int)Math.Min(maximumEnergy, (long)CurrentEnergy + amount)
         );
     }
 

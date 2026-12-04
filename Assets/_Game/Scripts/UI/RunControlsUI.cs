@@ -145,7 +145,7 @@ public sealed class RunControlsUI : MonoBehaviour
             // Spawn anchors contain actors only: summon availability checks their
             // child count while waiting for death presentation to finish.
             var inspect=GameUi.Button("InspectEnemy",slot.transform,"",new Vector2(100,120),Vector2.zero,
-                ()=>OpenGuide(CombatGuide.Enemy(selectedSlot.CurrentEnemy)));
+                ()=>InspectOrTarget(selectedSlot.CurrentEnemy));
             inspect.image.color=Color.clear;
             inspect.transition=Selectable.Transition.None;
             enemyInspectButtons.Add(inspect,slot);
@@ -275,6 +275,12 @@ public sealed class RunControlsUI : MonoBehaviour
                 if(!session.Board.IsSelectingTarget && lesson==null)hint.text="PHASE RESONANCE: +15% GEM DAMAGE";
             }
         }
+        var aim = session.Player.GetComponent<PlayerAbilityController>();
+        if (aim != null && (aim.IsChoosingEnemy || aim.IsChoosingCell))
+        {
+            if (resonance != null) resonance.gameObject.SetActive(false);
+            hint.text = aim.IsChoosingEnemy ? "TAP AN ENEMY TO TARGET" : "TAP A GEM TO OPEN PORTALS";
+        }
         if(saveError!=null)saveError.transform.parent.gameObject.SetActive(session.NeedsSaveRetry);
         if(session.IsVictory&&!session.Board.IsBusy&&!victoryShown){victoryShown=true;OpenVictory();}
     }
@@ -326,6 +332,25 @@ public sealed class RunControlsUI : MonoBehaviour
     {
         if(AccountProgression.Current.RememberLesson(key)) { lesson=text; lessonUntil=Time.time+8; }
     }
+    private void InspectOrTarget(EnemyActor enemy)
+    {
+        if (enemy==null) return;
+        var ability=session.Player.GetComponent<PlayerAbilityController>();
+        if (ability.IsChoosingEnemy) { ability.SelectEnemy(enemy); return; }
+        OpenGuide(CombatGuide.Enemy(enemy));
+        var tether=enemy.GetComponent<PuppetTether>();
+        if(panel!=null && tether!=null && tether.Moves>0 && session.Player.GetComponent<MarionetteRuntime>()?.CanCut==true)
+        {
+            var hint=panel.Find("InspectionHint");
+            if(hint!=null)hint.gameObject.SetActive(false);
+            GameUi.Button("CutStrings",panel,"Cut the Strings",new Vector2(210,40),new Vector2(0,-panel.rect.height/2+60),()=>{
+                int slot=session.Waves.ContinuationSlot(enemy);
+                Close();
+                session.Player.GetComponent<MarionetteRuntime>()?.TryCut(slot);
+            });
+        }
+    }
+
     public void OpenGuide(string text)
     {
         if(text==CombatGuide.Basics && session?.Zone?.Definition?.periodicallyFloods==true)

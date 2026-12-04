@@ -15,7 +15,16 @@ public sealed class CombatStatusStrip : MonoBehaviour
     public static Sprite Icon(string id)
     {
         if(!icons.TryGetValue(id,out var sprite) || sprite==null)
-            icons[id]=sprite=Resources.Load<Sprite>("UI/CombatStatuses/"+id);
+        {
+            string path = id switch
+            {
+                "PuppetTether" => "UI/UpgradePick/Portraits/CardArt_tangled_strings",
+                "RiftHunger" => "UI/UpgradePick/Portraits/CardArt_the_veil_thins",
+                "Appetite" => "UI/UpgradePick/Portraits/CardArt_sharper_teeth",
+                _ => "UI/CombatStatuses/"+id
+            };
+            icons[id] = sprite = Resources.Load<Sprite>(path);
+        }
         return sprite;
     }
     public void Show(IReadOnlyList<CombatStatusDisplay> values, int columns, Action<string> inspect, int rowStep = 28)

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdc694b828c22224ca4b552b383f553b, type: 3}
+  m_Name: Player_doll
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDefinition
+  playerId: music_box_doll
+  displayName: Music Box Doll
+  description: Match the gem in the music box. Each note pulses. Close an act to
+    release three attacks against all foes.
+  playerPrefab: {fileID: 0}
+  battleFrameSprite: {fileID: 0}
+  battleCharacterSprite: {fileID: 12117344665907291, guid: 4f6fb3efb09675f4bae05a44d2507427, type: 3}
+  battleAnimatorController: {fileID: 9100000, guid: a808504cb9c798a45801c7eca2569318, type: 2}
+  battleReferenceCanvas: {x: 64, y: 64}
+  menuPortrait: {fileID: 12117344665907291, guid: 4f6fb3efb09675f4bae05a44d2507427, type: 3}
+  baseMaxHealth: 100
+  healthPerLevel: 10
+  baseGemDamage: 11
+  gemDamagePerLevel: 0.55
+  abilityDamageGrowth: 0.06
+  baseShieldCap: 45
+  shieldCapPerLevel: 3
+  affinityGemType: 4
+  activeAbility: {fileID: 11400000, guid: a6feed5052746904394e710e349e576f, type: 2}
+  passiveAbility: {fileID: 0}

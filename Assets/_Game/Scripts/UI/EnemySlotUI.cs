@@ -5,8 +5,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class EnemySlotUI : MonoBehaviour
+public sealed class EnemySlotUI : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
 {
+    public void OnPointerClick(UnityEngine.EventSystems.PointerEventData eventData)
+    {
+        var controller = RunSession.Current?.Player?.GetComponent<PlayerAbilityController>();
+        if (controller != null && controller.SelectEnemy(CurrentEnemy)) eventData.Use();
+    }
     private const string WeaknessIndicatorConfigPath =
         "UI/EnemyWeaknessIndicatorConfig";
 
@@ -120,8 +125,24 @@ public sealed class EnemySlotUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateExecuteGlow();
         weaknessIndicator?.SyncTaunt(CurrentEnemy);
         ApplyHealthBarPosition();
+    }
+
+    private UnityEngine.UI.Outline executeGlow;
+    private void UpdateExecuteGlow()
+    {
+        var wolf=RunSession.Current?.Player?.GetComponent<GrandmaBiteRuntime>();
+        bool show=wolf!=null && enemyHealthFill!=null && wolf.CanExecute(CurrentEnemy);
+        if (show && executeGlow==null)
+        {
+            executeGlow=enemyHealthFill.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            executeGlow.effectDistance=new Vector2(2,-2);
+        }
+        if(executeGlow==null) return;
+        executeGlow.enabled=show;
+        if(show) executeGlow.effectColor=new Color(1,.08f,.10f,PresentationPreferences.ReducedMotion?.9f:.72f+.2f*Mathf.Sin(Time.time*5));
     }
 
     private void OnDestroy()

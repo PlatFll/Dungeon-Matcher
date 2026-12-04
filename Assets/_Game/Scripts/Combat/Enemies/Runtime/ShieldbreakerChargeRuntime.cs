@@ -46,7 +46,7 @@ public sealed class ShieldbreakerChargeRuntime : MonoBehaviour, ICounterableWarn
         }
         if(IsChanneling)
         {
-            if(ResponseMoves>0 || !actor.TryBeginSpecialAbilityAnimationAction())return;
+            if(ResponseMoves>0 || !actor.TryBeginSpecialAbilityAnimationAction(Cancel))return;
             state.channeling=false;releasing=true;actor.SpecialIdleState=null;
             StartCoroutine(Release());return;
         }

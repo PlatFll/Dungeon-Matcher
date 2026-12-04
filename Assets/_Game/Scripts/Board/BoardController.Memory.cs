@@ -16,6 +16,14 @@ public partial class BoardController
         RunCardEffects.Live?.BeginMove();
         BeginProgressionMove(first, second);
         ValidPlayerMoveAccepted?.Invoke(completedValidPlayerMoves + 1);
+        if (first != null && second != null && (IsSpecialPairSwap(first,second) ||
+            first.SpecialType == GemSpecialType.ColorCrystal || second.SpecialType == GemSpecialType.ColorCrystal))
+        {
+            if (first.SpecialType != GemSpecialType.ColorCrystal) DeliberateColorCleared?.Invoke(first.Type, 0);
+            if (second.SpecialType != GemSpecialType.ColorCrystal) DeliberateColorCleared?.Invoke(second.Type, 0);
+            if (first.SpecialType == GemSpecialType.ColorCrystal && second.SpecialType == GemSpecialType.ColorCrystal)
+                foreach (GemType color in Enum.GetValues(typeof(GemType))) DeliberateColorCleared?.Invoke(color, 0);
+        }
         if (!newlyFormed && IsSpecialPairSwap(first, second) && RunCardEffects.Live?.Has(RunUpgradeMechanic.TwinFuses) == true)
             RunCardEffects.Live.HitFirst(10);
     }

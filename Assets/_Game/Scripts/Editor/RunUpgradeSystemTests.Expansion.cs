@@ -19,7 +19,7 @@ public sealed partial class RunUpgradeSystemTests
     {
         var f = CreateFixture(path, 419);
         var cards = f.Runtime.Catalog.Upgrades;
-        Assert.That(cards.Count, Is.EqualTo(93));
+        Assert.That(cards.Count, Is.EqualTo(108));
         var extra = cards.Where(c => c.IsWorkshopCard).ToArray();
         Assert.That(extra.Length, Is.EqualTo(64));
         Assert.That(extra.Select(c => c.WorkshopMechanic).Distinct().Count(), Is.EqualTo(64));

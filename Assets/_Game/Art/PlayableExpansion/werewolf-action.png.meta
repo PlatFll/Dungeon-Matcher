@@ -1,0 +1,532 @@
+fileFormatVersion: 2
+guid: 8d4fabdb99fc6bc408afb2cd90aef03e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7245291868196359210
+    second: werewolf-action_0
+  - first:
+      213: 4658885927291200208
+    second: werewolf-action_1
+  - first:
+      213: -707904900620430495
+    second: werewolf-action_2
+  - first:
+      213: -664462102296299826
+    second: werewolf-action_3
+  - first:
+      213: -7002165233067389627
+    second: werewolf-action_4
+  - first:
+      213: 2592260894281933732
+    second: werewolf-action_5
+  - first:
+      213: -3795690007369478293
+    second: werewolf-action_6
+  - first:
+      213: -4890699169115813587
+    second: werewolf-action_7
+  - first:
+      213: 4173736560495298227
+    second: werewolf-action_8
+  - first:
+      213: 3042193275769847801
+    second: werewolf-action_9
+  - first:
+      213: -2766063058630164202
+    second: werewolf-action_10
+  - first:
+      213: -8912894422387114187
+    second: werewolf-action_11
+  - first:
+      213: 8733407885900985250
+    second: werewolf-action_12
+  - first:
+      213: 3321136529934861060
+    second: werewolf-action_13
+  - first:
+      213: 6507632921057559865
+    second: werewolf-action_14
+  - first:
+      213: -7092102888653934405
+    second: werewolf-action_15
+  - first:
+      213: 8085670895950324311
+    second: werewolf-action_16
+  - first:
+      213: 549954289503499722
+    second: werewolf-action_17
+  - first:
+      213: 8992956259476107836
+    second: werewolf-action_18
+  - first:
+      213: 7204855358472632802
+    second: werewolf-action_00
+  - first:
+      213: -8643356729684810105
+    second: werewolf-action_01
+  - first:
+      213: -4824962804317325139
+    second: werewolf-action_02
+  - first:
+      213: -2379611856047551102
+    second: werewolf-action_03
+  - first:
+      213: -5926532856282910436
+    second: werewolf-action_04
+  - first:
+      213: -22449762351974427
+    second: werewolf-action_05
+  - first:
+      213: -8714797943954326215
+    second: werewolf-action_06
+  - first:
+      213: 4010494980121163176
+    second: werewolf-action_07
+  - first:
+      213: 6105662456886427644
+    second: werewolf-action_08
+  - first:
+      213: -9150356618242413483
+    second: werewolf-action_09
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: werewolf-action_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e9b4db86c9ccf360800000000000000
+      internalID: 7204855358472632802
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_01
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 786a72c49d0ac0880800000000000000
+      internalID: -8643356729684810105
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_02
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da8713aa4e94a0db0800000000000000
+      internalID: -4824962804317325139
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_03
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28d4af8ef9be9fed0800000000000000
+      internalID: -2379611856047551102
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_04
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c11739f64c9b0cda0800000000000000
+      internalID: -5926532856282910436
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_05
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e7f7b16f0e30bff0800000000000000
+      internalID: -22449762351974427
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_06
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93d3c456171de0780800000000000000
+      internalID: -8714797943954326215
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_07
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a5fb979fe328a730800000000000000
+      internalID: 4010494980121163176
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_08
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cff7725c7ababb450800000000000000
+      internalID: 6105662456886427644
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_09
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55c2489e227630180800000000000000
+      internalID: -9150356618242413483
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_10
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 611c40cad48fc99d0800000000000000
+      internalID: -2766063058630164202
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_11
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53f3e01deb90f4480800000000000000
+      internalID: -8912894422387114187
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: werewolf-action_12
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 0
+        width: 98
+        height: 74
+      alignment: 9
+      pivot: {x: 0.5, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a339bd533c433970800000000000000
+      internalID: 8733407885900985250
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      werewolf-action_0: 7245291868196359210
+      werewolf-action_00: 7204855358472632802
+      werewolf-action_01: -8643356729684810105
+      werewolf-action_02: -4824962804317325139
+      werewolf-action_03: -2379611856047551102
+      werewolf-action_04: -5926532856282910436
+      werewolf-action_05: -22449762351974427
+      werewolf-action_06: -8714797943954326215
+      werewolf-action_07: 4010494980121163176
+      werewolf-action_08: 6105662456886427644
+      werewolf-action_09: -9150356618242413483
+      werewolf-action_1: 4658885927291200208
+      werewolf-action_10: -2766063058630164202
+      werewolf-action_11: -8912894422387114187
+      werewolf-action_12: 8733407885900985250
+      werewolf-action_13: 3321136529934861060
+      werewolf-action_14: 6507632921057559865
+      werewolf-action_15: -7092102888653934405
+      werewolf-action_16: 8085670895950324311
+      werewolf-action_17: 549954289503499722
+      werewolf-action_18: 8992956259476107836
+      werewolf-action_2: -707904900620430495
+      werewolf-action_3: -664462102296299826
+      werewolf-action_4: -7002165233067389627
+      werewolf-action_5: 2592260894281933732
+      werewolf-action_6: -3795690007369478293
+      werewolf-action_7: -4890699169115813587
+      werewolf-action_8: 4173736560495298227
+      werewolf-action_9: 3042193275769847801
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

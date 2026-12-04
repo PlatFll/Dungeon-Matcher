@@ -41,6 +41,32 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(e.GetComponent<ForestCombatAbility>().IsEnraged,Is.True,"healing does not reset once-only rage");
     }
 
+    [UnityTest] public IEnumerator MarionetteConvertsAReadySummonOnItsLastControlledMove()
+    {
+        using (CharacterSelectionSettings.UseTemporarySelection("haunted_marionette"))
+        {
+            yield return Launch(21,true);
+            PreserveRoster();
+            var caller = Enemy("orc_bloomcaller");
+            var kit = caller.GetComponent<ForestCombatAbility>();
+            var caster = Run.Player.GetComponent<PlayerAbilityController>();
+            Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(caster.RequiredEnergy);
+            Assert.IsTrue(caster.TryActivateAt(Run.Waves.ContinuationSlot(caller),0));
+            yield return Move();
+            Assert.AreEqual(1,caller.GetComponent<PuppetTether>().Moves);
+            Enemy("elven_scout").ResolveDirectDamage(20000);
+            yield return Stable();
+            caller.SetSpecialTurnRequirement(1);
+            var recipient = Run.Waves.ActiveEnemies.Single(e => e != caller);
+            int prior = recipient.CurrentHealth;
+            yield return Move();
+            Assert.Less(recipient.CurrentHealth,prior,"The converted summon strikes its hostile recipient.");
+            Assert.IsFalse(kit.HasLivingSummon);
+            Assert.AreEqual(2,Run.Waves.ActiveEnemies.Count);
+            Assert.AreEqual(0,caller.GetComponent<PuppetTether>().Moves);
+        }
+    }
+
     [UnityTest] public IEnumerator RosterSummonWaitsForRoomHasOneOwnerAndSurvivesCaller()
     {
         yield return Launch(21,true);PreserveRoster();

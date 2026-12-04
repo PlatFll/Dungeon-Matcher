@@ -17,6 +17,7 @@ public sealed partial class WaveController
             return true;
         }
     }
+    public int SlotCount => enemySlots.Length;
     public int ContinuationSlot(EnemyActor enemy)
     {
         if(enemy==null) return -1;

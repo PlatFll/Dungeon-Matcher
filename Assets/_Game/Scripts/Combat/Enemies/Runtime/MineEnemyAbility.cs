@@ -69,7 +69,7 @@ public sealed partial class MineEnemyAbility : MonoBehaviour, ICounterableWarnin
         {
             if (TargetGone) { LostTarget(); return; }
             if (state.action == "SLAM" || state.action == "CORE") return; // Final response move's drill firing gets first refusal.
-            if (Move < state.dueMove || !actor.TryBeginSpecialAbilityAnimationAction()) return;
+            if (Move < state.dueMove || !actor.TryBeginSpecialAbilityAnimationAction(Finish)) return;
             pending = true; StartCoroutine(Release()); return;
         }
         if (!actor.IsSpecialReady || !Plan()) return;

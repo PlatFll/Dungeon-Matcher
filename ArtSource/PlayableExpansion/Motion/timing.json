@@ -1,0 +1,242 @@
+{
+  "werewolf-idle": {
+    "cell": [
+      98,
+      74
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "durations_ms": [
+      420,
+      180,
+      140,
+      210
+    ],
+    "loop": true,
+    "contact_frame": null,
+    "floor_from_bottom": 4,
+    "sha256": "9d3f0b5318da0c4337036fef5893fa1f528f09c3a1550e7d70ae524a6efafc63"
+  },
+  "werewolf-action": {
+    "cell": [
+      98,
+      74
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "durations_ms": [
+      70,
+      65,
+      70,
+      65,
+      55,
+      45,
+      115,
+      55,
+      65,
+      85,
+      100,
+      110,
+      150
+    ],
+    "loop": false,
+    "contact_frame": 6,
+    "floor_from_bottom": 4,
+    "sha256": "1d04bc0af83418ae53fe8bbce5e06bd72f022de3c6f2b40a8599e11ebe484cf7"
+  },
+  "marionette-idle": {
+    "cell": [
+      63,
+      87
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "durations_ms": [
+      360,
+      120,
+      160,
+      190
+    ],
+    "loop": true,
+    "contact_frame": null,
+    "floor_from_bottom": 4,
+    "sha256": "fa883f40822c033b9b3573fcd425f05fb0909b9da980b677b27f415262ea9ad0"
+  },
+  "marionette-action": {
+    "cell": [
+      63,
+      87
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      4,
+      2,
+      1,
+      0
+    ],
+    "durations_ms": [
+      95,
+      80,
+      65,
+      60,
+      55,
+      45,
+      135,
+      90,
+      90,
+      100,
+      125
+    ],
+    "loop": false,
+    "contact_frame": 6,
+    "floor_from_bottom": 4,
+    "sha256": "5d10a0116afb549adb710eaae4847aed88f40b42f3d4a5ca9fa6762706c28eab"
+  },
+  "doll-idle": {
+    "cell": [
+      69,
+      73
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "durations_ms": [
+      420,
+      160,
+      170,
+      190
+    ],
+    "loop": true,
+    "contact_frame": null,
+    "floor_from_bottom": 4,
+    "sha256": "72d0a2e17461e8668d36137679b322aaa063037dcf7599604e756d45fbd151f6"
+  },
+  "doll-action": {
+    "cell": [
+      69,
+      73
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "durations_ms": [
+      80,
+      90,
+      100,
+      90,
+      80,
+      75,
+      160,
+      85,
+      90,
+      90,
+      100,
+      105,
+      120
+    ],
+    "loop": false,
+    "contact_frame": 6,
+    "floor_from_bottom": 4,
+    "sha256": "38de5a6ee1a596b5c93fe1a0bf1ac518a9dd12db568472a22618d2b110c3c146"
+  },
+  "cthulhu-idle": {
+    "cell": [
+      91,
+      69
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "durations_ms": [
+      480,
+      160,
+      180,
+      150
+    ],
+    "loop": true,
+    "contact_frame": null,
+    "floor_from_bottom": 4,
+    "sha256": "4ffdf177d9be03d8074f9b5159d74c5cb2bbcbc27e6fffdad251b86789e62423"
+  },
+  "cthulhu-action": {
+    "cell": [
+      91,
+      69
+    ],
+    "source_frames": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      5,
+      3,
+      2,
+      1,
+      0
+    ],
+    "durations_ms": [
+      90,
+      80,
+      75,
+      65,
+      55,
+      200,
+      60,
+      75,
+      85,
+      90,
+      130
+    ],
+    "loop": false,
+    "contact_frame": 5,
+    "floor_from_bottom": 4,
+    "sha256": "ec1b211d28030bd2f565bd18ca1210e6985025341e99846fc3d9b299728eb818"
+  }
+}

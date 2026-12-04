@@ -91,7 +91,7 @@ public sealed class AquaticEnemyAbility : MonoBehaviour, ICounterableWarning, IE
             if (InvalidPressure || InvalidTribute) { FinishCast(); return; }
             if (state.targetId > 0 && Target == null) { FinishCast(); return; }
             if (Move < state.dueMove) return;
-            if (!actor.TryBeginSpecialAbilityAnimationAction()) return;
+            if (!actor.TryBeginSpecialAbilityAnimationAction(FinishCast)) return;
             pending = true; StartCoroutine(Release()); return;
         }
         if (!actor.IsSpecialReady) return;
