@@ -28,6 +28,10 @@ Unity 6000.3.19f1 passed `Tools/Validate-Unity.ps1`. The two final Edit Mode run
 
 The first broad pass found that Cut the Strings wrapped beyond its description box. The final pass used shorter player-facing copy with the original layout assertions. Static asset inspection also verified 15 distinct 64 × 64 card portraits and the sprite references in all eight primary animation clips.
 
+## PixelLab card art review
+
+The [15 generated icons and three existing references](CardIcons.png) are shown at native size. A disposable Unity preview loaded the candidate PNGs into memory, opened **Main Menu → Characters → Cards**, and checked the portrait on each of the 15 discovered rows. The production Game scene then displayed the same cards in five three-card offers. The test passed all 30 sprite bindings. [Cards tab and in-run picker captures](UnityCardIcons.png)
+
 ## Device playtesting
 
 - From a fresh level-one run, compare how many accepted moves it takes each character to earn a first cast. At levels 7 and 15, bank charges and compare spending freely with saving them for an elite.
