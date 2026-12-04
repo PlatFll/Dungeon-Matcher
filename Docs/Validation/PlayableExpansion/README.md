@@ -30,7 +30,7 @@ The first broad pass found that Cut the Strings wrapped beyond its description b
 
 ## PixelLab card art review
 
-The [15 generated icons and three existing references](CardIcons.png) are shown at native size. A disposable Unity preview loaded the candidate PNGs into memory, opened **Main Menu → Characters → Cards**, and checked the portrait on each of the 15 discovered rows. The production Game scene then displayed the same cards in five three-card offers. The test passed all 30 sprite bindings. [Cards tab and in-run picker captures](UnityCardIcons.png)
+The [15 approved PixelLab icons and three existing references](CardIcons.png) are shown at native size. Each shipped PNG matched the centered SHA-256 in the generation record. A Unity test loaded the production catalogue, checked each sprite's asset path and opened **Main Menu → Characters → Cards** with a disposable profile. It verified the 15 discovered rows, then displayed the same 15 cards across five offers in the Game scene and checked each row's artwork. These [Cards tab and upgrade picker captures](UnityCardIcons.png) use the installed sprites. The 14 existing character, chamber and upgrade-picker regression cases also passed.
 
 ## Device playtesting
 
