@@ -30,7 +30,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     }
     private WaveController firstWave;
     private IDisposable boardBlock;
-    private RectTransform root, upper, lower, strip, halo, resonanceNotice;
+    private RectTransform root, upper, lower, strip, halo, scorePlaque;
     private Image tipTop, tipBottom;
     private RawImage crystal, departingTop, departingBottom, departingCore, leftFlame, rightFlame;
     private CanvasGroup wall, titleGroup;
@@ -166,9 +166,12 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     }
     private void PlaceTitle()
     {
-        float top = resonanceNotice
-            ? GameplayPixelLayoutController.ScreenRect(resonanceNotice).yMin - 4 * zoom
-            : safe.yMax - 86 * zoom;
+        float top = safe.yMax - 86 * zoom;
+        if (scorePlaque)
+        {
+            var plaque = GameplayPixelLayoutController.ScreenRect(scorePlaque);
+            top = plaque.yMin - plaque.height * .25f - 4 * zoom;
+        }
         float center = Mathf.Clamp(top - strip.rect.height * .5f,
             safe.yMin + strip.rect.height * .5f, safe.yMax - strip.rect.height * .5f);
         strip.anchoredPosition = Vector2.up * Mathf.Round(center - Screen.height * .5f);
@@ -206,7 +209,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         if(fresh)
         {
             var hud = FindFirstObjectByType<CrystalResonanceHud>();
-            if (hud) resonanceNotice = hud.transform.Find("ResonanceFeedback") as RectTransform;
+            if (hud) scorePlaque = (RectTransform)hud.transform;
             PlaceTitle();
             yield return Tween(.13f,t=>titleGroup.alpha=t);
             yield return new WaitForSecondsRealtime(.48f);

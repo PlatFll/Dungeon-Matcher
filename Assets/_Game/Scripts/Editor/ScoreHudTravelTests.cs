@@ -11,6 +11,16 @@ using Object = UnityEngine.Object;
 
 public sealed partial class ForestFoundationPlayTests
 {
+    private static void AssertScoreOnly(CrystalResonanceHud hud)
+    {
+        var labels = hud.GetComponentsInChildren<TMP_Text>(true);
+        Assert.That(labels, Has.Length.EqualTo(1), "The score is the plaque's only text");
+        labels[0].ForceMeshUpdate();
+        var inkBottom = labels[0].rectTransform.TransformPoint(labels[0].textBounds.min);
+        var plaque = (RectTransform)hud.transform;
+        Assert.That(plaque.InverseTransformPoint(inkBottom).y, Is.GreaterThanOrEqualTo(plaque.rect.yMin));
+    }
+
     [UnityTest] public IEnumerator ScoreCrystalRespectsSealsAndHandsOffAtItsVisiblePosition()
     {
         bool reduced=PresentationPreferences.ReducedMotion;
@@ -41,7 +51,8 @@ public sealed partial class ForestFoundationPlayTests
                         Is.EqualTo(notch/100f).Within(.009f));
                 Assert.IsNull(ZoneTransitionView.Active);
             }
-            Assert.That(hud.transform.Find("ResonanceFeedback").GetComponent<TMP_Text>().text,Does.Contain("SEALED"));
+            Assert.IsTrue(Run.Resonance.Sealed);
+            AssertScoreOnly(hud);
             var origin=GameplayPixelLayoutController.ScreenRect(crystal.rectTransform);
             int prepared=0;
             var view=ZoneTransitionView.Create(Run);

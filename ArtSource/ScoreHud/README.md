@@ -12,7 +12,7 @@ The bar measures committed Resonance for the current visit. Its three marks read
 
 ## In-game recordings
 
-The [charge and travel highlights](Review/charge-and-travel.mp4) sample one production Game-scene visit at normal playback speed. The [complete visit](Review/full-dungeon-visit.mp4) includes the accepted swaps, card choices, capstone and arrival in sequence. Both files come from the same run. The opt-in `RecordEarnedScoreCrystalTravel` editor test captures frames and a timestamped CSV when `DM_SCORE_CAPTURE` points to a fresh output directory.
+The [charge and travel highlights](Review/charge-and-travel.mp4) and the [complete visit](Review/full-dungeon-visit.mp4) document the original review build, which displayed status captions beneath the plaque. The shipped HUD keeps that space clear throughout combat and travel. The opt-in `RecordEarnedScoreCrystalTravel` editor test captures a fresh run and timestamped CSV from the current Game scene when `DM_SCORE_CAPTURE` points to a new output directory.
 
 Sir Rattlebones earned the trip from the Dungeon to Frostwake Peaks with 57 accepted swaps and three card picks. Travel began at 2:51.004. The smoke reached full coverage at 2:51.957 and began clearing at 2:52.493. On arrival the score remained 7,170 and local Resonance returned to zero. The [frame timestamps and game state](Review/charge-samples.csv) accompany the 720 × 1280 silent recordings. The short cut skips between charge levels and runs the final departure continuously. The full visit runs for 2:54.
 

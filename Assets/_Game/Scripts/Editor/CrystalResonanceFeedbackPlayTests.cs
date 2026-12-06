@@ -36,8 +36,7 @@ public sealed partial class ForestFoundationPlayTests
                 before=board.CompletedValidPlayerMoves;
                 board.ReplayPlayerSwap(safeMoveFrom.x,safeMoveFrom.y,safeMoveTo.x,safeMoveTo.y);
                 yield return Until(()=>earned,"actual intentional four emits feedback");yield return null;
-                var notice=hud.transform.Find("ResonanceFeedback").GetComponent<TMPro.TMP_Text>();
-                Assert.That(notice.text,Does.Contain("+1 RESONANCE"));
+                AssertScoreOnly(hud);
                 Assert.That(hud.transform.Find("ChargeGlint").GetComponent<Image>().enabled,Is.True);
                 Assert.That(hud.GetComponentsInChildren<UIPixelParticle>(true).Any(m=>m.IsPlaying),Is.True,"mastery has a native spark");
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-excellent-spark.png"));yield return null;yield return null;
