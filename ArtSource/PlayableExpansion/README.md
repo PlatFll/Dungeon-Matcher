@@ -1,5 +1,7 @@
 # Playable character expansion
 
+The Doll's [idle proportion revision](IdleRevision/) uses her held ballet poses as the model for head size, waist height and leg length. It supplies the four idle drawings and the near-standing drawings at either end of the dance.
+
 On December 4, 2026 the user approved the four characters' idle and ability stills in Revision 03. The eight original PNGs and the separate music box are in `Approved`. The marionette uses the face from the first stills. The doll's winding key stays on her back. The empty box accepts the game's 16×16 gem at (20, 12). Cthulhu's casting arm enters his portal.
 
 `PixelLab` contains the eight generation receipts and 48 source drawings. Each job used the approved idle as its first frame and the approved idle or contact pose as its last. `build_motion.py` assembles those drawings for playback, restores the doll's key during the arm lift, and preserves Cthulhu's hood and face across his cast. The exposure lists include recovery to the original idle. The doll body and box are independent layers.

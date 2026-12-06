@@ -32,10 +32,14 @@ def bake_poses():
     # Five passing drawings per transition. The clips share the approved held
     # cels and the original grounded idle. The metal box never moves with her.
     passing = Image.new('RGBA', (73 * 5,106 * 4))
+    revised = load(source/'IdleRevision/cels.png')
     for row, transition in enumerate(('12','23','31','30')):
         bodies = load(here/f'pass-{transition}.png')
         for i in range(5):
             body = bodies.crop((i*73,0,(i+1)*73,73))
+            if transition=='30' and i>=2:
+                x=(5+i)*73
+                body=revised.crop((x,0,x+73,73))
             body.putalpha(body.getchannel('A').point(lambda a: 255 if a>=128 else 0))
             bounds = body.getbbox()
             cell = Image.new('RGBA',(73,106))
