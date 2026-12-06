@@ -58,6 +58,9 @@ public sealed class PlayerDefinition : ScriptableObject
     )]
     private Sprite menuPortrait;
 
+    [SerializeField, Tooltip("Optional character chamber idle paired with the menu portrait. Uses the battle idle when empty.")]
+    private RuntimeAnimatorController menuIdleController;
+
     [Header("Base Stats")]
     [SerializeField, Min(1)]
     private int baseMaxHealth = 100;
@@ -103,6 +106,9 @@ public sealed class PlayerDefinition : ScriptableObject
         battleAnimatorController;
 
     public Sprite MenuPortrait => menuPortrait;
+
+    public Sprite ChamberSprite => menuIdleController != null && menuPortrait != null ? menuPortrait : battleCharacterSprite;
+    public RuntimeAnimatorController ChamberAnimator => menuIdleController != null ? menuIdleController : battleAnimatorController;
 
     public int BaseMaxHealth => baseMaxHealth;
 

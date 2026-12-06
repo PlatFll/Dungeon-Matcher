@@ -21,7 +21,8 @@ MonoBehaviour:
   battleCharacterSprite: {fileID: 12117344665907291, guid: 4f6fb3efb09675f4bae05a44d2507427, type: 3}
   battleAnimatorController: {fileID: 9100000, guid: a808504cb9c798a45801c7eca2569318, type: 2}
   battleReferenceCanvas: {x: 64, y: 64}
-  menuPortrait: {fileID: 12117344665907291, guid: 4f6fb3efb09675f4bae05a44d2507427, type: 3}
+  menuPortrait: {fileID: -5277166334109424594, guid: ddef461dc54c5294fa55774af6891e96, type: 3}
+  menuIdleController: {fileID: 9100000, guid: c5fb15ab49d36904d99470d294c4fb88, type: 2}
   baseMaxHealth: 100
   healthPerLevel: 10
   baseGemDamage: 11

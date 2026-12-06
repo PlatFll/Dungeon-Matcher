@@ -58,11 +58,11 @@ public sealed partial class CharacterSelectMenuController
         // Refresh also runs on purchases and wallet changes. Only a new selection starts a new idle.
         if (previewDefinition == definition) return;
         previewDefinition = definition;
-        var sprite = definition.BattleCharacterSprite;
+        var sprite = definition.ChamberSprite;
         Ground(hero,sprite,0,0,2f);
         contactShadow.gameObject.SetActive(sprite != null);
         if (sprite != null) contactShadow.sizeDelta = new Vector2(sprite.rect.width * .75f,6);
-        heroIdle.runtimeAnimatorController = definition.BattleAnimatorController;
+        heroIdle.runtimeAnimatorController = definition.ChamberAnimator;
     }
 
     private TMP_Text Text(string name, Transform parent, string text, float x, float y, float w, float h,
@@ -185,7 +185,7 @@ public sealed partial class CharacterSelectMenuController
             var button = Control(entry.cardName+"Button",strip,Art("Roster"),i*(cardWidth+4),1,cardWidth,92,() => Select(entry), MenuCue.None);
             entry.frame = button.image;
             var portrait = Picture("Portrait",button.transform,null,0,0,0,0,true);
-            Ground(portrait,entry.definition.BattleCharacterSprite,cardWidth / 2,55,.74f);
+            Ground(portrait,entry.definition.ChamberSprite,cardWidth / 2,55,.74f);
             Text("Name",button.transform,entry.cardName,7,56,cardWidth-14,17,17);
             entry.levelLabel = Text("Level",button.transform,"",4,73,cardWidth-8,14,18);
             entry.levelLabel.color = new Color32(240,204,137,255);
