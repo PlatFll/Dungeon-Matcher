@@ -10,7 +10,13 @@ public sealed class MusicBoxNoteView : MonoBehaviour
     private ClockworkWaltzRuntime dance;
     private EnemyWeaknessIndicatorConfig icons;
     private Animator animator;
-    private int pose, color, completed;
+    private int poseState, color, completed;
+    private float lastPoseTime;
+    private static readonly int Idle=Animator.StringToHash("Base Layer.Idle");
+    private static readonly int Entry=Animator.StringToHash("Base Layer.EnterNote1");
+    private static readonly int Recover=Animator.StringToHash("Base Layer.Recover");
+    private static readonly int[] Notes={Idle,Animator.StringToHash("Base Layer.Note1"),
+        Animator.StringToHash("Base Layer.Note2"),Animator.StringToHash("Base Layer.Note3")};
     private float elapsed;
 
     public void Bind(Image image, ClockworkWaltzRuntime runtime)
@@ -27,7 +33,8 @@ public sealed class MusicBoxNoteView : MonoBehaviour
             incoming=GemImage("RequiredGem");
         }
         if (aperture!=null) aperture.gameObject.SetActive(dance!=null);
-        pose=-1;
+        poseState=0;
+        lastPoseTime=-1;
         color=-1;
         completed=0;
         if (incoming!=null) incoming.enabled=outgoing.enabled=false;
@@ -45,17 +52,7 @@ public sealed class MusicBoxNoteView : MonoBehaviour
     private void LateUpdate()
     {
         if (dance==null || body==null || body.sprite==null || aperture==null) return;
-        if (pose!=dance.DisplayPose)
-        {
-            pose=dance.DisplayPose;
-            string state=pose==0 ? "Idle" : "Note"+pose;
-            int hash=Animator.StringToHash("Base Layer."+state);
-            if (animator!=null && animator.isActiveAndEnabled && animator.HasState(0,hash))
-            {
-                animator.Play(hash,0,0);
-                animator.Update(0);
-            }
-        }
+        ShowPose();
         var size=body.sprite.rect.size;
         var rect=body.GetPixelAdjustedRect();
         float scale=Mathf.Min(rect.width/size.x,rect.height/size.y);
@@ -81,5 +78,21 @@ public sealed class MusicBoxNoteView : MonoBehaviour
         incoming.rectTransform.anchoredPosition=Vector2.up*((1-t)*travel);
         outgoing.rectTransform.anchoredPosition=Vector2.down*(t*travel);
         if (t>=1) outgoing.enabled=false;
+    }
+
+    private void ShowPose()
+    {
+        int target=dance.DisplayPose;
+        float time=PresentationPreferences.ReducedMotion ? 1 : dance.PoseProgress;
+        int state=Notes[target];
+        if (target==1 && dance.PreviousPose==0) state=Entry;
+        if (target==0 && dance.PreviousPose==3 && time<1) state=Recover;
+        if (state==Idle) time=0; // Let the ordinary idle loop on its own.
+        if (state==poseState && time==lastPoseTime) return;
+        if (animator==null || !animator.isActiveAndEnabled || !animator.HasState(0,state)) return;
+        animator.Play(state,0,time);
+        animator.Update(0);
+        poseState=state;
+        lastPoseTime=time;
     }
 }

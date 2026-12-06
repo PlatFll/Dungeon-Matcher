@@ -4,11 +4,11 @@ Use **Characters** on the main menu and swipe the portrait shelf. Select a chara
 
 ## Game-scene checks
 
-The December 6 revision was exercised in the production Game scene at 720 × 1280. Rift Hunger opened at the right edge and all three enemies registered damage in the same frame. The Doll held each matched pose, held the third for one second, and dealt a separate hit on each replay pose. Replacing a board with one where the displayed color could no longer match selected another legal color without advancing the act. Unity 6000.3.19f1 passed the repository validator and all 77 tests across eight gameplay, continuation, lifecycle and menu fixtures.
+The December 6 revision was exercised in the production Game scene at 720 × 1280. Rift Hunger opened at the right edge and all three enemies registered damage in the same frame. Three legal swaps moved the Doll into arabesque, retiré and révérence. She held the third for one second, then dealt a separate formation hit on arriving at each reprise pose. The clip checks verify five passing drawings between every pair of endpoints, including the return to idle. Replacing a board with one where the displayed color could no longer match selected another legal color without advancing the act. Unity 6000.3.19f1 passed the repository validator and all 78 tests across eight gameplay, continuation, lifecycle and menu fixtures.
 
 [Rift Hunger across three occupied slots](RiftHunger.gif) · [Clockwork Waltz and its three-hit reprise](ClockworkWaltz.gif) · [Gem shuffle inside the socket](GemShuffle.gif)
 
-The clips use captured game frames. Pauses between player moves are shortened, and the loops pause briefly for inspection. The fixture uses a summoned King in the third slot to observe all three finale hits on a durable enemy.
+The Waltz GIF is a continuous crop of the production player panel. Unity rendered 285 consecutive frames at a fixed capture step of 20 ms and the GIF plays those 5.7 seconds at game speed. Repeated drawings retain their full duration. The brief white flash is the player taking damage during the second pose. A second paid act is queued in this recording, so the Doll holds her last pose at the end. The separate Rift Hunger and gem-reel detail loops shorten pauses for inspection. The fixture uses a summoned King in the third slot to observe all three finale hits on a durable enemy.
 
 ![The four characters in the production Game scene](Game.png)
 

@@ -67,14 +67,29 @@ public static class PlayableExpansionImporter
         AssetDatabase.Refresh();
         Sprites("FormationSlam", 10, "Assets/_Game/Resources/PlayableExpansion/", 5);
         var poses = Sprites("doll-poses",3);
-        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Clips+"doll.controller");
-        var machine = controller.layers[0].stateMachine;
-        for (int i=0; i<poses.Length; i++)
+        var passing=Sprites("doll-passing",20,Art,5);
+        var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(Clips+"doll.controller");
+        var machine=controller.layers[0].stateMachine;
+        var opening=AssetDatabase.LoadAllAssetsAtPath(Art+"doll-action.png").OfType<Sprite>()
+            .OrderBy(s=>s.name,StringComparer.Ordinal).Take(7).ToArray();
+        var idle=AssetDatabase.LoadAssetAtPath<PlayerDefinition>(Players+"Player_doll.asset").BattleCharacterSprite;
+        opening[0]=idle;
+        opening[6]=poses[0];
+        SetMove("EnterNote1",opening);
+        void Between(string state,int row,Sprite from,Sprite to)
         {
-            string name = "Note"+(i+1);
+            var cels=new[]{from}.Concat(passing.Skip(5*row).Take(5)).Append(to).ToArray();
+            SetMove(state,cels);
+        }
+        Between("Note2",0,poses[0],poses[1]);
+        Between("Note3",1,poses[1],poses[2]);
+        Between("Note1",2,poses[2],poses[0]);
+        Between("Recover",3,poses[2],idle);
+        void SetMove(string name,Sprite[] cels)
+        {
             var state = machine.states.Select(s=>s.state).FirstOrDefault(s=>s.name==name) ?? machine.AddState(name);
             foreach (var transition in state.transitions.ToArray()) state.RemoveTransition(transition);
-            state.motion = BuildClip("doll-"+name,new[]{poses[i]},new[]{100},false);
+            state.motion=BuildClip("doll-"+name,cels,new[]{35,45,55,55,50,60,10},false);
         }
         EditorUtility.SetDirty(controller);
         AssetDatabase.SaveAssets();

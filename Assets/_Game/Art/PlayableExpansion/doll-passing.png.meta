@@ -1,0 +1,690 @@
+fileFormatVersion: 2
+guid: 7d82a5bade531ea49a0e06885860a145
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8331998019969995429
+    second: doll-passing_0
+  - first:
+      213: -514189039373883158
+    second: doll-passing_1
+  - first:
+      213: 6914436592881166694
+    second: doll-passing_2
+  - first:
+      213: 7672802819399641878
+    second: doll-passing_3
+  - first:
+      213: -1774149609464962109
+    second: doll-passing_4
+  - first:
+      213: -1491103949169427985
+    second: doll-passing_5
+  - first:
+      213: -2673333076391270030
+    second: doll-passing_6
+  - first:
+      213: 1402426238873021517
+    second: doll-passing_7
+  - first:
+      213: 6318546671353250128
+    second: doll-passing_8
+  - first:
+      213: 1829873258390437637
+    second: doll-passing_9
+  - first:
+      213: 8196182688938783130
+    second: doll-passing_10
+  - first:
+      213: 5918168820364758386
+    second: doll-passing_11
+  - first:
+      213: -1565087563697384041
+    second: doll-passing_12
+  - first:
+      213: 2584655182651123393
+    second: doll-passing_13
+  - first:
+      213: -8241670304656510598
+    second: doll-passing_14
+  - first:
+      213: -8683774180320347186
+    second: doll-passing_15
+  - first:
+      213: -2548292206405665766
+    second: doll-passing_16
+  - first:
+      213: 8518424884637401519
+    second: doll-passing_17
+  - first:
+      213: -7723218353091483603
+    second: doll-passing_18
+  - first:
+      213: 1166230355249771272
+    second: doll-passing_19
+  - first:
+      213: 9098063034167559477
+    second: doll-passing_00
+  - first:
+      213: -3009455453186017314
+    second: doll-passing_01
+  - first:
+      213: -6338436845343144078
+    second: doll-passing_02
+  - first:
+      213: 2584634457272846918
+    second: doll-passing_03
+  - first:
+      213: -2186111740094518730
+    second: doll-passing_04
+  - first:
+      213: 2282204778914289651
+    second: doll-passing_05
+  - first:
+      213: 2865278725387799700
+    second: doll-passing_06
+  - first:
+      213: 7414195248140606566
+    second: doll-passing_07
+  - first:
+      213: 7895154000457955878
+    second: doll-passing_08
+  - first:
+      213: -445868031374575129
+    second: doll-passing_09
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: doll-passing_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 318
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5358baf3020d24e70800000000000000
+      internalID: 9098063034167559477
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_01
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 318
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed73c79c5344c36d0800000000000000
+      internalID: -3009455453186017314
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_02
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 318
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 277031a85495908a0800000000000000
+      internalID: -6338436845343144078
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_03
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 318
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64a8bfb48577ed320800000000000000
+      internalID: 2584634457272846918
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_04
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 318
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63aea5474fe59a1e0800000000000000
+      internalID: -2186111740094518730
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_05
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 212
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f792ef97250caf10800000000000000
+      internalID: 2282204778914289651
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_06
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 212
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49c4931e1d383c720800000000000000
+      internalID: 2865278725387799700
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_07
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 212
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66c5fcccb4384e660800000000000000
+      internalID: 7414195248140606566
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_08
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 212
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62afc4cabb8319d60800000000000000
+      internalID: 7895154000457955878
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_09
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 212
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e937354365ffc9f0800000000000000
+      internalID: -445868031374575129
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 106
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a91f668fab0beb170800000000000000
+      internalID: 8196182688938783130
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_11
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 106
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27d42a2bf2f812250800000000000000
+      internalID: 5918168820364758386
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_12
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 106
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7959f6b2721b74ae0800000000000000
+      internalID: -1565087563697384041
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_13
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 106
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c6eaccc13a8ed320800000000000000
+      internalID: 2584655182651123393
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_14
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 106
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a71301f2684bf9d80800000000000000
+      internalID: -8241670304656510598
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecbfb4044690d7780800000000000000
+      internalID: -8683774180320347186
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_16
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1c3b4d5db5a2acd0800000000000000
+      internalID: -2548292206405665766
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_17
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa109aecc46873670800000000000000
+      internalID: 8518424884637401519
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_18
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d286435c3dd91d490800000000000000
+      internalID: -7723218353091483603
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: doll-passing_19
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 0
+        width: 73
+        height: 106
+      alignment: 9
+      pivot: {x: 0.5, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 803b0f244584f2010800000000000000
+      internalID: 1166230355249771272
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      doll-passing_0: -8331998019969995429
+      doll-passing_00: 9098063034167559477
+      doll-passing_01: -3009455453186017314
+      doll-passing_02: -6338436845343144078
+      doll-passing_03: 2584634457272846918
+      doll-passing_04: -2186111740094518730
+      doll-passing_05: 2282204778914289651
+      doll-passing_06: 2865278725387799700
+      doll-passing_07: 7414195248140606566
+      doll-passing_08: 7895154000457955878
+      doll-passing_09: -445868031374575129
+      doll-passing_1: -514189039373883158
+      doll-passing_10: 8196182688938783130
+      doll-passing_11: 5918168820364758386
+      doll-passing_12: -1565087563697384041
+      doll-passing_13: 2584655182651123393
+      doll-passing_14: -8241670304656510598
+      doll-passing_15: -8683774180320347186
+      doll-passing_16: -2548292206405665766
+      doll-passing_17: 8518424884637401519
+      doll-passing_18: -7723218353091483603
+      doll-passing_19: 1166230355249771272
+      doll-passing_2: 6914436592881166694
+      doll-passing_3: 7672802819399641878
+      doll-passing_4: -1774149609464962109
+      doll-passing_5: -1491103949169427985
+      doll-passing_6: -2673333076391270030
+      doll-passing_7: 1402426238873021517
+      doll-passing_8: 6318546671353250128
+      doll-passing_9: 1829873258390437637
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

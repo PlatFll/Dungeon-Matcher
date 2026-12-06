@@ -55,6 +55,35 @@ public sealed class PlayableExpansionTests
         Assert.AreEqual(.10f,GrandmaBiteRuntime.Threshold((EnemyCategory)100,false));Assert.AreEqual(.125f,GrandmaBiteRuntime.Threshold((EnemyCategory)100,true));
         Assert.AreEqual(4,TentaclePortalsRuntime.Reach(1));Assert.AreEqual(8,TentaclePortalsRuntime.Reach(20));
     }
+
+    [Test]
+    public void WaltzTransitionsShareTheirEndpointsAndHaveFivePassingDrawings()
+    {
+        Assert.True(PlayerDefinitionRegistry.TryGetDefinition("music_box_doll",out var doll));
+        var clips=doll.BattleAnimatorController.animationClips.ToDictionary(c=>c.name);
+        Sprite[] Drawings(string name)
+        {
+            var clip=clips["doll-"+name];
+            Assert.False(clip.isLooping,name);
+            var binding=AnimationUtility.GetObjectReferenceCurveBindings(clip).Single();
+            var drawings=AnimationUtility.GetObjectReferenceCurve(clip,binding)
+                .Select(k=>(Sprite)k.value).Distinct().ToArray();
+            Assert.AreEqual(7,drawings.Length,name);
+            return drawings;
+        }
+        var opening=Drawings("EnterNote1");
+        var second=Drawings("Note2");
+        var third=Drawings("Note3");
+        var reprise=Drawings("Note1");
+        var recovery=Drawings("Recover");
+        Assert.AreEqual(doll.BattleCharacterSprite,opening.First());
+        Assert.AreEqual(opening.Last(),second.First());
+        Assert.AreEqual(second.Last(),third.First());
+        Assert.AreEqual(third.Last(),reprise.First());
+        Assert.AreEqual(opening.Last(),reprise.Last());
+        Assert.AreEqual(third.Last(),recovery.First());
+        Assert.AreEqual(doll.BattleCharacterSprite,recovery.Last());
+    }
     [UnityTest] public IEnumerator GameSceneFourKitsAcceptCastAndPreserveTheirState()
     {
         typeof(GameplayPixelLayoutTests).GetMethod("SetGameViewSize",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)
@@ -101,9 +130,13 @@ public sealed class PlayableExpansionTests
                     var image = note.transform.Find("GemAperture/RequiredGem").GetComponent<UnityEngine.UI.Image>();
                     Assert.IsTrue(image.enabled && image.sprite != null, "Required color must be visible on the box.");
                     var impactFrames=new HashSet<(int pose,int frame)>();
-                    void Observe(EnemyActor actor,int amount) => impactFrames.Add((w.DisplayPose,Time.frameCount));
+                    void Observe(EnemyActor actor,int amount)
+                    {
+                        if (w.PoseProgress>=.999f) impactFrames.Add((w.DisplayPose,Time.frameCount));
+                    }
                     witness.DamageReceived+=Observe;
                     witness.ShieldDamaged+=Observe;
+                    using var recording=new WaltzRecording(note);
                     for (int beat = 1; beat <= 3; beat++)
                     {
                         yield return Until(() => w.Progress.note >= 0 && !run.Board.IsBusy && !run.Board.IsExternalInputBlocked &&
@@ -114,25 +147,26 @@ public sealed class PlayableExpansionTests
                         yield return Until(() => w.Progress.completed == expectedBeat, "one pulse per accepted note");
                         yield return null;
                         Assert.AreEqual(beat,w.DisplayPose);
-                        Assert.AreEqual("doll-poses_"+(beat-1).ToString("00"),note.GetComponent<UnityEngine.UI.Image>().sprite.name);
-                        if (beat==1) yield return CheckReel(note,w);
-                        yield return Screenshot("waltz-pose-"+beat);
+                        if (beat==1) yield return CheckReel(note,w,!recording.Active);
+                        string held="doll-poses_"+(beat-1).ToString("00");
+                        yield return Until(()=>w.PoseProgress>=1 && note.GetComponent<UnityEngine.UI.Image>().sprite.name==held,"reached "+held);
+                        if (!recording.Active) yield return Screenshot("waltz-pose-"+beat);
                     }
                     Assert.False(run.Continuation.CanCapture);
                     float holdStart=Time.time;
-                    yield return Until(()=>w.DisplayPose==1,"first replay impact");
-                    CaptureFrame("Replay1");
+                    yield return Until(()=>w.DisplayPose==1,"start of reprise");
                     Assert.Greater(Time.time-holdStart,.65f,"Third pose should hold for a full musical beat.");
-                    Assert.True(impactFrames.Contains((1,Time.frameCount)) || impactFrames.Contains((1,Time.frameCount-1)),"First replay pose landed on the enemy");
-                    for (int pose=2;pose<=3;pose++)
+                    int repriseStart=Time.frameCount-1;
+                    for (int pose=1;pose<=3;pose++)
                     {
                         int expected=pose;
-                        yield return Until(()=>w.DisplayPose==expected,"distinct replay impact "+pose);
-                        CaptureFrame("Replay"+pose);
-                        Assert.True(impactFrames.Contains((pose,Time.frameCount)) || impactFrames.Contains((pose,Time.frameCount-1)),"Replay pose landed on the enemy: "+pose);
+                        yield return Until(()=>impactFrames.Any(hit=>hit.pose==expected && hit.frame>=repriseStart),"reprise damage on reaching pose "+pose);
+                        Assert.AreEqual(expected,w.DisplayPose);
+                        if (!recording.Active) CaptureFrame("Replay"+pose);
                         Assert.False(run.Continuation.CanCapture);
                     }
                     yield return Until(()=>run.Continuation.CanCapture,"finale settled");
+                    recording.Dispose();
                     witness.DamageReceived-=Observe;
                     witness.ShieldDamaged-=Observe;
                     Assert.AreEqual(3,w.Progress.notesLeft,"One paid act remains after its opening flourish.");
@@ -240,6 +274,47 @@ public sealed class PlayableExpansionTests
         return witness;
     }
 
+    // Optional footage from the live runner. A fixed recording step gives every
+    // 20 ms of gameplay one rendered frame, independent of PNG write throughput.
+    private sealed class WaltzRecording : IDisposable
+    {
+        private readonly MusicBoxNoteView view;
+        private readonly float originalStep;
+        private Coroutine recording;
+        public bool Active => recording!=null;
+
+        public WaltzRecording(MusicBoxNoteView view)
+        {
+            if (Environment.GetEnvironmentVariable("DM_WALTZ_CAPTURE")!="1" ||
+                SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            this.view=view;
+            originalStep=Time.captureDeltaTime;
+            var folder=Path.GetFullPath(Path.Combine(".utmp/WaltzMotion",Guid.NewGuid().ToString("N")));
+            Directory.CreateDirectory(folder);
+            Assert.AreEqual(1f,Time.timeScale);
+            Time.captureFramerate=50;
+            recording=view.StartCoroutine(Record(folder));
+        }
+
+        private static IEnumerator Record(string folder)
+        {
+            Debug.Log("Waltz capture at 50 gameplay frames per second: "+folder);
+            for (int index=0;;index++)
+            {
+                ScreenCapture.CaptureScreenshot(Path.Combine(folder,index.ToString("D5")+".png"));
+                yield return null;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (recording==null) return;
+            view.StopCoroutine(recording);
+            Time.captureDeltaTime=originalStep;
+            recording=null;
+        }
+    }
+
     private static void CaptureFrame(string id)
     {
         if (SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null) return;
@@ -248,7 +323,7 @@ public sealed class PlayableExpansionTests
         ScreenCapture.CaptureScreenshot(Path.Combine(folder,id+".png"));
     }
 
-    private static IEnumerator CheckReel(MusicBoxNoteView view, ClockworkWaltzRuntime dance)
+    private static IEnumerator CheckReel(MusicBoxNoteView view, ClockworkWaltzRuntime dance, bool captureStills)
     {
         var incoming=(RectTransform)view.transform.Find("GemAperture/RequiredGem");
         var outgoing=(RectTransform)view.transform.Find("GemAperture/PreviousGem");
@@ -272,11 +347,11 @@ public sealed class PlayableExpansionTests
             Assert.Less(Time.realtimeSinceStartup,end,"Reel should settle");
             float travel=((RectTransform)incoming.parent).rect.height;
             int step=Mathf.Clamp(Mathf.FloorToInt(-outgoing.anchoredPosition.y/travel*6),0,5);
-            if (step!=previous) CaptureFrame("Reel"+step);
+            if (captureStills && step!=previous) CaptureFrame("Reel"+step);
             previous=step;
             yield return null;
         }
-        CaptureFrame("Reel6");
+        if (captureStills) CaptureFrame("Reel6");
     }
 
     private static IEnumerator Screenshot(string id)

@@ -15,8 +15,12 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
     protected override ExpansionKit Kit => ExpansionKit.MusicBox;
     public WaltzProgress Progress { get; private set; } = new WaltzProgress();
     public int DisplayPose { get; private set; }
+    public int PreviousPose { get; private set; }
+    private float poseStart, poseTravel;
+    public float PoseProgress => poseTravel>0 ? Mathf.Clamp01((Time.time-poseStart)/poseTravel) : 1;
     public bool WaitingForNextNote => Progress.notesLeft>0 && Progress.note<0 && validateNote;
     public const float ThirdPoseHold = 1f, ReplayBeat = .14f;
+    private const float NoteTravel=.30f, ReplayTravel=.10f;
     private Coroutine finale;
     private IDisposable finaleHold;
     private PlayerActor performer;
@@ -54,6 +58,8 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
         if (finale!=null) Cancel();
         Progress=state??new WaltzProgress();
         DisplayPose=Progress.notesLeft>0 && Progress.completed>0 ? 1+(Progress.completed-1)%3 : 0;
+        PreviousPose=DisplayPose;
+        poseTravel=0;
         validateNote=true;
         Notify();
     }
@@ -69,7 +75,6 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
         if (Progress.notesLeft==0)
         {
             Progress=new WaltzProgress();
-            DisplayPose=0;
             if (!ChooseNote()) return false;
         }
         Progress.notesLeft+=3; Notify(); return true;
@@ -94,7 +99,7 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
     {
         if (Progress.notesLeft<=0 || seenNote || (int)color!=Progress.note) return;
         seenNote=true; Progress.notesLeft--; Progress.completed++;
-        DisplayPose=1+(Progress.completed-1)%3;
+        MoveTo(1+(Progress.completed-1)%3,NoteTravel);
         Progress.note=-1; validateNote=true;
         bool killed=Sweep(4,false);
         if (size>=4 && Card("perfect_pirouette")) Progress.pirouette=true;
@@ -108,17 +113,26 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
         else Encore(killed);
         Notify();
     }
+    private void MoveTo(int pose,float seconds)
+    {
+        PreviousPose=DisplayPose;
+        DisplayPose=pose;
+        poseStart=Time.time;
+        poseTravel=seconds;
+    }
     private IEnumerator ReplayAct(bool killed)
     {
-        yield return new WaitForSeconds(ThirdPoseHold);
+        yield return new WaitForSeconds(NoteTravel+ThirdPoseHold);
         bool first=Progress.completed==3;
         for (int pose=1; pose<=3; pose++)
         {
             if (Player==null || Player.IsDefeated || Run.IsFinished) break;
-            DisplayPose=pose;
+            MoveTo(pose,ReplayTravel);
+            yield return new WaitForSeconds(ReplayTravel);
+            if (Player==null || Player.IsDefeated || Run.IsFinished) break;
             float weight=first && pose<3 ? (pose==1 ? 1f : 1.5f) : 3f;
             killed |= Sweep(Mathf.RoundToInt(Data.BaseDamage*weight),true);
-            if (pose<3) yield return new WaitForSeconds(ReplayBeat);
+            if (pose<3) yield return new WaitForSeconds(ReplayBeat-ReplayTravel);
         }
         if (Player!=null && !Player.IsDefeated && !Run.IsFinished)
         {
@@ -129,7 +143,7 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
             yield return new WaitForSeconds(ReplayBeat);
         }
         Progress.pirouette=false;
-        if (Progress.notesLeft==0) DisplayPose=0;
+        if (Progress.notesLeft==0) MoveTo(0,NoteTravel);
         finale=null;
         ReleaseFinale();
         Notify();
