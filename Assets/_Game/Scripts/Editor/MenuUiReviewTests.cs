@@ -544,12 +544,12 @@ public sealed class MenuUiReviewTests
         var crystal = (RectTransform)hud.transform.Find("ResonanceStoryCrystal");
         var crystalCorners = new Vector3[4];
         crystal.GetWorldCorners(crystalCorners);
-        foreach (var label in new[] { scoreLabel, hud.transform.Find("ResonanceCaption").GetComponent<TMP_Text>() })
-        {
-            label.ForceMeshUpdate();
-            Assert.That(label.rectTransform.TransformPoint(label.textBounds.min).x,
-                Is.GreaterThanOrEqualTo(crystalCorners[3].x + 1), label.text);
-        }
+        scoreLabel.ForceMeshUpdate();
+        Assert.That(scoreLabel.rectTransform.TransformPoint(scoreLabel.textBounds.max).x,
+            Is.LessThan(crystalCorners[0].x),scoreLabel.text);
+        var barCorners=new Vector3[4];
+        ((RectTransform)hud.transform.Find("ResonanceTrack")).GetWorldCorners(barCorners);
+        Assert.That(barCorners[3].x,Is.LessThan(crystalCorners[0].x));
         RunSession.Current.Resonance.Restore(saved);
         controls.OpenGuide(CombatGuide.Ability(RunSession.Current.Player));
         yield return Capture("Inspect");
@@ -579,9 +579,11 @@ public sealed class MenuUiReviewTests
             GameplayPixelLayoutController.ValidationSafeArea = safe;
             GlobalMenuPixelRoot.ValidationSafeArea = safe;
             yield return Capture("Offer-" + phone.x);
-            var offerPanel = GameObject.Find("OfferPanel").GetComponent<RectTransform>();
+            var row = Object.FindFirstObjectByType<UpgradeCardView>();
+            Assert.That(row, Is.Not.Null, "An upgrade choice is visible");
+            var offerPanel = (RectTransform)row.transform.parent;
             AssertOnScreen(offerPanel, safe);
-            foreach (var button in offerPanel.parent.GetComponentsInChildren<Button>())
+            foreach (var button in offerPanel.GetComponentsInChildren<Button>())
                 AssertOnScreen((RectTransform)button.transform, safe);
         }
         GlobalMenuPixelRoot.ValidationSafeArea = null;

@@ -40,9 +40,13 @@ public sealed class PlayerStatusPanel : MonoBehaviour
         get
         {
             float width = ((RectTransform)transform).rect.width;
-            // The compact player's inner panel is 59px. Two 24px badges and
-            // their 4px gap fit even when the usual side margins do not.
-            int minimum = width >= 24 * 2 + 4 ? 2 : 1;
+            // On narrow inset screens the character panel's padding can leave
+            // less than 52px even though both badges fit between the portrait rails.
+            var frame = transform.parent as RectTransform;
+            float stripWidth = frame && frame.name == "PlayerSection"
+                ? Mathf.Max(width, frame.rect.width - 2 * GameplayPixelLayoutController.NativeFrameThickness)
+                : width;
+            int minimum = stripWidth >= 24 * 2 + 4 ? 2 : 1;
             return Mathf.Clamp(Mathf.FloorToInt((width - 8) / 28), minimum, 8);
         }
     }

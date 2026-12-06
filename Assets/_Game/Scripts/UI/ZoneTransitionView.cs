@@ -26,7 +26,13 @@ public sealed class ZoneTransitionView : MonoBehaviour
     private RunControlsUI controls;
     private IDisposable input;
     private RectTransform root,crystal;
-    private Image veil,crystalImage;
+    private Image veil;
+    private RawImage crystalImage;
+    private CrystalResonanceHud sourceHud;
+    private Rect sourcePixels;
+    private float coveredAt;
+    private bool resumedCover, applicationPaused, hadFocus, lostFocus;
+    private bool PresentationPaused => applicationPaused || lostFocus || (controls && controls.IsModalOpen);
     private TMP_Text title;
     private Canvas canvas;
     // Keep the next zone's Resources dependencies resident across scene activation.
@@ -42,10 +48,12 @@ public sealed class ZoneTransitionView : MonoBehaviour
     };
     private float priorScale,elapsed;
     private readonly List<RectTransform> clouds=new List<RectTransform>(),sparks=new List<RectTransform>();
-    private readonly List<Image> cloudImages=new List<Image>(), sparkImages=new List<Image>();
+    private readonly List<RawImage> cloudImages=new List<RawImage>();
+    private readonly List<Image> sparkImages=new List<Image>();
     private readonly List<Vector2> cloudPositions=new List<Vector2>();
 
-    public bool TryPlay(string destinationName,Func<bool> prepareUnderCover=null,bool revealOnly=false, string destinationZoneId=null)
+    public bool TryPlay(string destinationName,Func<bool> prepareUnderCover=null,bool revealOnly=false, string destinationZoneId=null,
+        bool resumeUnderCover=false)
     {
         if(IsPlaying) return false;
         if(run==null || run.IsFinished || controls?.GameplayCanvas==null || controls.IsModalOpen ||
@@ -53,7 +61,15 @@ public sealed class ZoneTransitionView : MonoBehaviour
         IsPlaying=true;Active=this;PreparationSucceeded=false;elapsed=0;
         priorScale=Time.timeScale;Time.timeScale=0;
         input=run.Board.AcquireExternalInputBlock();run.CancelTargeting();
-        Build(destinationName);StartCoroutine(Play(prepareUnderCover,revealOnly,destinationZoneId));return true;
+        resumedCover=revealOnly || resumeUnderCover;
+        hadFocus=Application.isFocused;
+        Build(destinationName);
+        if (!resumedCover && crystalImage.texture)
+        {
+            var hud=FindFirstObjectByType<CrystalResonanceHud>();
+            if(hud && hud.TakeCrystal(out sourcePixels)) sourceHud=hud;
+        }
+        StartCoroutine(Play(prepareUnderCover,revealOnly,destinationZoneId));return true;
     }
     private static RectTransform Stretch(string name,Transform parent)
     {
@@ -71,33 +87,35 @@ public sealed class ZoneTransitionView : MonoBehaviour
             scaler.screenMatchMode=original.screenMatchMode;scaler.matchWidthOrHeight=original.matchWidthOrHeight;scaler.scaleFactor=original.scaleFactor;}
         root.gameObject.AddComponent<GraphicRaycaster>();root.gameObject.AddComponent<Image>().color=Color.clear;
         veil=Stretch("OpaqueSmokeCoverage",root).gameObject.AddComponent<Image>();veil.raycastTarget=false;veil.color=Color.clear;
-        var smoke=Resources.Load<Sprite>("UI/Transition/Smoke");
-        for(int y=0;y<13;y++) for(int x=0;x<7;x++)
+        var smoke=Resources.Load<Texture2D>("UI/Transition/TravelSmoke");
+        for(int y=0;y<9;y++) for(int x=0;x<5;x++)
         {
             var cloud=GameUi.Rect("Smoke_"+x+"_"+y,root,Vector2.zero,Vector2.zero);
-            var image=cloud.gameObject.AddComponent<Image>();image.sprite=smoke;image.raycastTarget=false;image.color=Color.clear;
-            cloudImages.Add(image); clouds.Add(cloud);cloudPositions.Add(new Vector2(x/6f-.5f+(y%2==0?-.025f:.025f),y/12f-.5f));
+            var image=cloud.gameObject.AddComponent<RawImage>();image.texture=smoke;image.enabled=smoke;image.raycastTarget=false;image.color=Color.clear;
+            cloudImages.Add(image); clouds.Add(cloud);
+            cloudPositions.Add(new Vector2(x/4f-.5f+(y%2==0?-.045f:.045f),y/8f-.5f+.019f*Mathf.Sin(x*4+y)));
         }
         for(int i=0;i<18;i++)
         {
-            var spark=GameUi.Rect("PinkMote_"+i,root,new Vector2(3,3),Vector2.zero);
+            var spark=GameUi.Rect("BurstSpark_"+i,root,new Vector2(3,3),Vector2.zero);
             var image=spark.gameObject.AddComponent<Image>();image.color=Color.clear;image.raycastTarget=false;sparkImages.Add(image);sparks.Add(spark);
         }
-        crystal=GameUi.Rect("SplitStoryGem",root,Vector2.zero,Vector2.zero);
-        crystalImage=crystal.gameObject.AddComponent<Image>();crystalImage.sprite=Resources.Load<Sprite>("UI/Finalized/SplitStoryGem");
-        crystalImage.preserveAspect=true;crystalImage.raycastTarget=false;
+        crystal=GameUi.Rect("TravelCrystal",root,Vector2.zero,Vector2.zero);
+        crystalImage=crystal.gameObject.AddComponent<RawImage>();crystalImage.texture=Resources.Load<Texture2D>("UI/Transition/TravelCrystal");
+        crystalImage.enabled=crystalImage.texture;crystalImage.raycastTarget=false;
         title=GameUi.Label("Destination",root,destinationName,new Vector2(430,95),Vector2.zero,32);title.color=Color.clear;
     }
     private IEnumerator Play(Func<bool> prepare,bool revealOnly,string destinationZoneId)
     {
         try
         {
-            if(!revealOnly)
+            if(!resumedCover)
             {
-                Phase="Charging";yield return Animate(.55f,t=>Draw(0,t,0));
+                Phase="Charging";Draw(0,0,0);yield return null;
+                yield return Animate(.55f,t=>Draw(0,t,0));
                 Phase="Covering";yield return Animate(.4f,t=>Draw(t,1,0));
             }
-            Phase="Covered";Draw(1,1,0);
+            coveredAt=elapsed;Phase="Covered";Draw(1,1,0);
             // Present the opaque frame before checkpoint serialization or scene activation.
             yield return null;
             string artPath = ArrivalArtPath(destinationZoneId);
@@ -111,7 +129,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
                 }
                 arrivalArt = load.asset as ScriptableObject;
             }
-            while(controls!=null && controls.IsModalOpen) yield return null;
+            while(PresentationPaused) yield return null;
             var source = run;
             try { PreparationSucceeded=prepare==null || prepare(); }
             catch(Exception exception) { Debug.LogException(exception);PreparationSucceeded=false; }
@@ -129,7 +147,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
                         Rebind();
                         if (current.Continuation.IsRestoring && !string.IsNullOrEmpty(current.Continuation.Error))
                             yield break; // Let the saved-run recovery UI take over.
-                        if (controls != null && !controls.IsModalOpen && current.InitialStateReady &&
+                        if (controls != null && !PresentationPaused && current.InitialStateReady &&
                             !current.Continuation.IsRestoring)
                         {
                             current.Travel.AllowCoveredOpening();
@@ -144,6 +162,8 @@ public sealed class ZoneTransitionView : MonoBehaviour
                 }
             }
             Rebind();Time.timeScale=0;
+            if (sourceHud) sourceHud.ReturnCrystal();
+            sourceHud=null;
             Phase="Revealing";yield return Animate(.45f,t=>Draw(1-t,1-t,t));
             Phase="Title";yield return Animate(.7f,t=>Draw(0,0,1-t));
         }
@@ -151,7 +171,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
     }
     private void TickCoveredSmoke()
     {
-        if (controls != null && controls.IsModalOpen) return;
+        if (PresentationPaused) return;
         elapsed += Mathf.Min(Time.unscaledDeltaTime, .05f);
         Draw(1, 1, 0);
     }
@@ -165,13 +185,19 @@ public sealed class ZoneTransitionView : MonoBehaviour
     {
         if(IsPlaying && SceneManager.GetActiveScene().name!="Game") {StopAllCoroutines();Release();}
     }
+    private void OnApplicationPause(bool paused) => applicationPaused=paused;
+    private void OnApplicationFocus(bool focused)
+    {
+        hadFocus |= focused;
+        lostFocus=hadFocus && !focused;
+    }
     private IEnumerator Animate(float seconds,Action<float> draw)
     {
         float time=0;
         while(time<seconds)
         {
             if(controls==null || run==null || run.IsFinished) yield break;
-            if(!controls.IsModalOpen)
+            if(!PresentationPaused)
             {
                 float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
                 time += dt; elapsed += dt; draw(Mathf.Clamp01(time/seconds));
@@ -185,34 +211,56 @@ public sealed class ZoneTransitionView : MonoBehaviour
         if(root==null) return;
         Cover=cover;bool reduced=PresentationPreferences.ReducedMotion;
         float scale=Mathf.Max(.001f,canvas.scaleFactor),pixel=1/scale;
-        float native=crystalImage.sprite!=null?crystalImage.sprite.rect.width:40;
-        float target=Mathf.Max(1,Mathf.Floor(Screen.width*.30f/native));
-        float zoom=reduced?target:Mathf.Max(1,Mathf.Round(Mathf.Lerp(target*.55f,target,gem)));
-        crystal.sizeDelta=new Vector2(native,native)*zoom/scale;
-        crystal.anchoredPosition=reduced?Vector2.zero:new Vector2(Mathf.Round(Mathf.Sin(elapsed*91)*gem*5),Mathf.Round(Mathf.Cos(elapsed*73)*gem*3))*pixel;
-        crystalImage.color=new Color(1,1,1,gem>0?1:0);veil.color=new Color(.20f,.15f,.25f,cover);
+        float target=Mathf.Max(1,Mathf.Round(Screen.width*.56f/48));
+        Vector2 origin=Vector2.zero;
+        float startZoom=1;
+        if(sourcePixels.width>0)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,sourcePixels.center,null,out origin);
+            origin-=root.rect.center;
+            startZoom=sourcePixels.width/20f;
+        }
+        bool departing=Phase=="Charging" || Phase=="Covering";
+        float flight=departing ? Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,1,gem)) : 1;
+        if(reduced && departing) flight=0;
+        crystal.anchoredPosition=Vector2.Lerp(origin,Vector2.zero,flight);
+        float zoom=Mathf.Lerp(startZoom,target,flight);
+        crystal.sizeDelta=Vector2.one*(48*zoom*pixel);
+        int frame=0;
+        if(!reduced && !resumedCover)
+            frame=departing ? Mathf.RoundToInt(8*Mathf.Clamp01(gem*1.35f)) :
+                Mathf.RoundToInt(Mathf.Lerp(8,16,Mathf.Clamp01((elapsed-coveredAt)/.52f)))%16;
+        SetCell(crystalImage,frame,4,4);
+        float alpha=departing ? (reduced ? 1-cover : 1) : cover;
+        crystalImage.color=new Color(1,1,1,alpha);veil.color=new Color(.18f,.12f,.23f,cover);
         Vector2 extent=new Vector2(Screen.width/scale,Screen.height/scale);
-        float size=Mathf.Ceil(Screen.width/6f/64)*64/scale;
+        float size=Mathf.Max(1,Mathf.Ceil(Screen.width/3.7f/64))*64*pixel;
         for(int i=0;i<clouds.Count;i++)
         {
             Vector2 end=Vector2.Scale(cloudPositions[i],extent);
-            Vector2 start=end+(end.sqrMagnitude>1?end.normalized:new Vector2(0,-1))*size*1.6f;
-            var cloud=clouds[i];cloud.sizeDelta=Vector2.one*(size+64*(i%3)/scale);
+            float lag=Mathf.Min(.48f,cloudPositions[i].magnitude*.63f);
+            float billow=Mathf.SmoothStep(0,1,Mathf.InverseLerp(lag,1,cover));
+            var cloud=clouds[i];cloud.sizeDelta=Vector2.one*(size+(i%3)*32*pixel);
             cloud.localScale=new Vector3(i%2==0?1:-1,1,1);
-            var p=reduced?end:Vector2.Lerp(start,end,cover);
+            var p=reduced?end:Vector2.Lerp(end*.36f,end,billow);
             if (!reduced)
             {
                 float phase = elapsed * 2.2f + i * 1.7f;
-                p += new Vector2(Mathf.Sin(phase) * 6f, Mathf.Cos(phase * .8f) * 4f) * (cover * pixel);
+                p += new Vector2(Mathf.Sin(phase) * 9f, Mathf.Cos(phase * .8f) * 7f) * (cover * pixel);
             }
             cloud.anchoredPosition=new Vector2(Mathf.Round(p.x*scale)/scale,Mathf.Round(p.y*scale)/scale);
-            cloudImages[i].color=new Color(1,1,1,Mathf.Clamp01(cover*2));
+            int exposure=reduced ? i%8 : (Mathf.FloorToInt(elapsed*9.5f)+i*3)%8;
+            SetCell(cloudImages[i],exposure,4,2);
+            float shade=.5f+.13f*(i%3);
+            cloudImages[i].color=new Color(shade,shade*.93f,shade+.13f,reduced?cover:billow);
         }
         for(int i=0;i<sparks.Count;i++)
         {
-            float angle=i*Mathf.PI*2/sparks.Count,radius=(35+(elapsed*65+i*13)%100)*gem;
-            sparks[i].anchoredPosition=new Vector2(Mathf.Round(Mathf.Cos(angle)*radius),Mathf.Round(Mathf.Sin(angle)*radius));
-            sparkImages[i].color=new Color(1,.4f,.7f,reduced?0:gem*.8f);
+            float t=Mathf.InverseLerp(.18f+i%3*.045f,.96f,gem);
+            float angle=i*2.399963f,radius=(8+25*t)*(1+i%3*.25f)*startZoom*pixel;
+            sparks[i].sizeDelta=Vector2.one*((1+i%2)*startZoom*pixel);
+            sparks[i].anchoredPosition=origin+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
+            sparkImages[i].color=new Color(1,1,1,!reduced && Phase=="Charging" && t>0 ? 1-t : 0);
         }
         Rect safe = UnityEngine.Device.Screen.safeArea;
         title.rectTransform.sizeDelta = new Vector2(Mathf.Min(430, Mathf.Max(1, safe.width/scale - 24)), 95);
@@ -220,11 +268,17 @@ public sealed class ZoneTransitionView : MonoBehaviour
             + Vector2.down * (safe.height/scale * .12f);
         title.color=new Color(1,.86f,.94f,label);
     }
+    private static void SetCell(RawImage image,int frame,int columns,int rows)
+    {
+        image.uvRect=new Rect((frame%columns)/(float)columns,1-(frame/columns+1f)/rows,1f/columns,1f/rows);
+    }
     private void Release()
     {
         if(!IsPlaying) return;
         IsPlaying=false;Phase="Idle";Cover=0;input?.Dispose();input=null;
         if(Active==this) Active=null;
+        if(sourceHud) sourceHud.ReturnCrystal();
+        sourceHud=null;
         arrivalArt = null;
         clouds.Clear();cloudPositions.Clear();sparks.Clear();
         if(controls!=null && controls.IsModalOpen) controls.RestoreTimeAfterTransition(priorScale);

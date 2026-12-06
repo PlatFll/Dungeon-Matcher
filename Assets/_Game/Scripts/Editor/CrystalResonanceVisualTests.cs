@@ -38,15 +38,11 @@ public sealed partial class ForestFoundationPlayTests
                     Assert.That(track.rect.width,Is.GreaterThan(0));
                     var score=hud.GetComponentsInChildren<TMPro.TMP_Text>().First(t=>t.text.Contains("SCORE"));
                     score.ForceMeshUpdate();var corners=new Vector3[4];crystal.rectTransform.GetWorldCorners(corners);
-                    float left=score.rectTransform.TransformPoint(score.textBounds.min).x;
-                    Assert.That(left,Is.GreaterThanOrEqualTo(corners[3].x),"score must not overlap the crystal");
-                    var root=(RectTransform)hud.transform;
-                    float right=root.TransformPoint(new Vector3(root.rect.xMax-28*root.rect.height/66f,0,0)).x;
-                    Assert.That(score.rectTransform.TransformPoint(score.textBounds.max).x,Is.LessThanOrEqualTo(right),"score leaves room for the right ornament");
-                    var caption=hud.transform.Find("ResonanceCaption").GetComponent<TMPro.TMP_Text>();
-                    caption.ForceMeshUpdate();
-                    Assert.That(caption.rectTransform.TransformPoint(caption.textBounds.min).x,Is.GreaterThanOrEqualTo(corners[3].x),"charge clears the crystal");
-                    Assert.That(caption.rectTransform.TransformPoint(caption.textBounds.max).x,Is.LessThanOrEqualTo(right + .5f),"charge clears the frame ornament");
+                    Assert.That(score.rectTransform.TransformPoint(score.textBounds.max).x,Is.LessThan(corners[0].x),"score clears right-hand crystal");
+                    var trackCorners=new Vector3[4];track.GetWorldCorners(trackCorners);
+                    Assert.That(trackCorners[3].x,Is.LessThan(corners[0].x),"bar ends before crystal");
+                    Assert.That(score.rectTransform.TransformPoint(score.textBounds.min).y,Is.GreaterThan(trackCorners[1].y),"score above track");
+                    Assert.That(crystal.sprite,Is.SameAs(Resources.Load<Sprite>("UI/Transition/ScoreCrystal")));
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-"+size.x+"x"+size.y+"-70.png"));yield return null;yield return null;
                 }
                 state.score=999999;Run.Resonance.Restore(state);yield return null;yield return null;
@@ -58,28 +54,15 @@ public sealed partial class ForestFoundationPlayTests
                 foreach(int charge in new[]{80,100})
                 {
                     state.charge=charge;Run.Resonance.Restore(state);yield return new WaitForSeconds(.5f);
-                    if(charge==100)
-                    {
-                        var feedback=hud.transform.Find("ResonanceFeedback").GetComponent<TMPro.TMP_Text>();
-                        var backing=hud.transform.Find("ResonanceFeedbackBacking").GetComponent<Image>();
-                        feedback.ForceMeshUpdate();Assert.IsTrue(backing.enabled);
-                        Assert.That(backing.color.a,Is.EqualTo(1));Assert.That(backing.color.maxColorComponent,Is.LessThan(.1f));
-                        var corners=new Vector3[4];backing.rectTransform.GetWorldCorners(corners);
-                        Vector3 minimum=feedback.rectTransform.TransformPoint(feedback.textBounds.min);
-                        Vector3 maximum=feedback.rectTransform.TransformPoint(feedback.textBounds.max);
-                        Assert.That(minimum.x,Is.GreaterThanOrEqualTo(corners[0].x));
-                        Assert.That(maximum.x,Is.LessThanOrEqualTo(corners[2].x));
-                        Assert.That(minimum.y,Is.GreaterThanOrEqualTo(corners[0].y));
-                        Assert.That(maximum.y,Is.LessThanOrEqualTo(corners[2].y));
-                    }
+                    AssertScoreOnly(hud);
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-"+charge+".png"));yield return null;yield return null;
                 }
                 if(zone=="frostwake-peaks")
                 {
                     typeof(CrystalResonanceHud).GetMethod("Approaching",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(hud,null);
                     yield return null;yield return null;
-                    var feedback=hud.transform.Find("ResonanceFeedback").GetComponent<TMPro.TMP_Text>();
-                    feedback.ForceMeshUpdate();Assert.IsFalse(feedback.isTextOverflowing,"long approach message fits native steps");
+                    AssertScoreOnly(hud);
+                    Assert.IsTrue(hud.transform.Find("ChargeGlint").GetComponent<Image>().enabled);
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,"frostwake-approach-contrast.png"));yield return null;yield return null;
                 }
                 if(zone=="dungeon")

@@ -365,6 +365,8 @@ cover. Input and combat stay held until the formation is stable, the scene
 camera has rendered the assembled scenery, and the reveal finishes. See
 [travel and carryover details](Forest/CRYSTAL_TRAVEL.md).
 
+On accepted departure, `ZoneTransitionView` takes the battle crystal's screen rectangle and suppresses the source image and its particles. The overlay maps those bounds into its own canvas and plays the fracture and rolling smoke on its unscaled clock. A durable pending trip resumes under cover and still prepares its recorded destination. A committed trip resumes its reveal. Failed or cancelled presentation releases the source image. The HUD observes committed charge, provisional mastery and the saved notch masks.
+
 `BoardController.ZoneEnvironment` uses the existing mutation queue and mined-cell
 occupancy for dungeon crumbling tiles. `ZoneRuntimeContext` queues it after legacy
 completed moves; `CombatMoveClock` advances it before actor opportunities in its

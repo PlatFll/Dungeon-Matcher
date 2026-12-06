@@ -103,9 +103,9 @@ public sealed class DungeonEntryTests
                     Assert.IsTrue(run.Board.CanCaptureContinuation);
                     Assert.IsTrue(Object.FindFirstObjectByType<DungeonPresentationArt>().HasRenderedScenery);
                     var bar=(RectTransform)banner.transform;
-                    var notice=GameObject.Find("ResonanceFeedback").GetComponent<RectTransform>();
+                    var plaque=Object.FindFirstObjectByType<CrystalResonanceHud>().GetComponent<RectTransform>();
                     Assert.Less(GameplayPixelLayoutController.ScreenRect(bar).yMax,
-                        GameplayPixelLayoutController.ScreenRect(notice).yMin,"Location obscures score or card guidance");
+                        GameplayPixelLayoutController.ScreenRect(plaque).yMin,"Location banner clears the score plaque");
                 }
                 Assert.IsNull(GameObject.Find("ReturnToMenu"),"Entry readiness failed");
                 yield return null;

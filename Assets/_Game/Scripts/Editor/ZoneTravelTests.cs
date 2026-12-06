@@ -34,8 +34,9 @@ public sealed class ZoneTravelTests
         Assert.That(theme.vineSpreadFrames.Length,Is.EqualTo(9));Assert.That(theme.vineHitFrames.Length,Is.EqualTo(9));
         foreach(var sprite in theme.vineSpreadFrames.Concat(theme.vineHitFrames).Concat(new[]{theme.vineOverlay,theme.rootLevelOne,theme.rootLevelTwo}))
         {Assert.That(sprite.rect.size,Is.EqualTo(new Vector2(64,64)));Assert.That(sprite.texture.filterMode,Is.EqualTo(FilterMode.Point));Assert.That(sprite.pixelsPerUnit,Is.EqualTo(64));}
-        Assert.That(Resources.Load<Sprite>("UI/Transition/Smoke"),Is.Not.Null);
-        Assert.That(Resources.Load<Sprite>("UI/Finalized/SplitStoryGem"),Is.Not.Null);
+        Assert.That(Resources.Load<Texture2D>("UI/Transition/TravelSmoke").filterMode,Is.EqualTo(FilterMode.Point));
+        Assert.That(Resources.Load<Texture2D>("UI/Transition/TravelCrystal").filterMode,Is.EqualTo(FilterMode.Point));
+        Assert.That(Resources.Load<Sprite>("UI/Transition/ScoreCrystal").rect.size,Is.EqualTo(new Vector2(20,26)));
     }
 }
 
@@ -131,6 +132,7 @@ public sealed partial class ForestFoundationPlayTests
         {
             Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"destination must finish loading");
             Assert.That(smoke.Cover,Is.EqualTo(1));
+            Assert.IsNull(GameObject.Find("Recovery"),"Healthy travel keeps its crystal and smoke visible throughout loading");
             drifted |= cloud.anchoredPosition!=first;
             frames++; yield return null;
         }
@@ -181,6 +183,8 @@ public sealed partial class ForestFoundationPlayTests
         yield return Until(()=>Run!=null && !Run.Continuation.IsRestoring && Run.InitialStateReady,"pending source restores");
         Assert.That(Run.Travel.State.destination,Is.EqualTo(destination));Assert.That(Run.Travel.State.random,Is.EqualTo(random));
         Run.GetComponent<RunControlsUI>().Close();
+        yield return Until(()=>ZoneTransitionView.Active,"durable source resumes under cover");
+        Assert.That(ZoneTransitionView.Active.Phase,Is.EqualTo("Covered"));
         yield return Until(()=>Run?.Zone?.Definition?.zoneId==destination && Run.Travel.State.stage==0 && Run.Continuation.CanCapture && Run.Waves.IsWaveActive,"chosen travel resumes");
         Assert.That(Run.RunId,Is.EqualTo(id));Assert.That(Run.Travel.State.visit,Is.EqualTo(1));
         AssertBoardCarryover(board,Run.Continuation.Capture().board);
@@ -200,6 +204,8 @@ public sealed partial class ForestFoundationPlayTests
         SceneManager.LoadScene("Game");yield return null;
         yield return Until(()=>Run!=null && Run.InitialStateReady && !Run.Continuation.IsRestoring,"destination restores");
         Assert.That(Run.Travel.State.stage,Is.EqualTo(2));Run.GetComponent<RunControlsUI>().Close();
+        yield return Until(()=>ZoneTransitionView.Active,"durable arrival resumes under cover");
+        Assert.That(ZoneTransitionView.Active.Phase,Is.EqualTo("Covered"));
         yield return Until(()=>Run.Travel.State.stage==0 && Run.Waves.IsWaveActive && Run.Continuation.CanCapture,"committed reveal resumes");
         Assert.That(Run.RunId,Is.EqualTo(id));Assert.That(Run.Travel.State.visit,Is.EqualTo(1));
         Assert.That(AccountProgression.Current.ActiveRun.completedWaves,Is.EqualTo(1));
@@ -234,7 +240,9 @@ public sealed partial class ForestFoundationPlayTests
             PresentationPreferences.SetReducedMotion(true);
             var view=ZoneTransitionView.Create(Run);Assert.That(view.TryPlay("Briarheart Wilds",()=>false),Is.True);
             yield return Until(()=>view.Phase=="Covered","crystal and smoke coverage");
-            Assert.That(view.transform.Find("SplitStoryGem").GetComponent<RectTransform>().anchoredPosition,Is.EqualTo(Vector2.zero));
+            var crystal=view.transform.Find("TravelCrystal").GetComponent<UnityEngine.UI.RawImage>();
+            Assert.That(crystal.rectTransform.anchoredPosition,Is.EqualTo(Vector2.zero));
+            Assert.That(crystal.uvRect,Is.EqualTo(new Rect(0,.75f,.25f,.25f)));
             yield return CaptureTravel("04-crystal-smoke");
             yield return Until(()=>ZoneTransitionView.Active==null,"failed preparation reveal");
             Assert.That(Time.timeScale,Is.EqualTo(1));Assert.That(Run.Board.IsExternalInputBlocked,Is.False);

@@ -1,0 +1,363 @@
+{
+  "source_sha256": {
+    "ArtSource/DungeonEntry/CrystalMotion/Intact.png": "0451f3c7d333d3216d57f6fec6feb01dd7d18313bc069f2c11df3576db93dd24",
+    "Assets/_Game/Resources/UI/DungeonEntry/CrystalCycle.png": "0ef4499a3c08a28de84f14f45bd6789d812177c124046c14ab5f862a630003b0",
+    "Assets/_Game/Resources/UI/Transition/Smoke.png": "56a165e010e35fbd72b6f04cd61f33f3633854b365ea9d5ebb87223af4146199",
+    "Docs/ArtDirection/Audit2026-10/media/skeleton-still.png": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+    "Assets/_Game/Resources/UI/BattlePresentation/Silver/WavePlaqueSilver.png": "39f36486535958053ed2f2a031a07233b8618c4d1614ed0c8e5eeaea7642eb8f",
+    "Assets/_Game/Resources/UI/BattlePresentation/Silver/SettingsButtonSilver.png": "006ec37234f7490937049606bcc58e5838b2581ca13d3fc0892a12c4dc50d15d"
+  },
+  "pack_reference_sha256": {
+    "Score_HUD_Layout_Concept.png": "17c1314521458187db633506232d0d89af9d1df621ead5797ffeabfb9a32aa5b",
+    "Pink_White_Crystal_Identity_Reference.png": "4487907b59fdf3bce45bbde155ba59e5033db7c71323b61a5d6f5735b2c8b0c1",
+    "Current_Score_HUD_Marked.png": "a6abef664674b0bb971088f46ff9bb7936dd87ff1a9c1281f5d0ccb1b62b182f"
+  },
+  "smoke_job": {
+    "tool": "PixelLab animate_image",
+    "job": "3730f437-4992-4b58-967c-2700312f923c",
+    "gallery": "b979bd7f-0073-5ed0-b3d4-115ed34546f4",
+    "seed": 12607,
+    "generations": 1,
+    "keys": "current 64x64 Smoke.png at both ends",
+    "input_frames": 9,
+    "used_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "exports": {
+    "TravelSmoke": {
+      "cell_px": 64,
+      "columns": 4,
+      "exposure_ms": [
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105
+      ],
+      "editable": "LibreSprite",
+      "frame_bounds": [
+        [
+          2,
+          1,
+          60,
+          63
+        ],
+        [
+          3,
+          2,
+          60,
+          63
+        ],
+        [
+          4,
+          3,
+          60,
+          62
+        ],
+        [
+          4,
+          3,
+          59,
+          61
+        ],
+        [
+          3,
+          4,
+          60,
+          61
+        ],
+        [
+          3,
+          4,
+          60,
+          61
+        ],
+        [
+          5,
+          4,
+          59,
+          61
+        ],
+        [
+          3,
+          2,
+          59,
+          63
+        ]
+      ],
+      "size": [
+        256,
+        128
+      ],
+      "bounds": [
+        2,
+        1,
+        251,
+        127
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "palette": [
+        "#221d35",
+        "#281d2e",
+        "#2c2130",
+        "#2e2136",
+        "#302636",
+        "#31213f",
+        "#32273b",
+        "#3d314f",
+        "#503f65",
+        "#523f59",
+        "#59505a",
+        "#5f4b73",
+        "#604c72",
+        "#634d75",
+        "#656064",
+        "#695776",
+        "#7b5e82",
+        "#7c6e94",
+        "#8b6b85",
+        "#937595",
+        "#a9869e",
+        "#aa86a1",
+        "#ab899f",
+        "#ab89a1",
+        "#ad8aa2",
+        "#ba92aa",
+        "#d3acbd",
+        "#e3b9ca",
+        "#e8bece",
+        "#eac1d0",
+        "#fbdae4"
+      ],
+      "sha256": "8555b1d67de70b2fce5f9812b8415023a52cbf8a10e4d6814edd966e43d4fae5"
+    },
+    "TravelCrystal": {
+      "cell_px": 48,
+      "columns": 4,
+      "exposure_ms": [
+        240,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        280,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "editable": "LibreSprite",
+      "frame_bounds": [
+        [
+          14,
+          11,
+          34,
+          37
+        ],
+        [
+          14,
+          11,
+          34,
+          37
+        ],
+        [
+          14,
+          11,
+          34,
+          37
+        ],
+        [
+          14,
+          11,
+          34,
+          37
+        ],
+        [
+          14,
+          11,
+          35,
+          37
+        ],
+        [
+          12,
+          11,
+          36,
+          37
+        ],
+        [
+          11,
+          10,
+          37,
+          38
+        ],
+        [
+          10,
+          9,
+          38,
+          38
+        ],
+        [
+          10,
+          9,
+          39,
+          38
+        ],
+        [
+          10,
+          11,
+          39,
+          37
+        ],
+        [
+          13,
+          12,
+          35,
+          38
+        ],
+        [
+          16,
+          13,
+          32,
+          37
+        ],
+        [
+          15,
+          14,
+          34,
+          36
+        ],
+        [
+          14,
+          15,
+          34,
+          37
+        ],
+        [
+          14,
+          11,
+          34,
+          37
+        ],
+        [
+          14,
+          11,
+          34,
+          37
+        ]
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "bounds": [
+        10,
+        11,
+        182,
+        181
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "palette": [
+        "#301039",
+        "#601447",
+        "#91226c",
+        "#bc2886",
+        "#da36a1",
+        "#ed51bc",
+        "#fa83d6",
+        "#ffb0eb",
+        "#ffdbf6",
+        "#fff6fe"
+      ],
+      "sha256": "d7318be79f8884fdd1b2bdda089b9e115e270e85751fd1b9120f80e796f4ff7d"
+    },
+    "ScoreCrystal": {
+      "size": [
+        20,
+        26
+      ],
+      "bounds": [
+        0,
+        0,
+        20,
+        26
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "palette": [
+        "#301039",
+        "#601447",
+        "#91226c",
+        "#bc2886",
+        "#da36a1",
+        "#fa83d6",
+        "#ffb0eb",
+        "#fff6fe"
+      ],
+      "sha256": "94d9fad15337287ab4dae6a6fe5d1bd9a7abb4923f4d5aae588cf10bfdfafdfe"
+    },
+    "ChargeStar": {
+      "size": [
+        3,
+        3
+      ],
+      "bounds": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "palette": [
+        "#ffffff"
+      ],
+      "sha256": "81854046fb455c661f0ff9118c90f1f795b6e699c89df34b3c8bf1375f745377"
+    }
+  },
+  "burst_registration": {
+    "home_cell": [
+      48,
+      48
+    ],
+    "hud_crop": [
+      14,
+      11,
+      34,
+      37
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "source_alignment": "All turning facets share the atlas center (24,24). HUD crop and full film have the same center.",
+    "hud_scale": "whole source pixels, selected by existing fit logic",
+    "travel_scale": "begins at the captured HUD texel size and grows into the smoke"
+  }
+}

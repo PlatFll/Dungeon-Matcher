@@ -167,7 +167,11 @@ public sealed class RunControlsUI : MonoBehaviour
         if(session==null || slots[0]==null)return;
         if (colorBombStill != null)
             icons[1].sprite = BombIdleArt.Frame(GemSpecialType.ColorCrystal, Time.timeSinceLevelLoad, colorBombStill);
-        if(session.Continuation!=null && session.Continuation.IsRestoring && overlay==null)
+        // A healthy inter-zone restore already has an opaque animated curtain.
+        // Keep the recovery dialog available immediately if restoration fails.
+        var travel = ZoneTransitionView.Active;
+        if(session.Continuation!=null && session.Continuation.IsRestoring && overlay==null &&
+            (travel == null || travel.Phase != "Covered" || !string.IsNullOrEmpty(session.Continuation.Error)))
         {
             BuildOverlay("Continuing your run..."); restoringOverlay=true;
             recovery=GameUi.Label("Recovery",panel,"Restoring your board, build and pending actions.",new Vector2(330,110),Vector2.zero,20);
