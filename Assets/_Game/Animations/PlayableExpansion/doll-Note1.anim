@@ -21,17 +21,9 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 662676743847411144, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - time: 0.085
-      value: {fileID: -5406034643358066822, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - time: 0.17
-      value: {fileID: -7298080845089311420, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - time: 0.255
-      value: {fileID: -5406034643358066822, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - time: 0.34
-      value: {fileID: 662676743847411144, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - time: 0.42
-      value: {fileID: 662676743847411144, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
+      value: {fileID: -7320859924718886562, guid: ce5de0025fb706c43a9ffbf758b74e2b, type: 3}
+    - time: 0.095
+      value: {fileID: -7320859924718886562, guid: ce5de0025fb706c43a9ffbf758b74e2b, type: 3}
     attribute: m_Sprite
     path:
     classID: 114
@@ -54,18 +46,14 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 662676743847411144, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - {fileID: -5406034643358066822, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - {fileID: -7298080845089311420, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - {fileID: -5406034643358066822, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - {fileID: 662676743847411144, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
-    - {fileID: 662676743847411144, guid: dfaae0a75ffcffe4aa72b972368c0253, type: 3}
+    - {fileID: -7320859924718886562, guid: ce5de0025fb706c43a9ffbf758b74e2b, type: 3}
+    - {fileID: -7320859924718886562, guid: ce5de0025fb706c43a9ffbf758b74e2b, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.425
+    m_StopTime: 0.1
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

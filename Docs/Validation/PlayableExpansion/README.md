@@ -4,15 +4,21 @@ Use **Characters** on the main menu and swipe the portrait shelf. Select a chara
 
 ## Game-scene checks
 
+The December 6 revision was exercised in the production Game scene at 720 × 1280. Rift Hunger opened at the right edge and all three enemies registered damage in the same frame. The Doll held each matched pose, held the third for one second, and dealt a separate hit on each replay pose. Replacing a board with one where the displayed color could no longer match selected another legal color without advancing the act. Unity 6000.3.19f1 passed the repository validator and all 77 tests across eight gameplay, continuation, lifecycle and menu fixtures.
+
+[Rift Hunger across three occupied slots](RiftHunger.gif) · [Clockwork Waltz and its three-hit reprise](ClockworkWaltz.gif) · [Gem shuffle inside the socket](GemShuffle.gif)
+
+The clips use captured game frames. Pauses between player moves are shortened, and the loops pause briefly for inspection. The fixture uses a summoned King in the third slot to observe all three finale hits on a durable enemy.
+
 ![The four characters in the production Game scene](Game.png)
 
-[Two casts at gameplay scale](AbilityCasts.png) show the required gem on the Doll’s box and the portal cast crossing the board as a Rift Hunger slam reaches the two enemies.
+[The original cast captures](AbilityCasts.png) show the gem socket and the board-crossing tentacles before the December 6 performance revision.
 
 | Character | Interaction exercised |
 | --- | --- |
 | Grandma Werewolf | Aim at a living enemy, accept a bite, and execute a shielded target within its HP threshold. The enemy goes through its normal defeat path and Appetite rises. |
 | Haunted Marionette | Select a target for Pull the Strings and check the cost, immediate Yank, duration and saved tether. In a separate Forest encounter, a controlled Bloomcaller reaches its summon on its final tethered move. The reinforcement is suppressed and a hostile recipient takes damage. An uncontrolled caller still summons. |
-| Music Box Doll | Start Clockwork Waltz, spend a second charge, and follow three displayed colors using legal board swaps. The first act resolves together; the extended act remains queued. |
+| Music Box Doll | Start Clockwork Waltz, spend a second charge, and follow three displayed colors using legal board swaps. The three-hit reprise completes before the next act begins. |
 | Cthulhu | Select a gem in the production board, check that the cast owns the board until it settles, and reconcile Rift Hunger with the crossing, bombs and cascades observed during the cast. |
 
 The automated fixtures use disposable player profiles. They supply energy and set up HP, enemy formations and counters for repeatability. These checks exercise the production scenes and combat logic; they do not measure ordinary time to charge or comparative character strength.

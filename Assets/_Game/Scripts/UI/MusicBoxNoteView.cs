@@ -1,44 +1,85 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// The doll and the gem use the same sprite-space transform, including on a letterboxed HUD.
+// Presentation follows the accepted note and pose. The reel cannot score a match.
 public sealed class MusicBoxNoteView : MonoBehaviour
 {
-    private Image body, symbol;
+    private const float RollSeconds = .18f;
+    private Image body, incoming, outgoing;
+    private RectTransform aperture;
     private ClockworkWaltzRuntime dance;
     private EnemyWeaknessIndicatorConfig icons;
     private Animator animator;
-    private int pose;
-    public void Bind(Image image,ClockworkWaltzRuntime runtime)
+    private int pose, color, completed;
+    private float elapsed;
+
+    public void Bind(Image image, ClockworkWaltzRuntime runtime)
     {
-        body=image;dance=runtime;animator=GetComponent<Animator>();
-        if(symbol==null && dance!=null)
+        body=image;
+        dance=runtime;
+        animator=GetComponent<Animator>();
+        if (aperture==null && dance!=null)
         {
             icons=Resources.Load<EnemyWeaknessIndicatorConfig>("UI/EnemyWeaknessIndicatorConfig");
-            symbol=GameUi.Rect("RequiredGem",transform,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
-            symbol.raycastTarget=false;symbol.preserveAspect=true;
+            aperture=GameUi.Rect("GemAperture",transform,Vector2.zero,Vector2.zero);
+            aperture.gameObject.AddComponent<RectMask2D>();
+            outgoing=GemImage("PreviousGem");
+            incoming=GemImage("RequiredGem");
         }
-        if(symbol!=null)symbol.enabled=false;
-        pose=runtime!=null?runtime.PoseRevision:0;
+        if (aperture!=null) aperture.gameObject.SetActive(dance!=null);
+        pose=-1;
+        color=-1;
+        completed=0;
+        if (incoming!=null) incoming.enabled=outgoing.enabled=false;
         enabled=dance!=null;
     }
+
+    private Image GemImage(string label)
+    {
+        var image=GameUi.Rect(label,aperture,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
+        image.raycastTarget=false;
+        image.preserveAspect=true;
+        return image;
+    }
+
     private void LateUpdate()
     {
-        if(dance==null || body==null || body.sprite==null || symbol==null) return;
-        if(pose!=dance.PoseRevision)
+        if (dance==null || body==null || body.sprite==null || aperture==null) return;
+        if (pose!=dance.DisplayPose)
         {
-            pose=dance.PoseRevision;
-            string state=dance.Progress.completed%3==0?"Ability":"Note"+(dance.Progress.completed%3);
-            if(animator!=null && animator.HasState(0,Animator.StringToHash("Base Layer."+state))) animator.Play(state,0,0);
+            pose=dance.DisplayPose;
+            string state=pose==0 ? "Idle" : "Note"+pose;
+            int hash=Animator.StringToHash("Base Layer."+state);
+            if (animator!=null && animator.isActiveAndEnabled && animator.HasState(0,hash))
+            {
+                animator.Play(hash,0,0);
+                animator.Update(0);
+            }
         }
-        var p=dance.Progress;
-        symbol.enabled=p.notesLeft>0 && p.note>=0 && icons!=null;
-        if(!symbol.enabled)return;
-        var r=body.GetPixelAdjustedRect();var size=body.sprite.rect.size;
-        float scale=Mathf.Min(r.width/size.x,r.height/size.y);
-        symbol.sprite=icons.GetSprite((GemType)p.note);
-        symbol.rectTransform.sizeDelta=Vector2.one*16*scale;
-        // The box starts at (9,64) within the 73 x 106 playback cell.
-        symbol.rectTransform.anchoredPosition=(new Vector2(37,22)-size*.5f)*scale;
+        var size=body.sprite.rect.size;
+        var rect=body.GetPixelAdjustedRect();
+        float scale=Mathf.Min(rect.width/size.x,rect.height/size.y);
+        aperture.sizeDelta=Vector2.one*18*scale;
+        aperture.anchoredPosition=(new Vector2(37,22)-size*.5f)*scale;
+        incoming.rectTransform.sizeDelta=outgoing.rectTransform.sizeDelta=Vector2.one*16*scale;
+
+        var progress=dance.Progress;
+        int next=progress.notesLeft>0 ? progress.note : -1;
+        if (!dance.WaitingForNextNote && (next!=color || completed!=progress.completed))
+        {
+            outgoing.sprite=incoming.sprite;
+            outgoing.enabled=incoming.enabled;
+            color=next;
+            completed=progress.completed;
+            incoming.sprite=color>=0 && icons!=null ? icons.GetSprite((GemType)color) : null;
+            incoming.enabled=incoming.sprite!=null;
+            elapsed=0;
+        }
+        elapsed+=Time.deltaTime;
+        float t=PresentationPreferences.ReducedMotion ? 1 : Mathf.SmoothStep(0,1,elapsed/RollSeconds);
+        float travel=18*scale;
+        incoming.rectTransform.anchoredPosition=Vector2.up*((1-t)*travel);
+        outgoing.rectTransform.anchoredPosition=Vector2.down*(t*travel);
+        if (t>=1) outgoing.enabled=false;
     }
 }

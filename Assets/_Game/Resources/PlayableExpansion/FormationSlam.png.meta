@@ -1,0 +1,430 @@
+fileFormatVersion: 2
+guid: df6551f49bf484244971ce8caaf33820
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3700631455057384774
+    second: FormationSlam_0
+  - first:
+      213: 2713329290133857517
+    second: FormationSlam_1
+  - first:
+      213: 1569380598588988843
+    second: FormationSlam_2
+  - first:
+      213: -6872214589337613189
+    second: FormationSlam_3
+  - first:
+      213: 2168807604469975886
+    second: FormationSlam_4
+  - first:
+      213: 1574269015353241404
+    second: FormationSlam_5
+  - first:
+      213: 8362744427955091004
+    second: FormationSlam_6
+  - first:
+      213: -9048623960330953124
+    second: FormationSlam_7
+  - first:
+      213: 5439426612594289306
+    second: FormationSlam_8
+  - first:
+      213: -8662283543816944689
+    second: FormationSlam_9
+  - first:
+      213: 7512218962378532585
+    second: FormationSlam_00
+  - first:
+      213: -1780600008016258994
+    second: FormationSlam_01
+  - first:
+      213: 6333151007786479878
+    second: FormationSlam_02
+  - first:
+      213: 4374219075199842729
+    second: FormationSlam_03
+  - first:
+      213: 2669674693184746601
+    second: FormationSlam_04
+  - first:
+      213: 1084732022591549168
+    second: FormationSlam_05
+  - first:
+      213: -6857611322840357888
+    second: FormationSlam_06
+  - first:
+      213: -5718854323709122882
+    second: FormationSlam_07
+  - first:
+      213: -915220292468562641
+    second: FormationSlam_08
+  - first:
+      213: -3751179362118586449
+    second: FormationSlam_09
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FormationSlam_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e6a6874853c04860800000000000000
+      internalID: 7512218962378532585
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_01
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 96
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e48122b0ab90a47e0800000000000000
+      internalID: -1780600008016258994
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_02
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 96
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6013500894fd3e750800000000000000
+      internalID: 6333151007786479878
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_03
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 96
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a93603c21954bc30800000000000000
+      internalID: 4374219075199842729
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_04
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 96
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96470292df69c0520800000000000000
+      internalID: 2669674693184746601
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_05
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fe6f03070ebd0f00800000000000000
+      internalID: 1084732022591549168
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_06
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 0
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0046766c5ded4d0a0800000000000000
+      internalID: -6857611322840357888
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_07
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb66c19da4c82a0b0800000000000000
+      internalID: -5718854323709122882
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_08
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 0
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f25ae283efb7c43f0800000000000000
+      internalID: -915220292468562641
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FormationSlam_09
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 0
+        width: 216
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: faf2528ae3221fbc0800000000000000
+      internalID: -3751179362118586449
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FormationSlam_0: 3700631455057384774
+      FormationSlam_00: 7512218962378532585
+      FormationSlam_01: -1780600008016258994
+      FormationSlam_02: 6333151007786479878
+      FormationSlam_03: 4374219075199842729
+      FormationSlam_04: 2669674693184746601
+      FormationSlam_05: 1084732022591549168
+      FormationSlam_06: -6857611322840357888
+      FormationSlam_07: -5718854323709122882
+      FormationSlam_08: -915220292468562641
+      FormationSlam_09: -3751179362118586449
+      FormationSlam_1: 2713329290133857517
+      FormationSlam_2: 1569380598588988843
+      FormationSlam_3: -6872214589337613189
+      FormationSlam_4: 2168807604469975886
+      FormationSlam_5: 1574269015353241404
+      FormationSlam_6: 8362744427955091004
+      FormationSlam_7: -9048623960330953124
+      FormationSlam_8: 5439426612594289306
+      FormationSlam_9: -8662283543816944689
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

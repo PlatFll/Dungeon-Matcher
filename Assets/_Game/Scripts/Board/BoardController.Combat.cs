@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class BoardController
 {
     public bool IsBusy =>
-        isBusy ||
+        isBusy || pendingCombatEffects > 0 ||
         HasPendingBoardMutation;
 
     [Header("Combat")]

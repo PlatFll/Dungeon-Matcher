@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -87,6 +88,8 @@ public sealed class PlayableExpansionTests
                 }
                 if(id=="music_box_doll")
                 {
+                    // A durable third recipient lets all three finale hits be observed in one act.
+                    var witness=FillFormation(run);
                     Assert.IsTrue(ability.RequestActivation());var w=player.GetComponent<ClockworkWaltzRuntime>();
                     Assert.AreEqual(3,w.Progress.notesLeft);Assert.GreaterOrEqual(w.Progress.note,0);
                     Assert.IsTrue(run.Board.GetImmediateResponses().Any(o=>o.Clears.Any(g=>g!=null && (int)g.Type==w.Progress.note)));
@@ -95,8 +98,12 @@ public sealed class PlayableExpansionTests
                     yield return Screenshot("music-box-note");
                     var note = UnityEngine.Object.FindFirstObjectByType<MusicBoxNoteView>();
                     Assert.IsNotNull(note);
-                    var image = note.transform.Find("RequiredGem").GetComponent<UnityEngine.UI.Image>();
+                    var image = note.transform.Find("GemAperture/RequiredGem").GetComponent<UnityEngine.UI.Image>();
                     Assert.IsTrue(image.enabled && image.sprite != null, "Required color must be visible on the box.");
+                    var impactFrames=new HashSet<(int pose,int frame)>();
+                    void Observe(EnemyActor actor,int amount) => impactFrames.Add((w.DisplayPose,Time.frameCount));
+                    witness.DamageReceived+=Observe;
+                    witness.ShieldDamaged+=Observe;
                     for (int beat = 1; beat <= 3; beat++)
                     {
                         yield return Until(() => w.Progress.note >= 0 && !run.Board.IsBusy && !run.Board.IsExternalInputBlocked &&
@@ -105,11 +112,53 @@ public sealed class PlayableExpansionTests
                         run.Board.ReplayPlayerSwap(move.Source.Column,move.Source.Row,move.Target.Column,move.Target.Row);
                         int expectedBeat = beat;
                         yield return Until(() => w.Progress.completed == expectedBeat, "one pulse per accepted note");
+                        yield return null;
+                        Assert.AreEqual(beat,w.DisplayPose);
+                        Assert.AreEqual("doll-poses_"+(beat-1).ToString("00"),note.GetComponent<UnityEngine.UI.Image>().sprite.name);
+                        if (beat==1) yield return CheckReel(note,w);
+                        yield return Screenshot("waltz-pose-"+beat);
                     }
+                    Assert.False(run.Continuation.CanCapture);
+                    float holdStart=Time.time;
+                    yield return Until(()=>w.DisplayPose==1,"first replay impact");
+                    CaptureFrame("Replay1");
+                    Assert.Greater(Time.time-holdStart,.65f,"Third pose should hold for a full musical beat.");
+                    Assert.True(impactFrames.Contains((1,Time.frameCount)) || impactFrames.Contains((1,Time.frameCount-1)),"First replay pose landed on the enemy");
+                    for (int pose=2;pose<=3;pose++)
+                    {
+                        int expected=pose;
+                        yield return Until(()=>w.DisplayPose==expected,"distinct replay impact "+pose);
+                        CaptureFrame("Replay"+pose);
+                        Assert.True(impactFrames.Contains((pose,Time.frameCount)) || impactFrames.Contains((pose,Time.frameCount-1)),"Replay pose landed on the enemy: "+pose);
+                        Assert.False(run.Continuation.CanCapture);
+                    }
+                    yield return Until(()=>run.Continuation.CanCapture,"finale settled");
+                    witness.DamageReceived-=Observe;
+                    witness.ShieldDamaged-=Observe;
                     Assert.AreEqual(3,w.Progress.notesLeft,"One paid act remains after its opening flourish.");
+                    yield return Until(()=>w.Progress.note>=0,"next act's opening note");
+                    var old=(GemType)w.Progress.note;
+                    var memory=run.Board.CaptureBoardMemory(run.Waves.ContinuationOwnerSlot);
+                    foreach (var cell in memory.cells)
+                        if (cell.hasGem && cell.type==old) cell.type=old==GemType.Ruby ? GemType.Sapphire : GemType.Ruby;
+                    Assert.True(run.Board.TryRestoreBoardMemory(memory,run.Waves.ContinuationEnemy));
+                    yield return Until(()=>w.Progress.note>=0 && w.Progress.note!=(int)old,"unavailable gem replaced");
+                    Assert.AreEqual(3,w.Progress.completed,"Changing an impossible prompt cannot score a fourth note");
+                    Assert.AreEqual(3,w.DisplayPose);
                 }
                 else if(id=="cthulhu")
                 {
+                    FillFormation(run);
+                    var formation=run.Waves.ActiveEnemies.ToArray();
+                    var contactHits=new Dictionary<int,HashSet<EnemyActor>>();
+                    RiftSlamView slam=null;
+                    void AtContact(EnemyActor actor,int amount)
+                    {
+                        if (slam==null || slam.GetComponent<UnityEngine.UI.Image>().sprite.name!="FormationSlam_05") return;
+                        if (!contactHits.TryGetValue(Time.frameCount,out var hits)) contactHits.Add(Time.frameCount,hits=new HashSet<EnemyActor>());
+                        hits.Add(actor);
+                    }
+                    foreach(var actor in formation) { actor.GrantShield(40); actor.DamageReceived+=AtContact; actor.ShieldDamaged+=AtContact; }
                     Assert.IsTrue(ability.RequestActivation());Assert.IsTrue(run.Board.IsSelectingTarget);Assert.AreEqual(cost,energy.CurrentEnergy);
                     Assert.IsTrue(ability.IsChoosingCell);
                     var target=run.Board.GetGem(2,2);Assert.IsNotNull(target);
@@ -123,8 +172,24 @@ public sealed class PlayableExpansionTests
                     Assert.IsTrue(run.Board.IsBusy);
                     Assert.IsFalse(ability.IsChoosingCell);
                     Assert.GreaterOrEqual(UnityEngine.Object.FindObjectsByType<PortalCastView>(FindObjectsSortMode.None).Length,2);
-                    yield return new WaitForSeconds(.13f);
-                    yield return Screenshot("portal-cast");
+                    slam=UnityEngine.Object.FindFirstObjectByType<RiftSlamView>();
+                    Assert.IsNotNull(slam);
+                    Assert.AreEqual(1,UnityEngine.Object.FindObjectsByType<RiftSlamView>(FindObjectsSortMode.None).Length);
+                    var slamRect=(RectTransform)slam.transform;
+                    var cover=GameplayPixelLayoutController.ScreenRect(slamRect);
+                    Assert.Greater(cover.xMax,Screen.width);
+                    foreach (var lane in slam.transform.parent.GetComponentsInChildren<EnemySlotUI>(true))
+                        Assert.That(GameplayPixelLayoutController.ScreenRect((RectTransform)lane.transform).center.x,Is.InRange(cover.xMin,cover.xMax));
+                    string lastFrame=null;
+                    while (slam!=null)
+                    {
+                        string frame=slam.GetComponent<UnityEngine.UI.Image>().sprite.name;
+                        if (lastFrame!=frame) CaptureFrame(frame);
+                        lastFrame=frame;
+                        yield return null;
+                    }
+                    Assert.True(contactHits.Values.Any(hits=>hits.SetEquals(formation)),"All three enemies received damage together on the impact cel.");
+                    foreach(var actor in formation) if(actor!=null) { actor.DamageReceived-=AtContact; actor.ShieldDamaged-=AtContact; }
                     yield return Until(()=>!run.Board.IsBusy && !ability.IsAbilityActive,"portal settlement");
                     Assert.AreEqual((2+events)%3, rift.Hunger, "Only this cast's crossing, cascades and physical bomb detonations count.");
                     run.Board.AbilityBombDetonated -= Record;
@@ -165,6 +230,55 @@ public sealed class PlayableExpansionTests
         }
         yield return new ExitPlayMode();
     }
+    private static EnemyActor FillFormation(RunSession run)
+    {
+        var king=AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/Enemy_King.asset");
+        EnemyActor witness=run.Waves.ActiveEnemies.OrderByDescending(actor=>actor.CurrentHealth).First();
+        while (run.Waves.HasFreeEnemySlot)
+            Assert.True(run.Waves.TrySummonEnemy(king,out witness));
+        Assert.AreEqual(3,run.Waves.ActiveEnemies.Count);
+        return witness;
+    }
+
+    private static void CaptureFrame(string id)
+    {
+        if (SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+        var folder=Path.GetFullPath(".utmp/PerformanceDec06/Frames");
+        Directory.CreateDirectory(folder);
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder,id+".png"));
+    }
+
+    private static IEnumerator CheckReel(MusicBoxNoteView view, ClockworkWaltzRuntime dance)
+    {
+        var incoming=(RectTransform)view.transform.Find("GemAperture/RequiredGem");
+        var outgoing=(RectTransform)view.transform.Find("GemAperture/PreviousGem");
+        if (PresentationPreferences.ReducedMotion)
+        {
+            yield return Until(()=>dance.Progress.note>=0,"replacement gem");
+            yield return null;
+            Assert.AreEqual(Vector2.zero,incoming.anchoredPosition);
+            yield break;
+        }
+        float end=Time.realtimeSinceStartup+30;
+        while (dance.Progress.note<0 || incoming.anchoredPosition.y<=0 || outgoing.anchoredPosition.y>=0)
+        {
+            Assert.Less(Time.realtimeSinceStartup,end,"Both gems should pass down through the socket");
+            yield return null;
+        }
+        Assert.IsTrue(outgoing.GetComponent<UnityEngine.UI.Image>().enabled);
+        int previous=-1;
+        while (outgoing.GetComponent<UnityEngine.UI.Image>().enabled)
+        {
+            Assert.Less(Time.realtimeSinceStartup,end,"Reel should settle");
+            float travel=((RectTransform)incoming.parent).rect.height;
+            int step=Mathf.Clamp(Mathf.FloorToInt(-outgoing.anchoredPosition.y/travel*6),0,5);
+            if (step!=previous) CaptureFrame("Reel"+step);
+            previous=step;
+            yield return null;
+        }
+        CaptureFrame("Reel6");
+    }
+
     private static IEnumerator Screenshot(string id)
     {
         if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;

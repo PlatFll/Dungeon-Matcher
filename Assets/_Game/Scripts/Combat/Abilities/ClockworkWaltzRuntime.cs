@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,7 +14,12 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
 {
     protected override ExpansionKit Kit => ExpansionKit.MusicBox;
     public WaltzProgress Progress { get; private set; } = new WaltzProgress();
-    public int PoseRevision { get; private set; }
+    public int DisplayPose { get; private set; }
+    public bool WaitingForNextNote => Progress.notesLeft>0 && Progress.note<0 && validateNote;
+    public const float ThirdPoseHold = 1f, ReplayBeat = .14f;
+    private Coroutine finale;
+    private IDisposable finaleHold;
+    private PlayerActor performer;
     private BoardController observed;
     private bool validateNote, busyLastFrame, seenNote;
     private void Update()
@@ -45,7 +51,9 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
     private void BoardChanged() => validateNote=true;
     public void Restore(WaltzProgress state)
     {
+        if (finale!=null) Cancel();
         Progress=state??new WaltzProgress();
+        DisplayPose=Progress.notesLeft>0 && Progress.completed>0 ? 1+(Progress.completed-1)%3 : 0;
         validateNote=true;
         Notify();
     }
@@ -61,6 +69,7 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
         if (Progress.notesLeft==0)
         {
             Progress=new WaltzProgress();
+            DisplayPose=0;
             if (!ChooseNote()) return false;
         }
         Progress.notesLeft+=3; Notify(); return true;
@@ -84,25 +93,66 @@ public sealed class ClockworkWaltzRuntime : ExpansionAbilityRuntime
     private void Cleared(GemType color,int size)
     {
         if (Progress.notesLeft<=0 || seenNote || (int)color!=Progress.note) return;
-        seenNote=true; Progress.notesLeft--; Progress.completed++; PoseRevision++;
+        seenNote=true; Progress.notesLeft--; Progress.completed++;
+        DisplayPose=1+(Progress.completed-1)%3;
         Progress.note=-1; validateNote=true;
         bool killed=Sweep(4,false);
         if (size>=4 && Card("perfect_pirouette")) Progress.pirouette=true;
         if (Progress.completed%3==0)
         {
-            bool first=Progress.completed==3;
-            killed |= Sweep(Data.BaseDamage*(first?1:3),true);
-            killed |= Sweep(Mathf.RoundToInt(Data.BaseDamage*(first?1.5f:3f)),true);
-            killed |= Sweep(3*Data.BaseDamage,true);
-            if (Progress.pirouette) killed |= Sweep(Data.BaseDamage,false);
-            Progress.pirouette=false;
-            if (Card("porcelain_grace")) Player.GrantShield(5);
-            if (Card("never_ending_melody"))
-                GetComponent<PlayerAbilityMatchEnergyGain>()?.GrantPerformanceRefund(4);
+            finaleHold=Board.HoldCombatResolution();
+            performer=Player;
+            performer.Defeated+=StopOnDefeat;
+            finale=StartCoroutine(ReplayAct(killed));
         }
+        else Encore(killed);
+        Notify();
+    }
+    private IEnumerator ReplayAct(bool killed)
+    {
+        yield return new WaitForSeconds(ThirdPoseHold);
+        bool first=Progress.completed==3;
+        for (int pose=1; pose<=3; pose++)
+        {
+            if (Player==null || Player.IsDefeated || Run.IsFinished) break;
+            DisplayPose=pose;
+            float weight=first && pose<3 ? (pose==1 ? 1f : 1.5f) : 3f;
+            killed |= Sweep(Mathf.RoundToInt(Data.BaseDamage*weight),true);
+            if (pose<3) yield return new WaitForSeconds(ReplayBeat);
+        }
+        if (Player!=null && !Player.IsDefeated && !Run.IsFinished)
+        {
+            if (Progress.pirouette) killed |= Sweep(Data.BaseDamage,false);
+            if (Card("porcelain_grace")) Player.GrantShield(5);
+            if (Card("never_ending_melody")) GetComponent<PlayerAbilityMatchEnergyGain>()?.GrantPerformanceRefund(4);
+            Encore(killed);
+            yield return new WaitForSeconds(ReplayBeat);
+        }
+        Progress.pirouette=false;
+        if (Progress.notesLeft==0) DisplayPose=0;
+        finale=null;
+        ReleaseFinale();
+        Notify();
+    }
+    private void Encore(bool killed)
+    {
         if (killed && !Progress.ovation && Card("standing_ovation"))
         { Progress.ovation=true; Sweep(Data.BaseDamage,false); }
-        Notify();
+    }
+    private void ReleaseFinale()
+    {
+        if (performer!=null) performer.Defeated-=StopOnDefeat;
+        performer=null;
+        finaleHold?.Dispose();
+        finaleHold=null;
+    }
+    private void StopOnDefeat(PlayerActor _) => Cancel();
+    public override void Cancel()
+    {
+        if (finale!=null) StopCoroutine(finale);
+        finale=null;
+        ReleaseFinale();
+        base.Cancel();
     }
     private bool Sweep(int amount,bool spinning)
     {

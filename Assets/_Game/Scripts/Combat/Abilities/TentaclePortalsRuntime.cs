@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Collections;
+using System;
 using UnityEngine;
 
 public sealed class TentaclePortalsRuntime : AimedExpansionRuntime
@@ -9,6 +11,11 @@ public sealed class TentaclePortalsRuntime : AimedExpansionRuntime
     public void Restore(int value) => Hunger = Mathf.Clamp(value,0,2);
     private BoardController castingBoard;
     private int slams;
+    public const float SlamContact=.19f, SlamEnd=.44f;
+    private readonly Queue<(EnemyActor[] targets,int damage)> earned=new Queue<(EnemyActor[],int)>();
+    private Coroutine strikes;
+    private IDisposable strikeHold;
+    private RiftSlamView view;
 
     public static int Reach(int level) => 4 + (Mathf.Clamp(level,1,20)-1)/4;
     protected override bool CastAtCell(Vector2Int cell)
@@ -50,14 +57,53 @@ public sealed class TentaclePortalsRuntime : AimedExpansionRuntime
         Hunger -= 3;
         float multiplier=Card("eldritch_crescendo")?1f+Mathf.Min(slams,5)*.2f:1f;
         slams++;
-        foreach (var enemy in AreaTargets())
+        var targets=AreaTargets();
+        if (targets.Length==0) return;
+        earned.Enqueue((targets,Mathf.RoundToInt(Data.BaseDamage*multiplier)));
+        if (strikes==null)
         {
-            PortalCastView.Slam(enemy);
-            AreaHit(enemy,Mathf.RoundToInt(Data.BaseDamage*multiplier));
+            strikeHold=Board.HoldCombatResolution();
+            strikes=StartCoroutine(PlayStrikes());
         }
     }
-    private void Finish() => Cancel();
-    public override void Cancel()
+    private IEnumerator PlayStrikes()
+    {
+        while (earned.Count>0 && Player!=null && !Player.IsDefeated)
+        {
+            var strike=earned.Dequeue();
+            view=RiftSlamView.Open(Array.Find(strike.targets,e=>e!=null && e.CanReceiveDamage));
+            bool landed=false;
+            float t=0;
+            do
+            {
+                yield return null;
+                if (Player==null || Player.IsDefeated) break;
+                t+=Time.deltaTime;
+                // Even a slow phone renders the contact cel on the damage frame.
+                if (view!=null) view.Sample(landed ? t : Mathf.Min(t,SlamContact));
+                if (landed || t<SlamContact) continue;
+                landed=true;
+                foreach (var enemy in strike.targets)
+                    if (enemy!=null && enemy.CanReceiveDamage) AreaHit(enemy,strike.damage);
+                if (t>=SlamEnd) yield return null;
+            } while (t<SlamEnd);
+            CloseView();
+        }
+        strikes=null;
+        ReleaseStrikes();
+    }
+    private void CloseView()
+    {
+        if (view!=null) Destroy(view.gameObject);
+        view=null;
+    }
+    private void ReleaseStrikes()
+    {
+        earned.Clear();
+        strikeHold?.Dispose();
+        strikeHold=null;
+    }
+    private void Finish()
     {
         if (castingBoard!=null)
         {
@@ -66,5 +112,13 @@ public sealed class TentaclePortalsRuntime : AimedExpansionRuntime
             castingBoard=null;
         }
         base.Cancel();
+    }
+    public override void Cancel()
+    {
+        if (strikes!=null) StopCoroutine(strikes);
+        strikes=null;
+        CloseView();
+        ReleaseStrikes();
+        Finish();
     }
 }
