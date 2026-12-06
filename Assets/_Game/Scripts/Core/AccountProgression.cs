@@ -42,6 +42,10 @@ public sealed class RunRewardSummary
 [Serializable]
 public sealed class AccountRunJournal
 {
+    // Unity may materialize an empty inline checkpoint when it clones the journal.
+    public bool AwaitingFirstBoard => supportsContinuation && (checkpoint?.board?.cells?.Count ?? 0) == 0 &&
+        completedWaves == 0 && (tape?.frames?.Count ?? 0) == 0 &&
+        (tape == null || (tape.boardFeelVersion >= 0 && tape.boardFeelVersion <= 1));
     public bool supportsContinuation;
     public RunCombatSnapshot checkpoint;
     public RunReplayTape tape = new RunReplayTape();

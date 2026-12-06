@@ -1,0 +1,124 @@
+{
+  "checked_project_references": {
+    "Docs/ArtDirection/Audit2026-10/media/skeleton-still.png": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+    "Assets/_Game/Resources/UI/GlobalMenu/Hall.png": "88498cf1bf4b7444531f0ad11369801408f595ddd27ed257e7027af3fade15b0",
+    "Assets/_Game/Resources/UI/GlobalMenu/HallTall.png": "0f865e4f26515394c58f8049f689a8633e32d10b18dc5801c05b4b8d103ff0a7",
+    "Assets/_Game/Resources/UI/GlobalMenu/Divider.png": "117a3c5375f6bd7967e035e3687f8ae3a56ea83ade28d5c56e3c2279dcf9a1d4",
+    "Assets/_Game/Resources/UI/GlobalMenu/Panel.png": "31cd9d672e16043d1356eee56c207c4672d6c5b5151e1ab4322498f28766380a",
+    "Assets/_Game/Resources/UI/Finalized/SplitStoryGem.png": "026194cbe4095abd4d71d8a148a16a2e84844c43634e26f78b53f8a0ef0da5bf",
+    "Assets/_Game/Art/DungeonPixelLab/Wall/Wall_A_Quiet.png": "4fe1b5464a2c11a0f9abb3b3f4d943519847e2bf2730ccb654dbb6abba0a47a1",
+    "Assets/_Game/Art/DungeonPixelLab/Wall/Wall_B_VioletStone.png": "caf3fc147718d58b5fde5414ed8f4679bf7d81ea74c79665637cf50cc499fc89",
+    "Assets/_Game/Art/DungeonHybrid/Stage02/Arch_Left.png": "693ce461c08a8602210129a6745e7b053a4ba67a9b09d97612bd1fab8c314714",
+    "Assets/_Game/Art/DungeonPixelLab/BoardFrame/Board_Corner_TL.png": "7bd114cefc6c8cce144e654027e1293fefa4d8ff06d618eb332671c386ae8c59"
+  },
+  "pixellab_job": "e0b842df-653d-4f25-81f0-38ef70484891",
+  "pixellab_master_sha256": "6ea01dc289f01c5bfffefe59b250a3b85cb4bd7490d47be9adc63d04336b163e",
+  "pixellab_revision": {
+    "architecture": {
+      "job": "bfb0c8dc-12d6-4cf7-8472-6a445c03e114",
+      "seed": 6342,
+      "source": "Masonry/00.png",
+      "style_image": "Assets/_Game/Art/DungeonPixelLab/Wall/Wall_B_VioletStone.png",
+      "generations": 9
+    },
+    "fracture": {
+      "job": "41e019fa-105a-4f55-b2bc-3f709089b54a",
+      "seed": 6031,
+      "source": "CrystalMotion/Opening",
+      "start": "Intact.png",
+      "end": "Separated.png",
+      "generations": 2
+    },
+    "return": {
+      "job": "7052bdd9-d39f-4c75-b2e9-9e1b9c97583a",
+      "seed": 6032,
+      "source": "CrystalMotion/Closing",
+      "start": "Separated.png",
+      "end": "Intact.png",
+      "generations": 2
+    }
+  },
+  "runtime_assets": {
+    "BrazierFlames.png": {
+      "size": [
+        288,
+        48
+      ],
+      "sha256": "8ecbf231be8eba68a781fab481be90cf041fb8210a2d295c9792564c38dea07a"
+    },
+    "CrystalCycle.png": {
+      "size": [
+        512,
+        640
+      ],
+      "sha256": "0ef4499a3c08a28de84f14f45bd6789d812177c124046c14ab5f862a630003b0"
+    },
+    "Halo.png": {
+      "size": [
+        224,
+        224
+      ],
+      "sha256": "7216683630ccc73e57daaee0ba479049d1de1001e171208ad8e6aeb4645977ed"
+    },
+    "Lower.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "054c922d24d68ba12c1a1641786349ec3dffb11ef6982db36e4f4022796ea1f0"
+    },
+    "TipRule.png": {
+      "size": [
+        248,
+        10
+      ],
+      "sha256": "4ada4d7414158c874c8849412dbb20f10ccdfd3a20ce21503df1fa52c69458ce"
+    },
+    "Upper.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "a4bb82995581d05baf60b4e4b290ad2b8c7cf08df683e6fea1a6d5e8b253b230"
+    }
+  },
+  "crystal": {
+    "frame_px": 128,
+    "loop_ms": 1640,
+    "exposures_ms": [
+      240,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      280,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80
+    ],
+    "atlas_columns": 4,
+    "rows": 5,
+    "loop_cells": [
+      0,
+      15
+    ],
+    "release_cells": {
+      "upper": 16,
+      "lower": 17,
+      "core": 18
+    }
+  },
+  "wall_seam_y": 512,
+  "brazier": {
+    "frame_px": 48,
+    "exposures": 6,
+    "exposure_ms": 125
+  }
+}

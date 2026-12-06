@@ -8,8 +8,6 @@ public sealed partial class DungeonPresentationArt
     Canvas pixelLabWorld;
     RectTransform pixelLabContent, pixelLabBoardFrame, pixelLabPortraitBanner;
     bool pixelLabCellsReady;
-    EnemyActor visualOwner;
-    Image actorVisual;
 
     void UpdatePixelLabDungeon()
     {
@@ -19,13 +17,11 @@ public sealed partial class DungeonPresentationArt
         var player = PlayerSection;
         if (!player) return;
         var actor = FirstOccupiedSlot(layout);
+        // The first formation arrives after the entry title. The slot already
+        // owns the floor anchor that its eventual occupant will stand on.
+        if (!actor && DungeonEntryTransition.HoldsFirstFormation)
+            actor = battleSlots.FirstOrDefault(slot => slot && slot.CombatBarRect);
         if (!actor) return;
-        if (visualOwner != actor.CurrentEnemy || !actorVisual)
-        {
-            visualOwner = actor.CurrentEnemy;
-            actorVisual = actor.EnemySpawnAnchor.GetComponentsInChildren<Image>().FirstOrDefault(i => i.name == "VisualRoot" && i.sprite);
-        }
-        if (!actorVisual) return;
         if(!pixelLabCellsReady) { FindFirstObjectByType<BoardVisuals>().RefreshPresentationFrame(); pixelLabCellsReady=true; }
         int scale = DungeonPixelLabBattleArt.PhysicalPixelScale;
         var viewport = layout.Current.Viewport;

@@ -37,6 +37,7 @@ public sealed class MainMenuController : MonoBehaviour
     private MainMenuArtwork menuArtwork;
     private AccountProgression loadedAccount;
     private RectTransform saveNotice;
+    private RectTransform openPage;
 
     private void Start()
     {
@@ -111,6 +112,18 @@ public sealed class MainMenuController : MonoBehaviour
         }
 
         homeScreen.SetActive(true);
+        if (openPage)
+        {
+            var leaving = openPage;
+            openPage = null;
+            RefreshAccount();
+            MenuScreenSlide.Play(leaving,false,()=>
+            {
+                if(leaving==challengePanel){Destroy(leaving.gameObject);challengePanel=null;}
+                else leaving.gameObject.SetActive(false);
+            });
+            return;
+        }
         gemMasteryScreen.SetActive(false);
         if (shopScreen != null) shopScreen.gameObject.SetActive(false);
         RefreshAccount();
@@ -129,6 +142,16 @@ public sealed class MainMenuController : MonoBehaviour
         if (characterSelectScreen != null) characterSelectScreen.OpenMasteryFromHome();
     }
 
+    private void EnterPage(RectTransform page)
+    {
+        if(openPage==page)return;
+        if(openPage)openPage.gameObject.SetActive(false);
+        openPage=page;
+        page.gameObject.SetActive(true);
+        page.SetAsLastSibling();
+        MenuScreenSlide.Play(page,true,()=>homeScreen.SetActive(false));
+    }
+
     public void ShowCharacterSelect()
     {
         if (!EnsureCharacterSelectScreen())
@@ -136,9 +159,8 @@ public sealed class MainMenuController : MonoBehaviour
             return;
         }
 
-        homeScreen.SetActive(false);
         gemMasteryScreen.SetActive(false);
-        characterSelectScreen.gameObject.SetActive(true);
+        EnterPage((RectTransform)characterSelectScreen.transform);
     }
 
     public void PlayGame()
@@ -183,10 +205,11 @@ public sealed class MainMenuController : MonoBehaviour
         if (isLoadingGame) return;
         isLoadingGame = true;
 
-        SceneManager.LoadScene(
-            GameSceneName,
-            LoadSceneMode.Single
-        );
+        var saved = loadedAccount.ActiveRun;
+        // A durable inter-zone arrival already has its own smoke and recovery UI.
+        if(!RunLaunchOptions.Practice && (saved?.checkpoint?.travel?.stage ?? 0)!=0)
+            SceneManager.LoadScene(GameSceneName,LoadSceneMode.Single);
+        else DungeonEntryTransition.Open(RunLaunchOptions.Practice || saved==null || saved.AwaitingFirstBoard);
     }
 
     private void ConfigureHome()
@@ -253,7 +276,6 @@ public sealed class MainMenuController : MonoBehaviour
     {
         var account=AccountProgression.Current; var run=account.ActiveRun;
         if(run==null || challengePanel!=null) return;
-        homeScreen.SetActive(false);
         challengePanel=GameUi.Panel("EndRunConfirmation",homeScreen.transform.parent,new Vector2(440,460));
         challengePanel.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(challengePanel.sizeDelta, true);
         GameUi.Label("Title",challengePanel,"End this attempt?",new Vector2(400,55),new Vector2(0,175),28);
@@ -261,15 +283,14 @@ public sealed class MainMenuController : MonoBehaviour
         GameUi.Button("End",challengePanel,"End run and collect gold",new Vector2(350,46),new Vector2(0,-125),()=>
         {
             if(!account.FinalizeRun(run.id,"End Run")) return;
-            Destroy(challengePanel.gameObject); challengePanel=null; ShowHome();
+            ShowHome();
         });
-        GameUi.Button("Back",challengePanel,"Keep saved run",new Vector2(350,46),new Vector2(0,-185),()=>
-        {Destroy(challengePanel.gameObject);challengePanel=null;ShowHome();});
+        GameUi.Button("Back",challengePanel,"Keep saved run",new Vector2(350,46),new Vector2(0,-185),ShowHome);
+        EnterPage(challengePanel);
     }
     public void ShowChallenges()
     {
         if (challengePanel != null) return;
-        homeScreen.SetActive(false);
         challengePanel=GameUi.Panel("Challenges",homeScreen.transform.parent,new Vector2(480,580));
         challengePanel.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(challengePanel.sizeDelta, true);
         GameUi.Label("Title",challengePanel,"Personal challenges",new Vector2(440,55),new Vector2(0,230),28);
@@ -282,7 +303,8 @@ public sealed class MainMenuController : MonoBehaviour
             var button=GameUi.Button("Challenge"+i,challengePanel,label+ $"\nBest wave {record.bestWave} · Wins {record.victories}",new Vector2(420,80),new Vector2(0,40-(i-1)*105),()=>{RunLaunchOptions.Challenge=challenge;PlayGame();});
             button.interactable=unlocked && AccountProgression.Current.ActiveRun==null;
         }
-        GameUi.Button("Back",challengePanel,"Back",new Vector2(280,48),new Vector2(0,-215),()=>{Destroy(challengePanel.gameObject);challengePanel=null;ShowHome();});
+        GameUi.Button("Back",challengePanel,"Back",new Vector2(280,48),new Vector2(0,-215),ShowHome);
+        EnterPage(challengePanel);
     }
     public void ShowShop()
     {
@@ -292,9 +314,8 @@ public sealed class MainMenuController : MonoBehaviour
             rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
             shopScreen=rect.gameObject.AddComponent<ShopMenuController>();shopScreen.Initialize(ShowHome);
         }
-        homeScreen.SetActive(false);gemMasteryScreen.SetActive(false);
-        if(characterSelectScreen!=null)characterSelectScreen.gameObject.SetActive(false);
-        shopScreen.gameObject.SetActive(true);
+        gemMasteryScreen.SetActive(false);
+        EnterPage((RectTransform)shopScreen.transform);
     }
 
     private bool EnsureCharacterSelectScreen()

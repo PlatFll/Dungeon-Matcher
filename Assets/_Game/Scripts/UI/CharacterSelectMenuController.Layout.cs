@@ -199,9 +199,9 @@ public sealed partial class CharacterSelectMenuController
         BuildLibrary();
         BuildMastery();
         footer = Box("Navigation",page,0,593,360,46);
-        cardsTab = Tab("Cards","CARDS",6,104,GlobalMenuSkin.Load("Challenges"),() => ShowPage(MenuPage.Cards));
-        charactersTab = Tab("Characters","CHARACTERS",113,126,GlobalMenuSkin.Load("Characters"),() => ShowPage(MenuPage.Characters));
-        gemsTab = Tab("SpecialGems","SPECIAL GEMS",242,112,GlobalMenuSkin.Load("Mastery"),() => { masteryBackToRoster = true; ShowPage(MenuPage.Gems); });
+        cardsTab = Tab("Cards","CARDS",6,104,GlobalMenuSkin.Load("Challenges"),() => ShowPage(MenuPage.Cards,true));
+        charactersTab = Tab("Characters","CHARACTERS",113,126,GlobalMenuSkin.Load("Characters"),() => ShowPage(MenuPage.Characters,true));
+        gemsTab = Tab("SpecialGems","SPECIAL GEMS",242,112,GlobalMenuSkin.Load("Mastery"),() => { masteryBackToRoster = true; ShowPage(MenuPage.Gems,true); });
 
         var back = Control("BackButton",page,ShopArt("Wallet"),7,11,41,34,GoBack);
         Picture("Arrow",back.transform,ShopArt("Arrow"),11,8,19,17,true);

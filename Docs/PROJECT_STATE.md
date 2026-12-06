@@ -1,3 +1,7 @@
+## Menu entry and Dungeon reveal, 2026-12-06
+
+Starting a run from Home opens a stone archway lit by two animated braziers. Its rose crystal fractures into four turning facets and folds together again while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems, Settings and Challenges use menu slides. Reduced Motion holds the crystal and flames still, fades the gate, and uses immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).
+
 ## Four playable characters and stored charges, 2026-12-04
 
 The character chamber includes Grandma Werewolf, Haunted Marionette, Music Box Doll and Cthulhu alongside the existing four. Swipe the portrait shelf to reach the new characters. Rift Hunger now slams across the enemy floor from the right. Clockwork Waltz scrolls the gem through the box, animates into a held ballet pose on each match, and reprises the three poses as three timed formation hits. All eight can bank two independently earned casts at level 7 and three at level 15. Each new run begins with an empty meter. Fifteen character-specific upgrades join the existing 93 cards. Their first-pass damage, energy costs and portal reach still need device playtesting. [Ability rules](GAME_DESIGN.md#playable-expansion-and-stored-charges) · [Approved stills and motion sources](../ArtSource/PlayableExpansion/README.md)
