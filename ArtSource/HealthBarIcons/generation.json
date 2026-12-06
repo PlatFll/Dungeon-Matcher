@@ -1,0 +1,71 @@
+{
+  "model": "PixelLab Pixflux",
+  "size": [
+    32,
+    32
+  ],
+  "init_image_strength": 210,
+  "detail": "low detail",
+  "shading": "flat shading",
+  "outline": "single color outline",
+  "transparent": true,
+  "reference_input": "Original silhouette sketch and role-specific palette swatch for each job. Sketches.png and PixelLab.png are arranged in the order below.",
+  "local_reference_sha256": {
+    "Docs/ArtDirection/Dungeon_Matcher_Art_Direction.txt": "d50a7a7e3b0c0ac03c1ff20bfc6a805faffddd266eb7e1f37224a3d4cd835d99",
+    "Docs/ArtDirection/Golden_Reference_Register.md": "7e678a9a64270f9f5d909026ec795a68be8551be275bc2826889289726cee624",
+    "Docs/ArtDirection/Audit2026-10/media/skeleton-still.png": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+    "Assets/_Game/Art/CombatIdles/Rattlebones_Idle.png": "59b04929e9fdc15ae9f1d70fd3c85c6ea5362bdac479eb12f45cfcbb0efe4306"
+  },
+  "roles": [
+    {
+      "name": "Player",
+      "job_id": "f6a6635f-2946-4495-8def-59382724d718",
+      "seed": 71040,
+      "brief": "Vermilion heart HP pip. Two round lobes and one low point, rich crimson lower plane and one short pale glint on upper left. No silver mount, no rim ornament.",
+      "sketch_sha256": "e8a6bc2429804eefb5f0c6fb019fc1d1ca5c99d7bb380c5459941222abf176b3",
+      "pixelLab_png_sha256": "7afde07d15747a783c0dcaf4d2017110f0ac14239ec8ab4a890f2fa387afe8bd",
+      "clean_png_sha256": "77434ede7f588bc15bb93ef82f8ff389a700f1687318d9023eeee5c392037b86",
+      "current_badge_sha256": "c49f78dd5214031a09d454e1e50e4d6b8894b7695d899b46d8bb48e474e958dd"
+    },
+    {
+      "name": "Normal",
+      "job_id": "d7a2c928-9c34-4bf4-8558-a2c0df96986d",
+      "seed": 71041,
+      "brief": "Front view of one friendly but enemy lime-green skull. Rounded cranium, two spacious dark eye sockets, flat jaw with two squared teeth, no horns. Chunky, instantly readable.",
+      "sketch_sha256": "89e362eba4d021c35767311ff2c476b381d9615bec17a1663f55e85c4c385a2c",
+      "pixelLab_png_sha256": "442b9d4f49e1e29adc000c6b44c937ce14e822e0dff5b213ace515740ffb2057",
+      "clean_png_sha256": "61d73075274c822551eb19a75b5953fc6cb239c7665dae10f78d1dfd0c693084",
+      "current_badge_sha256": "ab8a97dbd270b9676498fabe02e94fea6cabef3831c50ed75c3a9ce238584ea5"
+    },
+    {
+      "name": "Special",
+      "job_id": "58e7ba56-a5ec-4a14-b8ac-d726871ca987",
+      "seed": 71042,
+      "brief": "A single icy cyan four-point magic crystal, vertical elongated bright north and south points, short wide side points. Three broad asymmetric gemstone facets, one top-left light plane. Strong star-shaped silhouette.",
+      "sketch_sha256": "db3e0936980b1ec3d69faf628f2d32de0b4a960c61279cc7a87516ea4963f0ac",
+      "pixelLab_png_sha256": "df754d00c7986c0eeefbe0e405f9555a9c65f910f0b8d290d9cc57d6d0737966",
+      "clean_png_sha256": "81b4330236b1101f231f451b4e3580d9500a14ad0730d242520d9079c22bd620",
+      "current_badge_sha256": "decf2575567380c64f050ddfadb3c383166e574934406ad5b25e36b24d79fdd2"
+    },
+    {
+      "name": "Miniboss",
+      "job_id": "2dbc1144-d218-42a8-b76d-193115a75972",
+      "seed": 71043,
+      "brief": "Single amber horned skull with broad forehead and two chunky upswept horns attached to the head, menacing slanted dark eye sockets, compact jaw. Horns must read clearly. No ornaments.",
+      "sketch_sha256": "a6d077bff8d8956fd6e7a9faf1325b2375051e44e76946136ecc94da7adf5ec2",
+      "pixelLab_png_sha256": "d41868c19601c342a85cb1019a217b894622b122b6aeeb044be3e3d93387a888",
+      "clean_png_sha256": "fce7bdffddb7a4e4246bffa3dd071cdd17136e14784c0e5965457c8f05b4c158",
+      "current_badge_sha256": "b1eaf385017bf7d592a52d5fc73b1a4fe0df961c476a25140d3f18516eb0ffcf"
+    },
+    {
+      "name": "Boss",
+      "job_id": "c5e44b1e-157a-4df1-ae9f-22621e627a23",
+      "seed": 71044,
+      "brief": "A royal three-point gold crown with a single central scarlet ruby at the front, crown spans the width and ruby forms a short bottom point. Flat broad gold shapes, huge crown peaks visible at small scale.",
+      "sketch_sha256": "e19c68ef9187653cc10080abedfa5907450ba9890b58aab805b92314fb3ebd11",
+      "pixelLab_png_sha256": "dea0bb42c230fdfc78ae559866cfb97e0a065da87de441bfb33798ba785f63f5",
+      "clean_png_sha256": "925fa8b121d1e51ff93a740cc78078972c31b0249c849864cdb05e474580ac24",
+      "current_badge_sha256": "dd3417b4f39f3c1e8e6f5f99a533db0b32616b14e215f01d943d390e2ddc680e"
+    }
+  ]
+}
