@@ -78,6 +78,13 @@ public sealed class PlayableExpansionTests
                 var enemy=run.Waves.ActiveEnemies.First(e=>e!=null && e.CanReceivePlayerAttack);
                 int slot=run.Waves.ContinuationSlot(enemy), hp=enemy.CurrentHealth, cost=ability.RequiredEnergy;
                 yield return Screenshot(id);
+                if (id == "grandma_werewolf")
+                {
+                    var image = GameObject.Find("PlayerCharacter").GetComponent<UnityEngine.UI.Image>();
+                    var gem = (RectTransform)GameObject.Find("PlayerAffinityGem").transform;
+                    var ink = CharacterChamberPlayTests.VisibleBoundsIn(gem,image);
+                    Assert.That(ink.center.x,Is.EqualTo(gem.rect.center.x).Within(image.rectTransform.rect.width / image.sprite.rect.width + 1));
+                }
                 if(id=="music_box_doll")
                 {
                     Assert.IsTrue(ability.RequestActivation());var w=player.GetComponent<ClockworkWaltzRuntime>();

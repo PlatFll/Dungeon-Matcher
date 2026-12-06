@@ -227,6 +227,75 @@ public sealed class CharacterChamberPlayTests
         yield return new ExitPlayMode();
     }
 
+    [UnityTest]
+    public IEnumerator WerewolfAndDollFitTheirRosterFramesAndPlayTheirMenuIdles()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        bool rendered = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+        if (rendered) Size(720,1280);
+        Directory.CreateDirectory(Output);
+        string profile = Path.GetFullPath(Path.Combine(Output, Guid.NewGuid()+".json"));
+        using (AccountProgression.UseDisposableProfile(profile))
+        using (CharacterSelectionSettings.UseTemporarySelection("skeleton"))
+        {
+            SceneManager.LoadScene("MainMenu"); yield return null; yield return null;
+            Click("CharactersButton"); yield return null;
+            var panel = Object.FindFirstObjectByType<CharacterSelectMenuController>();
+            Find<ScrollRect>(panel,"RosterWindow").horizontalNormalizedPosition = 1;
+            foreach (string buttonName in new[] { "WerewolfButton", "Music DollButton" })
+            {
+                Click(buttonName); yield return null;
+                Assert.True(PlayerDefinitionRegistry.TryGetDefinition(CharacterSelectionSettings.SelectedPlayerId, out var player));
+                var button = Find<Button>(panel,buttonName);
+                var portrait = Find<Image>(button,"Portrait");
+                Assert.AreSame(player.ChamberSprite,portrait.sprite);
+                var rect = (RectTransform)button.transform;
+                var bounds = VisibleBoundsIn(rect,portrait);
+                Assert.That(bounds.center.x, Is.EqualTo(rect.rect.center.x).Within(.75f));
+                Assert.Greater(bounds.yMin, BoundsIn(rect,Find<TMP_Text>(button,"Name").rectTransform).yMax);
+                Assert.Less(bounds.yMax,rect.rect.yMax);
+                if (buttonName == "Music DollButton")
+                {
+                    Assert.AreNotSame(player.BattleCharacterSprite,portrait.sprite);
+                    Assert.That(portrait.sprite.texture.name,Is.EqualTo("doll-menu-idle"));
+                }
+                yield return VerifyIdle(panel,player,false);
+                var foot = Find<RectTransform>(panel,"DaisFootAnchor");
+                Assert.That(VisibleBoundsIn(foot,Find<Image>(panel,"CharacterPreview")).center.x,Is.EqualTo(0).Within(2));
+                if (rendered) yield return Shot(panel,player.PlayerId+"-720x1280");
+            }
+        }
+        yield return new ExitPlayMode();
+    }
+
+    // UI.Image draws the whole cel, including transparent padding. Measure painted
+    // pixels in the production layout without enabling Read/Write on runtime textures.
+    internal static Rect VisibleBoundsIn(RectTransform parent, Image image)
+    {
+        var sprite = image.sprite;
+        var texture = new Texture2D(2,2);
+        try
+        {
+            Assert.True(texture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite.texture))));
+            var cel = sprite.rect;
+            var pixels = texture.GetPixels((int)cel.x,(int)cel.y,(int)cel.width,(int)cel.height);
+            Vector2 min = cel.size, max = Vector2.zero;
+            for (int i=0; i<pixels.Length; i++)
+            {
+                if (pixels[i].a == 0) continue;
+                var p = new Vector2(i % (int)cel.width,i / (int)cel.width);
+                min = Vector2.Min(min,p);
+                max = Vector2.Max(max,p+Vector2.one);
+            }
+            var rect = image.rectTransform;
+            Vector2 Map(Vector2 pixel) => parent.InverseTransformPoint(rect.TransformPoint(
+                rect.rect.min + Vector2.Scale(pixel / cel.size,rect.rect.size)));
+            return new Rect(Map(min),Map(max)-Map(min));
+        }
+        finally { Object.DestroyImmediate(texture); }
+    }
+
     private static T Find<T>(Component root,string name) where T:Component =>
         root.GetComponentsInChildren<T>().First(c=>c.name==name);
 
@@ -251,14 +320,14 @@ public sealed class CharacterChamberPlayTests
     {
         var hero = Find<Image>(panel,"CharacterPreview");
         var animator = hero.GetComponent<Animator>();
-        Assert.AreSame(player.BattleAnimatorController,animator.runtimeAnimatorController);
+        Assert.AreSame(player.ChamberAnimator,animator.runtimeAnimatorController);
         yield return null;
         var clip = animator.GetCurrentAnimatorClipInfo(0).Single().clip;
         Assert.True(clip.isLooping);
         var binding = AnimationUtility.GetObjectReferenceCurveBindings(clip)
             .Single(b => b.type == typeof(Image) && b.propertyName == "m_Sprite");
         var keys = AnimationUtility.GetObjectReferenceCurve(clip,binding);
-        Assert.AreSame(player.BattleCharacterSprite,keys[0].value);
+        Assert.AreSame(player.ChamberSprite,keys[0].value);
         var authored = new HashSet<Sprite>(keys.Select(key => (Sprite)key.value));
         var seen = new HashSet<Sprite>();
         float start = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;

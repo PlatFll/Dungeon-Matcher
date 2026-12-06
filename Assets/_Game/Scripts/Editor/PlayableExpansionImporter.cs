@@ -24,8 +24,42 @@ public static class PlayableExpansionImporter
         Import("cthulhu","cthulhu","Cthulhu","Tentacle Portals","PORTAL","Choose a gem to cast from two edges. Crossings, cascades and detonations from this cast feed Rift Hunger. Every three unleash a slam.",ExpansionKit.Portal,90,24,GemType.Emerald);
         Sprites("Rift", 1, "Assets/_Game/Resources/PlayableExpansion/");
         Sprites("Tentacle", 1, "Assets/_Game/Resources/PlayableExpansion/");
+        ImportDollPortrait();
         AssetDatabase.SaveAssets();
     }
+
+    public static void ImportPortraits()
+    {
+        AssetDatabase.Refresh();
+        foreach (string phase in new[] { "idle", "action" })
+        {
+            string key = "werewolf-" + phase;
+            Sprites(key, Durations(key).Length);
+        }
+        ImportDollPortrait();
+        AssetDatabase.SaveAssets();
+    }
+
+    private static void ImportDollPortrait()
+    {
+        int[] timing = Durations("doll-idle");
+        var frames = Sprites("doll-menu-idle", timing.Length);
+        var clip = BuildClip("doll-menu-idle", frames, timing, true);
+        string path = Clips + "doll-menu.controller";
+        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path) ??
+            AnimatorController.CreateAnimatorControllerAtPath(path);
+        var machine = controller.layers[0].stateMachine;
+        var idle = machine.defaultState ?? machine.AddState("Idle");
+        idle.motion = clip;
+        machine.defaultState = idle;
+        var doll = new SerializedObject(AssetDatabase.LoadAssetAtPath<PlayerDefinition>(Players + "Player_doll.asset"));
+        doll.FindProperty("menuPortrait").objectReferenceValue = frames[0];
+        doll.FindProperty("menuIdleController").objectReferenceValue = controller;
+        doll.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static int[] Durations(string key) =>
+        JsonUtility.FromJson<Timing>(File.ReadAllText("ArtSource/PlayableExpansion/Motion/" + key + ".json")).durations_ms;
     private static void Import(string art,string id,string title,string name,string label,string text,ExpansionKit kit,int cost,int damage,GemType affinity)
     {
         var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(Clips+art+".controller") ??
@@ -37,7 +71,7 @@ public static class PlayableExpansionImporter
         foreach(var phase in new[]{"idle","action"})
         {
             string clipName=art+"-"+phase;
-            int[] durations=JsonUtility.FromJson<Timing>(File.ReadAllText("ArtSource/PlayableExpansion/Motion/"+clipName+".json")).durations_ms;
+            int[] durations=Durations(clipName);
             var frames=Sprites(clipName,durations.Length);
             var clip=BuildClip(clipName,frames,durations,phase=="idle");
             var stateName=phase=="idle"?"Idle":"Ability";
