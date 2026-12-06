@@ -25,6 +25,7 @@ public static class PlayableExpansionImporter
         Sprites("Rift", 1, "Assets/_Game/Resources/PlayableExpansion/");
         Sprites("Tentacle", 1, "Assets/_Game/Resources/PlayableExpansion/");
         ImportDollPortrait();
+        ImportPerformance();
         AssetDatabase.SaveAssets();
     }
 
@@ -60,6 +61,39 @@ public static class PlayableExpansionImporter
 
     private static int[] Durations(string key) =>
         JsonUtility.FromJson<Timing>(File.ReadAllText("ArtSource/PlayableExpansion/Motion/" + key + ".json")).durations_ms;
+
+    public static void ImportPerformance()
+    {
+        AssetDatabase.Refresh();
+        Sprites("FormationSlam", 10, "Assets/_Game/Resources/PlayableExpansion/", 5);
+        var poses = Sprites("doll-poses",3);
+        var passing=Sprites("doll-passing",20,Art,5);
+        var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(Clips+"doll.controller");
+        var machine=controller.layers[0].stateMachine;
+        var opening=AssetDatabase.LoadAllAssetsAtPath(Art+"doll-action.png").OfType<Sprite>()
+            .OrderBy(s=>s.name,StringComparer.Ordinal).Take(7).ToArray();
+        var idle=AssetDatabase.LoadAssetAtPath<PlayerDefinition>(Players+"Player_doll.asset").BattleCharacterSprite;
+        opening[0]=idle;
+        opening[6]=poses[0];
+        SetMove("EnterNote1",opening);
+        void Between(string state,int row,Sprite from,Sprite to)
+        {
+            var cels=new[]{from}.Concat(passing.Skip(5*row).Take(5)).Append(to).ToArray();
+            SetMove(state,cels);
+        }
+        Between("Note2",0,poses[0],poses[1]);
+        Between("Note3",1,poses[1],poses[2]);
+        Between("Note1",2,poses[2],poses[0]);
+        Between("Recover",3,poses[2],idle);
+        void SetMove(string name,Sprite[] cels)
+        {
+            var state = machine.states.Select(s=>s.state).FirstOrDefault(s=>s.name==name) ?? machine.AddState(name);
+            foreach (var transition in state.transitions.ToArray()) state.RemoveTransition(transition);
+            state.motion=BuildClip("doll-"+name,cels,new[]{35,45,55,55,50,60,10},false);
+        }
+        EditorUtility.SetDirty(controller);
+        AssetDatabase.SaveAssets();
+    }
     private static void Import(string art,string id,string title,string name,string label,string text,ExpansionKit kit,int cost,int damage,GemType affinity)
     {
         var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(Clips+art+".controller") ??
@@ -87,11 +121,6 @@ public static class PlayableExpansionImporter
             else
             {
                 action = state;
-                if (kit == ExpansionKit.MusicBox)
-                {
-                    AddNote(machine, idle, "Note1", frames, new[]{0,1,2,1,0});
-                    AddNote(machine, idle, "Note2", frames, new[]{0,2,3,4,3,2,0});
-                }
             }
         }
         var begin=idle.AddTransition(action); begin.hasExitTime=false; begin.duration=0; begin.AddCondition(AnimatorConditionMode.If,0,"Ability");
@@ -116,33 +145,25 @@ public static class PlayableExpansionImporter
         p.FindProperty("affinityGemType").enumValueIndex=(int)affinity;p.FindProperty("activeAbility").objectReferenceValue=ability;
         p.ApplyModifiedPropertiesWithoutUndo();
     }
-    private static void AddNote(AnimatorStateMachine machine, AnimatorState idle, string name, Sprite[] source, int[] poses)
-    {
-        var state = machine.states.Select(s => s.state).FirstOrDefault(s => s.name == name) ?? machine.AddState(name);
-        state.motion = BuildClip("doll-"+name, poses.Select(i => source[i]).ToArray(), poses.Select(i => 85).ToArray(), false);
-        foreach (var transition in state.transitions.ToArray()) state.RemoveTransition(transition);
-        var recover = state.AddTransition(idle);
-        recover.hasExitTime = true;
-        recover.exitTime = 1;
-        recover.duration = 0;
-    }
     private static T Asset<T>(string path) where T:ScriptableObject
     {
         var a=AssetDatabase.LoadAssetAtPath<T>(path);
         if(a==null){a=ScriptableObject.CreateInstance<T>();AssetDatabase.CreateAsset(a,path);}return a;
     }
-    private static Sprite[] Sprites(string key,int count,string root=Art)
+    private static Sprite[] Sprites(string key,int count,string root=Art,int columns=0)
     {
         string path=root+key+".png";
         var importer=(TextureImporter)AssetImporter.GetAtPath(path);
         importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=count==1?SpriteImportMode.Single:SpriteImportMode.Multiple;
-        importer.GetSourceTextureWidthAndHeight(out int width,out int height); int w=width/count;
+        if(columns==0) columns=count;
+        importer.GetSourceTextureWidthAndHeight(out int width,out int height);
+        int w=width/columns, h=height/(count/columns);
         importer.filterMode=FilterMode.Point; importer.mipmapEnabled=false;importer.spritePixelsPerUnit=64;
         importer.textureCompression=TextureImporterCompression.Uncompressed;importer.npotScale=TextureImporterNPOTScale.None;
         var settings=new TextureImporterSettings();importer.ReadTextureSettings(settings);settings.spriteMeshType=SpriteMeshType.FullRect;importer.SetTextureSettings(settings);
 #pragma warning disable CS0618
         if(count>1) importer.spritesheet=Enumerable.Range(0,count).Select(i=>new SpriteMetaData{
-            name=key+"_"+i.ToString("00"),rect=new Rect(w*i,0,w,height),alignment=(int)SpriteAlignment.Custom,pivot=new Vector2(.5f,4f/height)
+            name=key+"_"+i.ToString("00"),rect=new Rect(w*(i%columns),height-h*(1+i/columns),w,h),alignment=(int)SpriteAlignment.Custom,pivot=new Vector2(.5f,4f/h)
         }).ToArray();
 #pragma warning restore CS0618
         importer.SaveAndReimport();

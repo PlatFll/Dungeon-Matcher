@@ -1,6 +1,6 @@
 ## Four playable characters and stored charges, 2026-12-04
 
-The character chamber includes Grandma Werewolf, Haunted Marionette, Music Box Doll and Cthulhu alongside the existing four. Swipe the portrait shelf to reach the new characters. All eight can bank two independently earned casts at level 7 and three at level 15. Each new run begins with an empty meter. Fifteen character-specific upgrades join the existing 93 cards. Their first-pass damage, energy costs and portal reach still need device playtesting. [Ability rules](GAME_DESIGN.md#playable-expansion-and-stored-charges) · [Approved stills and motion sources](../ArtSource/PlayableExpansion/README.md)
+The character chamber includes Grandma Werewolf, Haunted Marionette, Music Box Doll and Cthulhu alongside the existing four. Swipe the portrait shelf to reach the new characters. Rift Hunger now slams across the enemy floor from the right. Clockwork Waltz scrolls the gem through the box, animates into a held ballet pose on each match, and reprises the three poses as three timed formation hits. All eight can bank two independently earned casts at level 7 and three at level 15. Each new run begins with an empty meter. Fifteen character-specific upgrades join the existing 93 cards. Their first-pass damage, energy costs and portal reach still need device playtesting. [Ability rules](GAME_DESIGN.md#playable-expansion-and-stored-charges) · [Approved stills and motion sources](../ArtSource/PlayableExpansion/README.md)
 
 ## Enemy-by-enemy sprite cleanup, 2026-12-04
 

@@ -6,10 +6,12 @@ public partial class BoardController
     private sealed class ExternalInputBlockToken : IDisposable
     {
         private BoardController board;
+        public bool HoldsResolution { get; }
 
-        public ExternalInputBlockToken(BoardController owner)
+        public ExternalInputBlockToken(BoardController owner, bool holdsResolution)
         {
             board = owner;
+            HoldsResolution = holdsResolution;
         }
 
         public void Dispose()
@@ -29,12 +31,18 @@ public partial class BoardController
 
     public bool IsExternalInputBlocked => externalInputBlocks.Count > 0;
 
-    public IDisposable AcquireExternalInputBlock()
+    private int pendingCombatEffects;
+    public IDisposable AcquireExternalInputBlock() => BlockInput(false);
+    // Earned combat hits must settle before another turn, formation or checkpoint.
+    public IDisposable HoldCombatResolution() => BlockInput(true);
+
+    private IDisposable BlockInput(bool holdResolution)
     {
         ExternalInputBlockToken token =
-            new ExternalInputBlockToken(this);
+            new ExternalInputBlockToken(this, holdResolution);
 
         externalInputBlocks.Add(token);
+        if (holdResolution) pendingCombatEffects++;
         ClearPointerFeedback();
         pointerStartGem = null;
         ClearSelection();
@@ -44,9 +52,6 @@ public partial class BoardController
 
     private void ReleaseExternalInputBlock(ExternalInputBlockToken token)
     {
-        if (token != null)
-        {
-            externalInputBlocks.Remove(token);
-        }
+        if (externalInputBlocks.Remove(token) && token.HoldsResolution) pendingCombatEffects--;
     }
 }
