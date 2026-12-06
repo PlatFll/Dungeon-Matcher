@@ -1,6 +1,6 @@
 ## Menu entry and Dungeon reveal, 2026-12-06
 
-Starting a run from Home opens a purple masonry gate. Its four-piece rose crystal animates while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems, Settings and Challenges use menu slides. Reduced Motion uses a fade for the gate and immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).
+Starting a run from Home opens a stone archway lit by two animated braziers. Its rose crystal fractures into four turning facets and folds together again while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems, Settings and Challenges use menu slides. Reduced Motion holds the crystal and flames still, fades the gate, and uses immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).
 
 ## Four playable characters and stored charges, 2026-12-04
 

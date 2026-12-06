@@ -1,10 +1,7 @@
 fileFormatVersion: 2
-guid: 7946b27b01fb4e6f8fdaca4da06e7999
+guid: d6c739baa54c4c43ad88bd1e6c5dd83f
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 643009699622637216
-    second: SplitStoryGem_0
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 0
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 0
@@ -57,7 +54,7 @@ TextureImporter:
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
-  textureType: 8
+  textureType: 0
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -111,44 +108,18 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites:
-    - serializedVersion: 2
-      name: SplitStoryGem_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 40
-        height: 36
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0ae432d3aed6ce800800000000000000
-      internalID: 643009699622637216
-      vertices: []
-      indices:
-      edges: []
-      weights: []
+    sprites: []
     outline: []
-    customData:
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID:
     internalID: 0
     vertices: []
     indices:
     edges: []
     weights: []
     secondaryTextures: []
-    spriteCustomMetadata:
-      entries: []
-    nameFileIdTable:
-      SplitStoryGem_0: 643009699622637216
+    nameFileIdTable: {}
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

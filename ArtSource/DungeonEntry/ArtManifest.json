@@ -13,143 +13,112 @@
   },
   "pixellab_job": "e0b842df-653d-4f25-81f0-38ef70484891",
   "pixellab_master_sha256": "6ea01dc289f01c5bfffefe59b250a3b85cb4bd7490d47be9adc63d04336b163e",
+  "pixellab_revision": {
+    "architecture": {
+      "job": "bfb0c8dc-12d6-4cf7-8472-6a445c03e114",
+      "seed": 6342,
+      "source": "Masonry/00.png",
+      "style_image": "Assets/_Game/Art/DungeonPixelLab/Wall/Wall_B_VioletStone.png",
+      "generations": 9
+    },
+    "fracture": {
+      "job": "41e019fa-105a-4f55-b2bc-3f709089b54a",
+      "seed": 6031,
+      "source": "CrystalMotion/Opening",
+      "start": "Intact.png",
+      "end": "Separated.png",
+      "generations": 2
+    },
+    "return": {
+      "job": "7052bdd9-d39f-4c75-b2e9-9e1b9c97583a",
+      "seed": 6032,
+      "source": "CrystalMotion/Closing",
+      "start": "Separated.png",
+      "end": "Intact.png",
+      "generations": 2
+    }
+  },
   "runtime_assets": {
-    "Core.png": {
+    "BrazierFlames.png": {
       "size": [
-        23,
-        23
+        288,
+        48
       ],
-      "rgba_bounds": [
-        0,
-        0,
-        23,
-        23
+      "sha256": "8ecbf231be8eba68a781fab481be90cf041fb8210a2d295c9792564c38dea07a"
+    },
+    "CrystalCycle.png": {
+      "size": [
+        512,
+        640
       ],
-      "visible_rgb_colors": 3,
-      "sha256": "f459a228a3a983a04efaf99957a7babcb574c698afd2912ec6f687eec37c4d9f"
+      "sha256": "0ef4499a3c08a28de84f14f45bd6789d812177c124046c14ab5f862a630003b0"
     },
     "Halo.png": {
       "size": [
-        128,
-        128
+        224,
+        224
       ],
-      "rgba_bounds": [
-        6,
-        6,
-        123,
-        123
-      ],
-      "visible_rgb_colors": 3,
-      "sha256": "0c51f5bb146c225c3b6f12f84ea9eef5dee124dd0cb1c4dad86106a2ec6af84b"
+      "sha256": "7216683630ccc73e57daaee0ba479049d1de1001e171208ad8e6aeb4645977ed"
     },
     "Lower.png": {
       "size": [
         512,
         512
       ],
-      "rgba_bounds": [
-        0,
-        0,
-        512,
-        512
-      ],
-      "visible_rgb_colors": 20,
-      "sha256": "9496d8b9436cf5cd0aea09d2c20c2c93c1004d1a5ab574f18a02df400adcbba8"
-    },
-    "Shard0.png": {
-      "size": [
-        52,
-        78
-      ],
-      "rgba_bounds": [
-        0,
-        0,
-        26,
-        38
-      ],
-      "visible_rgb_colors": 12,
-      "sha256": "e88aeadd46f4bdd207dc7cddc37a2e7f3752d981526730bbf23f8c07e081a397"
-    },
-    "Shard1.png": {
-      "size": [
-        52,
-        78
-      ],
-      "rgba_bounds": [
-        26,
-        0,
-        52,
-        44
-      ],
-      "visible_rgb_colors": 11,
-      "sha256": "9560c8fa91d3f9357f44926901cdd82d164366d30429b711e4d5f317d56cc3bc"
-    },
-    "Shard2.png": {
-      "size": [
-        52,
-        78
-      ],
-      "rgba_bounds": [
-        0,
-        33,
-        25,
-        78
-      ],
-      "visible_rgb_colors": 12,
-      "sha256": "1e3df152d22b0861358cb472fd920dc3db069d19f92d5196db483237b1dcc89d"
-    },
-    "Shard3.png": {
-      "size": [
-        52,
-        78
-      ],
-      "rgba_bounds": [
-        25,
-        38,
-        52,
-        78
-      ],
-      "visible_rgb_colors": 12,
-      "sha256": "ef97ae6c2dba031ab55aa88e20ae859ac2b052d8f791b5ce83798ac88ceeba39"
+      "sha256": "054c922d24d68ba12c1a1641786349ec3dffb11ef6982db36e4f4022796ea1f0"
     },
     "TipRule.png": {
       "size": [
-        184,
-        12
+        248,
+        10
       ],
-      "rgba_bounds": [
-        0,
-        1,
-        184,
-        12
-      ],
-      "visible_rgb_colors": 5,
-      "sha256": "445c518827596d23936e1e942637c32026432a95bb292920d802e09364bf0342"
+      "sha256": "4ada4d7414158c874c8849412dbb20f10ccdfd3a20ce21503df1fa52c69458ce"
     },
     "Upper.png": {
       "size": [
         512,
         512
       ],
-      "rgba_bounds": [
-        0,
-        0,
-        512,
-        512
-      ],
-      "visible_rgb_colors": 23,
-      "sha256": "d3623edeff73d28323172d8ce7920cdf3b54283109972245e83681f78f6ecb8c"
+      "sha256": "a4bb82995581d05baf60b4e4b290ad2b8c7cf08df683e6fea1a6d5e8b253b230"
     }
   },
-  "libresprite_loop": {
-    "frames": 30,
-    "frame_ms": 45,
-    "duration_ms": 1350,
-    "canvas": [
-      128,
-      128
-    ]
+  "crystal": {
+    "frame_px": 128,
+    "loop_ms": 1640,
+    "exposures_ms": [
+      240,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      280,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80
+    ],
+    "atlas_columns": 4,
+    "rows": 5,
+    "loop_cells": [
+      0,
+      15
+    ],
+    "release_cells": {
+      "upper": 16,
+      "lower": 17,
+      "core": 18
+    }
   },
   "wall_seam_y": 512,
-  "registration": "Four centered 52x78 sprites reconstruct the complete master at offset (0,0). Upper and lower wall pivots meet at the screen midpoint."
+  "brazier": {
+    "frame_px": 48,
+    "exposures": 6,
+    "exposure_ms": 125
+  }
 }

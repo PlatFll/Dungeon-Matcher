@@ -75,6 +75,18 @@ public sealed class DungeonEntryTests
             Tap("PlayButton");
             Tap("PlayButton");
             Assert.AreEqual(1,Object.FindObjectsByType<DungeonEntryTransition>(FindObjectsSortMode.None).Length);
+            var gem = GameObject.Find("DungeonEntry/Gate/Crystal").GetComponent<RawImage>();
+            var flame = GameObject.Find("DungeonEntry/Gate/LeftFlame").GetComponent<RawImage>();
+            Assert.AreSame(Resources.Load<Texture2D>("UI/DungeonEntry/CrystalCycle"), gem.texture);
+            Assert.AreSame(Resources.Load<Texture2D>("UI/DungeonEntry/BrazierFlames"), flame.texture);
+            Assert.NotNull(gem.texture);
+            Assert.NotNull(flame.texture);
+            Assert.AreEqual(FilterMode.Point, gem.texture.filterMode);
+            Assert.AreEqual(FilterMode.Point, flame.texture.filterMode);
+            Assert.AreEqual(512, gem.texture.width);
+            Assert.AreEqual(640, gem.texture.height);
+            Assert.AreEqual(288, flame.texture.width);
+            Assert.AreEqual(48, flame.texture.height);
             yield return Wait(()=>RunSession.Current && DungeonEntryTransition.HoldsFirstFormation,"Game did not initialize under the wall");
             var run=RunSession.Current;
             bool sawBanner=false;
@@ -148,6 +160,12 @@ public sealed class DungeonEntryTests
                     yield return Wait(()=>RunSession.Current && DungeonEntryTransition.HoldsFirstFormation,"Run journal");
                     var run=RunSession.Current;
                     id=run.RunId;
+                    if (phase=="Title")
+                    {
+                        var still=GameObject.Find("DungeonEntry/Gate/Crystal").GetComponent<RawImage>();
+                        Assert.AreEqual(new Rect(0,.8f,.25f,.2f),still.uvRect,
+                            "Reduced Motion should hold the intact crystal");
+                    }
                     if(phase=="Opening") yield return Wait(()=>GameObject.Find("DungeonEntry/Gate/Upper") &&
                         ((RectTransform)GameObject.Find("DungeonEntry/Gate/Upper").transform).anchoredPosition.y>0,"opening");
                     if(phase=="Title") yield return Wait(()=>GameObject.Find("LocationBanner")?.GetComponent<CanvasGroup>().alpha>.1f,"title");
