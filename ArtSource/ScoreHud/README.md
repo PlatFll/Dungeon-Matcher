@@ -13,3 +13,11 @@ The bar measures committed Resonance for the current visit. Its three marks read
 ## In-game recordings
 
 The [charge and travel highlights](Review/charge-and-travel.mp4) sample one production Game-scene visit at normal playback speed. The [complete visit](Review/full-dungeon-visit.mp4) includes the accepted swaps, card choices, capstone and arrival in sequence. Both files come from the same run. The opt-in `RecordEarnedScoreCrystalTravel` editor test captures frames and a timestamped CSV when `DM_SCORE_CAPTURE` points to a fresh output directory.
+
+Sir Rattlebones earned the trip from the Dungeon to Frostwake Peaks with 57 accepted swaps and three card picks. Travel began at 2:51.004. The smoke reached full coverage at 2:51.957 and began clearing at 2:52.493. On arrival the score remained 7,170 and local Resonance returned to zero. The [frame timestamps and game state](Review/charge-samples.csv) accompany the 720 × 1280 silent recordings. The short cut skips between charge levels and runs the final departure continuously. The full visit runs for 2:54.
+
+## Validation
+
+Unity 6000.3.19f1 passed the repository validator and all 21 selected tests on runtime commit `737364abbc54c87acde8edbee931215efb3866bc`. These included the real visit, charge and handoff geometry, five zones across five portrait layouts, compact safe areas, Reduced Motion, focus loss, settings during travel, failed checkpoint retry, and both stages of a resumed trip. Device-specific performance still needs a physical phone check.
+
+Reviewing the game capture exposed the normal save-restoration dialog for a few frames above the smoke. Healthy inter-zone restoration now uses the travel cover throughout. The recovery dialog remains available on restoration failure. The phone checks also caught an enemy intent icon rendering half a pixel off-grid on arrival and a narrow portrait reserving too many rows for status icons. Both layout fixes use the existing HUD owners.
