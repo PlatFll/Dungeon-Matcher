@@ -65,6 +65,7 @@ public static class FinalizedVisualTargetsImporter
         {
             string path = root + "Health/" + rank + ".asset";
             var style = AssetDatabase.LoadAssetAtPath<ModularHealthBarStyle>(path);
+            if (style != null && style.CompactVariant != null) continue;
             if (style == null) { style = ScriptableObject.CreateInstance<ModularHealthBarStyle>(); AssetDatabase.CreateAsset(style,path); }
             var serialized = new SerializedObject(style);
             foreach (var field in new[] { ("startPiece", rank + "HealthStart"), ("middlePiece", rank + "HealthMiddle"),

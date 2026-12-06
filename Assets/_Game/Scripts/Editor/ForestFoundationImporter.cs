@@ -70,6 +70,12 @@ public static class ForestFoundationImporter
         {
             var style=LoadOrCreate<ModularHealthBarStyle>("Assets/_Game/Resources/Zones/ForestHealth_"+ranks[i]+".asset");
             EditorUtility.CopySerialized(Resources.Load<ModularHealthBarStyle>("UI/Finalized/Health/"+ranks[i]),style);
+            if (style.CompactVariant != null)
+            {
+                theme.healthStyles[i] = style;
+                EditorUtility.SetDirty(style);
+                continue;
+            }
             var data=new SerializedObject(style);
             data.FindProperty("startPiece").objectReferenceValue=hpStart;data.FindProperty("middlePiece").objectReferenceValue=hpMiddle;data.FindProperty("endPiece").objectReferenceValue=hpEnd;
             data.FindProperty("fillInsetLeft").floatValue=6;data.FindProperty("fillInsetRight").floatValue=6;data.FindProperty("fillInsetVertical").floatValue=7;
