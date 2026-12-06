@@ -1,3 +1,7 @@
+## Score plaque and inter-zone crystal, 2026-12-07
+
+The battle plaque shows cumulative score above a notched Resonance track, with the rose loading crystal on its right. White sparks build from committed local charge. Accepted travel carries the same crystal into rolling smoke on the overlay's unscaled clock. Restoring a durable trip resumes under cover. [Art and runtime evidence](../ArtSource/ScoreHud/README.md)
+
 ## Menu entry and Dungeon reveal, 2026-12-06
 
 Starting a run from Home opens a stone archway lit by two animated braziers. Its rose crystal fractures into four turning facets and folds together again while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems, Settings and Challenges use menu slides. Reduced Motion holds the crystal and flames still, fades the gate, and uses immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).

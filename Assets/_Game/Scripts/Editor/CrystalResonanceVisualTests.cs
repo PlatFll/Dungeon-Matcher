@@ -38,15 +38,11 @@ public sealed partial class ForestFoundationPlayTests
                     Assert.That(track.rect.width,Is.GreaterThan(0));
                     var score=hud.GetComponentsInChildren<TMPro.TMP_Text>().First(t=>t.text.Contains("SCORE"));
                     score.ForceMeshUpdate();var corners=new Vector3[4];crystal.rectTransform.GetWorldCorners(corners);
-                    float left=score.rectTransform.TransformPoint(score.textBounds.min).x;
-                    Assert.That(left,Is.GreaterThanOrEqualTo(corners[3].x),"score must not overlap the crystal");
-                    var root=(RectTransform)hud.transform;
-                    float right=root.TransformPoint(new Vector3(root.rect.xMax-28*root.rect.height/66f,0,0)).x;
-                    Assert.That(score.rectTransform.TransformPoint(score.textBounds.max).x,Is.LessThanOrEqualTo(right),"score leaves room for the right ornament");
-                    var caption=hud.transform.Find("ResonanceCaption").GetComponent<TMPro.TMP_Text>();
-                    caption.ForceMeshUpdate();
-                    Assert.That(caption.rectTransform.TransformPoint(caption.textBounds.min).x,Is.GreaterThanOrEqualTo(corners[3].x),"charge clears the crystal");
-                    Assert.That(caption.rectTransform.TransformPoint(caption.textBounds.max).x,Is.LessThanOrEqualTo(right + .5f),"charge clears the frame ornament");
+                    Assert.That(score.rectTransform.TransformPoint(score.textBounds.max).x,Is.LessThan(corners[0].x),"score clears right-hand crystal");
+                    var trackCorners=new Vector3[4];track.GetWorldCorners(trackCorners);
+                    Assert.That(trackCorners[3].x,Is.LessThan(corners[0].x),"bar ends before crystal");
+                    Assert.That(score.rectTransform.TransformPoint(score.textBounds.min).y,Is.GreaterThan(trackCorners[1].y),"score above track");
+                    Assert.That(crystal.sprite,Is.SameAs(Resources.Load<Sprite>("UI/Transition/ScoreCrystal")));
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-"+size.x+"x"+size.y+"-70.png"));yield return null;yield return null;
                 }
                 state.score=999999;Run.Resonance.Restore(state);yield return null;yield return null;

@@ -25,6 +25,8 @@ public sealed class EnemyUnifiedIntentView : MonoBehaviour
         visual=transform.Find("VisualRoot") as RectTransform;
         wave=Object.FindFirstObjectByType<GameplayPixelLayoutController>()?.TopHud.Find("WaveTracker") as RectTransform;
         root=GameUi.Rect("ActionIntent",slot.transform,new Vector2(44,44),Vector2.zero);
+        // A new arrival slot can render before its first LateUpdate positions the counters.
+        GameplayPixelGrid.Snap(root);
         var sword=GameUi.Rect("Sword",root,new Vector2(24,24),new Vector2(-9,11)).gameObject.AddComponent<Image>();
         sword.sprite=CombatStatusStrip.Icon("Sword"); sword.raycastTarget=false;
         sigil=GameUi.Rect("Slot",root,new Vector2(12,12),new Vector2(-9,-11)).gameObject.AddComponent<Image>();

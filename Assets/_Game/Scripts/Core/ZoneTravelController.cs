@@ -22,7 +22,7 @@ public sealed class ZoneTravelSnapshot
 public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
 {
     public ZoneTravelSnapshot State { get; private set; }
-    private bool openingUnderCover;
+    private bool openingUnderCover, departurePresented;
     public bool IsBlockingWaveProgression => State != null && State.enabled && State.stage != 0 &&
         !(openingUnderCover && IsArrivalWave(run.Waves.CurrentWave + 1));
     internal bool IsArrivalWave(int wave) => State?.stage == 2 && wave == State.visitStartWave;
@@ -35,6 +35,7 @@ public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
         run=owner;
         State=saved?.version==1 ? JsonUtility.FromJson<ZoneTravelSnapshot>(JsonUtility.ToJson(saved)) :
             new ZoneTravelSnapshot{version=1,enabled=enabled,zoneId=initialZone};
+        departurePresented=saved?.version==1 && saved.stage==1;
         run.Waves.RegisterProgressionGate(this);run.Waves.WaveCompleted+=WaveEnded;
     }
     public ZoneTravelSnapshot Capture() => JsonUtility.FromJson<ZoneTravelSnapshot>(JsonUtility.ToJson(State));
@@ -97,7 +98,8 @@ public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
             var destination=Resources.Load<ZoneDefinition>("Zones/"+State.destination);
             if(!DestinationReady(destination)) {CancelTravel();yield break;}
             var view=ZoneTransitionView.Create(run);
-            if(!view.TryPlay(destination.displayName,()=>Commit(destination), false, destination.zoneId)) {Destroy(view.gameObject);yield break;}
+            if(!view.TryPlay(destination.displayName,()=>Commit(destination), false, destination.zoneId,departurePresented)) {Destroy(view.gameObject);yield break;}
+            departurePresented=true;
             while(view!=null && view.IsPlaying) yield return null;
             if(this!=null && State.stage==1 && !run.NeedsSaveRetry) CancelTravel();
         }
@@ -119,6 +121,7 @@ public sealed class ZoneTravelController : MonoBehaviour,IWaveProgressionGate
     }
     private void CancelTravel()
     {
+        departurePresented=false;
         State.stage=0;State.destination=null;run.Continuation.SaveNow();
     }
     private void OnDestroy()
