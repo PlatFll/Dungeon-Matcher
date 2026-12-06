@@ -12,15 +12,17 @@ public sealed class PixelTextFitter : MonoBehaviour
     private string lastText;
     private TextWrappingModes lastWrapping;
     private bool nativeMenuSizing;
+    private bool fitSingleLineWidth;
     private readonly Vector3[] corners = new Vector3[4];
 
     // Native menu stages can have a different scale from their host canvas.
     // Keep the shared typography owner, including periodic bootstrap refreshes.
-    public static void ApplyNativeMenu(TMP_Text text, float em)
+    public static void ApplyNativeMenu(TMP_Text text, float em, bool fitSingleLineWidth = false)
     {
         var fitter=text.GetComponent<PixelTextFitter>();
         if(fitter==null)fitter=text.gameObject.AddComponent<PixelTextFitter>();
         fitter.label=text;fitter.nativeMenuSizing=true;fitter.requestedSize=em;
+        fitter.fitSingleLineWidth = fitSingleLineWidth;
         fitter.appliedSize=-1;fitter.enabled=true;fitter.Fit();
     }
 
@@ -71,6 +73,11 @@ public sealed class PixelTextFitter : MonoBehaviour
         {
             label.fontSize = multiples * step;
             Vector2 preferred = label.GetPreferredValues(label.text, width, float.PositiveInfinity);
+            if (fitSingleLineWidth && multiples == 1 && preferred.x > width)
+            {
+                label.fontSize *= width / preferred.x;
+                break;
+            }
             if (preferred.x <= width + .1f && (scrollContent || preferred.y <= height + .1f))
             {
                 if (scrollContent) label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, preferred.y + margin.y + margin.w);

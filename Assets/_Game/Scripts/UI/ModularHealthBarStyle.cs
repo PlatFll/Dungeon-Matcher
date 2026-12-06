@@ -6,6 +6,10 @@ using UnityEngine;
 )]
 public sealed class ModularHealthBarStyle : ScriptableObject
 {
+    [Tooltip("Alternate artwork and fill geometry for compact battle layouts.")]
+    [SerializeField] private ModularHealthBarStyle compactVariant;
+    public ModularHealthBarStyle CompactVariant => compactVariant;
+
     [Header("Three-Piece Frame")]
     [SerializeField]
     [Tooltip("Left/start cap sprite. This piece is never stretched.")]

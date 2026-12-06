@@ -12,15 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b2acb84e0b743d6b69170112ba3e4ca, type: 3}
   m_Name: Special
   m_EditorClassIdentifier: Assembly-CSharp::ModularHealthBarStyle
-  startPiece: {fileID: 21300000, guid: 2282c3de3a2147bdb4c0ae5af35b249b, type: 3}
-  middlePiece: {fileID: 21300000, guid: 61e1a5181c3f4ffd8279fa94c1c61c87, type: 3}
-  endPiece: {fileID: 21300000, guid: 41c88aeef3ab41e59a30e86eaaed909f, type: 3}
+  compactVariant: {fileID: 11400000, guid: 7103e6f8b9685f82ba4aeb31241bb60b, type: 2}
+  startPiece: {fileID: -1220077292030270849, guid: 531e4d34e4b65fcab21971caa3c07b07, type: 3}
+  middlePiece: {fileID: 5417463584628072713, guid: 531e4d34e4b65fcab21971caa3c07b07, type: 3}
+  endPiece: {fileID: 8639661367215017149, guid: 531e4d34e4b65fcab21971caa3c07b07, type: 3}
   badge: {fileID: 21300000, guid: 0fafe6dcce2e033439d651f3f8003dca, type: 3}
   emptyTrack: {fileID: 21300000, guid: 1a8942629e454df5960b740f2ab241ce, type: 3}
   fillStrip: {fileID: 21300000, guid: 4ad8475253714ac89a06147101060910, type: 3}
   emptyFillColor: {r: 0.17, g: 0.12, b: 0.18, a: 1}
   fillColor: {r: 0.73, g: 0.19, b: 0.29, a: 1}
-  fillInsetLeft: 24
-  fillInsetRight: 2
-  fillInsetVertical: 6
+  fillInsetLeft: 34
+  fillInsetRight: 12
+  fillInsetVertical: 8
   fillAnimationSpeed: 4

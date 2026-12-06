@@ -378,7 +378,7 @@ public sealed class PlayerPanelUI : MonoBehaviour
         if (playerHealthText != null)
         {
             playerHealthText.text =
-                $"{currentHealth} / {maximumHealth}";
+                ModularHealthBarUI.FormatHealth(currentHealth, maximumHealth);
 
             playerHealthText.enabled =
                 true;

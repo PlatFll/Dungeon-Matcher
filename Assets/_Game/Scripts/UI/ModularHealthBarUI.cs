@@ -30,6 +30,11 @@ public sealed class ModularHealthBarUI : MonoBehaviour
     private RectTransform endRect;
     private RectTransform badgeRect;
     private EnemySlotUI enemySlot;
+    private static bool CompactLayout => UnityEngine.Device.Screen.width < 448;
+
+    public static string FormatHealth(int current, int maximum) =>
+        CompactLayout ? $"{current}/{maximum}" : $"{current} / {maximum}";
+
     public Vector2 ContentInsets => style != null ? new Vector2(style.FillInsetLeft, style.FillInsetRight) : new Vector2(4, 4);
     private static readonly System.Collections.Generic.Dictionary<string, ModularHealthBarStyle> RankStyles =
         new System.Collections.Generic.Dictionary<string, ModularHealthBarStyle>();
@@ -156,6 +161,13 @@ public sealed class ModularHealthBarUI : MonoBehaviour
     }
 
     private ModularHealthBarStyle ResolveContextStyle()
+    {
+        var standard = ResolveStandardStyle();
+        return CompactLayout && standard != null && standard.CompactVariant != null
+            ? standard.CompactVariant : standard;
+    }
+
+    private ModularHealthBarStyle ResolveStandardStyle()
     {
         if (styleOverride != null) return styleOverride;
         var theme=RunSession.Current?.Zone?.Definition?.theme;
@@ -286,8 +298,7 @@ public sealed class ModularHealthBarUI : MonoBehaviour
 
         startImage.type =
             Image.Type.Simple;
-        middleImage.type =
-            Image.Type.Tiled;
+        middleImage.type = Image.Type.Tiled;
         endImage.type =
             Image.Type.Simple;
 
@@ -346,7 +357,7 @@ public sealed class ModularHealthBarUI : MonoBehaviour
             // Preserve source pixels. The surrounding slot continues to own placement.
             // Native caps and badge retain their pixels. Only the repeatable
             // center span contracts on the shared compact viewport.
-            bool compact=UnityEngine.Device.Screen.width<448;
+            bool compact = CompactLayout;
             rootWidth = Mathf.Max(rootWidth, compact ? (enemySlot ? 60 : 80) : 104);
 
             generatedRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, rootWidth);
@@ -361,9 +372,13 @@ public sealed class ModularHealthBarUI : MonoBehaviour
                 if(DungeonPixelLabBattleArt.Controls)
                 {
                     label.textWrappingMode=TMPro.TextWrappingModes.NoWrap;
-                    if(compact)label.text=label.text.Replace(" ","");
-                    label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,rootWidth - style.FillInsetLeft - style.FillInsetRight);
-                    PixelTextFitter.ApplyNativeMenu(label,16);
+                    string value = label.text.Replace(" ", "");
+                    label.text = compact ? value : value.Replace("/", " / ");
+                    label.alignment = TMPro.TextAlignmentOptions.Center;
+                    label.characterSpacing = compact ? -4 : 0;
+                    label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                        Mathf.Max(1, rootWidth - style.FillInsetLeft - style.FillInsetRight - 2));
+                    PixelTextFitter.ApplyNativeMenu(label, 16, fitSingleLineWidth: true);
                 }
             }
         }
@@ -397,6 +412,11 @@ public sealed class ModularHealthBarUI : MonoBehaviour
 
         if (middleRect != null)
         {
+            if (style.MiddlePiece.rect.width == 1 && rootHeight > 0f)
+            {
+                var rail = middleRect.GetComponent<Image>();
+                rail.pixelsPerUnitMultiplier = style.MiddlePiece.rect.height / (rootHeight * rail.pixelsPerUnit);
+            }
             middleRect.anchorMin =
                 Vector2.zero;
             middleRect.anchorMax =

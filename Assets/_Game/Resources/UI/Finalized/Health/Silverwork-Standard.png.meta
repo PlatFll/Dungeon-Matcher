@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: 531e4d34e4b65fcab21971caa3c07b07
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4384015196413807052
+    second: Silverwork-Standard-Player-Start
+  - first:
+      213: 7948784113706226384
+    second: Silverwork-Standard-Player-Middle
+  - first:
+      213: -5169192590640921745
+    second: Silverwork-Standard-Player-End
+  - first:
+      213: 626671493806907101
+    second: Silverwork-Standard-Normal-Start
+  - first:
+      213: 4412196243196339066
+    second: Silverwork-Standard-Normal-Middle
+  - first:
+      213: 7046094056108797746
+    second: Silverwork-Standard-Normal-End
+  - first:
+      213: -1220077292030270849
+    second: Silverwork-Standard-Special-Start
+  - first:
+      213: 5417463584628072713
+    second: Silverwork-Standard-Special-Middle
+  - first:
+      213: 8639661367215017149
+    second: Silverwork-Standard-Special-End
+  - first:
+      213: -4926389852683099758
+    second: Silverwork-Standard-Miniboss-Start
+  - first:
+      213: -6799716795206764158
+    second: Silverwork-Standard-Miniboss-Middle
+  - first:
+      213: 2220266944518863293
+    second: Silverwork-Standard-Miniboss-End
+  - first:
+      213: 4454878391772307221
+    second: Silverwork-Standard-Boss-Start
+  - first:
+      213: 718686578663947143
+    second: Silverwork-Standard-Boss-Middle
+  - first:
+      213: -179752688540807946
+    second: Silverwork-Standard-Boss-End
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Silverwork-Standard-Player-Start
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c75cbcb9044a538f9b1e237a226645a3
+      internalID: 4384015196413807052
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Player-Middle
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 96
+        width: 1
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ca9a30b8b4457bca4afddc8b0215e6f
+      internalID: 7948784113706226384
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Player-End
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 96
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2deb72b5ee7a558cabd0bcd5a2cf5bfd
+      internalID: -5169192590640921745
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Normal-Start
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 72
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfa75ac6d9c455bb97d6d52387b300af
+      internalID: 626671493806907101
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Normal-Middle
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 72
+        width: 1
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a79ff8b3bc15da680ba765a663f1e44
+      internalID: 4412196243196339066
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Normal-End
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 72
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12a7725d7cab57b5a26da50a247a305e
+      internalID: 7046094056108797746
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Special-Start
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 48
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b8969d1ddf65a3dbb0393e97157a041
+      internalID: -1220077292030270849
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Special-Middle
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 48
+        width: 1
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9abf98047006516ba849723bfd5acb3d
+      internalID: 5417463584628072713
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Special-End
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 48
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b6d005dfb6451e2a91b0ac7b98cfb5e
+      internalID: 8639661367215017149
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Miniboss-Start
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 24
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dce991e6b36050dcb08b1656540e02ea
+      internalID: -4926389852683099758
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Miniboss-Middle
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 24
+        width: 1
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2e15e52c9235be6b7eb381f6e8c5cd5
+      internalID: -6799716795206764158
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Miniboss-End
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 24
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8108ad51d3c759b29e32598924afc6fa
+      internalID: 2220266944518863293
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Boss-Start
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 659b6f136ca95ac1b8cce8d4ede23eb1
+      internalID: 4454878391772307221
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Boss-Middle
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 0
+        width: 1
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd10e19d31cf5fd18264c758b0e5ae61
+      internalID: 718686578663947143
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Silverwork-Standard-Boss-End
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 0
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41961a43ec46580580228d0791dc4acc
+      internalID: -179752688540807946
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: a255eec86bec5e668876350a97f0a458
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Silverwork-Standard-Player-Start: 4384015196413807052
+      Silverwork-Standard-Player-Middle: 7948784113706226384
+      Silverwork-Standard-Player-End: -5169192590640921745
+      Silverwork-Standard-Normal-Start: 626671493806907101
+      Silverwork-Standard-Normal-Middle: 4412196243196339066
+      Silverwork-Standard-Normal-End: 7046094056108797746
+      Silverwork-Standard-Special-Start: -1220077292030270849
+      Silverwork-Standard-Special-Middle: 5417463584628072713
+      Silverwork-Standard-Special-End: 8639661367215017149
+      Silverwork-Standard-Miniboss-Start: -4926389852683099758
+      Silverwork-Standard-Miniboss-Middle: -6799716795206764158
+      Silverwork-Standard-Miniboss-End: 2220266944518863293
+      Silverwork-Standard-Boss-Start: 4454878391772307221
+      Silverwork-Standard-Boss-Middle: 718686578663947143
+      Silverwork-Standard-Boss-End: -179752688540807946
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:
