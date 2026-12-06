@@ -220,6 +220,9 @@ the board's structural placement routine within environmental advancement.
 | Persistent account and transactions | `AccountProgression`, `AccountSave`, `AccountRunJournal`, `BalanceV1` |
 | Run journal, settlement and consumables | `RunSession`; board-owned `BoardController.Consumables` |
 | Zone selection and travel | `ZoneRuntimeContext`, `ZoneDefinition`, `ZoneTravelController`; atomic checkpoint through `RunContinuation` |
+| Main menu navigation and first reveal | `MainMenuController` chooses the route. `MenuScreenSlide` presents in-scene pages. `DungeonEntryTransition` owns the cover, input token and first-formation handoff. |
+
+On fresh entry the scene loads asynchronously under a persistent canvas. The board initializes on its normal clock. Dungeon scenery uses the enemy slot's floor anchor before there is an occupant. The reveal waits for player initialization, a settled board and a camera render of the scenery. WaveController registers its startup spawn with the transition and receives the release after the title fades. Combat snapshots become eligible after formation assembly. Until then the durable run journal can reopen its first board with the same run ID. Continue reuses the saved encounter. A pending inter-zone arrival follows its own travel and recovery path.
 | Typography, menus and audio | `UiTypography`, `GameUi`, `BalanceRuntimeBootstrap`, `RunControlsUI`, `AudioPreferences` |
 | Run upgrades | `RunUpgradeDefinition`, `RunUpgradeCatalog`, `RunUpgradeRuntime`, `RunUpgradeResolver`, `UpgradeDraftGenerator` |
 | Presentation | Board VFX controllers, enemy/player presenters, combat-text controllers, and UI components |

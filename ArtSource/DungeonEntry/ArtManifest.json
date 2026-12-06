@@ -1,0 +1,155 @@
+{
+  "checked_project_references": {
+    "Docs/ArtDirection/Audit2026-10/media/skeleton-still.png": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+    "Assets/_Game/Resources/UI/GlobalMenu/Hall.png": "88498cf1bf4b7444531f0ad11369801408f595ddd27ed257e7027af3fade15b0",
+    "Assets/_Game/Resources/UI/GlobalMenu/HallTall.png": "0f865e4f26515394c58f8049f689a8633e32d10b18dc5801c05b4b8d103ff0a7",
+    "Assets/_Game/Resources/UI/GlobalMenu/Divider.png": "117a3c5375f6bd7967e035e3687f8ae3a56ea83ade28d5c56e3c2279dcf9a1d4",
+    "Assets/_Game/Resources/UI/GlobalMenu/Panel.png": "31cd9d672e16043d1356eee56c207c4672d6c5b5151e1ab4322498f28766380a",
+    "Assets/_Game/Resources/UI/Finalized/SplitStoryGem.png": "026194cbe4095abd4d71d8a148a16a2e84844c43634e26f78b53f8a0ef0da5bf",
+    "Assets/_Game/Art/DungeonPixelLab/Wall/Wall_A_Quiet.png": "4fe1b5464a2c11a0f9abb3b3f4d943519847e2bf2730ccb654dbb6abba0a47a1",
+    "Assets/_Game/Art/DungeonPixelLab/Wall/Wall_B_VioletStone.png": "caf3fc147718d58b5fde5414ed8f4679bf7d81ea74c79665637cf50cc499fc89",
+    "Assets/_Game/Art/DungeonHybrid/Stage02/Arch_Left.png": "693ce461c08a8602210129a6745e7b053a4ba67a9b09d97612bd1fab8c314714",
+    "Assets/_Game/Art/DungeonPixelLab/BoardFrame/Board_Corner_TL.png": "7bd114cefc6c8cce144e654027e1293fefa4d8ff06d618eb332671c386ae8c59"
+  },
+  "pixellab_job": "e0b842df-653d-4f25-81f0-38ef70484891",
+  "pixellab_master_sha256": "6ea01dc289f01c5bfffefe59b250a3b85cb4bd7490d47be9adc63d04336b163e",
+  "runtime_assets": {
+    "Core.png": {
+      "size": [
+        23,
+        23
+      ],
+      "rgba_bounds": [
+        0,
+        0,
+        23,
+        23
+      ],
+      "visible_rgb_colors": 3,
+      "sha256": "f459a228a3a983a04efaf99957a7babcb574c698afd2912ec6f687eec37c4d9f"
+    },
+    "Halo.png": {
+      "size": [
+        128,
+        128
+      ],
+      "rgba_bounds": [
+        6,
+        6,
+        123,
+        123
+      ],
+      "visible_rgb_colors": 3,
+      "sha256": "0c51f5bb146c225c3b6f12f84ea9eef5dee124dd0cb1c4dad86106a2ec6af84b"
+    },
+    "Lower.png": {
+      "size": [
+        512,
+        512
+      ],
+      "rgba_bounds": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "visible_rgb_colors": 20,
+      "sha256": "9496d8b9436cf5cd0aea09d2c20c2c93c1004d1a5ab574f18a02df400adcbba8"
+    },
+    "Shard0.png": {
+      "size": [
+        52,
+        78
+      ],
+      "rgba_bounds": [
+        0,
+        0,
+        26,
+        38
+      ],
+      "visible_rgb_colors": 12,
+      "sha256": "e88aeadd46f4bdd207dc7cddc37a2e7f3752d981526730bbf23f8c07e081a397"
+    },
+    "Shard1.png": {
+      "size": [
+        52,
+        78
+      ],
+      "rgba_bounds": [
+        26,
+        0,
+        52,
+        44
+      ],
+      "visible_rgb_colors": 11,
+      "sha256": "9560c8fa91d3f9357f44926901cdd82d164366d30429b711e4d5f317d56cc3bc"
+    },
+    "Shard2.png": {
+      "size": [
+        52,
+        78
+      ],
+      "rgba_bounds": [
+        0,
+        33,
+        25,
+        78
+      ],
+      "visible_rgb_colors": 12,
+      "sha256": "1e3df152d22b0861358cb472fd920dc3db069d19f92d5196db483237b1dcc89d"
+    },
+    "Shard3.png": {
+      "size": [
+        52,
+        78
+      ],
+      "rgba_bounds": [
+        25,
+        38,
+        52,
+        78
+      ],
+      "visible_rgb_colors": 12,
+      "sha256": "ef97ae6c2dba031ab55aa88e20ae859ac2b052d8f791b5ce83798ac88ceeba39"
+    },
+    "TipRule.png": {
+      "size": [
+        184,
+        12
+      ],
+      "rgba_bounds": [
+        0,
+        1,
+        184,
+        12
+      ],
+      "visible_rgb_colors": 5,
+      "sha256": "445c518827596d23936e1e942637c32026432a95bb292920d802e09364bf0342"
+    },
+    "Upper.png": {
+      "size": [
+        512,
+        512
+      ],
+      "rgba_bounds": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "visible_rgb_colors": 23,
+      "sha256": "d3623edeff73d28323172d8ce7920cdf3b54283109972245e83681f78f6ecb8c"
+    }
+  },
+  "libresprite_loop": {
+    "frames": 30,
+    "frame_ms": 45,
+    "duration_ms": 1350,
+    "canvas": [
+      128,
+      128
+    ]
+  },
+  "wall_seam_y": 512,
+  "registration": "Four centered 52x78 sprites reconstruct the complete master at offset (0,0). Upper and lower wall pivots meet at the screen midpoint."
+}

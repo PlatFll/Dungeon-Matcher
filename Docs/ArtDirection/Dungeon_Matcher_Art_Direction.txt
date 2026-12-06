@@ -1237,3 +1237,11 @@ wave modular pieces are lossless crops, not new drawings. Layout must account
 for the larger native sources rather than enlarge them twice. Potion/bomb icon
 copies were unchanged; retain their existing production files. The user-edited
 ability bar, four ability icons and all zone artwork remain unchanged.
+
+2026-12-06 — Menu-to-Dungeon gate, implementation candidate
+The fresh-run gate uses the current native Dungeon wall, arch-plane and support
+materials. Its rose crystal has four registered shards and a small white core.
+The horizontal seam separates two halves of the same masonry drawing. The
+loading tip and destination title use live Thaleah. For the editable sources,
+PixelLab lineage and measured native exports see ArtSource/DungeonEntry/.
+The separate in-run travel crystal retains its own identity and animation.

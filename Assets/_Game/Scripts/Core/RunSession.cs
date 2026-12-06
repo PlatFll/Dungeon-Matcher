@@ -93,7 +93,7 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
         // an explicit newer travel snapshot always supplies its own enable flag.
         Travel.Initialize(this,continued?.checkpoint?.travel,!forestRequested && clockSave?.zoneId!="magical-forest",initialZone);
         if((clockSave!=null && RunContinuation.SupportsSnapshot(continued.checkpoint)) ||
-            continued==null)
+            continued==null || continued.AwaitingFirstBoard)
         {
             MoveClock=gameObject.AddComponent<CombatMoveClock>();
             MoveClock.Initialize(this,clockSave,forestRequested?forestProfile:CombatClockSnapshot.UnifiedProfile);

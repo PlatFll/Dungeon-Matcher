@@ -163,6 +163,7 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
         float parentScale=Mathf.Max(.001f,canvas.scaleFactor);
         rect.localScale=Vector3.one*(zoom/parentScale);
         Vector2 center=new Vector2(Mathf.Round(safe.center.x),Mathf.Round(safe.center.y));
+        center.y += MenuScreenSlide.ScreenOffset(rect);
         if(AlignTop)center.y+=Mathf.Round(Mathf.Max(0,AvailableHeight-nativeSize.y)*zoom*.5f);
         RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)rect.parent,center,canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,out Vector3 position);
         rect.position=position;

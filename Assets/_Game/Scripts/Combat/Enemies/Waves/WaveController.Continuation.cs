@@ -10,7 +10,7 @@ public sealed partial class WaveController
     {
         get
         {
-            if(isSpawningWave || pendingDeathEffects>0 || waitingForDeathEffects) return false;
+            if(DungeonEntryTransition.HoldsFirstFormation || isSpawningWave || pendingDeathEffects>0 || waitingForDeathEffects) return false;
             foreach(var enemy in activeEnemies)
                 if(enemy==null || enemy.IsDefeated || enemy.HasAnimationActionInProgress ||
                     (enemy.GetComponent<EnemyAutoAttack>() is EnemyAutoAttack attack && !attack.CanCaptureContinuation)) return false;

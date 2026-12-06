@@ -153,7 +153,7 @@ public sealed partial class WaveController :
          */
         SubscribeToBoard();
 
-        if (spawnWaveOnStart)
+        if (spawnWaveOnStart && !DungeonEntryTransition.DeferFirstFormation(this))
         {
             SpawnCurrentWave();
         }
