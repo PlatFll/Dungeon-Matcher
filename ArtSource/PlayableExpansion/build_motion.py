@@ -30,8 +30,14 @@ def add_base(body, box):
 
 def render(directory=OUT):
     manifest = {}
+    doll_drawings=read(ROOT/'IdleRevision/cels.png')
+    def doll_body(index):
+        x=index*73+2
+        return doll_drawings.crop((x,0,x+69,73))
     for actor in actors:
         neutral=read(APPROVED/f"{actor}-idle.png")
+        if actor=="doll":
+            neutral=doll_body(0)
         contact=read(APPROVED/f"{actor}-action.png")
         box=read(APPROVED/"music-box-empty.png")
         for phase in ("idle","action"):
@@ -61,12 +67,11 @@ def render(directory=OUT):
                         if idx in (1,3): g.point((12,20),fill="#e4bbff")
                         if idx==2: g.line((10,20,13,20),fill="#f5e5ff");g.line((12,19,12,22),fill="#f5e5ff")
                         f=fixed
-                if actor=="doll" and phase=="action" and idx==3:
-                    # Restore the rigid brass key behind the raised arm, with both loops visible.
-                    key=neutral.crop((14,31,25,39))
-                    part=Image.new("RGBA",f.size)
-                    part.alpha_composite(key,(11,27))
-                    part.alpha_composite(f); f=part
+                if actor=="doll":
+                    if phase=="idle":
+                        f=doll_body(idx)
+                    elif 1<=idx<=3:
+                        f=doll_body(3+idx)
                 palette=f.getchannel("A").point(lambda a:255 if a>=128 else 0)
                 f.putalpha(palette)
                 assert f.size==neutral.size
