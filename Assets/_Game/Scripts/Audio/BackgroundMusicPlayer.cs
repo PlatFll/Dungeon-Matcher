@@ -11,15 +11,17 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
 
     private AudioSource audioSource;
     private BackgroundMusicSettings settings;
+    private AudioClip zoneClip;
     private AudioSource fadingSource;
     private float fadeProgress = 1f, desiredVolume = .65f;
-    private bool zoneMusic, manualPause, applicationPause, appliedPause;
+    private bool manualPause, applicationPause, appliedPause;
     private bool underwaterMix, shopOpen;
 
     public void SetShopOpen(bool open)
     {
+        if (shopOpen == open) return;
         shopOpen = open;
-        RefreshPause();
+        RefreshTrack();
     }
     public void SetUnderwaterMix(bool flooded)
     {if(underwaterMix==flooded)return;underwaterMix=flooded;ApplyVolumes();}
@@ -205,9 +207,23 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
 
     public void SetZoneMusic(AudioClip clip)
     {
-        zoneMusic=clip!=null;
-        clip=clip!=null?clip:settings?.MusicClip;
+        zoneClip = clip;
+        RefreshTrack();
+    }
+
+    private void RefreshTrack()
+    {
+        var clip = (shopOpen ? settings?.ShopClip : null) ?? zoneClip ?? settings?.MusicClip;
         if(audioSource==null || clip==null || audioSource.clip==clip) { RefreshPause();return; }
+        if (fadeProgress < 1f && fadingSource != null && fadingSource.clip == clip)
+        {
+            (audioSource, fadingSource) = (fadingSource, audioSource);
+            fadeProgress = 1f - fadeProgress;
+            if (fadeProgress >= 1f) { fadingSource.Stop(); fadingSource.clip = null; }
+            ApplyVolumes();
+            RefreshPause();
+            return;
+        }
         // One persistent player, at most one outgoing source during a fade.
         if(fadingSource==null)
         {
@@ -238,7 +254,7 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
     }
     private void RefreshPause()
     {
-        bool pause=shopOpen || manualPause || applicationPause || (zoneMusic && Time.timeScale<=0);
+        bool pause=manualPause || applicationPause || (zoneClip != null && !shopOpen && Time.timeScale<=0);
         if(pause==appliedPause) return;
         appliedPause=pause;
         if(pause) { audioSource?.Pause();fadingSource?.Pause(); }

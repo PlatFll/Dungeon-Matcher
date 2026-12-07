@@ -157,12 +157,12 @@ public sealed class PlayerImpactPresentation : MonoBehaviour
     private IEnumerator LeapFromPortrait()
     {
         var source=FindPlayerImage();if(source==null || source.canvas==null)yield break;
-        var canvas=source.canvas.rootCanvas;
+        var layer=BattleLayer(source);
         var go=new GameObject("AttenderLeap",typeof(RectTransform),typeof(Image),typeof(Animator));effects.Add(go);
-        var rect=(RectTransform)go.transform;rect.SetParent(canvas.transform,false);
+        var rect=(RectTransform)go.transform;rect.SetParent(layer,false);
         var corners=new Vector3[4];source.rectTransform.GetWorldCorners(corners);
-        Vector3 a=canvas.transform.InverseTransformPoint(corners[0]),b=canvas.transform.InverseTransformPoint(corners[2]);
-        rect.sizeDelta=new Vector2(b.x-a.x,b.y-a.y);rect.anchoredPosition=(a+b)*.5f;
+        Vector3 a=layer.InverseTransformPoint(corners[0]),b=layer.InverseTransformPoint(corners[2]);
+        rect.sizeDelta=new Vector2(b.x-a.x,b.y-a.y);rect.localPosition=(a+b)*.5f;
         var image=go.GetComponent<Image>();image.sprite=source.sprite;image.raycastTarget=false;image.preserveAspect=true;
         var animator=go.GetComponent<Animator>();animator.runtimeAnimatorController=player.Definition.BattleAnimatorController;
         animator.Play("Base Layer.Ability",0,0);animator.Update(0);
@@ -177,6 +177,11 @@ public sealed class PlayerImpactPresentation : MonoBehaviour
         effects.Remove(go);Destroy(go);
     }
     private Vector2 BoardScreen(Vector2Int cell)=>Camera.main!=null?(Vector2)Camera.main.WorldToScreenPoint(board.transform.TransformPoint(Position(cell))):Vector2.zero;
+    private static RectTransform BattleLayer(Image source)
+    {
+        var layout=source.GetComponentInParent<GameplayPixelLayoutController>();
+        return (RectTransform)(layout ? layout.transform : source.canvas.rootCanvas.transform);
+    }
     private static Vector2 ScreenPoint(RectTransform rect)
     {
         var canvas=rect.GetComponentInParent<Canvas>();
@@ -186,15 +191,16 @@ public sealed class PlayerImpactPresentation : MonoBehaviour
     {
         var image=FindPlayerImage();var canvas=image!=null?image.canvas.rootCanvas:null;
         if(canvas==null)yield break;
+        var layer=BattleLayer(image);
         var go=new GameObject("RicochetTracer",typeof(RectTransform),typeof(Image));effects.Add(go);
-        var rect=(RectTransform)go.transform;rect.SetParent(canvas.transform,false);rect.sizeDelta=new Vector2(4,4);
+        var rect=(RectTransform)go.transform;rect.SetParent(layer,false);rect.sizeDelta=new Vector2(4,4);
         var dot=go.GetComponent<Image>();dot.color=new Color32(245,200,65,255);dot.raycastTarget=false;
         Camera camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
         for(float t=0;t<seconds;t+=Time.deltaTime)
         {
             Vector2 point=PresentationPreferences.ReducedMotion?end:Vector2.Lerp(start,end,Mathf.Clamp01(t/Mathf.Max(.01f,seconds)));
-            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform,point,camera,out var local);
-            rect.anchoredPosition=local;GameplayPixelGrid.Snap(rect);yield return null;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(layer,point,camera,out var local);
+            rect.localPosition=local;GameplayPixelGrid.Snap(rect);yield return null;
         }
         effects.Remove(go);Destroy(go);
     }

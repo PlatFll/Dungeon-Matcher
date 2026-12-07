@@ -170,6 +170,8 @@ public sealed class TopBattleLayoutController : MonoBehaviour
             playerSection,
             "PlayerSectionFrame"
         );
+        // A wide cast pose can cross the edge of the player section.
+        playerSection.SetAsLastSibling();
 
         layoutBuilt = true;
         RefreshTilemapBackground();

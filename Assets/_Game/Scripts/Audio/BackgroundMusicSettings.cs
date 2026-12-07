@@ -14,6 +14,9 @@ public sealed class BackgroundMusicSettings : ScriptableObject
     )]
     private AudioClip musicClip;
 
+    [SerializeField] private AudioClip shopClip;
+    public AudioClip ShopClip => shopClip;
+
     [SerializeField, Range(0f, 1f)]
     private float volume = 0.65f;
 

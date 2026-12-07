@@ -46,7 +46,7 @@ Combat HP uses a flat red fill in a Silverwork frame specific to the player or e
 
 ### Merchant dialogue and typography
 
-The shop, character chamber, Cards and Special Gems use the same Thaleah bitmap face as the HUD and home menu. The merchant reveals each line letter by letter with a short original voice chirp. Small mouth changes and a brief incoming-letter pulse follow the reveal. Punctuation leaves space between phrases. Reduced Motion uses still glyphs and the SFX setting also controls his voice. Browsing keeps his idle nod silent. Menu music pauses inside the shop and resumes on exit.
+The shop, character chamber, Cards and Special Gems use the same Thaleah bitmap face as the HUD and home menu. The merchant reveals each line letter by letter with a short original voice chirp. Small mouth changes and a brief incoming-letter pulse follow the reveal. Punctuation leaves space between phrases. Reduced Motion uses still glyphs and the SFX setting also controls his voice. Browsing keeps his idle nod silent. The Music setting controls the shop waltz, “Under the Counter,” which crossfades with menu music on entry and exit.
 
 ### Menu and shop feedback
 

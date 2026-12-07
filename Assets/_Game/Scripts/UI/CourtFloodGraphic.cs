@@ -40,9 +40,19 @@ public sealed class CourtFloodGraphic : MaskableGraphic
         float join = surface - 42;
         Vector2 white = atlas ? new Vector2(1.5f / 512, 1 - 257.5f / 272) : Vector2.one * .5f;
         var baseTint = new Color(12 / 255f, 90 / 255f, 101 / 255f, 64 / 255f);
-        if (join > r.yMin)
-            Quad(mesh, new Rect(r.xMin, r.yMin, r.width, Mathf.Min(join, r.yMax) - r.yMin),
-                new Rect(white, Vector2.zero), new Color(4 / 255f, 40 / 255f, 70 / 255f, .29f), baseTint);
+        // Match the translucent atlas edge exactly. Color deepens with actual
+        // distance below the moving surface, including across actors and gems.
+        float submergedTop = Mathf.Min(join, r.yMax);
+        if (submergedTop > r.yMin)
+        {
+            Color deep = new Color32(12, 73, 110, 87);
+            float depth = Mathf.Min(160f, r.height * .3f);
+            float knee = Mathf.Clamp(join - depth, r.yMin, submergedTop);
+            var swatch = new Rect(white, Vector2.zero);
+            Quad(mesh, Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, knee), swatch, deep, deep);
+            Color AtDepth(float y) => Color.Lerp(baseTint, deep, (join - y) / depth);
+            Quad(mesh, Rect.MinMaxRect(r.xMin, knee, r.xMax, submergedTop), swatch, AtDepth(knee), AtDepth(submergedTop));
+        }
         if (!atlas) return; // Safe quiet tint if optional effect artwork is missing.
         if (surface - 42 < r.yMax && surface + 22 > r.yMin)
         {

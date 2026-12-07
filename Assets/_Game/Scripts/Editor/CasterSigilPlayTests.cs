@@ -45,7 +45,10 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(board.TryQueueMarkGemSet(SlotActor(1),1,3,true,t=>middle=t,null),Is.True);yield return Stable();
         Assert.That(board.TryQueueCellResponse(SlotActor(2),1,3,false,t=>right=t),Is.True);yield return Stable();
         Assert.That(board.TryQueueMarkLanes(SlotActor(2),3,t=>lanes=t,null),Is.True);yield return Stable();
-        Assert.That(left,Is.Not.Null);Assert.That(middle,Is.Not.Null);Assert.That(right,Is.Not.Null);Assert.That(lanes,Is.Not.Null);
+        Assert.That(left,Is.Not.Null);
+        Assert.That(middle,Is.Not.Null);
+        Assert.That(right,Is.Not.Null);
+        Assert.That(lanes,Is.Not.Null);
         // Real targeting usually avoids overlap. Exercise the supported overlap
         // case without weakening that target-selection fairness rule.
         var gem=board.GetGem(2,4);var fixedCell=new Vector2Int(2,4);
@@ -54,6 +57,13 @@ public sealed partial class ForestFoundationPlayTests
         SetThreatProperty(lanes,"Row",2);SetThreatProperty(lanes,"Column",5);
         yield return null;yield return null;
         Assert.That(Sigils.ActiveCount,Is.EqualTo(5));AssertSlotBadges();
+        var water = Object.FindFirstObjectByType<CourtFloodGraphic>();
+        Assert.That(water, Is.Not.Null);
+        foreach (var mark in Sigils.Images.Where(icon => icon.enabled))
+        {
+            Assert.That(mark.canvas, Is.SameAs(water.canvas), "Caster marks use the normal battlefield draw order.");
+            Assert.That(mark.GetComponentInParent<GameplayPixelLayoutController>(), Is.Not.Null);
+        }
         var stacked=Sigils.Images.Where(r=>r.enabled).Take(3).ToArray();
         Assert.That(stacked.Select(r=>r.name),Is.EqualTo(new[]{"CasterSigil_0","CasterSigil_1","CasterSigil_2"}));
         Assert.That(stacked[0].transform.localPosition.x,Is.LessThan(stacked[1].transform.localPosition.x));
@@ -104,15 +114,17 @@ public sealed partial class ForestFoundationPlayTests
                 yield return Until(()=>Screen.width==size.x && Screen.height==size.y,"sigil viewport");
                 for(int frame=0;frame<10;frame++)yield return null;
                 Assert.That(Sigils.ActiveCount,Is.EqualTo(5));AssertSlotBadges();
+                var layout=Object.FindFirstObjectByType<GameplayPixelLayoutController>();
+                var rim = layout.BoardArea.Find("CourtBoardFrame").GetComponentsInChildren<Image>();
+                Assert.That(rim, Is.Not.Empty);
                 foreach(var r in Sigils.Images.Where(r=>r.enabled))
                 {
                     var bounds=GameplayPixelLayoutController.ScreenRect(r.rectTransform);
                     Assert.That(bounds.xMin,Is.GreaterThanOrEqualTo(0));Assert.That(bounds.xMax,Is.LessThanOrEqualTo(Screen.width));
                     Assert.That(bounds.yMin,Is.GreaterThanOrEqualTo(0));Assert.That(bounds.yMax,Is.LessThanOrEqualTo(Screen.height));
-                    var layer=r.GetComponentInParent<Canvas>();
-                    Assert.That(layer.overrideSorting,Is.True);Assert.That(layer.sortingOrder,Is.GreaterThan(layer.rootCanvas.sortingOrder),"outside lane sigils draw above the frame");
+                    Assert.That(rim.All(piece => piece.canvas == r.canvas && piece.depth < r.depth),
+                        "Each target marker draws above every board-frame piece.");
                 }
-                var layout=Object.FindFirstObjectByType<GameplayPixelLayoutController>();
                 var errors=GameplayPixelLayoutValidator.Validate(layout,out string report);Assert.That(errors,Is.Empty);
                 string name="sigils-"+size.x+"x"+size.y+(inset?"-safe":"");
                 File.WriteAllText(Path.Combine(output,name+".txt"),report);

@@ -49,6 +49,12 @@ public sealed partial class ForestFoundationPlayTests
             var view=Run.Player.GetComponent<PlayerImpactPresentation>();
             Assert.That(view,Is.Not.Null);
             yield return new WaitForSeconds(.1f);
+            Canvas.ForceUpdateCanvases();
+            var section = image.GetComponentInParent<PlayerHudCenteringController>().transform.parent;
+            var portraitFrame = section.Find("PixelLabPortraitFrame");
+            Assert.That(portraitFrame, Is.Not.Null, "The production portrait frame must be present during the cast.");
+            Assert.That(portraitFrame.GetComponentsInChildren<Image>().All(rail => rail.depth < image.depth),
+                "The portrait frame must draw behind the casting character.");
             if(id==CharacterSelectionSettings.MinotaurPlayerId)
             {Assert.That(image.GetComponent<CanvasGroup>(),Is.Not.Null);Assert.That(image.GetComponent<CanvasGroup>().alpha,Is.Zero);}
             yield return PlayableScreen(id+"-anticipation");
