@@ -43,11 +43,15 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
             var inset=GameUi.Rect("Fill",cell,new Vector2(12,8),Vector2.zero);blocks[i]=inset.gameObject.AddComponent<Image>();blocks[i].raycastTarget=false;
         }
         tideLabel=GameUi.Label("Tide",strip,"TIDE",new Vector2(118,20),new Vector2(89,0),16);
-        // Full physical canvas, including safe-area margins. Behind all live
-        // HUD controls/actors, above the world scenery and gems; never raycast.
-        water=GameUi.Rect("CourtWater",layout.GetComponentInParent<Canvas>().rootCanvas.transform,Vector2.zero,Vector2.zero);
+        // Composite across the whole battle, including UI-rendered characters.
+        // The safe area is the battle layer; dialogs above it keep their own colors.
+        var canvas=layout.GetComponentInParent<Canvas>().rootCanvas.transform;
+        Transform battle=layout.transform;
+        while (battle != canvas && battle.parent != canvas) battle=battle.parent;
+        water=GameUi.Rect("CourtWater",canvas,Vector2.zero,Vector2.zero);
         water.anchorMin=Vector2.zero;water.anchorMax=Vector2.one;water.offsetMin=water.offsetMax=Vector2.zero;
-        water.SetAsFirstSibling();flood=water.gameObject.AddComponent<CourtFloodGraphic>();
+        if (battle != canvas) water.SetSiblingIndex(battle.GetSiblingIndex()+1);
+        flood=water.gameObject.AddComponent<CourtFloodGraphic>();
         airReturn=GameUi.Label("AirReturned",strip,"+2",new Vector2(40,20),new Vector2(-20,20),16);
         airReturn.color=new Color(.5f,1,.85f);airReturn.gameObject.SetActive(false);
         board.AirReceipt+=AnimateAirReceipt;

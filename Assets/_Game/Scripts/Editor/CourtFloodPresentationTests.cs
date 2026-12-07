@@ -50,6 +50,12 @@ public sealed partial class ForestFoundationPlayTests
                 var floodMesh=flood.canvasRenderer.GetMesh();
                 Assert.That(floodMesh.vertexCount,Is.GreaterThan(4),"water must submit visible fill and bubble geometry");
                 Assert.That(flood.canvasRenderer.cull,Is.False,"water must not be culled");
+                var body = layout.GetComponentInChildren<PlayerBattleCharacterPresenter>().GetComponent<Image>();
+                Assert.That(body.depth, Is.GreaterThanOrEqualTo(0));
+                Assert.That(flood.depth, Is.GreaterThan(body.depth), "The surface must tint the actual combatant.");
+                foreach (var enemy in layout.GetComponentsInChildren<EnemySlotUI>())
+                    foreach (var graphic in enemy.GetComponentsInChildren<Graphic>())
+                        Assert.That(flood.depth, Is.GreaterThan(graphic.depth), graphic.name);
                 File.WriteAllText(Path.Combine(output,"Water-draw-order.txt"),string.Join("\n",Array.ConvertAll(flood.canvas.rootCanvas.GetComponentsInChildren<Graphic>(),g=>g.name+" depth="+g.depth+" rect="+g.rectTransform.rect+" color="+g.color)));
                 Assert.That(state.wetMoves,Is.EqualTo(12));
                 Assert.That(state.air,Is.EqualTo(5));

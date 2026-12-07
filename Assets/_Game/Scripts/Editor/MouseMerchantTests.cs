@@ -193,6 +193,9 @@ public sealed class MouseMerchantTests
         const string sfxKey = "DungeonMatcher.Audio.SfxMuted";
         bool hadSfx = PlayerPrefs.HasKey(sfxKey);
         bool oldSfx = AudioPreferences.SfxMuted;
+        const string musicKey = "DungeonMatcher.Audio.MusicMuted";
+        bool hadMusic = PlayerPrefs.HasKey(musicKey);
+        bool oldMusic = AudioPreferences.MusicMuted;
         int previousRate = Time.captureFramerate;
         string output = Path.Combine(Output, "Reactions", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
@@ -205,15 +208,23 @@ public sealed class MouseMerchantTests
             SceneManager.LoadScene("MainMenu");
             yield return null;
             var menu = Object.FindFirstObjectByType<MainMenuController>();
-            var music = BackgroundMusicPlayer.Instance.GetComponents<AudioSource>();
-            bool musicWasPlaying = music.Any(source => source.isPlaying);
+            var player = BackgroundMusicPlayer.Instance;
+            var tracks = Resources.Load<BackgroundMusicSettings>("Audio/BackgroundMusicSettings");
+            Assert.That(tracks.ShopClip, Is.Not.Null);
+            Assert.That(tracks.ShopClip, Is.Not.EqualTo(tracks.MusicClip));
             menu.ShowShop();
             var shop = Object.FindFirstObjectByType<ShopMenuController>();
             var list = shop.GetComponentInChildren<ScrollRect>();
             var header = list.transform.parent.Find("Merchant");
             var mouse = header.Find("Shopkeeper").GetComponent<Image>();
             var speech = header.Find("SpeechBubble/MerchantComment").GetComponent<TMP_Text>();
-            Assert.That(music.All(source => !source.isPlaying), "Shop suppresses background music.");
+            var shopMusic = player.GetComponents<AudioSource>().Single(source => source.clip == tracks.ShopClip);
+            Assert.That(shopMusic.loop && shopMusic.isPlaying, "Opening the shop starts its loop.");
+            Assert.That(shopMusic.mute, Is.EqualTo(AudioPreferences.MusicMuted));
+            AudioPreferences.SetMusicMuted(true);
+            Assert.That(player.GetComponents<AudioSource>().All(source => source.mute));
+            AudioPreferences.SetMusicMuted(false);
+            Assert.That(shopMusic.mute, Is.False);
             Assert.That(mouse.GetComponents<AudioSource>().Length, Is.EqualTo(1), "Only the speaking voice belongs to the shopkeeper.");
             foreach (var clip in new[] { ("Humming",16), ("Talking",6), ("Goodbye",20) })
             {
@@ -307,7 +318,8 @@ public sealed class MouseMerchantTests
                 yield return null;
             }
             Assert.IsFalse(shop.gameObject.activeInHierarchy);
-            Assert.That(music.Any(source => source.isPlaying), Is.EqualTo(musicWasPlaying), "Leaving restores menu playback.");
+            Assert.That(player.GetComponents<AudioSource>().Any(source => source.clip == tracks.MusicClip && source.isPlaying),
+                "Leaving restores the menu track.");
             Assert.That(Time.unscaledTime-start, Is.InRange(.95f,1.4f));
             Assert.IsTrue(menu.GetComponentsInChildren<Button>().Any(b => b.name == "ShopButton"));
             yield return Capture(Path.Combine(output,"Home.png"));
@@ -324,6 +336,8 @@ public sealed class MouseMerchantTests
         {
             Time.captureFramerate = previousRate;
             AudioPreferences.SetSfxMuted(oldSfx);
+            AudioPreferences.SetMusicMuted(oldMusic);
+            if (!hadMusic) PlayerPrefs.DeleteKey(musicKey);
             if (!hadSfx) PlayerPrefs.DeleteKey(sfxKey);
             if (hadMotion) PlayerPrefs.SetInt(motionKey,previousMotion);
             else PlayerPrefs.DeleteKey(motionKey);

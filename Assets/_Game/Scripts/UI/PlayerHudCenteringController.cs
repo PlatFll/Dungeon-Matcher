@@ -47,6 +47,14 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
 
         ResolveReferences();
 
+        // Zone art can rebuild its portrait rails after the panel is laid out.
+        // Keep the animated body in front even when an ability cel extends past a rail.
+        if (panel.parent && panel.parent.name == "PlayerSection" && character)
+        {
+            if (panel.GetSiblingIndex() != panel.parent.childCount - 1) panel.SetAsLastSibling();
+            if (character.GetSiblingIndex() != character.parent.childCount - 1) character.SetAsLastSibling();
+        }
+
         // Budget for the full status strip even when it is empty. Its visible
         // row count never participates in positioning the three permanent HUD elements.
         var statuses = statusPanel != null ? statusPanel.StatusRoot : null;

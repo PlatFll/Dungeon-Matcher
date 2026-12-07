@@ -70,7 +70,7 @@ public sealed class BoardCasterSigilView : MonoBehaviour
                 var right=Camera.main.WorldToScreenPoint(board.transform.TransformPoint(local+Vector3.right*board.CellSize*12f/64));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay,screen,null,out var point);
                 icon.rectTransform.anchoredPosition=point;
-                icon.rectTransform.sizeDelta=Vector2.one*Mathf.Max(1,Mathf.Round(Mathf.Abs(right.x-screen.x)))/canvas.scaleFactor;
+                GameplayPixelGrid.FitImage(icon, Vector2.one * Mathf.Abs(right.x-screen.x) / canvas.scaleFactor);
                 icon.enabled=true;index++;
             }
         }
@@ -81,12 +81,10 @@ public sealed class BoardCasterSigilView : MonoBehaviour
         if(overlay!=null)return Camera.main!=null;
         var layout=FindFirstObjectByType<GameplayPixelLayoutController>();
         if(layout==null || Camera.main==null)return false;
-        var source=layout.GetComponentInParent<Canvas>().rootCanvas;
-        overlay=GameUi.Rect("CasterBoardSigils",source.transform,Vector2.zero,Vector2.zero);
+        canvas=layout.GetComponentInParent<Canvas>().rootCanvas;
+        // Above board art inside the battlefield. Floods and dialogs composite over the marks.
+        overlay=GameUi.Rect("CasterBoardSigils",layout.transform,Vector2.zero,Vector2.zero);
         overlay.anchorMin=Vector2.zero;overlay.anchorMax=Vector2.one;overlay.offsetMin=overlay.offsetMax=Vector2.zero;
-        canvas=overlay.gameObject.AddComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=source.sortingOrder+1;
-        // The frame is overlay UI. The sigils must render above it to remain
-        // visible outside a row/column, but below menus and travel smoke.
         return true;
     }
     private Image Take()
