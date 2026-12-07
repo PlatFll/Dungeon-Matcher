@@ -134,9 +134,15 @@ public sealed class MainMenuArtwork : MonoBehaviour
         var panel=GameUi.Panel("Panel",stage,new Vector2(304,348));
         SettingsMenuArt.Panel(panel,false);
         SettingsMenuArt.Action(panel,"CloseMenuSettings","BACK","Back",280,CloseSettings);
+        BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, true);
         MenuScreenSlide.Play(settings,true);
     }
     private void CloseSettings(){if(settings)MenuScreenSlide.Play(settings,false,RemoveSettings);}
-    private void RemoveSettings(){if(settings)Destroy(settings.gameObject);settings=null;}
+    private void RemoveSettings()
+    {
+        if (settings) Destroy(settings.gameObject);
+        settings = null;
+        BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, false);
+    }
     private void OnDisable()=>RemoveSettings();
 }

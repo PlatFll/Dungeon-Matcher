@@ -2,10 +2,13 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Reflection;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public sealed partial class ForestFoundationPlayTests
 {
@@ -78,6 +81,26 @@ public sealed partial class ForestFoundationPlayTests
             yield return Until(()=>flood.FillAmount>=1,"safe area flood");
             ScreenCapture.CaptureScreenshot(Path.Combine(output,"SafeArea-1080x2400.png"));
             yield return null;yield return null;
+            var controls = Run.GetComponent<RunControlsUI>();
+            var gear = controls.SettingsButton;
+            Assert.That(gear.GetComponent<Canvas>().overrideSorting, Is.False);
+            var pointer = new PointerEventData(EventSystem.current)
+                { position = GameplayPixelLayoutController.ScreenRect((RectTransform)gear.transform).center };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.That(hits.First().gameObject.GetComponentInParent<Button>(), Is.SameAs(gear));
+            var track = BackgroundMusicPlayer.Instance.GetComponents<AudioSource>().Single(s => s.isPlaying);
+            float wetVolume = track.volume;
+            int playhead = track.timeSamples;
+            ExecuteEvents.Execute(gear.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(controls.IsModalOpen && Time.timeScale == 0f, Is.True);
+            Assert.That(track.isPlaying, Is.True);
+            Assert.That(track.timeSamples, Is.Not.EqualTo(playhead));
+            Assert.That(track.volume, Is.EqualTo(wetVolume * .4f).Within(.0001f));
+            controls.Close();
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(track.volume, Is.EqualTo(wetVolume).Within(.0001f));
             Time.timeScale=0; float paused=flood.AnimationTime;
             for(int i=0;i<5;i++)yield return null;
             Assert.That(flood.AnimationTime,Is.EqualTo(paused),"pause freezes cosmetic motion");

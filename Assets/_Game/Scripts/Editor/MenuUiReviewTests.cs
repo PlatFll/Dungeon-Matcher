@@ -229,6 +229,25 @@ public sealed class MenuUiReviewTests
         finally { AudioPreferences.SetSfxMuted(muted); }
     }
 
+    [UnityTest] public IEnumerator OptionsLowersAndRestoresThePlayingMenuTrack()
+    {
+        SceneManager.LoadScene("MainMenu");
+        yield return new WaitForSecondsRealtime(1f);
+        var track = BackgroundMusicPlayer.Instance.GetComponents<AudioSource>().Single(s => s.isPlaying);
+        float volume = track.volume;
+        bool muted = AudioPreferences.MusicMuted;
+        Click("MenuSettings");
+        yield return new WaitForSecondsRealtime(.35f);
+        Assert.That(track.isPlaying, Is.True);
+        Assert.That(track.volume, Is.EqualTo(volume * .4f).Within(.0001f));
+        Click("CloseMenuSettings");
+        yield return Until(() => !GameObject.Find("MenuSettingsOverlay"));
+        yield return new WaitForSecondsRealtime(.35f);
+        Assert.That(track.isPlaying, Is.True);
+        Assert.That(track.volume, Is.EqualTo(volume).Within(.0001f));
+        Assert.That(AudioPreferences.MusicMuted, Is.EqualTo(muted));
+    }
+
     [UnityTest] public IEnumerator HomeNavigationPreferencesAndSavedRunContinue()
     {
         SceneManager.LoadScene("MainMenu");yield return new WaitForSecondsRealtime(.6f);

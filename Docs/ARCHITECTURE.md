@@ -471,7 +471,7 @@ fallback. RootLifePulse only draws a glow child; it cannot affect occupancy or h
 sprites. The existing layout owner reserves enough battle height for 96px art;
 actor transforms and PPU stay unchanged. `BackgroundMusicPlayer` owns one active
 zone source and at most one outgoing source during its 0.75-second crossfade.
-Opened settings and main menu keep their existing skins and menu music selection.
+Opening Options keeps the current track playing and fades it to 40% of its current mix over 0.2 seconds. Closing Options restores the mix. This uses unscaled time so the in-run menu can pause combat while music continues. The battle Options gear sits beneath the Drowned Court waterline and takes a higher drawing order during zone travel so it remains tappable through the smoke.
 
 - Modular board sprites use Full Rect import meshes. Tight corner triangulation can distort the one-pixel border under pixel snapping and make its join with a rectangular straight strip look stepped, despite matching sprite bounds and transforms.
 - `BoardVisuals` creates the board background, cell tiles, rectangular gem mask, and modular frame. It assigns frame sorting once: `Effects / 100`, above board content on `BoardBackground` and `Gems`, below `WorldUI` and screen-space overlay canvases. Frame sprites are unmasked. Board motion and obstacles stay below this border. Mine drill hardware and projectiles deliberately use higher Effects orders (110-140) so launch, contact and exit remain visible across the rim; neither animation nor gameplay code owns frame sorting.
