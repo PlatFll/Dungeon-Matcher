@@ -7,6 +7,7 @@ public sealed class RunControlsUI : MonoBehaviour
 {
     private RunSession session;
     private Canvas canvas;
+    private Canvas settingsCanvas;
     private RectTransform safeRoot, overlay, panel;
     private readonly Button[] slots = new Button[2];
     private readonly Image[] icons = new Image[2], cooldownFills = new Image[2];
@@ -103,9 +104,7 @@ public sealed class RunControlsUI : MonoBehaviour
         gameObject.AddComponent<BombTargetPreview>();
         var settings=GameUi.Button("Settings",safeRoot,"",new Vector2(48,48),Vector2.zero,OpenSettings);
         SettingsButton=settings;
-        // The existing settings control stays above transition smoke.
-        var settingsCanvas=settings.gameObject.AddComponent<Canvas>();
-        settingsCanvas.overrideSorting=true;settingsCanvas.sortingOrder=canvas.sortingOrder+210;
+        settingsCanvas=settings.gameObject.AddComponent<Canvas>();
         settings.gameObject.AddComponent<GraphicRaycaster>();
         FinalizedUiSkin.Button(settings, gear:true);
         GameplayThemeSkin.Button(settings,settings:true);
@@ -170,6 +169,13 @@ public sealed class RunControlsUI : MonoBehaviour
         // A healthy inter-zone restore already has an opaque animated curtain.
         // Keep the recovery dialog available immediately if restoration fails.
         var travel = ZoneTransitionView.Active;
+        // Normally the rising water passes over the gear. During travel it must accept taps above the smoke.
+        bool aboveSmoke = travel && travel.IsPlaying;
+        if (settingsCanvas.overrideSorting != aboveSmoke)
+        {
+            settingsCanvas.overrideSorting = aboveSmoke;
+            if (aboveSmoke) settingsCanvas.sortingOrder = canvas.sortingOrder + 210;
+        }
         if(session.Continuation!=null && session.Continuation.IsRestoring && overlay==null &&
             (travel == null || travel.Phase != "Covered" || !string.IsNullOrEmpty(session.Continuation.Error)))
         {
@@ -292,6 +298,7 @@ public sealed class RunControlsUI : MonoBehaviour
     {
         if(session==null||session.IsFinished||overlay!=null)return;
         session.CancelTargeting();BuildOverlay("Settings");Pause();
+        BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, true);
         if(SettingsMenuArt.Available)
         {
             overlay.GetComponent<Image>().color=new Color(0,0,0,.65f);
@@ -442,6 +449,12 @@ public sealed class RunControlsUI : MonoBehaviour
             else GameUi.Label("SaveFailed",panel,"Could not save. Check storage and try again.",new Vector2(380,35),new Vector2(0,-290),16);
         }
     }
-    public void Close(){if(overlay!=null)Destroy(overlay.gameObject);overlay=null;restoringOverlay=false;recoveryFailed=false;recovery=null;RestorePause();}
+    public void Close()
+    {
+        if(overlay!=null)Destroy(overlay.gameObject);
+        overlay=null;restoringOverlay=false;recoveryFailed=false;recovery=null;
+        RestorePause();
+        BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, false);
+    }
     private void OnDestroy(){Close();}
 }

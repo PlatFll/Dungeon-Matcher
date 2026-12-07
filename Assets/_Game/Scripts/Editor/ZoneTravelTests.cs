@@ -91,7 +91,8 @@ public sealed partial class ForestFoundationPlayTests
         var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(pointer,hits);
         Assert.That(hits.Count,Is.GreaterThan(0));
         var button=hits[0].gameObject.GetComponentInParent<UnityEngine.UI.Button>();
-        Assert.That(button,Is.SameAs(controls.SettingsButton),"gear receives input through smoke");
+        Assert.That(button,Is.SameAs(controls.SettingsButton),"gear receives input through smoke at "+
+            pointer.position+"; hit order: "+string.Join(", ",hits.Take(5).Select(hit=>hit.gameObject.name+" ("+hit.sortingOrder+")")));
         ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerClickHandler);
         Assert.That(controls.IsModalOpen,Is.True);
         Assert.That(view.Cover,Is.EqualTo(1));Assert.That(Time.timeScale,Is.Zero);Assert.That(Run.Board.IsExternalInputBlocked,Is.True);

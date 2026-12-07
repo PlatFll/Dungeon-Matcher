@@ -14,8 +14,18 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
     private AudioClip zoneClip;
     private AudioSource fadingSource;
     private float fadeProgress = 1f, desiredVolume = .65f;
+    private const float OptionsGain = .4f;
+    private float optionsGain = 1f;
+    private MonoBehaviour optionsOwner;
     private bool manualPause, applicationPause, appliedPause;
     private bool underwaterMix, shopOpen;
+
+    public void SetOptionsOpen(MonoBehaviour owner, bool open)
+    {
+        if (open) optionsOwner = owner;
+        else if (optionsOwner == owner) optionsOwner = null;
+        RefreshPause();
+    }
 
     public void SetShopOpen(bool open)
     {
@@ -242,19 +252,23 @@ public sealed class BackgroundMusicPlayer : MonoBehaviour
     private void Update()
     {
         RefreshPause();
-        if(appliedPause || fadeProgress>=1) return;
-        fadeProgress=Mathf.Min(1,fadeProgress+Time.unscaledDeltaTime/.75f);ApplyVolumes();
-        if(fadeProgress>=1 && fadingSource!=null) { fadingSource.Stop();fadingSource.clip=null; }
+        if (appliedPause) return;
+        float targetGain = optionsOwner ? OptionsGain : 1f;
+        if (fadeProgress >= 1f && optionsGain == targetGain) return;
+        optionsGain = Mathf.MoveTowards(optionsGain, targetGain, (1f - OptionsGain) * Time.unscaledDeltaTime / .2f);
+        fadeProgress = Mathf.Min(1f, fadeProgress + Time.unscaledDeltaTime / .75f);
+        ApplyVolumes();
+        if(fadeProgress>=1 && fadingSource!=null && fadingSource.clip!=null) { fadingSource.Stop();fadingSource.clip=null; }
     }
     private void ApplyVolumes()
     {
-        float mix=underwaterMix?.9f:1f;
+        float mix = optionsGain * (underwaterMix ? .9f : 1f);
         if(audioSource!=null) audioSource.volume=desiredVolume*fadeProgress*mix;
         if(fadingSource!=null) fadingSource.volume=desiredVolume*(1-fadeProgress)*mix;
     }
     private void RefreshPause()
     {
-        bool pause=manualPause || applicationPause || (zoneClip != null && !shopOpen && Time.timeScale<=0);
+        bool pause=manualPause || applicationPause || (zoneClip != null && !shopOpen && !optionsOwner && Time.timeScale<=0);
         if(pause==appliedPause) return;
         appliedPause=pause;
         if(pause) { audioSource?.Pause();fadingSource?.Pause(); }
