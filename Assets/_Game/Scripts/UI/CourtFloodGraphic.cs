@@ -45,7 +45,7 @@ public sealed class CourtFloodGraphic : MaskableGraphic
         float submergedTop = Mathf.Min(join, r.yMax);
         if (submergedTop > r.yMin)
         {
-            Color deep = new Color32(9, 73, 124, 111);
+            Color deep = new Color32(12, 73, 110, 87);
             float depth = Mathf.Min(160f, r.height * .3f);
             float knee = Mathf.Clamp(join - depth, r.yMin, submergedTop);
             var swatch = new Rect(white, Vector2.zero);
