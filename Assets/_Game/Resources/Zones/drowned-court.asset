@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: drowned-court
   m_EditorClassIdentifier: Assembly-CSharp::ZoneDefinition
   zoneId: drowned-court
-  effectTitle: Rising tide
-  effectDescription: The court floods as the tide rises. Each underwater move spends 1 AIR. Clear a bubbled gem to recover 2 AIR. Running out costs health.
+  effectTitle: Rising water
+  effectDescription: The court periodically floods. Each underwater move spends 1 AIR. Clear a bubbled gem to recover 2 AIR. Running out costs health.
   displayName: The Drowned Court
   eligibleForLiveTravel: 1
   affiliatedGem: 4

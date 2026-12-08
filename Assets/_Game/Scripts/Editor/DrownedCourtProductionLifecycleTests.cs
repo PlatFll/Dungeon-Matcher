@@ -49,6 +49,7 @@ public sealed partial class ForestFoundationPlayTests
             Run.Travel.enabled=false;Set(Run.Waves,"advanceWavesAutomatically",false);
             foreach(var enemy in Run.Waves.ActiveEnemies)enemy.GetComponent<EnemyAutoAttack>().SetActionPaused(this,true);
             KillEncounter();yield return Until(()=>!Run.Waves.IsWaveActive && Run.Continuation.CanCapture,"source encounter finishes");
+            yield return Until(()=>Run.Resonance.State.pendingWave==0 && !Run.Resonance.IsSavePending,"source Resonance settles");
             var draft=Run.Waves.GetComponent<RunUpgradeCoordinator>();
             var snapshot=Run.Continuation.Capture();
             if(snapshot.draft.Count>0){Assert.That(draft.SelectRecordedCard(snapshot.draft[0]),Is.True);yield return StableAfterCourtWave();}
@@ -63,6 +64,8 @@ public sealed partial class ForestFoundationPlayTests
             int expectedEnergy=Mathf.Min(Run.Player.GetComponent<PlayerAbilityEnergy>().MaximumEnergy,
                 before.player.energy+(RunUpgradeResolver.HasMechanic(RunUpgradeMechanic.PreparedCasting,RunUpgradeRuntime.Current)?15:0));
             Assert.That(destination,Is.Not.EqualTo(Run.Zone.Definition.zoneId));
+            ResonanceEncounterFixture.EarnedExit(Run);
+            Assert.IsTrue(Run.Resonance.PortalReady,"the travel fixture needs an earned exit");
             Run.Travel.State.stage=1;Run.Travel.State.destination=destination;
             Assert.That(Run.Continuation.TryCommitZoneTravel(destination),Is.True);
             SceneManager.LoadScene("Game");yield return null;yield return null;
@@ -71,6 +74,10 @@ public sealed partial class ForestFoundationPlayTests
             yield return Until(()=>Run.Travel.State.stage==0,"destination reveal finishes");
             Assert.That(Run.RunId,Is.EqualTo(id));Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo(destination));
             Assert.That(Run.Board.IsFlooded,Is.False);Assert.That(Run.Board.VineCount,Is.Zero);
+            Assert.IsNull(GameObject.Find("CourtAir"),"dry arrivals have no visible AIR panel");
+            var airPanels=Run.GetComponent<RunControlsUI>().GameplayCanvas.GetComponentsInChildren<RectTransform>(true)
+                .Count(rect=>rect.name=="CourtAir");
+            Assert.AreEqual(destination=="drowned-court"?1:0,airPanels,"only the flooded-zone HUD owns an AIR panel");
             Assert.That(Run.Board.GetComponent<BoardCasterSigilView>().ActiveCount,Is.Zero,"travel leaves no source-zone caster marks");
             var after=Run.Continuation.Capture();AssertBoardCarryover(before.board,after.board);
             Assert.That(after.player.health,Is.EqualTo(before.player.health));

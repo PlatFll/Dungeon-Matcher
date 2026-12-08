@@ -9,6 +9,7 @@ public enum TidePhase { Dry, Pending, Flooded }
 public sealed class AquaticEnvironmentState
 {
     public const int CurrentVersion = 2;
+    public const int AirCapacity = 5;
     public int version = CurrentVersion;
     public TidePhase phase;
     public int air, wetMoves, dryMoves, nextSupplyMove, lastSettledMove;
@@ -35,7 +36,7 @@ public sealed class AquaticEnvironmentState
     {
         phase = TidePhase.Flooded;
         floodCount++;
-        air = 5;
+        air = AirCapacity;
         wetMoves = Math.Max(1, duration);
         reserveExhausted = false;
         nextSupplyMove = 0;
@@ -97,7 +98,7 @@ public sealed class AquaticEnvironmentState
     public bool NeedsSuffocation(int move) => acceptedWet && lastSettledMove == move &&
         phase == TidePhase.Flooded && air == 0;
 
-    private static int ClampAir(int amount) => Math.Max(0, Math.Min(5, amount));
+    private static int ClampAir(int amount) => Math.Max(0, Math.Min(AirCapacity, amount));
 }
 
 [Serializable]

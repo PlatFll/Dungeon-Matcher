@@ -2,6 +2,10 @@
 
 Two buttons below the score plaque identify the empowered gem and local hazard. Tap either to pause and inspect it. The Dungeon empowers Ruby, the Forest empowers Emerald, Ironvein empowers Amber, and Frostwake and the Court empower Sapphire. Each grants 15% more damage to eligible clears of its gem. All five zones introduce fresh visits with a location banner, then reveal the formation in a seeded slot order.
 
+## Drowned Court AIR panel, 2026-12-08
+
+While the court is flooded, the left player panel shows remaining AIR as bubbles below the affinity gem and above the character. A single remaining breath has a warning color and a gentle pulse. Reduced Motion keeps the color steady. The board owns the capacity, move cost, refills and saved flood duration. [Artwork and gameplay captures](../ArtSource/CourtAir/README.md)
+
 ## Score plaque and inter-zone crystal, 2026-12-07
 
 The battle plaque shows cumulative score above a notched Resonance track, with the rose loading crystal on its right. The area beneath the plaque stays clear of status text. Pending mastery shimmers on the track and white sparks build from committed local charge. Accepted travel carries the same crystal into rolling smoke on the overlay's unscaled clock. Restoring a durable trip resumes under cover. [Art and runtime evidence](../ArtSource/ScoreHud/README.md)
