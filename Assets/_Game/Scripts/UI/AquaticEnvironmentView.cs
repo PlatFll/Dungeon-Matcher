@@ -16,14 +16,15 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     private readonly Dictionary<int, FrostwakeGemView> bubbleViews = new Dictionary<int, FrostwakeGemView>();
     private readonly List<int> retiredBubbles = new List<int>();
     private MaterialPropertyBlock overlayTexture;
-    private RectTransform strip, water;
-    private TMP_Text airLabel, tideLabel;
-    private Image[] blocks;
+    private RectTransform water;
+    private CourtAirGauge airGauge;
+    private PlayerHudCenteringController playerHud;
     private CourtFloodGraphic flood;
     private TMP_Text airReturn;
     private readonly Queue<(int air,string label)> airSteps=new Queue<(int,string)>();
     private float airStepUntil;
     private int displayedAir=-1;
+    private bool animateNextFlood;
     private void Start()
     {
         overlayTexture=new MaterialPropertyBlock();
@@ -31,18 +32,13 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
         if(board==null || theme==null || run.Zone.Definition.periodicallyFloods!=true) {enabled=false;return;}
         var layout=FindFirstObjectByType<GameplayPixelLayoutController>();
         if(layout?.TopHud==null) return;
-        strip=GameUi.Rect("CourtAir",layout.TopHud,new Vector2(300,22),Vector2.zero);
-        strip.anchorMin=strip.anchorMax=new Vector2(.5f,0);strip.anchoredPosition=new Vector2(0,16);
-        var backdrop=strip.gameObject.AddComponent<Image>();backdrop.color=new Color(.04f,.09f,.12f,.95f);backdrop.raycastTarget=false;
-        airLabel=GameUi.Label("Air",strip,"AIR",new Vector2(48,20),new Vector2(-124,0),16);
-        blocks=new Image[5];
-        for(int i=0;i<5;i++)
+        playerHud=layout.GetComponentInChildren<PlayerHudCenteringController>(true);
+        if(playerHud!=null)
         {
-            var cell=GameUi.Rect("AirBlock"+i,strip,new Vector2(18,14),new Vector2(-85+i*23,0));
-            var frame=cell.gameObject.AddComponent<Image>();frame.color=new Color(.7f,.85f,.82f);frame.raycastTarget=false;
-            var inset=GameUi.Rect("Fill",cell,new Vector2(12,8),Vector2.zero);blocks[i]=inset.gameObject.AddComponent<Image>();blocks[i].raycastTarget=false;
+            airGauge=new CourtAirGauge((RectTransform)playerHud.transform,AquaticEnvironmentState.AirCapacity);
+            playerHud.CourtAir=airGauge;
+            airReturn=airGauge.Receipt;
         }
-        tideLabel=GameUi.Label("Tide",strip,"TIDE",new Vector2(118,20),new Vector2(89,0),16);
         // Composite across the whole battle, including UI-rendered characters.
         // The safe area is the battle layer; dialogs above it keep their own colors.
         var canvas=layout.GetComponentInParent<Canvas>().rootCanvas.transform;
@@ -52,18 +48,17 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
         water.anchorMin=Vector2.zero;water.anchorMax=Vector2.one;water.offsetMin=water.offsetMax=Vector2.zero;
         if (battle != canvas) water.SetSiblingIndex(battle.GetSiblingIndex()+1);
         flood=water.gameObject.AddComponent<CourtFloodGraphic>();
-        airReturn=GameUi.Label("AirReturned",strip,"+2",new Vector2(40,20),new Vector2(-20,20),16);
-        airReturn.color=new Color(.5f,1,.85f);airReturn.gameObject.SetActive(false);
-        board.AirReceipt+=AnimateAirReceipt;
+        if(airGauge!=null)board.AirReceipt+=AnimateAirReceipt;
         if(GetComponent<CourtBoardEffects>()==null)gameObject.AddComponent<CourtBoardEffects>();
     }
     private void LateUpdate()
     {
         if(board==null || theme==null || run==null) return;
         var state=board.Aquatic;bool wet=board.IsFlooded;
-        if(flood!=null)flood.Present(wet,Time.deltaTime,PresentationPreferences.ReducedMotion);
+        bool reducedMotion=PresentationPreferences.ReducedMotion;
+        if(flood!=null)flood.Present(wet,Time.deltaTime,reducedMotion);
         if(!wet) {airSteps.Clear();displayedAir=-1;airStepUntil=0;}
-        else if(Time.time>=airStepUntil)
+        else if(airGauge!=null && Time.time>=airStepUntil)
         {
             if(airSteps.Count>0)
             {
@@ -75,16 +70,20 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
         }
         if(airReturn!=null)airReturn.gameObject.SetActive(wet && Time.time<airStepUntil);
         BackgroundMusicPlayer.Instance?.SetUnderwaterMix(wet);
-        if(strip!=null)
+        if(airGauge!=null)
         {
-            strip.gameObject.SetActive(wet);
-            if(wet)
+            if(!wet)
             {
-                airLabel.color=state.air<=1?new Color(1,.6f,.35f):Color.white;
-                int shown=displayedAir<0?state.air:displayedAir;
-                for(int i=0;i<5;i++) {blocks[i].color=i<shown?new Color(.45f,.9f,1):new Color(.06f,.12f,.16f);
-                    blocks[i].rectTransform.sizeDelta=i<shown?new Vector2(12,8):new Vector2(12,2);}
-                tideLabel.text=state.air==0?"NO AIR! "+state.wetMoves:"TIDE "+state.wetMoves;
+                airGauge.Root.gameObject.SetActive(false);
+                animateNextFlood=run.InitialStateReady && run.Continuation?.IsRestoring!=true;
+            }
+            else
+            {
+                // A saved wet visit or a spend/refill during the rise needs its real reading immediately.
+                if(reducedMotion || state.air!=AquaticEnvironmentState.AirCapacity || Time.time<airStepUntil)
+                    animateNextFlood=false;
+                if(!animateNextFlood || flood==null || flood.FillAmount>=1)
+                    airGauge.ShowAmount(displayedAir<0?state.air:displayedAir,reducedMotion,animateNextFlood);
             }
         }
         var used=new HashSet<string>();
@@ -162,16 +161,32 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     }
     private void AnimateAirReceipt(int opening,int spent,int[] gains)
     {
-        int current=Mathf.Clamp(opening-spent,0,5);
+        int current=Mathf.Clamp(opening-spent,0,AquaticEnvironmentState.AirCapacity);
         if(spent>0)airSteps.Enqueue((current,"-"+spent));
-        foreach(int gain in gains) {current=Mathf.Clamp(current+gain,0,5);airSteps.Enqueue((current,"+"+gain));}
+        foreach(int gain in gains) {current=Mathf.Clamp(current+gain,0,AquaticEnvironmentState.AirCapacity);airSteps.Enqueue((current,"+"+gain));}
+    }
+    private void OnEnable()
+    {
+        if(board!=null && airGauge!=null)board.AirReceipt+=AnimateAirReceipt;
+        if(water!=null)water.gameObject.SetActive(true);
     }
     private void OnDestroy()
-    {if(board!=null)board.AirReceipt-=AnimateAirReceipt;
-     if(strip!=null)Destroy(strip.gameObject);if(water!=null)Destroy(water.gameObject);
-     BackgroundMusicPlayer.Instance?.SetUnderwaterMix(false);}
+    {
+        if(playerHud!=null && playerHud.CourtAir==airGauge)playerHud.CourtAir=null;
+        if(airGauge!=null && airGauge.Root!=null)Destroy(airGauge.Root.gameObject);
+        if(water!=null)Destroy(water.gameObject);
+    }
     private void OnDisable()
     {
+        animateNextFlood=false;
+        if(board!=null)board.AirReceipt-=AnimateAirReceipt;
+        if(airGauge!=null && airGauge.Root!=null)airGauge.Root.gameObject.SetActive(false);
+        if(water!=null)
+        {
+            water.gameObject.SetActive(false);
+            BackgroundMusicPlayer.Instance?.SetUnderwaterMix(false);
+        }
+        airSteps.Clear();displayedAir=-1;airStepUntil=0;
         foreach(var view in bubbleViews.Values)if(view!=null)view.ShowBubble(false,null);
         bubbleViews.Clear();
     }

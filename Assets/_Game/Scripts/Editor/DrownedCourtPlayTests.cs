@@ -445,8 +445,8 @@ public sealed partial class ForestFoundationPlayTests
                 System.IO.File.WriteAllText(System.IO.Path.Combine(folder,"Layout-"+size.x+"x"+size.y+".txt"),report);
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"Scene-"+variant+"-"+size.x+"x"+size.y+".png"));yield return null;yield return null;
                 Run.Board.Aquatic.StartFlood(12,Run.MoveClock.Tick);Call(Run.Board,"EnsureAquaticSupply",2);
-                float rise=Time.time+.5f;yield return Until(()=>Time.time>=rise,"water rises");
-                var air=GameObject.Find("CourtAir").GetComponent<RectTransform>();
+                var air=UnityEngine.Object.FindFirstObjectByType<PlayerPanelUI>().transform.Find("CourtAir");
+                yield return Until(()=>AirSettled(air),"AIR bubbles finish appearing above the player");
                 foreach(var text in air.GetComponentsInChildren<TMPro.TMP_Text>())
                 {text.ForceMeshUpdate();Assert.That(text.isTextOverflowing,Is.False,text.name);}
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"Wet-"+size.x+"x"+size.y+".png"));yield return null;yield return null;

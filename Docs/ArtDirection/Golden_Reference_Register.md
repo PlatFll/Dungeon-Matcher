@@ -195,3 +195,7 @@ The user approved Revision04 for production integration and PR #212 merge.
 The accepted environment and its motion are recorded in
 `ArtSource/DrownedCourtEnvironmentV2/Integration/README.md`. This is environment
 approval only: golden membership and all reference hashes above are unchanged.
+
+## Drowned Court AIR layout reference, 2026-12-08
+
+The supplied portrait mockup sets the AIR placement between the player's affinity gem and character. The user's accompanying correction keeps the board rail clear of a countdown. The existing Court flood badge supplied the PixelLab style reference for the new oxygen pip. The resulting HUD art is a review candidate. [Editable art and source lineage](../../ArtSource/CourtAir/README.md)

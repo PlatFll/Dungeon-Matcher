@@ -20,7 +20,7 @@ public partial class BoardController
             text.AppendLine($"{aquaticAbility.CastName}: {aquaticAbility.ResponseMoves} moves left; {aquaticAbility.Answers} pressure answers cleared.");
         if(AquaticZone)
         {
-            text.AppendLine(IsFlooded?$"AIR {aquatic.air}/5; tide drains in {aquatic.wetMoves} moves. One AIR per accepted move; bubbled gems restore two.":
+            text.AppendLine(IsFlooded?$"AIR {aquatic.air}/{AquaticEnvironmentState.AirCapacity}. One AIR per accepted move; bubbled gems restore two.":
                 "Dry chamber. Flooding waits for a compatible complete formation.");
             if(IsFlooded && aquatic.air==0)text.AppendLine("SUFFOCATING: 5 damage per move after enemy actions. The final wet move drains first.");
             int snares=aquatic?.snares.Count(s=>s.ownerId==owner.PersistentId)??0;

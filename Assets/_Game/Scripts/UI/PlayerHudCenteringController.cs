@@ -20,6 +20,7 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
     private RectTransform affinityGem;
     private RectTransform healthBar;
     private PlayerStatusPanel statusPanel;
+    internal CourtAirGauge CourtAir { get; set; }
     private readonly Vector3[] worldCorners = new Vector3[4];
 
     private void Awake()
@@ -79,10 +80,39 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
             Shift(healthBar, shift);
         }
 
+        float availableStatusHeight = float.PositiveInfinity;
+        float upperRoom = 0;
+        if (CourtAir != null && CourtAir.Root && affinityGem && character)
+        {
+            float gemBottom = panel.InverseTransformPoint(affinityGem.TransformPoint(0, affinityGem.rect.yMin, 0)).y;
+            float bodyTop = panel.InverseTransformPoint(character.TransformPoint(0, character.rect.yMax, 0)).y;
+            var frame = (RectTransform)panel.parent;
+            float ceiling = panel.InverseTransformPoint(frame.TransformPoint(0, frame.rect.yMax, 0)).y;
+            float gemTop = panel.InverseTransformPoint(affinityGem.TransformPoint(0, affinityGem.rect.yMax, 0)).y;
+            upperRoom = ceiling - GameplayPixelLayoutController.NativeFrameThickness - gemTop - 2 * gap;
+            float minimumStatusHeight = Mathf.Ceil(bandHeight * .5f) + 1;
+            float reserve = upperRoom >= minimumStatusHeight ? 0 : minimumStatusHeight;
+            float remaining = CourtAir.Place(gemBottom, bodyTop, gap, reserve);
+            if (CourtAir.Root.gameObject.activeSelf) availableStatusHeight = remaining;
+        }
         if (IsVisible(statuses))
         {
-            // The first row sits over the character; extra rows grow toward the affinity gem.
-            KeepAbove(statuses, character, gap);
+            var statusAnchor = character;
+            if (CourtAir != null)
+            {
+                if (availableStatusHeight < statuses.rect.height)
+                {
+                    // On short HUDs the portrait can have more room above the gem.
+                    // Keep the status buttons readable without shifting the permanent stack.
+                    if (upperRoom > availableStatusHeight)
+                    {
+                        statusAnchor = affinityGem;
+                        availableStatusHeight = upperRoom;
+                    }
+                }
+                statuses.localScale = Vector3.one * Mathf.Min(1, availableStatusHeight / Mathf.Max(1, statuses.rect.height));
+            }
+            KeepAbove(statuses, statusAnchor, gap);
             GameplayPixelGrid.Snap(statuses);
         }
     }
