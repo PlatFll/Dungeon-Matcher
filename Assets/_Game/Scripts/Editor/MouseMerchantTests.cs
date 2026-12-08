@@ -345,6 +345,59 @@ public sealed class MouseMerchantTests
     }
 
 
+    [UnityTest] public IEnumerator EquippedPotionAndBombUseTheirShopSpritesInBattle()
+    {
+        Size(720, 1280);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        yield return CheckEquippedSprites();
+    }
+
+    private IEnumerator CheckEquippedSprites()
+    {
+        profile = AccountProgression.UseDisposableProfile(Seed(new AccountSave {
+            potions = 3, bombs = 3, equipPotions = true, equipBombs = true
+        }));
+        SceneManager.LoadScene("MainMenu");
+        yield return Until(() => Object.FindFirstObjectByType<MainMenuController>() != null);
+        Object.FindFirstObjectByType<MainMenuController>().ShowShop();
+        yield return Until(() => Object.FindFirstObjectByType<ShopMenuController>()?.GetComponentInChildren<ScrollRect>() != null);
+        var shop = Object.FindFirstObjectByType<ShopMenuController>();
+        var list = shop.GetComponentInChildren<ScrollRect>();
+        var kinds = new[] { ConsumableKind.HealthPotion, ConsumableKind.Bomb };
+        var shopSprites = new System.Collections.Generic.Dictionary<ConsumableKind, Sprite>();
+        foreach (var kind in kinds)
+        {
+            var icon = list.content.Find($"{kind}/Contents/ItemSocket/ItemIcon").GetComponent<Image>();
+            Assert.IsNotNull(icon.sprite, kind.ToString());
+            shopSprites.Add(kind, icon.sprite);
+        }
+
+        SceneManager.LoadScene("Game");
+        yield return Until(() => RunSession.Current?.Continuation?.CanCapture == true && RunSession.Current.Waves.IsWaveActive);
+        var hud = RunSession.Current.GetComponent<RunControlsUI>().GameplayCanvas;
+        var buttons = hud.GetComponentsInChildren<Button>();
+        foreach (var size in new[] { new Vector2Int(360, 640), new Vector2Int(720, 1280) })
+        {
+            Size(size.x, size.y);
+            yield return Until(() => Screen.width == size.x && Screen.height == size.y);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            foreach (var kind in kinds)
+            {
+                var holder = buttons.Single(button => button.name == kind.ToString());
+                var icon = holder.transform.Find("Icon").GetComponent<Image>();
+                Assert.That(icon.overrideSprite, Is.SameAs(shopSprites[kind]), kind.ToString());
+                var frame = GameplayPixelLayoutController.ScreenRect((RectTransform)holder.transform);
+                var art = GameplayPixelLayoutController.ScreenRect(icon.rectTransform);
+                Assert.That(Vector2.Distance(frame.center, art.center), Is.LessThan(2f), kind.ToString());
+                Assert.That(art.width, Is.InRange(1f, frame.width - 2f));
+                Assert.That(art.height, Is.InRange(1f, frame.height - 2f));
+            }
+            yield return Capture(Path.Combine(Output, $"EquippedSupplies-{size.x}x{size.y}.png"));
+        }
+    }
+
     [UnityTest] public IEnumerator SelectedVariantsWorkInTheGameScene()
     {
         Size(720,1280);
