@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: frostwake-peaks
   m_EditorClassIdentifier: Assembly-CSharp::ZoneDefinition
   zoneId: frostwake-peaks
+  effectTitle: Deepening frost
+  effectDescription: Clear beside Frost to thaw it. One adjacent hit cracks thicker ice, and a second breaks it. Match a frozen gem to break it immediately. Crack blue Bifrost first to avoid its bite.
   displayName: Frostwake Peaks
   eligibleForLiveTravel: 1
   eligibleForTesting: 1

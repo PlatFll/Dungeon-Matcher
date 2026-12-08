@@ -1,5 +1,19 @@
 # Score crystal and zone travel
 
+## Battle zone badges
+
+The square badges use the approved Silverwork holder at 28 native pixels and the board's existing 16-pixel gem socket art. The up arrow is drawn on its own pixel grid so it stays distinct from each gem. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
+
+| Zone | Motif | PixelLab job |
+| --- | --- | --- |
+| Dungeon | Split flagstone | `f99823b9-b174-4ef8-8a8c-4b4f4c52c072` |
+| Magical Forest | Vine around a tile | `d25b7a04-7a1c-4009-bcf3-1f48e3eac5f4` |
+| Ironvein Excavation | Drill cutting stone | `1c75c0f4-a425-400a-aa33-826ff0898df3` |
+| Frostwake Peaks | Frosted block | `323568a1-3c35-4f40-8992-22be2b1fa33d` |
+| Drowned Court | Curling wave and spray | `8012db51-9310-4a4e-af5f-bcd606ee32f7` |
+
+The Ironvein export removes a detached three-pixel speck above the drill. The five [Game-scene HUD captures](../../Docs/Validation/ZoneBadgeHud.png) show each badge at the same point in a fresh visit. The [flooded Court capture](../../Docs/Validation/ZoneBadgeCourt.png) shows the badges beneath the water tint.
+
 The battle HUD uses a 20 × 26 miniature of the dungeon gate crystal. Its eight colors preserve the plum contour and white core at phone resolution. The first departure frame contains the exact HUD pixels at the same apparent position and size. The sixteen 48 × 48 travel frames carry the gate crystal’s fracture and return into the smoke.
 
 The bar measures committed Resonance for the current visit. Its three marks read their positions from the reward milestones. A lighter segment shows provisional mastery. The crystal emits white sparks from 25% upward, with increasing frequency near full charge. At 100% it can remain sealed while the capstone or a reward is outstanding. The departure animation begins when the travel controller accepts the trip. Score carries over and the next visit starts with a quiet crystal.

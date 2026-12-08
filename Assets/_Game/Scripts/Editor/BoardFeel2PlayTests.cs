@@ -204,16 +204,27 @@ public sealed partial class ForestFoundationPlayTests
         {
             yield return LaunchUnified(); PrepareSafeMove();
             var board = Run.Board;
-            var original = board.BeforePlayerSwap;
-            board.BeforePlayerSwap = (a, b) =>
+            if (version == 0)
             {
-                bool accepted = original(a, b);
-                Set(board, "<ReplayLegacyBoardFeel>k__BackingField", version == 0);
-                ((RunReplayTape)Get(Run.Continuation, "tape")).boardFeelVersion = version;
-                return accepted;
-            };
+                // Recreate the historical writer at a fresh checkpoint. The account journal
+                // correctly rejects changing a format version after the first durable input.
+                Assert.IsTrue(Run.Continuation.SaveNow());
+                var tape = (RunReplayTape)Get(Run.Continuation, "tape");
+                tape.boardFeelVersion = tape.zoneRulesVersion = 0;
+                Set(board, "<ReplayLegacyBoardFeel>k__BackingField", true);
+                board.BeforePlayerSwap = (a, b) =>
+                {
+                    var frame = new RunReplayFrame();
+                    frame.actions.Add(new RunRecordedAction { kind = RunActionKind.Swap,
+                        x = a.Column, y = a.Row, targetX = b.Column, targetY = b.Row });
+                    tape.frames.Add(frame);
+                    return AccountProgression.Current.AcceptRecordedAction(Run.RunId, tape, null);
+                };
+            }
             board.StartCoroutine((IEnumerator)Call(board, "TrySwap",
                 board.GetGem(safeMoveFrom.x, safeMoveFrom.y), board.GetGem(safeMoveTo.x, safeMoveTo.y)));
+            Assert.AreEqual(version == 0 ? 1f : 1.15f, Run.Zone.EligibleDamageMultiplier(
+                new BoardClearContext(GemType.Ruby, 3, 0, BoardClearSource.Match)));
             Assert.That(Run.Continuation.SaveNow(), Is.True);
             string pending = File.ReadAllText(path);
             yield return Until(() => Run.MoveClock.Tick == 1 && Run.Continuation.CanCapture, "original action");

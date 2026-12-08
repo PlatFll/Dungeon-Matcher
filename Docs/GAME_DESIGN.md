@@ -330,6 +330,8 @@ leave when the run transitions to another zone. Optional art never owns effects.
 
 ### Dungeon crumbling tiles and Royal Arbalist
 
+The Dungeon empowers Ruby. As in the other zones, matching the affiliated color or clearing it with a special or ability grants +15% gem damage. The score plaque s gem badge reports the current zones value.
+
 Purple Dungeon uses **crumbling tiles**. The starting tuning is a pulse every
 four accepted player moves, choosing one or two safe ordinary cells. The selected
 floor and its current occupant shake together while the player chooses their

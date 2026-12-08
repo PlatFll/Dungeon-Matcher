@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ironvein-excavation
   m_EditorClassIdentifier: Assembly-CSharp::ZoneDefinition
   zoneId: ironvein-excavation
+  effectTitle: Stone and drills
+  effectDescription: Mine stones harden over time. Match in the first two cells in front of a drill to charge it. A full drill blasts across its row.
   displayName: Ironvein Excavation
   eligibleForLiveTravel: 1
   eligibleForTesting: 1

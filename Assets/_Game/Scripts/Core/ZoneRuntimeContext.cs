@@ -101,8 +101,10 @@ public sealed class ZoneRuntimeContext : MonoBehaviour
         foreach(var enemy in Definition.enemies) if(enemy!=null && enemy.name==name) return enemy;
         return null;
     }
+    public float CurrentDamageMultiplier => Definition.crumblesTiles && run?.Continuation?.UseLegacyZoneRules == true
+        ? 1f : Definition.affiliatedDamageMultiplier;
     public float EligibleDamageMultiplier(BoardClearContext context) =>
-        context.GemCount>0 && context.GemType==CurrentGem && EligibleSource(context) ? Definition.affiliatedDamageMultiplier : 1f;
+        context.GemCount>0 && context.GemType==CurrentGem && EligibleSource(context) ? CurrentDamageMultiplier : 1f;
     public static bool EligibleSource(BoardClearContext context) => context.IsMatchClear || context.IsSpecialClear || context.Source==BoardClearSource.Ability;
     private void ObserveClear(BoardClearContext context)
     {

@@ -127,17 +127,24 @@ public sealed partial class ForestFoundationPlayTests
         var smoke=ZoneTransitionView.Active;
         var cloud=(RectTransform)smoke.transform.Find("Smoke_3_6");
         var first=cloud.anchoredPosition;
-        int frames=0; bool drifted=false;
+        int frames=0; bool drifted=false, sawDestinationBeforeSpawn=false;
         float deadline=Time.realtimeSinceStartup+40;
         while(smoke.Phase=="Covered")
         {
             Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"destination must finish loading");
             Assert.That(smoke.Cover,Is.EqualTo(1));
             Assert.IsNull(GameObject.Find("Recovery"),"Healthy travel keeps its crystal and smoke visible throughout loading");
+            var banner=smoke.GetComponentInChildren<ZoneTitleCard>();
+            if (Run.Zone.Definition.zoneId=="magical-forest" && banner.GetComponent<CanvasGroup>().alpha>.5f && Run.Waves.ActiveEnemies.Count==0)
+            {
+                Assert.AreEqual(Run.Zone.Definition.displayName,banner.GetComponentInChildren<TMPro.TMP_Text>().text);
+                sawDestinationBeforeSpawn=true;
+            }
             drifted |= cloud.anchoredPosition!=first;
             frames++; yield return null;
         }
         if(!PresentationPreferences.ReducedMotion) Assert.That(drifted,Is.True,"opaque smoke continued moving during loading");
+        Assert.IsTrue(sawDestinationBeforeSpawn, "destination title precedes the covered opening formation");
         Assert.That(smoke.Phase,Is.EqualTo("Revealing"));
         Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("magical-forest"));
         Assert.That(UnityEngine.Object.FindFirstObjectByType<DungeonPresentationArt>().HasRenderedScenery,Is.True);

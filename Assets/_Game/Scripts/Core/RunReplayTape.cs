@@ -22,6 +22,8 @@ public enum RunActionKind { Swap, Ability, Potion, Bomb, ChooseCard, RefineDraft
 {
     // Zero is the original timing, including old JSON with this field absent.
     public int boardFeelVersion;
+    // Older journals used left-to-right arrivals and neutral Dungeon damage.
+    public int zoneRulesVersion;
     public List<RunReplayFrame> frames = new List<RunReplayFrame>();
 
     internal enum UpdateKind { SaveFrames, AcceptInput, CancelAbility }
@@ -31,7 +33,9 @@ public enum RunActionKind { Swap, Ability, Potion, Bomb, ChooseCard, RefineDraft
     internal bool Follows(RunReplayTape prior, UpdateKind update)
     {
         if (frames == null || prior?.frames == null || frames.Count < prior.frames.Count) return false;
-        if (boardFeelVersion < 0 || boardFeelVersion > 1 ||
+        if (zoneRulesVersion < 0 || zoneRulesVersion > 1 ||
+            (prior.frames.Count > 0 && zoneRulesVersion != prior.zoneRulesVersion) ||
+            boardFeelVersion < 0 || boardFeelVersion > 1 ||
             (prior.frames.Count > 0 && boardFeelVersion != prior.boardFeelVersion)) return false;
         if (update == UpdateKind.AcceptInput && frames.Count == 0) return false;
         if (update == UpdateKind.CancelAbility && prior.frames.Count == 0) return false;

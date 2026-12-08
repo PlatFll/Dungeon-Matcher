@@ -30,7 +30,7 @@ public static class ForestVineArtImporter
         ZoneTestEncounter Encounter(string name,int first,int last,params string[] ids)=>new ZoneTestEncounter{
             label=name,firstLocalWave=first,lastLocalWave=last,members=ids.Select(Find).ToArray()};
         dungeon.zoneId="dungeon";dungeon.displayName="The Dungeon";dungeon.eligibleForLiveTravel=true;
-        dungeon.affiliatedGem=GemType.Amethyst;dungeon.affiliatedDamageMultiplier=1;
+        dungeon.affiliatedGem=GemType.Ruby;dungeon.affiliatedDamageMultiplier=1.15f;
         dungeon.enemies=enemies.Where(e=>!e.EligibleZones.Contains("magical-forest")).ToArray();
         dungeon.apexEnemy=Find("king");dungeon.apexLocalWave=18;
         dungeon.liveEncounters=new[]{
