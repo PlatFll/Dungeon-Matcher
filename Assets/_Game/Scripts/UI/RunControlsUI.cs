@@ -76,9 +76,7 @@ public sealed class RunControlsUI : MonoBehaviour
             }
             else
             {
-                string path = kind == ConsumableKind.HealthPotion ? "UI/Consumables/Potion" :
-                    kind == ConsumableKind.Bomb ? "UI/Consumables/Bomb" : "UI/MerchantStall/" + kind;
-                icons[i].sprite = Resources.Load<Sprite>(path);
+                icons[i].sprite = Resources.Load<Sprite>("UI/MerchantStall/" + kind);
             }
             icons[i].preserveAspect=true;icons[i].raycastTarget=false;
             if(BattlePresentationSkin.Folder!=null && BattlePresentationSkin.Reference("SharedPotionHolder")!=null)rect.gameObject.AddComponent<NativePixelUiSurface>();
