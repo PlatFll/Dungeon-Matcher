@@ -12,16 +12,19 @@ public sealed class PixelTextFitter : MonoBehaviour
     private string lastText;
     private TextWrappingModes lastWrapping;
     private bool nativeMenuSizing;
+    private RectTransform nativeScaleReference;
     private bool fitSingleLineWidth;
     private readonly Vector3[] corners = new Vector3[4];
 
     // Native menu stages can have a different scale from their host canvas.
     // Keep the shared typography owner, including periodic bootstrap refreshes.
-    public static void ApplyNativeMenu(TMP_Text text, float em, bool fitSingleLineWidth = false)
+    public static void ApplyNativeMenu(TMP_Text text, float em, bool fitSingleLineWidth = false,
+        RectTransform scaleReference = null)
     {
         var fitter=text.GetComponent<PixelTextFitter>();
         if(fitter==null)fitter=text.gameObject.AddComponent<PixelTextFitter>();
         fitter.label=text;fitter.nativeMenuSizing=true;fitter.requestedSize=em;
+        fitter.nativeScaleReference=scaleReference;
         fitter.fitSingleLineWidth = fitSingleLineWidth;
         fitter.appliedSize=-1;fitter.enabled=true;fitter.Fit();
     }
@@ -48,9 +51,11 @@ public sealed class PixelTextFitter : MonoBehaviour
         float scale = label.canvas != null ? Mathf.Max(.01f, label.canvas.rootCanvas.scaleFactor) : 1;
         if(nativeMenuSizing && label.canvas!=null && rect.x>0)
         {
-            label.rectTransform.GetWorldCorners(corners);
+            // An animated panel may supply its resting rectangle so a bounce scales the glyphs too.
+            var reference=nativeScaleReference!=null ? nativeScaleReference : label.rectTransform;
+            reference.GetWorldCorners(corners);
             var camera=label.canvas.rootCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:label.canvas.rootCanvas.worldCamera;
-            scale=Mathf.Max(.01f,Vector2.Distance(RectTransformUtility.WorldToScreenPoint(camera,corners[0]),RectTransformUtility.WorldToScreenPoint(camera,corners[3]))/rect.x);
+            scale=Mathf.Max(.01f,Vector2.Distance(RectTransformUtility.WorldToScreenPoint(camera,corners[0]),RectTransformUtility.WorldToScreenPoint(camera,corners[3]))/Mathf.Max(.01f,reference.rect.width));
         }
         if (label.font == GameUi.TmpFont && appliedSize >= 0 && !externalSize && rect == lastRect &&
             lastText == label.text && lastScale == scale && lastWrapping == label.textWrappingMode) return;

@@ -6,10 +6,17 @@ using UnityEngine.UI;
 internal sealed class CourtAirGauge
 {
     private const string Folder = "UI/CourtAir/";
+    private const float PanelDuration = .25f;
+    private const float FirstBubbleDelay = .19f;
+    private const float BubbleInterval = .075f;
+    private const float BubbleDuration = .14f;
     private readonly RectTransform panel;
+    private readonly RectTransform face;
     private readonly Canvas canvas;
     private readonly Image[] bubbles;
     private readonly Sprite full, empty, warning;
+    private float entranceStarted;
+    private bool opening;
     public RectTransform Root { get; }
     public TMP_Text Receipt { get; }
 
@@ -24,15 +31,18 @@ internal sealed class CourtAirGauge
         const float pitch = 11;
         float width = 9 + capacity * pitch;
         Root = GameUi.Rect("CourtAir", player, new Vector2(width, 26), Vector2.zero);
-        var backing = Root.gameObject.AddComponent<Image>();
+        // The layout measures Root at its resting size, including during the bounce.
+        face = GameUi.Rect("Face", Root, Root.sizeDelta, Vector2.zero);
+        var backing = face.gameObject.AddComponent<Image>();
         backing.sprite = Resources.Load<Sprite>(Folder + "Panel");
         backing.type = Image.Type.Sliced;
         backing.raycastTarget = false;
         Picture("BubbleEmblem", new Vector2(-12, 6), new Vector2(8, 7), Resources.Load<Sprite>(Folder + "Emblem"));
-        var label = GameUi.Label("Air", Root, "AIR", new Vector2(22, 12), new Vector2(3, 6), 16);
-        PixelTextFitter.ApplyNativeMenu(label, 16);
-        Receipt = GameUi.Label("AirReturned", Root, "", new Vector2(15, 12), new Vector2(width / 2 - 10, 6), 12);
-        PixelTextFitter.ApplyNativeMenu(Receipt, 16);
+        var label = GameUi.Label("Air", face, "AIR", new Vector2(22, 12), new Vector2(3, 6), 16);
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        PixelTextFitter.ApplyNativeMenu(label, 16, scaleReference: Root);
+        Receipt = GameUi.Label("AirReturned", face, "", new Vector2(15, 12), new Vector2(width / 2 - 10, 6), 12);
+        PixelTextFitter.ApplyNativeMenu(Receipt, 16, scaleReference: Root);
         Receipt.gameObject.SetActive(false);
         for (int i = 0; i < capacity; i++)
             bubbles[i] = Picture("Bubble" + i, new Vector2((i - (capacity - 1) * .5f) * pitch, -5),
@@ -42,7 +52,7 @@ internal sealed class CourtAirGauge
 
     private Image Picture(string name, Vector2 position, Vector2 size, Sprite sprite)
     {
-        var image = GameUi.Rect(name, Root, size, position).gameObject.AddComponent<Image>();
+        var image = GameUi.Rect(name, face, size, position).gameObject.AddComponent<Image>();
         image.sprite = sprite;
         image.raycastTarget = false;
         return image;
@@ -67,8 +77,27 @@ internal sealed class CourtAirGauge
         return Mathf.Max(1, Root.localPosition.y - Root.rect.height * scale * .5f - bodyTop - 2 * gap);
     }
 
-    public void ShowAmount(int amount, bool reducedMotion)
+    public void ShowAmount(int amount, bool reducedMotion, bool animateEntrance)
     {
+        if (!Root.gameObject.activeSelf)
+        {
+            Root.gameObject.SetActive(true);
+            entranceStarted = Time.time;
+            // Also normalizes the transforms if the previous entrance was interrupted.
+            opening = true;
+        }
+        if (opening)
+        {
+            float end = FirstBubbleDelay + (bubbles.Length - 1) * BubbleInterval + BubbleDuration;
+            float elapsed = animateEntrance ? Time.time - entranceStarted : end;
+            opening = elapsed < end;
+            face.localScale = Vector3.one * PopScale(elapsed / PanelDuration, .20f, 1.08f);
+            for (int i = 0; i < bubbles.Length; i++)
+            {
+                float progress = (elapsed - FirstBubbleDelay - i * BubbleInterval) / BubbleDuration;
+                bubbles[i].rectTransform.localScale = Vector3.one * (opening ? PopScale(progress, 0, 1.12f) : 1);
+            }
+        }
         for (int i = 0; i < bubbles.Length; i++)
         {
             bool lastBreath = amount == 1 && i == 0;
@@ -76,5 +105,13 @@ internal sealed class CourtAirGauge
             float light = lastBreath && !reducedMotion ? .87f + .13f * Mathf.Cos(Time.time * 3.5f) : 1;
             bubbles[i].color = new Color(light, light, light, 1);
         }
+    }
+
+    private static float PopScale(float progress, float start, float peak)
+    {
+        const float crest = .60f;
+        return progress < crest
+            ? Mathf.SmoothStep(start, peak, progress / crest)
+            : Mathf.SmoothStep(peak, 1, (progress - crest) / (1 - crest));
     }
 }

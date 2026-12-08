@@ -4,7 +4,7 @@ Two buttons below the score plaque identify the empowered gem and local hazard. 
 
 ## Drowned Court AIR panel, 2026-12-08
 
-While the court is flooded, the left player panel shows remaining AIR as bubbles below the affinity gem and above the character. A single remaining breath has a warning color and a gentle pulse. Reduced Motion keeps the color steady. The board owns the capacity, move cost, refills and saved flood duration. [Artwork and gameplay captures](../ArtSource/CourtAir/README.md)
+When the water reaches the top, the AIR panel pops into place below the affinity gem and five bubbles appear from left to right. A wet Continue or an early AIR spend shows the current reading immediately. A single remaining breath turns amber and gently pulses. Reduced Motion shows the settled panel with a steady warning color. The board owns capacity, move costs, refills and saved flood duration. [Artwork and gameplay captures](../ArtSource/CourtAir/README.md)
 
 ## Score plaque and inter-zone crystal, 2026-12-07
 

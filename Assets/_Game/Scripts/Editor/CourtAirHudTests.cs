@@ -30,6 +30,10 @@ public sealed partial class ForestFoundationPlayTests
     private static Image[] AirBubbles(Transform air) => air.GetComponentsInChildren<Image>()
         .Where(image => image.name.StartsWith("Bubble", StringComparison.Ordinal) && image.name != "BubbleEmblem").ToArray();
 
+    private static bool AirSettled(Transform air) => air.gameObject.activeInHierarchy &&
+        air.Find("Face").localScale == Vector3.one &&
+        AirBubbles(air).All(p => p.rectTransform.localScale == Vector3.one);
+
     [UnityTest] public IEnumerator CourtAirFitsPlayer([ValueSource(nameof(AirCharacters))] string id)
     {
         character.Dispose();
@@ -50,6 +54,7 @@ public sealed partial class ForestFoundationPlayTests
             var before = new[]{AirBounds(gem),AirBounds(body),AirBounds(hp)};
             Run.Board.Aquatic.StartFlood(12,Run.MoveClock.Tick);
             yield return Until(()=>Object.FindFirstObjectByType<CourtFloodGraphic>().FillAmount>=1, "water covers the panel");
+            yield return Until(()=>AirSettled(air), "AIR entrance finishes");
             Rect gauge = AirBounds(air);
             TestContext.WriteLine($"{id} at {size}: AIR {gauge}, player frame {AirBounds(player.parent)}, " +
                 $"gem bottom {AirBounds(gem).yMin}, body top {AirBounds(body).yMax}, " +
@@ -100,7 +105,7 @@ public sealed partial class ForestFoundationPlayTests
         yield return Until(()=>Object.FindFirstObjectByType<CourtFloodGraphic>().FillAmount>=1,"flooded");
         var air=GameObject.Find("CourtAir").transform;
         var pips=AirBubbles(air);
-        var receipt=air.Find("AirReturned").GetComponent<TMP_Text>();
+        var receipt=air.Find("Face/AirReturned").GetComponent<TMP_Text>();
         int previous=Time.captureFramerate;
         string key=PresentationPreferences.ReducedMotionKey;
         bool had=PlayerPrefs.HasKey(key);
@@ -163,6 +168,83 @@ public sealed partial class ForestFoundationPlayTests
         finally
         {
             Time.captureFramerate=previous;
+            if(had)PlayerPrefs.SetInt(key,motion);else PlayerPrefs.DeleteKey(key);
+        }
+    }
+
+    [UnityTest] public IEnumerator CourtAirPopsAfterFloodAndRevealsBubblesInOrder()
+    {
+        yield return AirViewport(720,1280);
+        yield return LaunchCourt("reef_spearman","hammerhead_bruiser","pearl_thief");
+        yield return Move();
+        var state=Run.Board.Aquatic;
+        var air=Object.FindFirstObjectByType<PlayerPanelUI>().transform.Find("CourtAir");
+        var face=air.Find("Face");
+        var label=face.Find("Air").GetComponent<TMP_Text>();
+        var water=Object.FindFirstObjectByType<CourtFloodGraphic>();
+        string key=PresentationPreferences.ReducedMotionKey;
+        bool had=PlayerPrefs.HasKey(key);
+        int motion=PlayerPrefs.GetInt(key), previousRate=Time.captureFramerate;
+        string dir=Path.GetFullPath(Path.Combine(AirEvidence,"Entrance-"+Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            PlayerPrefs.SetInt(key,0);
+            Time.captureFramerate=30;
+            state.StartFlood(18,Run.MoveClock.Tick);
+            bool[] countsSeen=new bool[AquaticEnvironmentState.AirCapacity+1];
+            int lastCount=0;
+            float peak=0;
+            bool sawSmallPanel=false;
+            for(int frame=0;frame<85;frame++)
+            {
+                yield return null;
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir,$"{frame:D3}.png"));
+                if(water.FillAmount<1)
+                {
+                    Assert.IsFalse(air.gameObject.activeSelf,"AIR waits for the rising water");
+                    continue;
+                }
+                Assert.IsTrue(air.gameObject.activeSelf);
+                label.ForceMeshUpdate();
+                Assert.AreEqual(1,label.textInfo.lineCount,"AIR stays on one line through the bounce");
+                var pips=AirBubbles(air);
+                int count=pips.TakeWhile(p=>p.rectTransform.localScale.x>0).Count();
+                Assert.IsTrue(pips.Skip(count).All(p=>p.rectTransform.localScale.x==0),"no out-of-order bubbles");
+                Assert.That(count,Is.GreaterThanOrEqualTo(lastCount));
+                countsSeen[count]=true;
+                lastCount=count;
+                sawSmallPanel |= face.localScale.x<.8f && count==0;
+                peak=Mathf.Max(peak,face.localScale.x);
+            }
+            Assert.IsTrue(sawSmallPanel && peak>1.04f,"the frame grows past its resting size");
+            Assert.That(countsSeen,Is.All.True,"every bubble arrives separately");
+            Assert.IsTrue(AirSettled(air));
+            Assert.AreEqual(AquaticEnvironmentState.AirCapacity,state.air);
+            yield return Until(()=>Directory.GetFiles(dir,"*.png").Length==85,"all entrance frames saved");
+
+            state.Drain(1); yield return null; yield return null;
+            Assert.IsFalse(air.gameObject.activeSelf);
+            state.StartFlood(18,Run.MoveClock.Tick);
+            yield return Until(()=>air.gameObject.activeSelf && face.localScale.x<1,"second flood replays entrance");
+            var controls=Run.GetComponent<RunControlsUI>();
+            controls.OpenSettings(); yield return null;
+            Vector3 paused=face.localScale;
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.AreEqual(paused,face.localScale);
+            controls.Close();
+            PlayerPrefs.SetInt(key,1);
+            yield return null; yield return null;
+            Assert.IsTrue(AirSettled(air),"Reduced Motion settles an entrance already in progress");
+            state.Drain(1); yield return null; yield return null;
+            state.StartFlood(18,Run.MoveClock.Tick);
+            yield return null; yield return null;
+            Assert.IsTrue(AirSettled(air),"Reduced Motion shows every bubble immediately");
+            File.WriteAllText(Path.Combine(AirEvidence,"LatestEntrance.txt"),dir);
+        }
+        finally
+        {
+            Time.captureFramerate=previousRate;
             if(had)PlayerPrefs.SetInt(key,motion);else PlayerPrefs.DeleteKey(key);
         }
     }

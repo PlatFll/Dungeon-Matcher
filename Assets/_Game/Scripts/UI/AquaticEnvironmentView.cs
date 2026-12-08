@@ -24,6 +24,7 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     private readonly Queue<(int air,string label)> airSteps=new Queue<(int,string)>();
     private float airStepUntil;
     private int displayedAir=-1;
+    private bool animateNextFlood;
     private void Start()
     {
         overlayTexture=new MaterialPropertyBlock();
@@ -54,7 +55,8 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     {
         if(board==null || theme==null || run==null) return;
         var state=board.Aquatic;bool wet=board.IsFlooded;
-        if(flood!=null)flood.Present(wet,Time.deltaTime,PresentationPreferences.ReducedMotion);
+        bool reducedMotion=PresentationPreferences.ReducedMotion;
+        if(flood!=null)flood.Present(wet,Time.deltaTime,reducedMotion);
         if(!wet) {airSteps.Clear();displayedAir=-1;airStepUntil=0;}
         else if(airGauge!=null && Time.time>=airStepUntil)
         {
@@ -70,8 +72,19 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
         BackgroundMusicPlayer.Instance?.SetUnderwaterMix(wet);
         if(airGauge!=null)
         {
-            airGauge.Root.gameObject.SetActive(wet);
-            if(wet)airGauge.ShowAmount(displayedAir<0?state.air:displayedAir,PresentationPreferences.ReducedMotion);
+            if(!wet)
+            {
+                airGauge.Root.gameObject.SetActive(false);
+                animateNextFlood=run.InitialStateReady && run.Continuation?.IsRestoring!=true;
+            }
+            else
+            {
+                // A saved wet visit or a spend/refill during the rise needs its real reading immediately.
+                if(reducedMotion || state.air!=AquaticEnvironmentState.AirCapacity || Time.time<airStepUntil)
+                    animateNextFlood=false;
+                if(!animateNextFlood || flood==null || flood.FillAmount>=1)
+                    airGauge.ShowAmount(displayedAir<0?state.air:displayedAir,reducedMotion,animateNextFlood);
+            }
         }
         var used=new HashSet<string>();
         retiredBubbles.Clear();
@@ -165,6 +178,7 @@ public sealed class AquaticEnvironmentView : MonoBehaviour
     }
     private void OnDisable()
     {
+        animateNextFlood=false;
         if(board!=null)board.AirReceipt-=AnimateAirReceipt;
         if(airGauge!=null && airGauge.Root!=null)airGauge.Root.gameObject.SetActive(false);
         if(water!=null)
