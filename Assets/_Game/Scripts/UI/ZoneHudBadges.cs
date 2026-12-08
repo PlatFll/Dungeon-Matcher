@@ -17,14 +17,13 @@ public sealed class ZoneHudBadges : MonoBehaviour
         var definition = zone.Definition;
         var gem = RunSession.Current.Board.GetSpecialBombSourceIcon(zone.CurrentGem);
         var effect = Resources.Load<Sprite>("UI/ZoneEffects/" + definition.zoneId);
-        var frame = Resources.Load<Sprite>("UI/ZoneEffects/badge-frame");
-        var empowered = MakeBadge("EmpoweredGem", -19, frame, () =>
+        var empowered = MakeBadge("EmpoweredGem", -19, () =>
             controls.OpenZoneDetail(zone.CurrentGem + " empowered", EmpowermentText(zone), gem));
-        Picture("Gem", empowered, gem, new Vector2(-2, 0));
-        Picture("UpArrow", empowered, Resources.Load<Sprite>("UI/ZoneEffects/empowered-arrow"), new Vector2(6.5f, -3.5f));
-        var hazard = MakeBadge("ZoneEffect", 19, frame, () =>
+        empowered.targetGraphic = Picture("Gem", empowered.transform, gem, new Vector2(-2, 0));
+        Picture("UpArrow", empowered.transform, Resources.Load<Sprite>("UI/ZoneEffects/empowered-arrow"), new Vector2(6.5f, -3.5f));
+        var hazard = MakeBadge("ZoneEffect", 19, () =>
             controls.OpenZoneDetail(definition.effectTitle, definition.effectDescription, effect));
-        Picture("EffectIcon", hazard, effect, Vector2.zero);
+        hazard.targetGraphic = Picture("EffectIcon", hazard.transform, effect, Vector2.zero);
         var rects = row.GetComponentsInChildren<RectTransform>();
         parts = new (RectTransform, Vector2, Vector2)[rects.Length];
         for (int i = 0; i < rects.Length; i++)
@@ -39,17 +38,16 @@ public sealed class ZoneHudBadges : MonoBehaviour
         return $"{zone.CurrentGem} is empowered here. Clearing {zone.CurrentGem} gems deals +{percent}% gem damage.";
     }
 
-    private RectTransform MakeBadge(string name, int x, Sprite frame, UnityEngine.Events.UnityAction inspect)
+    private Button MakeBadge(string name, int x, UnityEngine.Events.UnityAction inspect)
     {
         var hit = GameUi.Rect(name, row, new Vector2(38, 36), new Vector2(x, -18));
         hit.anchorMin = hit.anchorMax = new Vector2(.5f, 1);
         hit.gameObject.AddComponent<Image>().color = Color.clear;
         var button = hit.gameObject.AddComponent<Button>();
-        button.targetGraphic = Picture("Frame", hit, frame, Vector2.zero);
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(inspect);
         MenuButtonFeedback.Attach(button);
-        return hit;
+        return button;
     }
 
     private static Image Picture(string name, Transform parent, Sprite sprite, Vector2 position)

@@ -56,8 +56,12 @@ public sealed partial class ForestFoundationPlayTests
         yield return null; yield return null;
         foreach (var badge in new[] { gem, effect })
         {
-            var pointer = new PointerEventData(EventSystem.current) { position = GameplayPixelLayoutController.ScreenRect(
-                (RectTransform)badge.transform).center };
+            var painted = badge.GetComponentsInChildren<Image>().Where(i => i.enabled && i.color.a > 0f);
+            CollectionAssert.AreEquivalent(badge == gem ? new[] { "Gem", "UpArrow" } : new[] { "EffectIcon" },
+                painted.Select(i => i.name));
+            var bounds = GameplayPixelLayoutController.ScreenRect((RectTransform)badge.transform);
+            // Tap the empty corner outside the art to exercise the full touch area.
+            var pointer = new PointerEventData(EventSystem.current) { position = bounds.min + Vector2.one * 2 };
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(pointer, hits);
             Assert.AreSame(badge, hits.FirstOrDefault().gameObject?.GetComponentInParent<Button>(), badge.name);

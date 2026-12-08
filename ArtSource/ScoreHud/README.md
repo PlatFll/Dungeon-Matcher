@@ -2,7 +2,7 @@
 
 ## Battle zone badges
 
-The square badges use the approved Silverwork holder at 28 native pixels and the board's existing 16-pixel gem socket art. The up arrow is drawn on its own pixel grid so it stays distinct from each gem. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
+The board's existing 16-pixel gem and its up arrow sit directly on the scenery beside the zone-effect icon. Each icon has a transparent 38 × 36 touch area. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
 
 | Zone | Motif | PixelLab job |
 | --- | --- | --- |
