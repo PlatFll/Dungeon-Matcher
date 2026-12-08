@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: dungeon
   m_EditorClassIdentifier: Assembly-CSharp::ZoneDefinition
   zoneId: dungeon
+  effectTitle: Crumbling floor
+  effectDescription: Shaking tiles and gems warn you one move ahead. After your next move, the marked floor can collapse. The holes refill two moves later.
   displayName: The Dungeon
   eligibleForLiveTravel: 1
   crumblesTiles: 1
   crumbleCadenceMoves: 4
-  affiliatedGem: 5
+  affiliatedGem: 0
   enemies:
   - {fileID: 11400000, guid: e0e870cd969d50ccb29642de4688c56a, type: 2}
   - {fileID: 11400000, guid: 9fa5fbe2a220532c9d9f63c66b2a7c8b, type: 2}
@@ -66,7 +68,7 @@ MonoBehaviour:
     lastLocalWave: 999
   apexEnemy: {fileID: 11400000, guid: b9de130924cb44f3b77befc8fa1c0438, type: 2}
   apexLocalWave: 18
-  affiliatedDamageMultiplier: 1
+  affiliatedDamageMultiplier: 1.15
   theme: {fileID: 0}
   music: {fileID: 0}
   growsVines: 0

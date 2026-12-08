@@ -17,10 +17,6 @@ public sealed partial class DungeonPresentationArt
         var player = PlayerSection;
         if (!player) return;
         var actor = FirstOccupiedSlot(layout);
-        // The first formation arrives after the entry title. The slot already
-        // owns the floor anchor that its eventual occupant will stand on.
-        if (!actor && DungeonEntryTransition.HoldsFirstFormation)
-            actor = battleSlots.FirstOrDefault(slot => slot && slot.CombatBarRect);
         if (!actor) return;
         if(!pixelLabCellsReady) { FindFirstObjectByType<BoardVisuals>().RefreshPresentationFrame(); pixelLabCellsReady=true; }
         int scale = DungeonPixelLabBattleArt.PhysicalPixelScale;

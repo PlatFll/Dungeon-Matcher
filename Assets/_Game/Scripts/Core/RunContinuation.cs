@@ -18,6 +18,7 @@ public sealed class RunContinuation : MonoBehaviour
     public SavedRandom Random { get; private set; }
     public bool IsRestoring { get; private set; }
     public bool IsReplaying { get; private set; }
+    public bool UseLegacyZoneRules => tape.zoneRulesVersion == 0 && tape.frames.Count > 0;
     public bool ExecutingReplayAction { get; private set; }
 #if UNITY_EDITOR
     // Optional diagnostic observation of the already-durable native input.
@@ -36,7 +37,7 @@ public sealed class RunContinuation : MonoBehaviour
         Random=new SavedRandom(UnityEngine.Random.Range(1,int.MaxValue));
         session.Board.BeforePlayerSwap=(a,b)=>RecordAction(new RunRecordedAction {kind=RunActionKind.Swap,x=a.Column,y=a.Row,targetX=b.Column,targetY=b.Row});
         bool hasBoard=saved?.board?.cells!=null && saved.board.cells.Count>0;
-        if((savedTape != null && (savedTape.boardFeelVersion < 0 || savedTape.boardFeelVersion > 1)) ||
+        if((savedTape != null && (savedTape.boardFeelVersion < 0 || savedTape.boardFeelVersion > 1 || savedTape.zoneRulesVersion < 0 || savedTape.zoneRulesVersion > 1)) ||
            (hasBoard && (!SupportsSnapshot(saved) || (saved.version==2 && session.MoveClock==null))) || (!hasBoard && (progression.ActiveRun?.completedWaves>0 || savedTape?.frames?.Count>0)))
         {
             IsRestoring=true;Time.timeScale=0;session.Board.PrepareContinuation();session.Waves.PrepareContinuation();
@@ -47,6 +48,7 @@ public sealed class RunContinuation : MonoBehaviour
         {
             checkpoint=saved; IsRestoring=true; Time.timeScale=0;
             tape=savedTape ?? new RunReplayTape(); Random=new SavedRandom(saved.gameplayRandom);
+            if (tape.frames.Count == 0) tape.zoneRulesVersion = 1;
             session.Board.ReplayLegacyBoardFeel = tape.frames.Count > 0 && tape.boardFeelVersion == 0;
             session.Board.PrepareContinuation(); session.Waves.PrepareContinuation();
             restoreInput=session.Board.AcquireExternalInputBlock();
@@ -171,7 +173,7 @@ public sealed class RunContinuation : MonoBehaviour
         session.Resonance?.Record("travel_committed", destination);
         return true;
     }
-    private RunReplayTape NewTape() => new RunReplayTape { boardFeelVersion = session.Board.BoardFeelVersion };
+    private RunReplayTape NewTape() => new RunReplayTape { boardFeelVersion = session.Board.BoardFeelVersion, zoneRulesVersion = 1 };
     public void BeginFrame()
     {
         if(IsReplaying)

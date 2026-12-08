@@ -361,7 +361,7 @@ to the gameplay scene canvas, never this temporary curtain. Scene restoration
 rebinds themes, audio and gameplay owners beneath opaque smoke. The curtain
 preloads the destination's scenery assembly and survives asynchronous scene
 replacement. Only the committed destination's opening formation can spawn under
-cover. Input and combat stay held until the formation is stable, the scene
+cover after the destination title appears. The destination slots reveal in entrance order after the title fades. The entrance order uses the encounter seed and wave depth without advancing encounter RNG or moving enemies between formation slots. Actor IDs are reserved in formation order so the move clock keeps the same initiative. In-flight journals from the previous version retain neutral Dungeon damage and their original entrance order until the next stable checkpoint. Input and combat stay held until the formation is stable, the scene
 camera has rendered the assembled scenery, and the reveal finishes. See
 [travel and carryover details](Forest/CRYSTAL_TRAVEL.md).
 

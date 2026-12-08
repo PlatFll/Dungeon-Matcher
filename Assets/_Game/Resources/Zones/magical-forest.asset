@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: magical-forest
   m_EditorClassIdentifier: Assembly-CSharp::ZoneDefinition
   zoneId: magical-forest
+  effectTitle: Spreading vines
+  effectDescription: Vines spread across the board and bind gems. Clear a gem beside a vine to cut it back. Matches, bombs and ability clears can all help.
   displayName: Magical Forest
   eligibleForLiveTravel: 1
   affiliatedGem: 3

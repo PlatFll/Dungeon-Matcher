@@ -26,7 +26,6 @@ public sealed class RunControlsUI : MonoBehaviour
     private float lessonUntil;
     private float priorTimeScale;
     private static Sprite cooldownSprite;
-    private Image resonance;
     private Sprite colorBombStill;
     public bool IsModalOpen => overlay!=null;
     public Canvas GameplayCanvas => canvas;
@@ -94,12 +93,9 @@ public sealed class RunControlsUI : MonoBehaviour
             charges[i]=GameUi.Label("Charges",countBacking,"",new Vector2(22,16),Vector2.zero,12);
         }
         hint=GameUi.Label("ConsumableHint",ability.transform.parent,"",new Vector2(400,28),Vector2.zero,16);
-        if(session.Zone?.Definition?.theme?.resonanceIcon!=null)
-        {
-            var badge=GameUi.Rect("ZoneResonance",ability.transform.parent,new Vector2(32,32),Vector2.zero);
-            resonance=badge.gameObject.AddComponent<Image>();resonance.sprite=session.Zone.Definition.theme.resonanceIcon;
-            resonance.raycastTarget=false;
-        }
+        var plaque = FindFirstObjectByType<WaveTrackerUI>();
+        if (plaque && session.Zone?.Definition)
+            plaque.gameObject.AddComponent<ZoneHudBadges>().Initialize(session.Zone, this);
         confirmBomb=GameUi.Button("ConfirmBomb",safeRoot,"Use Bomb",new Vector2(150,40),new Vector2(0,-100),()=>session.ConfirmBomb());
         gameObject.AddComponent<BombTargetPreview>();
         var settings=GameUi.Button("Settings",safeRoot,"",new Vector2(48,48),Vector2.zero,OpenSettings);
@@ -240,13 +236,6 @@ public sealed class RunControlsUI : MonoBehaviour
         // but not the optional lesson caption over the buttons. Enemy inspection stays available.
         hint.gameObject.SetActive(BattlePresentationSkin.HasUnifiedControls ? ((RectTransform)hint.transform.parent).rect.height>110 : DungeonPixelLabBattleArt.Controls != null || ((RectTransform)hint.transform.parent).rect.height > 80);
         hint.text=session.Board.IsSelectingTarget?(session.BombKind == ConsumableKind.ColorBomb ? "Choose a color, then confirm. Tap the bomb to cancel." : "Preview, then confirm. Tap Bomb to cancel.\nBarricades take 1 hit; specials can extend the blast."):lesson ?? (session.IsPractice?"Practice: no stock spent or progression earned.":"");
-        if(resonance!=null)
-        {
-            bool show=hint.gameObject.activeSelf && !session.Board.IsSelectingTarget && lesson==null;
-            resonance.gameObject.SetActive(show);
-            resonance.rectTransform.anchoredPosition=hint.rectTransform.anchoredPosition+new Vector2(-120,0);
-            if(show) hint.text=session.Zone.CurrentGem+" resonance: +15% gem damage";
-        }
         confirmBomb.gameObject.SetActive(session.HasBombPreview && session.Board.IsSelectingTarget);
         if (confirmBomb.gameObject.activeSelf)
         {
@@ -274,21 +263,17 @@ public sealed class RunControlsUI : MonoBehaviour
                 hint.rectTransform.sizeDelta=new Vector2(hud.rect.width-12,16*u);
                 PixelTextFitter.Apply(hint,8*u);
                 hint.rectTransform.anchoredPosition=new Vector2(0,-hud.rect.height*.5f+8*u);
-                if(resonance)resonance.gameObject.SetActive(false);
             }
             if(controlArt.forestAssembly && hud.rect.height<=100)
             {
                 // Compact phones retain the same buttons; fit the caption below them.
                 hint.fontSize=6;hint.rectTransform.sizeDelta=new Vector2(hud.rect.width-12,16);
                 hint.rectTransform.anchoredPosition=new Vector2(0,-hud.rect.height*.5f+8);
-                if(resonance)resonance.gameObject.SetActive(false);
-                if(!session.Board.IsSelectingTarget && lesson==null)hint.text="PHASE RESONANCE: +15% GEM DAMAGE";
             }
         }
         var aim = session.Player.GetComponent<PlayerAbilityController>();
         if (aim != null && (aim.IsChoosingEnemy || aim.IsChoosingCell))
         {
-            if (resonance != null) resonance.gameObject.SetActive(false);
             hint.text = aim.IsChoosingEnemy ? "TAP AN ENEMY TO TARGET" : "TAP A GEM TO OPEN PORTALS";
         }
         if(saveError!=null)saveError.transform.parent.gameObject.SetActive(session.NeedsSaveRetry);
@@ -362,10 +347,30 @@ public sealed class RunControlsUI : MonoBehaviour
         }
     }
 
+    public void OpenZoneDetail(string title, string description, Sprite sprite)
+    {
+        if (!session || session.IsFinished || overlay || ZoneTransitionView.Active || session.Continuation.IsRestoring) return;
+        BuildOverlay(title);
+        Pause();
+        float width = Mathf.Min(410, safeRoot.rect.width - 24);
+        float height = Mathf.Min(320, safeRoot.rect.height - 24);
+        panel.sizeDelta = new Vector2(width, height);
+        panel.position = safeRoot.TransformPoint(safeRoot.rect.center);
+        var heading = (RectTransform)panel.Find("Title");
+        heading.sizeDelta = new Vector2(width - 32, 44);
+        heading.anchoredPosition = Vector2.up * (height * .5f - 38);
+        var icon = GameUi.Rect("ZoneDetailIcon", panel, Vector2.one * 48, Vector2.up * 59).gameObject.AddComponent<Image>();
+        icon.sprite = sprite;
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        GameUi.Label("ZoneDetailText", panel, description, new Vector2(width - 48, 108), Vector2.down * 25, 19);
+        GameUi.Button("CloseZoneDetail", panel, "Back", new Vector2(146, 44), Vector2.down * (height * .5f - 38), Close);
+    }
+
     public void OpenGuide(string text)
     {
         if(text==CombatGuide.Basics && session?.Zone?.Definition?.periodicallyFloods==true)
-            text+="\n\nDROWNED COURT\nFlooding lasts 10-12 accepted moves. AIR starts at five; each move spends one. Pop a bubbled gem to restore two. At zero AIR take 5 damage after enemy actions, except the final move drains first. Break Air Coffers or defeat their owners to recover captured bubbles. Sapphire gem damage gains 15%.";
+            text+="\n\nDROWNED COURT\nFlooding lasts 10-12 accepted moves. AIR starts at five; each move spends one. Pop a bubbled gem to restore two. At zero AIR take 5 damage after enemy actions, except the final move drains first. Break Air Coffers or defeat their owners to recover captured bubbles. " + ZoneHudBadges.EmpowermentText(session.Zone);
         if (session == null || session.IsFinished || overlay != null) return;
         session.CancelTargeting(); BuildOverlay("Combat guide · paused"); Pause();
         float pw = Mathf.Min(500, safeRoot.rect.width - 16);

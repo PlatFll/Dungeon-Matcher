@@ -33,7 +33,9 @@ public sealed class ZoneTransitionView : MonoBehaviour
     private float coveredAt;
     private bool resumedCover, applicationPaused, hadFocus, lostFocus;
     private bool PresentationPaused => applicationPaused || lostFocus || (controls && controls.IsModalOpen);
-    private TMP_Text title;
+    private ZoneTitleCard title;
+    private bool announced;
+    private readonly List<(CanvasGroup group, float alpha, bool temporary)> arrivingSlots = new();
     private Canvas canvas;
     // Keep the next zone's Resources dependencies resident across scene activation.
     private ScriptableObject arrivalArt;
@@ -103,7 +105,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
         crystal=GameUi.Rect("TravelCrystal",root,Vector2.zero,Vector2.zero);
         crystalImage=crystal.gameObject.AddComponent<RawImage>();crystalImage.texture=Resources.Load<Texture2D>("UI/Transition/TravelCrystal");
         crystalImage.enabled=crystalImage.texture;crystalImage.raycastTarget=false;
-        title=GameUi.Label("Destination",root,destinationName,new Vector2(430,95),Vector2.zero,32);title.color=Color.clear;
+        title = ZoneTitleCard.Create(root, destinationName);
     }
     private IEnumerator Play(Func<bool> prepare,bool revealOnly,string destinationZoneId)
     {
@@ -133,7 +135,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
             var source = run;
             try { PreparationSucceeded=prepare==null || prepare(); }
             catch(Exception exception) { Debug.LogException(exception);PreparationSucceeded=false; }
-            if(!PreparationSucceeded) title.text="Travel interrupted";
+            if(!PreparationSucceeded) title.Title="Travel interrupted";
             yield return null;
             if (PreparationSucceeded && destinationZoneId != null)
             {
@@ -150,6 +152,14 @@ public sealed class ZoneTransitionView : MonoBehaviour
                         if (controls != null && !PresentationPaused && current.InitialStateReady &&
                             !current.Continuation.IsRestoring)
                         {
+                            if (!announced)
+                            {
+                                title.Title = current.Zone.Definition.displayName;
+                                title.BindPlaque();
+                                yield return Animate(.13f, t => Draw(1, 1, t));
+                                yield return Animate(.48f, t => Draw(1, 1, 1));
+                                announced = true;
+                            }
                             current.Travel.AllowCoveredOpening();
                             if (!scenery) scenery = FindFirstObjectByType<DungeonPresentationArt>();
                             if (current.Waves.IsWaveActive && current.Waves.CurrentWave == current.Travel.State.visitStartWave &&
@@ -164,8 +174,21 @@ public sealed class ZoneTransitionView : MonoBehaviour
             Rebind();Time.timeScale=0;
             if (sourceHud) sourceHud.ReturnCrystal();
             sourceHud=null;
-            Phase="Revealing";yield return Animate(.45f,t=>Draw(1-t,1-t,t));
-            Phase="Title";yield return Animate(.7f,t=>Draw(0,0,1-t));
+            if (announced) HideArrivingFormation();
+            Phase="Revealing";yield return Animate(.45f,t=>Draw(1-t,1-t,announced ? 1 : t));
+            Phase="Title";yield return Animate(announced ? .2f : .7f,t=>Draw(0,0,1-t));
+            if (arrivingSlots.Count > 0)
+            {
+                float duration = .12f + .14f * (arrivingSlots.Count - 1);
+                yield return Animate(duration, t =>
+                {
+                    for (int i = 0; i < arrivingSlots.Count; i++)
+                    {
+                        var slot = arrivingSlots[i];
+                        if (slot.group) slot.group.alpha = slot.alpha * Mathf.Clamp01((t * duration - i * .14f) / .12f);
+                    }
+                });
+            }
         }
         finally { Release(); }
     }
@@ -173,7 +196,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
     {
         if (PresentationPaused) return;
         elapsed += Mathf.Min(Time.unscaledDeltaTime, .05f);
-        Draw(1, 1, 0);
+        Draw(1, 1, announced ? 1 : 0);
     }
     private void Rebind()
     {
@@ -262,11 +285,23 @@ public sealed class ZoneTransitionView : MonoBehaviour
             sparks[i].anchoredPosition=origin+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
             sparkImages[i].color=new Color(1,1,1,!reduced && Phase=="Charging" && t>0 ? 1-t : 0);
         }
-        Rect safe = UnityEngine.Device.Screen.safeArea;
-        title.rectTransform.sizeDelta = new Vector2(Mathf.Min(430, Mathf.Max(1, safe.width/scale - 24)), 95);
-        title.rectTransform.anchoredPosition = (safe.center - new Vector2(Screen.width,Screen.height)*.5f)/scale
-            + Vector2.down * (safe.height/scale * .12f);
-        title.color=new Color(1,.86f,.94f,label);
+        title.Alpha = label;
+    }
+
+    private void HideArrivingFormation()
+    {
+        // Bind and checkpoint real enemies under cover, then reveal their slots on the paused presentation clock.
+        var waves = run.Waves;
+        var order = WaveController.EntranceOrder(waves.EncounterSeed, waves.CurrentWave, waves.ActiveEnemies.Count);
+        foreach (int index in order)
+        {
+            var slot = waves.ActiveEnemies[index].GetComponentInParent<EnemySlotUI>();
+            if (!slot) continue;
+            bool temporary = !slot.TryGetComponent<CanvasGroup>(out var group);
+            if (temporary) group = slot.gameObject.AddComponent<CanvasGroup>();
+            arrivingSlots.Add((group, group.alpha, temporary));
+            group.alpha = 0;
+        }
     }
     private static void SetCell(RawImage image,int frame,int columns,int rows)
     {
@@ -279,6 +314,13 @@ public sealed class ZoneTransitionView : MonoBehaviour
         if(Active==this) Active=null;
         if(sourceHud) sourceHud.ReturnCrystal();
         sourceHud=null;
+        foreach (var slot in arrivingSlots)
+        {
+            if (!slot.group) continue;
+            slot.group.alpha = slot.alpha;
+            if (slot.temporary) Destroy(slot.group);
+        }
+        arrivingSlots.Clear();
         arrivalArt = null;
         clouds.Clear();cloudPositions.Clear();sparks.Clear();
         if(controls!=null && controls.IsModalOpen) controls.RestoreTimeAfterTransition(priorScale);

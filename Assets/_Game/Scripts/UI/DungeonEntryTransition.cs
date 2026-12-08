@@ -30,11 +30,12 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     }
     private WaveController firstWave;
     private IDisposable boardBlock;
-    private RectTransform root, upper, lower, strip, halo, scorePlaque;
+    private RectTransform root, upper, lower, halo;
     private Image tipTop, tipBottom;
     private RawImage crystal, departingTop, departingBottom, departingCore, leftFlame, rightFlame;
-    private CanvasGroup wall, titleGroup;
-    private TMP_Text loading, tip, title;
+    private CanvasGroup wall;
+    private ZoneTitleCard titleCard;
+    private TMP_Text loading, tip;
     private float elapsed, crystalFrame, opening;
     private const int SplitPose = 8;
     private const int CycleFrames = 16;
@@ -42,10 +43,10 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     private int zoom, tipIndex;
     private Vector2Int screenSize;
     private Rect safe;
-    public static bool HoldsFirstFormation => active && active.fresh;
+    public static bool HoldsFirstFormation => (active && active.fresh) || ZoneTitleCard.HoldingDirectOpening;
     public static bool DeferFirstFormation(WaveController waves)
     {
-        if (!HoldsFirstFormation) return false;
+        if (!active || !active.fresh) return false;
         active.firstWave = waves;
         return true;
     }
@@ -92,11 +93,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         tipTop = Picture("TipRule",shell).GetComponent<Image>();
         tipBottom = Picture("TipRule",shell).GetComponent<Image>();
         tipBottom.name = "LowerTipRule";
-        strip = GameUi.Rect("LocationBanner",root,Vector2.zero,Vector2.zero);
-        strip.gameObject.AddComponent<Image>().color = new Color(0,0,0,.58f);
-        titleGroup = strip.gameObject.AddComponent<CanvasGroup>();
-        titleGroup.alpha = 0;
-        title = GameUi.Label("Location",strip,"The Dungeon",Vector2.one,Vector2.zero,24);
+        titleCard = ZoneTitleCard.Create(root, "");
         ApplyLayout();
         wall.alpha = 0;
     }
@@ -156,25 +153,8 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         tipTop.rectTransform.sizeDelta=tipBottom.rectTransform.sizeDelta=new Vector2(ruleWidth,10)*zoom;
         tipTop.rectTransform.anchoredPosition=tip.rectTransform.anchoredPosition+Vector2.up*(27*zoom);
         tipBottom.rectTransform.anchoredPosition=tip.rectTransform.anchoredPosition+Vector2.down*(27*zoom);
-        strip.sizeDelta=new Vector2(Screen.width,36*zoom);
-        PlaceTitle();
-        title.rectTransform.sizeDelta=new Vector2(width,36*zoom);
-        title.rectTransform.anchoredPosition=center;
-        PixelTextFitter.ApplyNativeMenu(title,32*zoom);
         PixelTextFitter.ApplyNativeMenu(loading,32*zoom);
         PixelTextFitter.ApplyNativeMenu(tip,16*zoom);
-    }
-    private void PlaceTitle()
-    {
-        float top = safe.yMax - 86 * zoom;
-        if (scorePlaque)
-        {
-            var plaque = GameplayPixelLayoutController.ScreenRect(scorePlaque);
-            top = plaque.yMin - plaque.height * .25f - 4 * zoom;
-        }
-        float center = Mathf.Clamp(top - strip.rect.height * .5f,
-            safe.yMin + strip.rect.height * .5f, safe.yMax - strip.rect.height * .5f);
-        strip.anchoredPosition = Vector2.up * Mathf.Round(center - Screen.height * .5f);
     }
     private IEnumerator Enter()
     {
@@ -208,13 +188,12 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         wall.gameObject.SetActive(false);
         if(fresh)
         {
-            var hud = FindFirstObjectByType<CrystalResonanceHud>();
-            if (hud) scorePlaque = (RectTransform)hud.transform;
-            PlaceTitle();
-            yield return Tween(.13f,t=>titleGroup.alpha=t);
+            titleCard.Title = run.Zone.Definition.displayName;
+            titleCard.BindPlaque();
+            yield return Tween(.13f, t => titleCard.Alpha = t);
             yield return new WaitForSecondsRealtime(.48f);
-            yield return Tween(.2f,t=>titleGroup.alpha=1-t);
-            strip.gameObject.SetActive(false);
+            yield return Tween(.2f, t => titleCard.Alpha = 1-t);
+            titleCard.gameObject.SetActive(false);
             fresh=false;
             firstWave.SpawnCurrentWave();
         }

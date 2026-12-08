@@ -59,6 +59,8 @@ public sealed class ZoneDefinition : ScriptableObject
     [Tooltip("Temporary testing picker only; does not enable crystal travel into unfinished zones.")]
     public bool eligibleForTesting;
     public GemType affiliatedGem;
+    public string effectTitle;
+    [TextArea] public string effectDescription;
     public EnemyDefinition[] enemies;
     public ZoneTestEncounter[] developmentEncounters;
     public ZoneTestEncounter[] liveEncounters;

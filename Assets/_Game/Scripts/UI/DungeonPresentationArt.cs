@@ -42,6 +42,10 @@ public sealed partial class DungeonPresentationArt : MonoBehaviour
             battleSlots = layout.TopHud.GetComponentsInChildren<EnemySlotUI>(true);
         foreach (var slot in battleSlots)
             if (slot && slot.isActiveAndEnabled && slot.CurrentEnemy && slot.EnemySpawnAnchor) return slot;
+        // The empty arena can render from the same floor anchor before its first actor enters.
+        if (DungeonEntryTransition.HoldsFirstFormation)
+            foreach (var slot in battleSlots)
+                if (slot && slot.isActiveAndEnabled && slot.EnemySpawnAnchor && slot.CombatBarRect) return slot;
         return null;
     }
     private Sprite croppedReferenceFloor;

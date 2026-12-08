@@ -153,7 +153,7 @@ public sealed partial class WaveController :
          */
         SubscribeToBoard();
 
-        if (spawnWaveOnStart && !DungeonEntryTransition.DeferFirstFormation(this))
+        if (spawnWaveOnStart && !DungeonEntryTransition.DeferFirstFormation(this) && !ZoneTitleCard.BeginDirectOpening(this))
         {
             SpawnCurrentWave();
         }
@@ -230,6 +230,20 @@ public sealed partial class WaveController :
         }
 
         return false;
+    }
+
+    // A presentation-only shuffle leaves the encounter and board random streams untouched.
+    public static int[] EntranceOrder(int seed, int wave, int count)
+    {
+        var random = new System.Random(unchecked(seed * 397 ^ wave * 65537));
+        var order = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            int j = random.Next(i + 1);
+            order[i] = order[j];
+            order[j] = i;
+        }
+        return order;
     }
 
     private IEnumerator SpawnCurrentWaveRoutine()
@@ -319,10 +333,15 @@ public sealed partial class WaveController :
         plannedEnemyCount = Mathf.Min(plannedEnemyCount, encounter.Count);
         previousEncounterLeaders.Clear();
 
-        for (int slotIndex = 0;
-             slotIndex < enemySlots.Length;
-             slotIndex++)
+        var recordedSlots = new bool[plannedEnemyCount];
+        var entrance = EntranceOrder(encounterSeed, spawningWave, plannedEnemyCount);
+        if (RunSession.Current?.Continuation?.UseLegacyZoneRules == true) Array.Sort(entrance);
+        // The move clock orders simultaneous opportunities by persistent ID. Keep initiative in formation order.
+        var actorIds = new long[plannedEnemyCount];
+        for (int i = 0; i < plannedEnemyCount; i++) actorIds[i] = AllocateEnemyId();
+        for (int step = 0; step < enemySlots.Length; step++)
         {
+            int slotIndex = step < entrance.Length ? entrance[step] : step;
             if (!IsCurrentSpawn(identity, spawningWave)) yield break;
 
             EnemySlotUI slot =
@@ -381,13 +400,14 @@ public sealed partial class WaveController :
             }
 
             GemType assignedGemType =
-                availableGemTypes[spawnedEnemyCount];
+                availableGemTypes[slotIndex];
 
             EnemyActor enemy =
                 CreateEnemy(
                     definition,
                     slot,
-                    assignedGemType
+                    assignedGemType,
+                    actorIds[slotIndex]
                 );
 
             if (!IsCurrentSpawn(identity, spawningWave))
@@ -401,8 +421,14 @@ public sealed partial class WaveController :
                 continue;
             }
 
-            activeEnemies.Add(enemy);
-            originalEncounterDefinitions.Add(definition);
+            // Keep slot-based targeting and the encounter receipt in formation order.
+            int insertion = activeEnemies.FindIndex(actor => ContinuationSlot(actor) > slotIndex);
+            activeEnemies.Insert(insertion < 0 ? activeEnemies.Count : insertion, enemy);
+            int receiptIndex = 0;
+            for (int i = 0; i < step; i++)
+                if (entrance[i] < slotIndex && recordedSlots[entrance[i]]) receiptIndex++;
+            originalEncounterDefinitions.Insert(receiptIndex, definition);
+            recordedSlots[slotIndex] = true;
             seenMilestoneLeaders.Add(definition);
             if (definition.Category == EnemyCategory.Miniboss || definition.Category == EnemyCategory.Boss)
                 previousEncounterLeaders.Add(definition);
@@ -419,7 +445,7 @@ public sealed partial class WaveController :
             EnemySpawned?.Invoke(enemy);
             if (!IsCurrentSpawn(identity, spawningWave)) yield break;
 
-            if (slotIndex < plannedEnemyCount - 1 &&
+            if (step < plannedEnemyCount - 1 &&
                 delayBetweenEnemySpawns > 0f)
             {
                 if (RunSession.Current?.Travel?.IsArrivalWave(spawningWave) == true)
@@ -545,10 +571,12 @@ public sealed partial class WaveController :
         );
     }
 
+    private long AllocateEnemyId() => CombatMoveClock.Current != null ? CombatMoveClock.Current.AllocateActor() : nextLegacyEnemyId++;
+
     private EnemyActor CreateEnemy(
         EnemyDefinition definition,
         EnemySlotUI slot,
-        GemType assignedGemType)
+        GemType assignedGemType, long? reservedId = null)
     {
         if (definition.EnemyPrefab == null)
         {
@@ -615,7 +643,7 @@ public sealed partial class WaveController :
             assignedGemType
         );
 
-        enemy.PersistentId = CombatMoveClock.Current != null ? CombatMoveClock.Current.AllocateActor() : nextLegacyEnemyId++;
+        enemy.PersistentId = reservedId ?? AllocateEnemyId();
         if (CombatMoveClock.Active) enemyObject.AddComponent<EnemyMoveIntentView>().Initialize(enemy);
         if (enemy.Definition.EligibleZones.Contains("magical-forest") || enemy.Definition.EligibleZones.Contains("drowned-court") ||
             enemy.Definition.EligibleZones.Contains("ironvein-excavation") || enemy.Definition.EligibleZones.Contains("frostwake-peaks"))
