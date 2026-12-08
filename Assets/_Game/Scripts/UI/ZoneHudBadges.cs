@@ -12,18 +12,22 @@ public sealed class ZoneHudBadges : MonoBehaviour
     {
         plaque = (RectTransform)transform;
         row = GameUi.Rect("ZoneBadges", plaque, new Vector2(76, 36), Vector2.zero);
-        row.anchorMin = row.anchorMax = new Vector2(.5f, 0);
+        // The silver plaque has nine transparent source rows below its skull.
+        // Anchor inside that padding so the icons sit just below the ornament.
+        float anchorY = BattlePresentationSkin.HasUnifiedControls && BattlePresentationSkin.Shared("Wave") ? 6f / 99f : 0f;
+        row.anchorMin = row.anchorMax = new Vector2(.5f, anchorY);
         row.pivot = new Vector2(.5f, 1);
         var definition = zone.Definition;
         var gem = RunSession.Current.Board.GetSpecialBombSourceIcon(zone.CurrentGem);
         var effect = Resources.Load<Sprite>("UI/ZoneEffects/" + definition.zoneId);
         var empowered = MakeBadge("EmpoweredGem", -19, () =>
             controls.OpenZoneDetail(zone.CurrentGem + " empowered", EmpowermentText(zone), gem));
-        empowered.targetGraphic = Picture("Gem", empowered.transform, gem, new Vector2(-2, 0));
-        Picture("UpArrow", empowered.transform, Resources.Load<Sprite>("UI/ZoneEffects/empowered-arrow"), new Vector2(6.5f, -3.5f));
+        // Place the art toward the shared upper edge of the two full-size touch areas.
+        empowered.targetGraphic = Picture("Gem", empowered.transform, gem, new Vector2(4, 8));
+        Picture("UpArrow", empowered.transform, Resources.Load<Sprite>("UI/ZoneEffects/empowered-arrow"), new Vector2(12.5f, 4.5f));
         var hazard = MakeBadge("ZoneEffect", 19, () =>
             controls.OpenZoneDetail(definition.effectTitle, definition.effectDescription, effect));
-        hazard.targetGraphic = Picture("EffectIcon", hazard.transform, effect, Vector2.zero);
+        hazard.targetGraphic = Picture("EffectIcon", hazard.transform, effect, new Vector2(-7, 6));
         var rects = row.GetComponentsInChildren<RectTransform>();
         parts = new (RectTransform, Vector2, Vector2)[rects.Length];
         for (int i = 0; i < rects.Length; i++)
@@ -55,6 +59,7 @@ public sealed class ZoneHudBadges : MonoBehaviour
         var image = GameUi.Rect(name, parent, sprite ? sprite.rect.size : Vector2.zero, position).gameObject.AddComponent<Image>();
         image.sprite = sprite;
         image.enabled = sprite;
+        image.color = new Color(1, 1, 1, .92f);
         image.raycastTarget = false;
         return image;
     }

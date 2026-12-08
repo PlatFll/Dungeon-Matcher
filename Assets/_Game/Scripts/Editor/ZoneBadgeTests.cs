@@ -40,8 +40,15 @@ public sealed partial class ForestFoundationPlayTests
         var effect = plaque.Find("ZoneBadges/ZoneEffect").GetComponent<Button>();
         Assert.IsFalse(GameplayPixelLayoutController.ScreenRect(gem.GetComponent<RectTransform>()).Overlaps(
             GameplayPixelLayoutController.ScreenRect(effect.GetComponent<RectTransform>())));
-        Assert.LessOrEqual(GameplayPixelLayoutController.ScreenRect(gem.GetComponent<RectTransform>()).yMax,
-            GameplayPixelLayoutController.ScreenRect(plaque).yMin + 1);
+        var plaqueBounds = GameplayPixelLayoutController.ScreenRect(plaque);
+        var skullBottom = plaqueBounds.yMin + plaqueBounds.height * (9f / 99f);
+        var arrowBounds = GameplayPixelLayoutController.ScreenRect((RectTransform)gem.transform.Find("UpArrow"));
+        var effectBounds = GameplayPixelLayoutController.ScreenRect((RectTransform)effect.transform.Find("EffectIcon"));
+        float pixel = effectBounds.width / 24f;
+        Assert.That((effectBounds.xMin - arrowBounds.xMax) / pixel, Is.InRange(1f, 3f),
+            "The two icons should read as a pair");
+        Assert.That((skullBottom - effectBounds.yMax) / pixel, Is.InRange(0f, 4f),
+            "The pair should sit directly below the visible plaque ornament");
         Assert.AreSame(Run.Board.GetSpecialBombSourceIcon(zone.affiliatedGem), gem.transform.Find("Gem").GetComponent<Image>().sprite);
         Assert.IsNotNull(gem.transform.Find("UpArrow").GetComponent<Image>().sprite);
         Assert.IsNotNull(effect.transform.Find("EffectIcon").GetComponent<Image>().sprite);

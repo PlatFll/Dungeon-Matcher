@@ -2,7 +2,7 @@
 
 ## Battle zone badges
 
-The board's existing 16-pixel gem and its up arrow sit directly on the scenery beside the zone-effect icon. Each icon has a transparent 38 × 36 touch area. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
+The board's existing 16-pixel gem, its up arrow and the zone-effect icon sit together just beneath the plaque's skull. Each icon sits toward the inner edge of its transparent 38 × 36 touch area. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
 
 | Zone | Motif | PixelLab job |
 | --- | --- | --- |
