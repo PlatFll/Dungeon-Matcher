@@ -129,8 +129,8 @@
     {
       "resource": "Assets/_Game/Resources/UI/GlobalMenu/HallTall.png",
       "source": "ArtSource/MenuUI/native/HallTall.aseprite",
-      "source_sha256": "40e34b111c06caf54e76b6643de93b7f5ca8d197d6ce696286ef77772c025409",
-      "export_sha256": "6658f0ac5574a5ec5340ae3e7e8b4e5038a376d8fe38b63baf3b9b65d5ed856b",
+      "source_sha256": "d2b8cb8bb50a06f11f2b6ab50bf6d5cd12ce92e4ab95775d8dc304c10b216a6c",
+      "export_sha256": "be65e580759c20486001956f1ad836fdcdaadd61f87514bf0dde8770932ad5a6",
       "size": [
         360,
         1280
@@ -154,7 +154,27 @@
         "Original room - native 360x640",
         "Paving continuation",
         "Carpet and gold inlay"
-      ]
+      ],
+      "scale_revision": {
+        "method": "LibreSprite redraw of the paving layer from the original hall geometry",
+        "original_horizontal_mortar_rows": [
+          479,
+          519,
+          561,
+          606
+        ],
+        "continuation_horizontal_mortar_rows": [
+          654,
+          706,
+          762,
+          822,
+          888,
+          959,
+          1037,
+          1121,
+          1213
+        ]
+      }
     },
     {
       "resource": "Assets/_Game/Resources/UI/MerchantStall/AlcoveSurround.png",

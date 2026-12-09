@@ -11,6 +11,12 @@ The silver DUNGEON letters and gold MATCHER letters share chiseled upper-left ed
 
 ![Native wordmark and floor detail, with the shop inset below](NativeComparison.png)
 
+## Foreground slab scale
+
+The original floor's last three complete rows grow from 40 to 42 to 45 native pixels high. The first extension introduced roughly 38-pixel rows. The revised paving continues the sequence at 48, 52 and 56 pixels, with wider staggered slabs and outward-sloping joints toward the viewer. The original 360×640 room and every pixel of the carpet match the previous master. The focused Unity scenery test passed across five portrait and inset configurations after the redraw.
+
+![Earlier and revised floor at the same scale in the Unity main menu](FloorScaleInGame.png)
+
 ## Asset history · 9 December 2026
 
 - The former 360×800 hall copied rows 480–639 to its bottom. The new [360×1280 hall](../native/HallTall.aseprite) carries the open mortar joints through row 640 and continues the carpet at x144–214. All 230,400 pixels of the original upper room match Ali's 360×640 source. The [original eight-layer room](../AliEditedBackground/MenuBackground-Ali.aseprite) remains the historical master for that section.

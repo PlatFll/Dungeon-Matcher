@@ -65,5 +65,17 @@
       "Menu scenery 3-1080x2400 safe=(x:33.00, y:18.00, width:1035.00, height:2262.00) alcove=(x:33.00, y:1807.78, width:1035.00, height:472.22) back=(x:50.25, y:2131.22, width:131.53, height:107.81)",
       "Menu scenery 4-1080x2400 safe=(x:12.00, y:36.00, width:1035.00, height:2262.00) alcove=(x:12.00, y:1825.78, width:1035.00, height:472.22) back=(x:29.25, y:2149.22, width:131.53, height:107.81)"
     ]
+  },
+  "floor-scale-revision": {
+    "result": "Passed",
+    "unity_exit_code": 0,
+    "cases": [
+      {
+        "fullname": "MenuSceneryTests.HomeAndShopAcrossPortraitInsets",
+        "result": "Passed",
+        "duration": "17.111453"
+      }
+    ],
+    "configuration_count": 5
   }
 }
