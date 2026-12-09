@@ -1,3 +1,7 @@
+## App icon, 2026-12-10
+
+The launcher shows the pink-white score crystal in a torchlit dungeon shrine. Unity uses an opaque square master and exact-density Android legacy, round and adaptive icons. [Editable source and packaged previews](../ArtSource/AppIcon/README.md)
+
 ## Menu and shop scenery, 2026-12-09
 
 Home uses a silver and gold wordmark with the pink-white crystal in DUNGEON. The layered tall hall continues Ali's floor down to native row 1279. In the shop, the page carries an upper wall and side stones into the visible area around the camera cutout. Back, currency, the merchant and the list keep their safe-area positions. [Unity captures and native sources](../ArtSource/MenuUI/MenuShopRevision/README.md)
