@@ -6,6 +6,8 @@ The [side-by-side comparison](Crystal-comparison.png) uses the submitted referen
 
 ## Game evidence
 
+The final crystal retains the approved dark-plum contour. At 1080×2400, every opaque pixel of the clean and charged crystals matched the native exports in the Game scene, including all 392 dark-plum pixels in each 3× sprite. A pre-merge check caught a charging sparkle drawn between physical pixels on its first frame. With the sparkle aligned from spawn, the five-zone layout suite and travel handoff test both passed. Results are in `.utmp/SlimScore/approved-outline-merge/results.xml`. The repository Unity validator also passed.
+
 - [Charge and departure recording](charge-and-travel.mp4). Early clips jump between earned charge levels. The final departure plays continuously at recorded speed. The 720×1280 run used accepted board input and card picks. [Frame timestamps and observed state](Visit.csv).
 - [Three actual charge states](Earned-charge.png). At 0% the body is clean. At 52% the center seam is visible. At 97% the seam extends within the same contour, with small local white sparks.
 - [Same HUD in five zones](Five-zones.png). These 1080×1920 Game captures use an injected presentation fixture at score 12,345 and 70 committed charge. The [compact screen](compact-game.png), [full Dungeon screen](dungeon-game.png), [Drowned Court](drowned-court-game.png) and [submerged Court](submerged-game.png) retain the surrounding player HUD, badge row and Settings button.

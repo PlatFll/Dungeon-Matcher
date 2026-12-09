@@ -83,6 +83,8 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         float scale = score != null && score.canvas != null ? score.canvas.rootCanvas.scaleFactor : 1;
         if (priorSize == root.rect.size && Mathf.Approximately(priorScale,scale)) return;
         priorSize = root.rect.size; priorScale = scale;
+        // Existing sparks use the previous plaque's pixel spacing.
+        foreach (var mote in motes) if (mote.IsPlaying) mote.Stop();
         float w = root.rect.width, h = root.rect.height;
         pixel = h / 32f;
         SetCrystalDensity(Mathf.Max(1,Mathf.RoundToInt(pixel*scale)));
