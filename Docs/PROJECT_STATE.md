@@ -16,7 +16,7 @@ The battle plaque shows cumulative score above a notched Resonance track, with t
 
 ## Menu entry and Dungeon reveal, 2026-12-06
 
-Starting a run from Home opens a stone archway lit by two animated braziers. Its rose crystal fractures into four turning facets and folds together again while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems, Settings and Challenges use menu slides. Reduced Motion holds the crystal and flames still, fades the gate, and uses immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).
+Starting a run from Home opens a stone archway lit by two animated braziers. Its rose crystal fractures into four turning facets and folds together again while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems and Options use menu slides. Reduced Motion holds the crystal and flames still, fades the gate, and uses immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).
 
 ## Four playable characters and stored charges, 2026-12-04
 
@@ -34,7 +34,7 @@ Across the five zones, 45 enemy clips have local repairs to cloth, armor, hands,
 
 ## Run upgrade expansion, 2026-12-01
 
-The production Resonance picker and Cards journal share 93 cards. The expansion supplies 16 matching, survival and hazard cards, 16 bomb cards and eight exclusive upgrades each for Sir Rattlebones, Bardley, Dungeon Attender and Kobold Gunner. Each new card has one stack. Character, board challenge, mastery and observed hazard gates filter the live offers. Conditional rewards and physical bomb ages travel with the saved run. [Card rules and portraits](../ArtSource/RunCardWorkshop/Research.md) · [Runtime ownership](ARCHITECTURE.md#run-upgrade-ownership-and-resolution)
+The production Resonance picker and Cards journal share 93 cards. The expansion supplies 16 matching, survival and hazard cards, 16 bomb cards and eight exclusive upgrades each for Sir Rattlebones, Bardley, Dungeon Attender and Kobold Gunner. Each new card has one stack. Character, mastery and observed hazard gates filter the live offers. Conditional rewards and physical bomb ages travel with the saved run. [Card rules and portraits](../ArtSource/RunCardWorkshop/Research.md) · [Runtime ownership](ARCHITECTURE.md#run-upgrade-ownership-and-resolution)
 
 ## Board blocker art and ice counterplay, 2026-12-01
 
@@ -62,7 +62,7 @@ The shop, character chamber, Cards and Special Gems use the same Thaleah bitmap 
 
 ### Menu and shop feedback
 
-Home uses the Options menu’s silver-edged dark rows, a green Play/Continue action and a red End Saved Run action. The Play doorway changes to a gold key for Continue. Home uses nine native PixelLab icons cleaned and exported in LibreSprite. The five destinations share one column. A saved run uses tighter row spacing to make room for its extra action. Home buttons use short rounded chip clicks. Menu button frames, icons and lettering compress together on touch and spring back on release. Their touch rectangles stay fixed. Shop purchases show the saved gold cost and stock gain. Equipment changes, level-ups, journal browsing and saved mastery assignments use distinct sounds. Tapping a discovered journal card shows its build theme and stack limit. Run card picks and successful refinements also have a confirmation cue. All menu cues follow the SFX preference. Reduced Motion uses stationary pressed shading.
+Home uses the Options menu’s silver-edged dark rows, a green Play/Continue action and a red End Saved Run action. The Play doorway changes to a gold key for Continue. Characters, Shop, Gem Mastery and Options share one column beneath Play. A saved run adds End Saved Run below Options. Home buttons use short rounded chip clicks. Menu button frames, icons and lettering compress together on touch and spring back on release. Their touch rectangles stay fixed. Shop purchases show the saved gold cost and stock gain. Equipment changes, level-ups, journal browsing and saved mastery assignments use distinct sounds. Tapping a discovered journal card shows its build theme and stack limit. Run card picks and successful refinements also have a confirmation cue. All menu cues follow the SFX preference. Reduced Motion uses stationary pressed shading.
 
 ### Cards journal and Special Gems
 
@@ -163,7 +163,7 @@ This focused branch is for one unmerged PR. No merge is authorized. See
 
 The user approved implementation of the revised design, retired Bardley's testing override and authorized merging after validation. Yesterday's Balance v1 PR #157 and documentation PR #152 were merged first. See [DESIGN_V2_IMPLEMENTATION.md](DESIGN_V2_IMPLEMENTATION.md) for the exact scope, balance decisions and executed evidence.
 
-Delivered systems include resumable combat with typed snapshots and accepted-input recovery, first-draft Board/Ability/Survival directions, one free persistent refinement, gentle mechanic introductions and post-milestone relief, useful-response checks for interference, paused inspection and learning tips, confirmed Bomb footprint, free practice, two optional post-King challenges, clearer loss/economy recap, independent audio settings and reduced motion. SmallHold's editable 30-frame ident is restored; its final white pose holds 1.5 extra seconds, with the Unity splash disabled.
+Delivered systems include resumable combat with typed snapshots and accepted-input recovery, first-draft Board/Ability/Survival directions, one free persistent refinement, gentle mechanic introductions and post-milestone relief, useful-response checks for interference, paused inspection and learning tips, confirmed Bomb footprint, clearer loss/economy recap, independent audio settings and reduced motion. SmallHold's editable 30-frame ident is restored; its final white pose holds 1.5 extra seconds, with the Unity splash disabled.
 
 The newer rules in this status and the owning design/architecture documents supersede the historical Balance v1 observations below. Target fight lengths remain review bands, never minimums; a deliberate early loss is not a design objective. Physical-device and human-comprehension evidence must be distinguished from automated Unity evidence.
 
@@ -1272,7 +1272,7 @@ These are **not bugs** unless the user explicitly changes direction.
 
 ## Permanent Dungeon-first starts (2026-11-18 refinement)
 
-Standard new runs, Retry, player-facing Practice and challenges begin in Dungeon.
+New runs and retries begin in Dungeon.
 Continue preserves the saved zone/state. The temporary menu picker and same-zone
 Retry behavior are retired. Explicit Editor-only starting-zone requests remain
 available for isolated diagnostics, with saved checkpoints taking precedence.
@@ -1608,12 +1608,10 @@ Current connected UI flow includes:
 
 - Play / Continue with the saved character and board
 - Characters
-- Gem Mastery
 - Shop
-- free Practice
-- post-King No Supplies / Board Only challenges
+- Gem Mastery
+- Options for Music, SFX, Reduced Motion and Vibration
 - selected or saved character presentation
-- main-menu gear for Music, SFX, Reduced Motion and Vibration
 - shared Gold display where relevant
 
 ## Characters

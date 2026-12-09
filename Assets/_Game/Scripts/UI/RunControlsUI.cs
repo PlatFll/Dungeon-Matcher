@@ -234,7 +234,7 @@ public sealed class RunControlsUI : MonoBehaviour
         // The compact strip has room for native controls and their energy bar,
         // but not the optional lesson caption over the buttons. Enemy inspection stays available.
         hint.gameObject.SetActive(BattlePresentationSkin.HasUnifiedControls ? ((RectTransform)hint.transform.parent).rect.height>110 : DungeonPixelLabBattleArt.Controls != null || ((RectTransform)hint.transform.parent).rect.height > 80);
-        hint.text=session.Board.IsSelectingTarget?(session.BombKind == ConsumableKind.ColorBomb ? "Choose a color, then confirm. Tap the bomb to cancel." : "Preview, then confirm. Tap Bomb to cancel.\nBarricades take 1 hit; specials can extend the blast."):lesson ?? (session.IsPractice?"Practice: no stock spent or progression earned.":"");
+        hint.text=session.Board.IsSelectingTarget?(session.BombKind == ConsumableKind.ColorBomb ? "Choose a color, then confirm. Tap the bomb to cancel." : "Preview, then confirm. Tap Bomb to cancel.\nBarricades take 1 hit; specials can extend the blast."):lesson ?? "";
         confirmBomb.gameObject.SetActive(session.HasBombPreview && session.Board.IsSelectingTarget);
         if (confirmBomb.gameObject.activeSelf)
         {
@@ -290,7 +290,7 @@ public sealed class RunControlsUI : MonoBehaviour
             GlobalMenuSkin.Place(panel,stage,new Vector2(304,532),Vector2.zero);
             SettingsMenuArt.Panel(panel,true);
             SettingsMenuArt.Action(panel,"Resume","RESUME","Resume",296,Close);
-            SettingsMenuArt.Action(panel,"Suspend",session.IsPractice?"LEAVE PRACTICE":"SUSPEND TO MENU","Suspend",352,Suspend);
+            SettingsMenuArt.Action(panel,"Suspend","SUSPEND TO MENU","Suspend",352,Suspend);
             SettingsMenuArt.Action(panel,"Retry","END RUN AND RETRY","Retry",404,()=>ConfirmExit("Game"));
             SettingsMenuArt.Action(panel,"Quit","END RUN","EndRun",456,()=>ConfirmExit("MainMenu"));
             return;
@@ -298,7 +298,7 @@ public sealed class RunControlsUI : MonoBehaviour
         panel.sizeDelta=new Vector2(420,690);
         panel.Find("Title").GetComponent<RectTransform>().anchoredPosition=new Vector2(0,292);
         GameUi.Button("Resume",panel,"Resume",new Vector2(320,44),new Vector2(0,195),Close);
-        GameUi.Button("Suspend",panel,session.IsPractice?"Leave practice":"Suspend to Menu",new Vector2(320,44),new Vector2(0,137),Suspend);
+        GameUi.Button("Suspend",panel,"Suspend to Menu",new Vector2(320,44),new Vector2(0,137),Suspend);
         GameUi.Button("Retry",panel,"End run and retry",new Vector2(320,44),new Vector2(0,79),()=>ConfirmExit("Game"));
         GameUi.Button("Quit",panel,"End run",new Vector2(320,44),new Vector2(0,21),()=>ConfirmExit("MainMenu"));
         var m=GameUi.Button("Music",panel,"",new Vector2(320,44),new Vector2(0,-60),()=>{AudioPreferences.SetMusicMuted(!AudioPreferences.MusicMuted);RefreshAudio();});music=m.GetComponentInChildren<TMP_Text>();
@@ -447,7 +447,7 @@ public sealed class RunControlsUI : MonoBehaviour
     private void Suspend()
     {
         RestorePause();
-        bool success=session.IsPractice?session.ExitTo("MainMenu"):session.SuspendToMenu();
+        bool success=session.SuspendToMenu();
         if(success) return;
         Pause();
         if(panel!=null && panel.Find("SaveFailed")==null)

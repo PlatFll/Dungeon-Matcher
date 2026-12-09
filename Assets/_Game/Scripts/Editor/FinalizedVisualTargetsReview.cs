@@ -148,12 +148,11 @@ public static class FinalizedVisualTargetsReview
             Time.timeScale = 1; SceneManager.LoadScene("MainMenu"); yield return Wait(.6f);
             var menu = Object.FindFirstObjectByType<MainMenuController>();
             ValidateButtonStates(Object.FindObjectsByType<Button>(FindObjectsSortMode.None).First(b => b.name == "PlayButton"));
-            ValidateButtonStates(GameObject.Find("PracticeButton").GetComponent<Button>());
+            ValidateButtonStates(GameObject.Find("MenuSettings").GetComponent<Button>());
             yield return Shot(height + "-mainmenu");
             menu.ShowCharacterSelect(); yield return Shot(height + "-characters"); menu.ShowHome();
             menu.ShowGemMastery(); yield return Shot(height + "-mastery"); menu.ShowHome();
             menu.ShowShop(); yield return Shot(height + "-shop"); menu.ShowHome();
-            menu.ShowChallenges(); yield return Shot(height + "-challenges");
         }
         profile.Dispose(); profile = null; selection.Dispose(); selection = null;
         File.WriteAllText(Path.Combine(Output, "environment-review.txt"), "PASS: actual integrated scenes at both viewports. Disposable rank fixtures; production slots, styles and game APIs. Screenshots require visual approval.\n" + Report);

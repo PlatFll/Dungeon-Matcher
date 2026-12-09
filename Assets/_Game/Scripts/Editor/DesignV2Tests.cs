@@ -33,34 +33,6 @@ public sealed class DesignV2Tests
     }
 
     [Test]
-    public void PracticeUsesOwnedProgressionButNeverWritesInventoryOrRewards()
-    {
-        string path=Path.GetFullPath(".utmp/DesignV2Tests/"+Guid.NewGuid().ToString("N")+".json");
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
-        var initial=new AccountSave { gold=75, bombs=1, potions=2 };
-        initial.characters.Add(new CharacterProgress { id="bardley",level=4 });
-        File.WriteAllText(path,JsonUtility.ToJson(initial));
-        string before=File.ReadAllText(path);
-        using(AccountProgression.UseDisposableProfile(path))
-        {
-            var real=AccountProgression.Current;
-            using(AccountProgression.UsePracticeProfile())
-            {
-                var practice=AccountProgression.Current;
-                Assert.That(practice.Level("bardley"),Is.EqualTo(4));
-                string run=practice.BeginRun("bardley");
-                Assert.That(practice.TrySpendCharge(run,ConsumableKind.Bomb),Is.True);
-                Assert.That(practice.RecordWave(run,1,false,false),Is.True);
-                Assert.That(practice.FinalizeRun(run,"Practice"),Is.True);
-                Assert.That(practice.LastReward.Total,Is.Zero);
-            }
-            Assert.That(AccountProgression.Current,Is.SameAs(real));
-            Assert.That(real.Gold,Is.EqualTo(75));Assert.That(real.Owned(ConsumableKind.Bomb),Is.EqualTo(1));
-        }
-        Assert.That(File.ReadAllText(path),Is.EqualTo(before));
-    }
-
-    [Test]
     public void InitialDraftDirectionsAndRefinementRemainEligibleAndDistinct()
     {
         string path=Path.GetFullPath(".utmp/DesignV2Tests/"+Guid.NewGuid().ToString("N")+".json");
@@ -90,23 +62,36 @@ public sealed class DesignV2Tests
         }
     }
 
-    [Test]
-    public void ChallengesRequireKingAndTrackSeparateDurableRecords()
+    [TestCase(1)]
+    [TestCase(2)]
+    public void RetiredModeSaveKeepsProgressAndUsesStandardRules(int oldMode)
     {
         string path=Path.GetFullPath(".utmp/DesignV2Tests/"+Guid.NewGuid().ToString("N")+".json");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        using(AccountProgression.UseDisposableProfile(path))
-            Assert.That(AccountProgression.Current.BeginRun("bardley",RunChallenge.NoSupplies),Is.Null);
-        File.WriteAllText(path,JsonUtility.ToJson(new AccountSave {firstKingClaimed=true,bombs=3,potions=3,equipBombs=true,equipPotions=true}));
+        var save=new AccountSave { gold=75, bombs=2, potions=1, equipPotions=true, equipBombs=true, firstKingClaimed=true };
+        save.characters.Add(new CharacterProgress { id="bardley", level=4 });
+        save.run=new AccountRunJournal { id="legacy", playerId="bardley", level=4, supportsContinuation=true };
+        string json=JsonUtility.ToJson(save);
+        json=json.Insert(json.IndexOf('{',json.IndexOf("\"run\"",StringComparison.Ordinal))+1,"\"challenge\":"+oldMode+",");
+        File.WriteAllText(path,json.Insert(1,"\"challengeRecords\":[{\"challenge\":2,\"bestWave\":9,\"victories\":1}],"));
         using(AccountProgression.UseDisposableProfile(path))
         {
-            var account=AccountProgression.Current;string run=account.BeginRun("bardley",RunChallenge.BoardOnly);
-            Assert.That(run,Is.Not.Null);Assert.That(account.Charges(run,ConsumableKind.Bomb),Is.Zero);
-            account.RecordWave(run,1,false,false);account.FinalizeRun(run,"Defeat");
+            var account=AccountProgression.Current;
+            Assert.AreEqual("legacy",account.ActiveRun.id);
+            Assert.AreEqual(4,account.ActiveRun.level);
+            Assert.AreEqual(75,account.Gold);
+            Assert.IsTrue(account.HasClearedKing);
+            Assert.AreEqual(0,account.Charges("legacy",ConsumableKind.Bomb));
+            Assert.IsTrue(account.RecordWave("legacy",1,false,false));
+            int reward=account.PreviewReward("End Run").Total;
+            Assert.Greater(reward,0);
+            Assert.IsTrue(account.FinalizeRun("legacy","End Run"));
+            Assert.AreEqual(75+reward,account.Gold);
+            string next=account.BeginRun("bardley");
+            Assert.AreEqual(2,account.Charges(next,ConsumableKind.Bomb));
+            Assert.AreEqual(1,account.Charges(next,ConsumableKind.HealthPotion));
+            StringAssert.DoesNotContain("\"challenge",File.ReadAllText(path));
         }
-        var restored=new AccountProgression(path);
-        Assert.That(restored.Record(RunChallenge.BoardOnly).bestWave,Is.EqualTo(1));
-        Assert.That(restored.Record(RunChallenge.NoSupplies).bestWave,Is.Zero);
     }
 
     [UnityTest]

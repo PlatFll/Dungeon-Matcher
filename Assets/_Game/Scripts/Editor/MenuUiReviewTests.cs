@@ -39,10 +39,12 @@ public sealed class MenuUiReviewTests
         GameplayPixelLayoutController.ValidationSafeArea=null;
         Time.timeScale=1; SceneManager.LoadScene("MainMenu"); yield return null;
         profile?.Dispose(); selection?.Dispose();
-        RunLaunchOptions.StartingZone=null; RunLaunchOptions.Practice=false;
+        RunLaunchOptions.StartingZone=null;
         yield return new ExitPlayMode();
     }
-[UnityTest] public IEnumerator WholeButtonPressKeepsIconAndLabelWithTheFrame()
+    private static readonly string[] HomePressButtons = { "PlayButton", "MenuSettings" };
+
+    [UnityTest] public IEnumerator WholeButtonPressKeepsIconAndLabelWithTheFrame([ValueSource(nameof(HomePressButtons))] string buttonName)
     {
         bool reduced = PresentationPreferences.ReducedMotion;
         int oldRate = Time.captureFramerate;
@@ -52,7 +54,7 @@ public sealed class MenuUiReviewTests
             Time.captureFramerate = 60;
             SceneManager.LoadScene("MainMenu");
             yield return new WaitForSecondsRealtime(.4f);
-            var button = GameObject.Find("PlayButton").GetComponent<Button>();
+            var button = GameObject.Find(buttonName).GetComponent<Button>();
             var face = (RectTransform)button.transform;
             var label = button.GetComponentInChildren<TMP_Text>();
             Image icon = button.GetComponentsInChildren<Image>().Single(i => i.name == "ActionIcon");
@@ -92,7 +94,9 @@ public sealed class MenuUiReviewTests
 
             ExecuteEvents.Execute(button.gameObject, tap, ExecuteEvents.pointerUpHandler);
             float widest = 0;
-            for (int i = 0; i < 18; i++)
+            // The rebound uses unscaled time. Editor test frames may run much faster than the capture rate.
+            float releaseEnd = Time.unscaledTime + .25f;
+            for (int i = 0; Time.unscaledTime < releaseEnd; i++)
             {
                 yield return null;
                 Canvas.ForceUpdateCanvases();
@@ -566,9 +570,6 @@ public sealed class MenuUiReviewTests
                 actor.sprite=AssetDatabase.LoadAllAssetsAtPath("Assets/_Game/Art/CombatIdles/Rattlebones_Idle.png")
                     .OfType<Sprite>().Single(s=>s.name=="Rattlebones_Idle_00");
                 yield return null;
-                // Its LateUpdate re-enables the tagline; freeze presentation
-                // only in this disposable capture so environment shots stay clear.
-                Object.FindFirstObjectByType<MainMenuArtwork>().enabled=false;
                 var originalStates=stage.Cast<Transform>().ToDictionary(t=>t,t=>t.gameObject.activeSelf);
                 string layout=BackgroundLayoutRecord(stage);
                 foreach(bool cleaned in new[]{false,true})
@@ -612,8 +613,7 @@ public sealed class MenuUiReviewTests
         AssertHomeButtonGroups();
         Click("MenuSettings"); yield return Capture("HomeSettings"); Click("CloseMenuSettings");
         yield return null;
-        menu.ShowChallenges(); yield return Capture("Challenges"); Click("Back");
-        yield return null;
+        yield return Until(()=>GameObject.Find("MenuSettingsOverlay")==null);
         menu.ShowShop(); yield return Capture("Shop"); menu.ShowHome();
         menu.ShowCharacterSelect(); yield return Capture("Characters");
         var title = GameObject.Find("ScreenTitle").GetComponent<TMP_Text>();
@@ -709,6 +709,12 @@ public sealed class MenuUiReviewTests
     {
         var stage = GameObject.Find("NativeMenuStage");
         var safe = GlobalMenuPixelRoot.ValidationSafeArea ?? Screen.safeArea;
+        var rows = new List<string> { "PlayButton", "CharactersButton", "ShopButton", "GemMasteryButton", "MenuSettings" };
+        if (AccountProgression.Current.ActiveRun != null) rows.Add("EndSavedRun");
+        var buttons = stage.GetComponentsInChildren<Button>().OrderByDescending(b=>((RectTransform)b.transform).anchoredPosition.y);
+        CollectionAssert.AreEqual(rows,buttons.Select(b=>b.name).ToArray());
+        Assert.AreEqual("OPTIONS",stage.transform.Find("MenuSettings").GetComponentInChildren<TMP_Text>().text);
+        Assert.IsNull(stage.transform.Find("Tagline"));
         var occupied = new List<Rect>();
         foreach (var control in stage.GetComponentsInChildren<Button>())
         {
@@ -730,7 +736,8 @@ public sealed class MenuUiReviewTests
                 "EndSavedRun" => "End",
                 _ => group.name.Replace("Button", "")
             };
-            Assert.That(art.sprite, Is.SameAs(GlobalMenuSkin.Load("HomeActions/Icon" + symbol)), group.name);
+            string asset = group.name == "MenuSettings" ? "Cog" : "Icon" + symbol;
+            Assert.That(art.sprite, Is.SameAs(GlobalMenuSkin.Load("HomeActions/" + asset)), group.name);
             Assert.That(art.rectTransform.rect.size, Is.EqualTo(art.sprite.rect.size), group.name + " native icon size");
             var pixels = new Texture2D(2, 2);
             pixels.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(art.sprite)));

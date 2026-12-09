@@ -1,4 +1,4 @@
-/// <summary>One scene handoff; durable runs store their challenge in their journal.</summary>
+/// <summary>Scene handoffs for menu navigation and explicit Editor diagnostics.</summary>
 public static class RunLaunchOptions
 {
     // Permanent player rule: every fresh run and retry begins in the Dungeon.
@@ -29,7 +29,5 @@ public static class RunLaunchOptions
     public static bool ForestPrototype;
     public static string ForestClockProfile = CombatClockSnapshot.HybridProfile;
     public static int ForestEncounterOffset;
-    public static bool Practice;
-    public static RunChallenge Challenge;
     public static bool ChangeBuild;
 }

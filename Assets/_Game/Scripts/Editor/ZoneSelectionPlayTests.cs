@@ -17,8 +17,6 @@ public sealed partial class ForestFoundationPlayTests
     private IEnumerator OpenZoneMenu()
     {
         RunLaunchOptions.StartingZone=null;
-        RunLaunchOptions.Practice=false;
-        RunLaunchOptions.Challenge=RunChallenge.Standard;
         SceneManager.LoadScene("MainMenu");yield return null;yield return null;
     }
     private static void ClickZoneMenuButton(Button button)
@@ -32,7 +30,6 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(hits[0].gameObject.GetComponentInParent<Button>(),Is.SameAs(button),"button receives actual UI input");
         ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerClickHandler);
     }
-    private static Button ZoneMenuButton(string name)=>GameObject.Find(name)?.GetComponent<Button>();
     private static Button MainPlayButton()=> (Button)Get(UnityEngine.Object.FindFirstObjectByType<MainMenuController>(),"playButton");
     [UnityTest] public IEnumerator DungeonFirstMenuStartsImmediatelyWithoutPicker()
     {
@@ -90,42 +87,25 @@ public sealed partial class ForestFoundationPlayTests
         }
     }
 
-    [UnityTest] public IEnumerator DungeonFirstPracticePreservesSavedOtherZoneAndRetriesDungeon()
+    [UnityTest] public IEnumerator SavedChallengeContinuesInItsOwnZoneWithStandardAbilities()
     {
         RunLaunchOptions.StartingZone="drowned-court";SceneManager.LoadScene("Game");yield return Stable();
-        string id=Run.RunId;Assert.That(Run.SuspendToMenu(),Is.True);yield return null;yield return null;
-        string original=File.ReadAllText(path);
-        ClickZoneMenuButton(ZoneMenuButton("PracticeButton"));yield return Stable();
-        Assert.That(Run.IsPractice,Is.True);Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("dungeon"));
-        Assert.That(File.ReadAllText(path),Is.EqualTo(original));
-        Assert.That(Run.ExitTo("Game"),Is.True);yield return Stable();
-        Assert.That(Run.IsPractice,Is.True);Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("dungeon"));
-        Assert.That(Run.ExitTo("MainMenu"),Is.True);yield return null;yield return null;
-        Assert.That(AccountProgression.Current.ActiveRun.id,Is.EqualTo(id));
-        Assert.That(File.ReadAllText(path),Is.EqualTo(original));
-        ClickZoneMenuButton(MainPlayButton());yield return null;
-        yield return Until(()=>Run?.InitialStateReady==true&&!Run.Continuation.IsRestoring,"Continue through menu");
-        Run.GetComponent<RunControlsUI>().Close();yield return Stable();
-        Assert.That(Run.RunId,Is.EqualTo(id));Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("drowned-court"));
-        Assert.That(Run.IsPractice,Is.False);
-    }
-
-    [UnityTest] public IEnumerator DungeonFirstChallengesKeepRulesAcrossRetry()
-    {
-        profile.Dispose();File.WriteAllText(path,JsonUtility.ToJson(new AccountSave{firstKingClaimed=true}));
+        string id=Run.RunId;
+        Assert.IsTrue(Run.SuspendToMenu());yield return null;yield return null;
+        profile.Dispose();
+        string json=File.ReadAllText(path);
+        int journal=json.IndexOf('{',json.IndexOf("\"run\"",StringComparison.Ordinal));
+        File.WriteAllText(path,json.Insert(journal+1,"\"challenge\":2,"));
         profile=AccountProgression.UseDisposableProfile(path);
-        foreach(int mode in new[]{1,2})
-        {
-            yield return OpenZoneMenu();ClickZoneMenuButton(ZoneMenuButton("ChallengesButton"));yield return null;
-            ClickZoneMenuButton(ZoneMenuButton("Challenge"+mode));yield return Stable();
-            Assert.That(Run.Challenge,Is.EqualTo((RunChallenge)mode));
-            Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("dungeon"));
-            if(mode==2)Assert.That(Run.Player.GetComponent<PlayerAbilityController>().CanActivate,Is.False);
-            Assert.That(Run.ExitTo("Game"),Is.True);yield return Stable();
-            Assert.That(Run.Challenge,Is.EqualTo((RunChallenge)mode));
-            Assert.That(Run.Zone.Definition.zoneId,Is.EqualTo("dungeon"));
-            Assert.That(Run.ExitTo("MainMenu"),Is.True);yield return null;yield return null;
-        }
+        yield return OpenZoneMenu();
+        ClickZoneMenuButton(MainPlayButton());
+        yield return Until(()=>Run?.InitialStateReady==true&&!Run.Continuation.IsRestoring,"saved encounter restored");
+        yield return Stable();
+        Assert.AreEqual(id,Run.RunId);
+        Assert.AreEqual("drowned-court",Run.Zone.Definition.zoneId);
+        yield return Until(()=>GameObject.Find("EntryInputShield")==null,"entry finished");
+        Run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(1000);
+        Assert.IsTrue(Run.Player.GetComponent<PlayerAbilityController>().CanActivate);
     }
 
     [UnityTest] public IEnumerator DungeonFirstInvalidDeveloperZoneIsConsumed()

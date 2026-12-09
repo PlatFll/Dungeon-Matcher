@@ -85,8 +85,6 @@ internal sealed partial class RunCardEffects
     {
         SyncVisit();
         M card = def.WorkshopMechanic;
-        if (RunSession.Current?.Challenge == RunChallenge.BoardOnly &&
-            (def.RequiresEnergyBudget || !string.IsNullOrEmpty(def.RequiredAbilityId))) return false;
         if (card >= M.SoundingLine && card <= M.FaultReader)
             return (State.seen & (1 << ((int)card - (int)M.SoundingLine))) != 0;
         bool Available(GemSpecialType type) => GemMasterySettings.IsAvailableInRun(type);

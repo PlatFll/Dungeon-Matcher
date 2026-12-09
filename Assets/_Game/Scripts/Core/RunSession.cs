@@ -27,9 +27,6 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
     public WaveController Waves { get; private set; }
     public event Action Finished;
     private AccountProgression account;
-    private IDisposable practiceProfile;
-    public bool IsPractice => account != null && account.IsPractice;
-    public RunChallenge Challenge { get; private set; }
     private readonly float[] cooldowns = new float[2];
     private bool hasMilestone, hasKing, journalWriteFailed, transitioning;
     private int pendingWave;
@@ -53,19 +50,14 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
             if (!Board.TryGetComponent<ManualSwapPreviewView>(out _)) Board.gameObject.AddComponent<ManualSwapPreviewView>();
             if (!Board.TryGetComponent<BoardCasterSigilView>(out _)) Board.gameObject.AddComponent<BoardCasterSigilView>();
         }
-        if (RunLaunchOptions.Practice) practiceProfile = AccountProgression.UsePracticeProfile();
-        RunLaunchOptions.Practice = false;
         account = AccountProgression.Current;
-        Challenge = RunLaunchOptions.Challenge;
-        RunLaunchOptions.Challenge = RunChallenge.Standard;
         var continued=account.ActiveRun;
         if(continued!=null)
         {
-            Challenge=continued.challenge;
             resumedCharacter=CharacterSelectionSettings.UseTemporarySelection(continued.playerId);
             RunId=continued.id;
         }
-        else RunId = account.BeginRun(CharacterSelectionSettings.SelectedPlayerId, Challenge);
+        else RunId = account.BeginRun(CharacterSelectionSettings.SelectedPlayerId);
         ApplyRunMastery(continued ?? account.ActiveRun);
         journalWriteFailed = string.IsNullOrEmpty(RunId);
         if (Waves != null)
@@ -248,7 +240,7 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
         if (string.IsNullOrEmpty(RunId))
         {
             if (account.ActiveRun != null) return false;
-            RunId = account.BeginRun(CharacterSelectionSettings.SelectedPlayerId,Challenge);
+            RunId = account.BeginRun(CharacterSelectionSettings.SelectedPlayerId);
             ApplyRunMastery(account.ActiveRun);
             journalWriteFailed = string.IsNullOrEmpty(RunId);
             return !journalWriteFailed;
@@ -266,10 +258,6 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
         if (active != null && active.id == RunId && !account.FinalizeRun(RunId, scene == "Game" ? "Retry" : "Quit to Menu")) return false;
         transitioning = true;
         RunLaunchOptions.ClearDevelopmentLaunch();
-        if (scene == "Game")
-        {
-            RunLaunchOptions.Practice = IsPractice; RunLaunchOptions.Challenge = Challenge;
-        }
         CancelTargeting();
         // Scene unload disposes the existing actor/board/ability/attack owners.
         SceneManager.LoadScene(scene, LoadSceneMode.Single);
@@ -303,7 +291,6 @@ public sealed partial class RunSession : MonoBehaviour, IWaveProgressionGate
         if (Player != null) { Player.Defeated -= OnDefeated; Player.DamageTaken -= OnDamage; }
         if (Current == this) Current = null;
         if (Board != null) { Board.UsefulResponseValidator = null; Board.ExtraManualSwapStep = null; }
-        practiceProfile?.Dispose(); practiceProfile = null;
         resumedMastery?.Dispose(); resumedCharacter?.Dispose();
     }
     private void StatusMoveAccepted(int move) => Player?.Statuses.BeginMove(move);
