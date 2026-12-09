@@ -39,6 +39,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     private float elapsed, crystalFrame, opening;
     private const int SplitPose = 8;
     private const int CycleFrames = 16;
+    private const int CrystalCell = 32;
     private const int GemHeight = 54;
     private int zoom, tipIndex;
     private Vector2Int screenSize;
@@ -84,9 +85,9 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         departingTop = Film("UpperFacets", shell, film);
         departingBottom = Film("LowerFacets", shell, film);
         departingCore = Film("CoreLight", shell, film);
-        SetFrame(departingTop, 16, 128);
-        SetFrame(departingBottom, 17, 128);
-        SetFrame(departingCore, 18, 128);
+        SetFrame(departingTop, 16, CrystalCell);
+        SetFrame(departingBottom, 17, CrystalCell);
+        SetFrame(departingCore, 18, CrystalCell);
         loading = GameUi.Label("Loading",shell,"Loading...",Vector2.one,Vector2.zero,24);
         tipIndex = nextTip++ % Tips.Length;
         tip = GameUi.Label("LoadingTip",shell,Tips[tipIndex],Vector2.one,Vector2.zero,16);
@@ -136,10 +137,10 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         zoom=Mathf.Max(1,Mathf.RoundToInt(Screen.width/360f),
             Mathf.CeilToInt(Screen.width/512f),Mathf.CeilToInt(Screen.height/1024f));
         upper.sizeDelta=lower.sizeDelta=Vector2.one*(512*zoom);
-        halo.sizeDelta = Vector2.one * (224 * zoom);
+        halo.sizeDelta = Vector2.one * (56 * zoom);
         halo.anchoredPosition = Vector2.up * (GemHeight * zoom);
         crystal.rectTransform.sizeDelta = departingTop.rectTransform.sizeDelta =
-            departingBottom.rectTransform.sizeDelta = departingCore.rectTransform.sizeDelta = Vector2.one * (256 * zoom);
+            departingBottom.rectTransform.sizeDelta = departingCore.rectTransform.sizeDelta = Vector2.one * (CrystalCell * zoom);
         leftFlame.rectTransform.sizeDelta = rightFlame.rectTransform.sizeDelta = Vector2.one * (48 * zoom);
         crystal.rectTransform.anchoredPosition = departingCore.rectTransform.anchoredPosition = halo.anchoredPosition;
         float width=Mathf.Max(1,safe.width-28*zoom);
@@ -220,7 +221,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         bool departing=opening>0 && !reducedMotion;
         crystal.enabled=crystal.texture && !departing;
         departingTop.enabled=departingBottom.enabled=departingCore.enabled=crystal.texture && departing;
-        SetFrame(crystal, reducedMotion ? 0 : Mathf.RoundToInt(crystalFrame) % CycleFrames, 128);
+        SetFrame(crystal, reducedMotion ? 0 : Mathf.RoundToInt(crystalFrame) % CycleFrames, CrystalCell);
         departingTop.rectTransform.anchoredPosition=halo.anchoredPosition+upper.anchoredPosition;
         // The jewel sits above the wall seam. Give its lower facets the extra
         // clearance they need to travel completely past the bottom screen edge.

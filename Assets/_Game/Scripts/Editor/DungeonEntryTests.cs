@@ -83,8 +83,9 @@ public sealed class DungeonEntryTests
             Assert.NotNull(flame.texture);
             Assert.AreEqual(FilterMode.Point, gem.texture.filterMode);
             Assert.AreEqual(FilterMode.Point, flame.texture.filterMode);
-            Assert.AreEqual(512, gem.texture.width);
-            Assert.AreEqual(640, gem.texture.height);
+            Assert.AreEqual(128, gem.texture.width);
+            Assert.AreEqual(160, gem.texture.height);
+            Assert.AreEqual(new Vector2(32,32), gem.rectTransform.rect.size, "One native crystal cell at 360 px");
             Assert.AreEqual(288, flame.texture.width);
             Assert.AreEqual(48, flame.texture.height);
             yield return Wait(()=>RunSession.Current && DungeonEntryTransition.HoldsFirstFormation,"Game did not initialize under the wall");

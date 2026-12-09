@@ -1,6 +1,9 @@
 """Rebuild the native gate layers and Unity films from the retained PixelLab sources."""
 import math
+import os
 import random
+import subprocess
+import tempfile
 import struct
 import zlib
 from pathlib import Path
@@ -176,7 +179,7 @@ def tip_rule():
 def isolated_islands(frame):
     """Partition only the *already separated* final pose for the wall reveal."""
     mask=frame.getchannel('A')
-    remaining={(x,y) for y in range(128) for x in range(128) if mask.getpixel((x,y))}
+    remaining={(x,y) for y in range(frame.height) for x in range(frame.width) if mask.getpixel((x,y))}
     pieces=[blank(frame.size) for _ in range(3)]
     while remaining:
         pending=[remaining.pop()];group=[]
@@ -185,9 +188,8 @@ def isolated_islands(frame):
             for p in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
                 if p in remaining:
                     remaining.remove(p);pending.append(p)
-        cx=sum(x for x,y in group)/len(group)
         cy=sum(y for x,y in group)/len(group)
-        index=2 if abs(cx-64)<8 and abs(cy-64)<10 else (0 if cy<64 else 1)
+        index=2 if (frame.width//2, frame.height//2) in group else (0 if cy<frame.height/2 else 1)
         for p in group:
             pieces[index].putpixel(p,frame.getpixel(p))
     return pieces
@@ -202,37 +204,56 @@ def atlas(images,cols):
 
 
 def motion():
-    def read(path):
-        im=Image.open(path).convert('RGBA')
-        assert im.size==(128,128)
-        # Pull red planes toward amethyst and lift the pale facets into near-white.
-        # One color treatment across both clips keeps the crystal in the gate's light.
-        def grade(c):
-            r,g,b,a=c
-            if not a:
-                return (0,0,0,0)
-            return (min(255,round(r*.96+g*.08)), min(255,round(g*1.13+(b-g)*.09)),
-                    min(255,round(b+(r-g)*.28+g*.11)),a)
-        im.putdata([grade(c) for c in im.get_flattened_data()])
+    folder = source/'CompactCrystal'
+    def native(path):
+        return Image.open(path).convert('RGBA').resize((32,32),nearest)
+    closed, opened = [native(folder/name) for name in ('Closed.png','Open.png')]
+    palette = sorted(set(closed.getdata()) - {(0,0,0,0)})
+
+    def clean(path):
+        im = native(path)
+        # Restore the approved material ramp and hard transparent edges after registration.
+        lookup = {c: min(palette, key=lambda p: sum((p[k]-c[k])**2 for k in range(3)))
+                  if c[3]>=128 else (0,0,0,0) for c in set(im.getdata())}
+        im.putdata([lookup[c] for c in im.getdata()])
         return im
-    folder=source/'CrystalMotion'
-    frames=[read(folder/'Opening'/f'{i:02}.png') for i in range(9)]
-    frames.extend(read(folder/'Closing'/f'{i:02}.png') for i in range(1,8))
-    # The generator slightly repaints even a pinned last frame. Both sequences
-    # share the actual approved key at either junction to avoid a one-frame pop.
-    frames[0]=read(folder/'Intact.png')
-    frames[8]=read(folder/'Separated.png')
+
+    frames = [closed] + [clean(folder/'Opening'/f'{i:02}.png') for i in range(1,8)]
+    frames += [opened] + [clean(folder/'Closing'/f'{i:02}.png') for i in range(1,8)]
     release=isolated_islands(frames[8])
     assert all(im.getbbox() for im in release)
-    joined=blank((128,128))
+    # Remove the swelling glint from the generated opening. The ivory center
+    # stays on the lock while the facets travel with the gate leaves.
+    core = release[2]
+    frames[1] = closed.copy()
+    ImageDraw.Draw(frames[1]).line((10,13,14,9),fill=(255,240,250,255))
+    for index in range(2,7):
+        repair = (13,14,18,19) if index==2 else (13,13,19,20)
+        frames[index].paste((0,0,0,0),repair)
+        frames[index].alpha_composite(core)
+    joined=blank(opened.size)
     for im in release:
         joined.alpha_composite(im)
-    assert joined.tobytes()==Image.alpha_composite(blank((128,128)),frames[8]).tobytes()
-    atlas(frames+release,4).save(out/'CrystalCycle.png')
+    assert joined.tobytes()==frames[8].tobytes()
     # At runtime each endpoint also gets half the neighboring frame exposure.
     times=[240]+[80]*7+[280]+[80]*7
     ase(source/'CrystalLoop.aseprite',[(ms,[('PixelLab facets',im)]) for ms,im in zip(times,frames)])
     ase(source/'Crystal.aseprite',[(100,list(zip(('Upper facets','Lower facets','Core'),release)))])
+    # LibreSprite flattens the editable loop and the three registered release plates.
+    libre = os.environ.get('LIBRESPRITE_EXE', str(Path.home()/'Downloads/libresprite-development-windows-x86_64/libresprite.exe'))
+    with tempfile.TemporaryDirectory() as temporary:
+        temp = Path(temporary)
+        env = dict(os.environ, APPDATA=temporary)
+        subprocess.run([libre,'-b',str(source/'CrystalLoop.aseprite'),'--sheet-type','rows',
+                        '--sheet-width','128','--sheet',str(temp/'loop.png')], env=env, check=True)
+        packed = blank((128,160))
+        packed.paste(Image.open(temp/'loop.png').convert('RGBA'),(0,0))
+        for i, name in enumerate(('Upper facets','Lower facets','Core')):
+            subprocess.run([libre,'-b','--layer',name,str(source/'Crystal.aseprite'),
+                            '--save-as',str(temp/'plate.png')], env=env, check=True)
+            packed.paste(Image.open(temp/'plate.png').convert('RGBA'),(i*32,128))
+        assert packed.tobytes() == atlas(frames+release,4).tobytes()
+        packed.save(out/'CrystalCycle.png')
     return frames
 
 
