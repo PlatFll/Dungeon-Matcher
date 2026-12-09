@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,7 @@ public sealed partial class ForestFoundationPlayTests
         {
             PresentationPreferences.SetReducedMotion(false);
             GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(360,640));
+            yield return Until(()=>Screen.width==360 && Screen.height==640,"compact Game view");
             yield return LaunchUnified();
             yield return Until(()=>Object.FindFirstObjectByType<CrystalResonanceHud>()?.transform.Find("ResonanceTrack/Committed")!=null,"score track constructed");
             var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();
@@ -36,9 +38,11 @@ public sealed partial class ForestFoundationPlayTests
             var fill=(RectTransform)track.Find("Committed");
             var preview=(RectTransform)track.Find("Provisional");
             var state=Run.Resonance.Capture();
-            foreach(int charge in new[]{0,25,50,75,95,100})
+            foreach(int charge in new[]{0,11,12,13,39,40,41,69,70,71,95,100})
             {
                 state.charge=charge;state.masteryMask=7;state.score=987654;
+                state.triggeredMask=(charge>=12?1:0)|(charge>=40?2:0)|(charge>=70?4:0);
+                state.claimedMask=(charge>12?1:0)|(charge>40?2:0)|(charge>70?4:0);
                 Run.Resonance.Restore(state);
                 yield return null;
                 float pixel=crystal.rectTransform.rect.width/crystal.sprite.rect.width;
@@ -46,9 +50,19 @@ public sealed partial class ForestFoundationPlayTests
                 float pendingEnd=Mathf.Round(track.rect.width*Mathf.Min(charge+3,100)/(100f*pixel))*pixel;
                 Assert.That(fill.rect.width,Is.EqualTo(endpoint).Within(.01f));
                 Assert.That(fill.rect.width+preview.rect.width,Is.EqualTo(pendingEnd).Within(.01f));
+                int bit=0;
                 foreach(int notch in Run.Resonance.Tuning.milestones)
-                    Assert.That(((RectTransform)track.Find("CardNotch"+notch)).anchoredPosition.x/track.rect.width,
-                        Is.EqualTo(notch/100f).Within(.009f));
+                {
+                    var marker=track.Find("CardNotch"+notch).GetComponent<Image>();
+                    var rect=marker.rectTransform;
+                    var center=track.InverseTransformPoint(rect.TransformPoint(rect.rect.center));
+                    Assert.That(center.x,Is.EqualTo(track.rect.width*notch/Run.Resonance.Tuning.capacity).Within(pixel));
+                    Assert.That(center.y,Is.EqualTo(track.rect.center.y).Within(.01f));
+                    Assert.That(rect.rect.height,Is.EqualTo(track.rect.height-2*pixel).Within(.01f));
+                    Assert.AreEqual((state.claimedMask&(1<<bit))!=0 ? "DiamondClaimed" :
+                        (state.triggeredMask&(1<<bit))!=0 ? "DiamondQueued" : "DiamondUpcoming", marker.sprite.name);
+                    bit++;
+                }
                 Assert.IsNull(ZoneTransitionView.Active);
             }
             Assert.IsTrue(Run.Resonance.Sealed);
@@ -66,7 +80,8 @@ public sealed partial class ForestFoundationPlayTests
             Assert.That(bounds.height*26/48,Is.EqualTo(origin.height).Within(1));
             Assert.AreEqual(0,Time.timeScale);
             yield return Until(()=>overlay.uvRect.x>0,"fracture advances on unscaled time");
-            view.SendMessage("OnApplicationPause",true);
+            Assert.IsTrue(view && overlay,"The charging overlay remains live while its first fracture frame is displayed");
+            view.gameObject.SendMessage("OnApplicationPause",true);
             var frame=overlay.uvRect;
             yield return new WaitForSecondsRealtime(.18f);
             Assert.AreEqual(frame,overlay.uvRect);
@@ -82,9 +97,49 @@ public sealed partial class ForestFoundationPlayTests
         finally {PresentationPreferences.SetReducedMotion(reduced);}
     }
 
+    [UnityTest] public IEnumerator ScoreHudUsesLiveCapacityAndPreservesLongScoreDigits()
+    {
+        var tuning=CrystalResonanceTuning.Current;
+        var thresholds=tuning.milestones;
+        int capacity=tuning.capacity;
+        var culture=System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            tuning.milestones=new[]{15,48,87};
+            tuning.capacity=120;
+            yield return LaunchUnified();
+            var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();
+            var track=(RectTransform)hud.transform.Find("ResonanceTrack");
+            foreach (int milestone in tuning.milestones)
+            {
+                var marker=(RectTransform)track.Find("CardNotch"+milestone);
+                float actual=track.InverseTransformPoint(marker.TransformPoint(marker.rect.center)).x;
+                Assert.That(actual,Is.EqualTo(track.rect.width*milestone/120f).Within(marker.rect.width/5));
+            }
+            var state=Run.Resonance.Capture();
+            state.score=long.MaxValue;
+            foreach (string locale in new[]{"en-US","fr-FR"})
+            {
+                System.Globalization.CultureInfo.CurrentCulture=new System.Globalization.CultureInfo(locale);
+                Run.Resonance.Restore(state);
+                yield return null;
+                var text=hud.GetComponentInChildren<TMP_Text>();
+                text.ForceMeshUpdate();
+                Assert.That(text.GetParsedText(),Does.Contain(long.MaxValue.ToString("N0")));
+                Assert.That(text.textBounds.max.x,Is.LessThanOrEqualTo(text.rectTransform.rect.xMax+.5f));
+            }
+        }
+        finally
+        {
+            tuning.capacity=capacity;
+            tuning.milestones=thresholds;
+            System.Globalization.CultureInfo.CurrentCulture=culture;
+        }
+    }
+
     // Optional recording of an ordinary run. The existing input driver plays the
     // production board, accepts offers and earns the trip through settlement.
-    [UnityTest, Timeout(750000)] public IEnumerator RecordEarnedScoreCrystalTravel()
+    [UnityTest] public IEnumerator RecordEarnedScoreCrystalTravel()
     {
         string folder=Environment.GetEnvironmentVariable("DM_SCORE_CAPTURE");
         if(string.IsNullOrEmpty(folder)) Assert.Ignore("Set DM_SCORE_CAPTURE to record a full visit.");
@@ -102,6 +157,7 @@ public sealed partial class ForestFoundationPlayTests
             yield return LaunchUnified();
             var driver=new HumanLikePlaytestDriver(ResonancePlaystyle.Skilled,19207);
             float start=Time.realtimeSinceStartup,last=-1,arrived=-1;
+            var controls=Run.GetComponent<RunControlsUI>();
             int count=0,visit=Run.Travel.State.visit;
             bool burst=false,covered=false;
             long departureScore=0;
@@ -112,6 +168,14 @@ public sealed partial class ForestFoundationPlayTests
                 float now=Time.realtimeSinceStartup-start;
                 Assert.Less(now,720,"No earned zone travel within the recording window");
                 var run=Run;
+                // A desktop focus change opens the real Settings panel. Resume
+                // through its own button so the recorded run can continue legally.
+                if (controls && controls.IsModalOpen && Time.timeScale == 0)
+                {
+                    var resume=controls.GameplayCanvas.GetComponentsInChildren<Button>(false)
+                        .FirstOrDefault(button=>button.name=="Resume" && button.interactable);
+                    if (resume) resume.onClick.Invoke();
+                }
                 var view=ZoneTransitionView.Active;
                 string phase=view ? view.Phase : "Board";
                 if(run && run.Resonance?.Enabled==true)

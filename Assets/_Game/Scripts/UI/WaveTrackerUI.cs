@@ -24,12 +24,12 @@ public sealed class WaveTrackerUI :
 
     private void Awake()
     {
-        var plaque = FinalizedUiSkin.Load("WavePlaque");
+        var plaque = BattlePresentationSkin.Shared("Wave") ?? FinalizedUiSkin.Load("WavePlaque");
         if (plaque != null && TryGetComponent<UnityEngine.UI.Image>(out var image))
         {
             image.sprite = plaque;
             image.color = Color.white;
-            image.type = UnityEngine.UI.Image.Type.Simple;
+            image.type = plaque.border == Vector4.zero ? UnityEngine.UI.Image.Type.Simple : UnityEngine.UI.Image.Type.Sliced;
         }
         RefreshFromController();
     }

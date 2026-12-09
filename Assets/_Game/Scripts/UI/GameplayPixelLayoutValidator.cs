@@ -198,10 +198,7 @@ public static class GameplayPixelLayoutValidator
             Vector2 source = image.sprite.rect.size;
             float xRatio = bounds.width / source.x, yRatio = bounds.height / source.y;
             report += $"UI art {Path(image.transform)} bounds={bounds}, source={source}, ratios=({xRatio},{yRatio})\n";
-            bool silverTop = (image.name == "Settings" && image.sprite == BattlePresentationSkin.Shared("Settings")) ||
-                (image.transform.parent?.name == "WaveTracker" &&
-                 (image.name == "SilverWavePart0" || image.name == "SilverWavePart2" || image.name == "SilverWavePart4") &&
-                 image.sprite == Resources.Load<Sprite>("UI/BattlePresentation/Silver/WavePart" + image.name[^1]));
+            bool silverTop = image.name == "Settings" && image.sprite == BattlePresentationSkin.Shared("Settings");
             bool silverSupply = (image.name == "HealthPotion" || image.name == "Bomb") &&
                 image.sprite == BattlePresentationSkin.Shared("Supply");
             if(silverTop || silverSupply)

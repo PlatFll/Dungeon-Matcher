@@ -37,7 +37,7 @@ public sealed partial class ForestFoundationPlayTests
                 board.ReplayPlayerSwap(safeMoveFrom.x,safeMoveFrom.y,safeMoveTo.x,safeMoveTo.y);
                 yield return Until(()=>earned,"actual intentional four emits feedback");yield return null;
                 AssertScoreOnly(hud);
-                Assert.That(hud.transform.Find("ChargeGlint").GetComponent<Image>().enabled,Is.True);
+                Assert.That(hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>().sprite.name,Is.EqualTo("ScoreCrystal"), "Provisional mastery preserves the committed crystal appearance");
                 Assert.That(hud.GetComponentsInChildren<UIPixelParticle>(true).Any(m=>m.IsPlaying),Is.True,"mastery has a native spark");
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-excellent-spark.png"));yield return null;yield return null;
                 yield return Until(()=>board.CompletedValidPlayerMoves==before+1&&Run.Continuation.CanCapture,"four settles");
@@ -50,7 +50,7 @@ public sealed partial class ForestFoundationPlayTests
                 while(Time.time<end){shimmer|=pending.color!=first;yield return null;}
                 Assert.That(shimmer,Is.True,"pending fill remains distinct and shimmers");
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-pending.png"));yield return null;yield return null;
-                Assert.That(hud.GetComponentsInChildren<Image>(true).All(i=>!i.raycastTarget),Is.True,"effects cannot intercept input");
+                Assert.That(hud.GetComponentsInChildren<Image>(true).Where(i=>!i.transform.IsChildOf(hud.transform.Find("ZoneBadges"))).All(i=>!i.raycastTarget),Is.True,"effects cannot intercept input");
                 var notch=hud.transform.Find("ResonanceTrack/CardNotch12").GetComponent<Image>();
                 first=notch.color;bool anticipation=false;end=Time.time+1.7f;
                 while(Time.time<end){anticipation|=notch.color!=first;yield return null;}

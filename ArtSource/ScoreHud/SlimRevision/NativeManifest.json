@@ -1,0 +1,381 @@
+{
+  "ScoreFrameSlim": {
+    "file": "Assets/_Game/Resources/UI/BattlePresentation/Silver/ScoreFrameSlim.png",
+    "size": [
+      182,
+      32
+    ],
+    "occupied": [
+      0,
+      0,
+      182,
+      32
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#000001",
+      "#000010",
+      "#171e35",
+      "#18283c",
+      "#243941",
+      "#445861",
+      "#768097",
+      "#a3acb6",
+      "#e6eef1"
+    ],
+    "sha256": "e17260f24fed2362789806a6315117fbdb3bd1491832ffcf7fe1b065c93001a7",
+    "editable": "ScoreFrameSlim.aseprite",
+    "editable_sha256": "15b32a487cc1147672e812c6556f2ab94782f63f2b64037fd5769a30aea8efea",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "ScoreCrystal": {
+    "file": "Assets/_Game/Resources/UI/Transition/ScoreCrystal.png",
+    "size": [
+      20,
+      26
+    ],
+    "occupied": [
+      2,
+      1,
+      18,
+      25
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#330828",
+      "#451436",
+      "#681547",
+      "#ae336f",
+      "#dd5697",
+      "#ee7faa",
+      "#f6b1d2",
+      "#fcd3e8",
+      "#feedf8",
+      "#ffedf8"
+    ],
+    "sha256": "f2273e6926c2bf3c47a489f285f8520fa24dbc6e772a4b40fcbadb4a5482612c",
+    "editable": "ScoreCrystal.aseprite",
+    "editable_sha256": "8fee453e821eb774e14aa38e3784f88fbac6fc219d55e7ec65630ad776a0fadd",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "ScoreCrystalRising": {
+    "file": "Assets/_Game/Resources/UI/Transition/ScoreCrystalRising.png",
+    "size": [
+      20,
+      26
+    ],
+    "occupied": [
+      2,
+      1,
+      18,
+      25
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#330828",
+      "#451436",
+      "#681547",
+      "#ae336f",
+      "#dd5697",
+      "#ee7faa",
+      "#f6b1d2",
+      "#fcd3e8",
+      "#feedf8",
+      "#ffa2db",
+      "#ffd9f1",
+      "#ffedf8",
+      "#fff2fa"
+    ],
+    "sha256": "117de1b5ca6e8b50c62ee9ad35367711266739df942bfbf3932f345e76c94fe6",
+    "editable": "ScoreCrystalRising.aseprite",
+    "editable_sha256": "6ba845831783e0b70f30236513c4f4abd85b3c20c2586c26cdf4b041ce79b97d",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "ScoreCrystalCharged": {
+    "file": "Assets/_Game/Resources/UI/Transition/ScoreCrystalCharged.png",
+    "size": [
+      20,
+      26
+    ],
+    "occupied": [
+      2,
+      1,
+      18,
+      25
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#330828",
+      "#451436",
+      "#681547",
+      "#ae336f",
+      "#dd5697",
+      "#ee7faa",
+      "#f6b1d2",
+      "#fcd3e8",
+      "#feedf8",
+      "#ffa2db",
+      "#ffd9f1",
+      "#ffedf8",
+      "#fff2fa"
+    ],
+    "sha256": "a62003770a3290a703707ffc353e2af3b3e3d166cd46625b8b83417132e3567e",
+    "editable": "ScoreCrystalCharged.aseprite",
+    "editable_sha256": "64e6c256131e1495a46f77fd3d36e82f2bfad11ed19b6c695e779f0e1c5d66ee",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "ScoreTrack": {
+    "file": "Assets/_Game/Resources/UI/Transition/ScoreTrack.png",
+    "size": [
+      1,
+      7
+    ],
+    "occupied": [
+      0,
+      0,
+      1,
+      7
+    ],
+    "alpha": [
+      255
+    ],
+    "palette": [
+      "#20172e",
+      "#33233e",
+      "#503051"
+    ],
+    "sha256": "776017a07660e3710d6899ca0d8a2aa664b525f609bc9d53a99ead7d6f65029c",
+    "editable": "ScoreTrack.aseprite",
+    "editable_sha256": "a02c9b9a7c8c4c32ac9dd51006d745cb45cf6022038e2709077cd34fb5d81ab1",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "ScoreFill": {
+    "file": "Assets/_Game/Resources/UI/Transition/ScoreFill.png",
+    "size": [
+      1,
+      7
+    ],
+    "occupied": [
+      0,
+      0,
+      1,
+      7
+    ],
+    "alpha": [
+      255
+    ],
+    "palette": [
+      "#b12f79",
+      "#ee53a3",
+      "#ffb4de"
+    ],
+    "sha256": "4e582a1adc2464b6b36521d7ce35789bfa29265fd5364ad4b5b7754457c42953",
+    "editable": "ScoreFill.aseprite",
+    "editable_sha256": "b279c02a7e8415a1340699ca09f9bfc612ef24b93ffae83bd7c87e8fe18235fd",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "DiamondUpcoming": {
+    "file": "Assets/_Game/Resources/UI/Transition/DiamondUpcoming.png",
+    "size": [
+      5,
+      5
+    ],
+    "occupied": [
+      0,
+      0,
+      5,
+      5
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#252336",
+      "#b2adbd",
+      "#f1eefa"
+    ],
+    "sha256": "4fb44000d6786064622c91e31eb22e13149174647420d02c047a2ad654247e84",
+    "editable": "DiamondUpcoming.aseprite",
+    "editable_sha256": "da8e9e98d7aa754fe06092ad6b88bc873f75cc5107a65e9f9e763ed06030f74c",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "DiamondQueued": {
+    "file": "Assets/_Game/Resources/UI/Transition/DiamondQueued.png",
+    "size": [
+      5,
+      5
+    ],
+    "occupied": [
+      0,
+      0,
+      5,
+      5
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#643c2c",
+      "#a97539",
+      "#ffda71",
+      "#fff2b3"
+    ],
+    "sha256": "98b6f0eccf40513b2eb87d0e3ee0458ee06ca6d0252c1f828b609bd0319e3211",
+    "editable": "DiamondQueued.aseprite",
+    "editable_sha256": "1ed58d86bd896518c4cc8b9167c8a473b26b67787c7dd2c4e57d8feef938162c",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "DiamondClaimed": {
+    "file": "Assets/_Game/Resources/UI/Transition/DiamondClaimed.png",
+    "size": [
+      5,
+      5
+    ],
+    "occupied": [
+      0,
+      0,
+      5,
+      5
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#643c2c",
+      "#ac7231",
+      "#edab41",
+      "#ffdc80"
+    ],
+    "sha256": "458a485cb00ce95e6d6de375f5e06d771015e459f1b7f6f75681740a4c0ff317",
+    "editable": "DiamondClaimed.aseprite",
+    "editable_sha256": "8e17e10a226c47f8b68af84c78179010b0349bb3afc9d1fd651b9f58613d2ce2",
+    "frame_ms": [
+      100
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "TravelCrystal": {
+    "file": "Assets/_Game/Resources/UI/Transition/TravelCrystal.png",
+    "size": [
+      192,
+      192
+    ],
+    "occupied": [
+      12,
+      12,
+      179,
+      180
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": [
+      "#330828",
+      "#451436",
+      "#681547",
+      "#ae336f",
+      "#dd5697",
+      "#ee7faa",
+      "#f6b1d2",
+      "#fcd3e8",
+      "#feedf8",
+      "#ffa2db",
+      "#ffd9f1",
+      "#ffdbef",
+      "#ffedf8",
+      "#fff2fa"
+    ],
+    "sha256": "bfeea4c815a4b8abb40b86420d611bbb5be7f8921df95cfd7a1917a35bcb8bf6",
+    "editable": "TravelCrystal.aseprite",
+    "editable_sha256": "38527cb395fdd42c9d72d1bb2a9a8894a151bdbc7f7f492c044b51972fc73c09",
+    "frame_ms": [
+      240,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      280,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  }
+}

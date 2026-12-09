@@ -1,3 +1,7 @@
+## Score HUD, 2026-12-09
+
+The shared battle plaque has a slim silver rim and a continuous Resonance track. Cumulative score appears above it. Hollow silver, bright gold and settled gold diamonds distinguish upcoming, queued and claimed card milestones. Committed charge develops a seam in the right-hand crystal. Zone travel takes that crystal from the HUD when departure is accepted. [Native artwork and source lineage](../ArtSource/ScoreHud/SlimRevision/README.md)
+
 ## Combat inspection and Continue
 
 Continue returns directly to the saved board when restoration finishes. Tap an enemy, a status badge or a zone badge to pause and read its own description in the Options frame. The Marionette can cut an active tether there. End Saved Run, End Run and Retry confirm on their original buttons. The second tap uses the existing reward and save flow.

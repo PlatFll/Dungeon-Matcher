@@ -9,34 +9,38 @@ public sealed class CrystalResonanceHud : MonoBehaviour
     private CrystalResonanceRuntime resonance;
     private RectTransform root, track;
     private TMP_Text score;
-    private Image committed, pending, crystal, highlight, fillEdge;
+    private Image committed, pending, crystal;
     private Image[] notches;
     private readonly UIPixelParticle[] motes = new UIPixelParticle[28];
     private Vector2 priorSize;
-    private float priorScale, phase, emission, flash, trackWidth, pixel = 1;
+    private float priorScale, phase, emission, trackWidth, pixel = 1;
     private int previousCharge, previousMask, serial;
     private bool reduced, handedOff;
-    private Sprite star;
+    private Sprite star, cleanCrystal, risingCrystal, chargedCrystal, upcoming, queued, claimed;
+    private const string Art = "UI/Transition/";
     private CrystalResonanceSnapshot displayedState;
     private int displayedVisit;
-    private static readonly Color Pink = new Color32(208,44,123,255);
     private static readonly Color Pale = new Color32(246,173,207,255);
     private static readonly Color Light = new Color32(255,224,255,255);
-    private static readonly Color Gold = new Color32(197,136,38,255);
 
     public void Initialize(TMP_Text existingScore)
     {
         resonance = RunSession.Current.Resonance; root = (RectTransform)transform; score = existingScore;
         crystal = Picture("ResonanceStoryCrystal", root, Color.white);
-        crystal.sprite = Resources.Load<Sprite>("UI/Transition/ScoreCrystal"); crystal.preserveAspect = true;
+        cleanCrystal = Resources.Load<Sprite>(Art + "ScoreCrystal");
+        risingCrystal = Resources.Load<Sprite>(Art + "ScoreCrystalRising") ?? cleanCrystal;
+        chargedCrystal = Resources.Load<Sprite>(Art + "ScoreCrystalCharged") ?? risingCrystal;
+        upcoming = Resources.Load<Sprite>(Art + "DiamondUpcoming");
+        queued = Resources.Load<Sprite>(Art + "DiamondQueued");
+        claimed = Resources.Load<Sprite>(Art + "DiamondClaimed");
+        crystal.sprite = cleanCrystal; crystal.preserveAspect = true;
         star = Resources.Load<Sprite>("UI/Transition/ChargeStar");
         track = GameUi.Rect("ResonanceTrack", root, Vector2.zero, Vector2.zero);
-        var well = track.gameObject.AddComponent<Image>(); well.color = new Color32(48,38,65,255); well.raycastTarget = false;
-        committed = Picture("Committed", track, Pink); pending = Picture("Provisional", track, Pale);
-        fillEdge = Picture("FacetLight", committed.rectTransform, new Color32(255,126,187,255));
-        highlight = Picture("ChargeGlint", root, Light);
+        var well = track.gameObject.AddComponent<Image>(); well.sprite = Resources.Load<Sprite>(Art + "ScoreTrack"); well.type = Image.Type.Sliced; well.color = Color.white; well.raycastTarget = false;
+        committed = Picture("Committed", track, Color.white);
+        committed.sprite = Resources.Load<Sprite>(Art + "ScoreFill"); committed.type = Image.Type.Sliced; pending = Picture("Provisional", track, Pale);
         notches = new Image[resonance.Tuning.milestones.Length];
-        for (int i = 0; i < notches.Length; i++) notches[i] = Picture("CardNotch" + resonance.Tuning.milestones[i], track, Gold);
+        for (int i = 0; i < notches.Length; i++) notches[i] = Picture("CardNotch" + resonance.Tuning.milestones[i], track, Color.white);
         score.textWrappingMode = TextWrappingModes.NoWrap;
         for (int i = 0; i < motes.Length; i++)
         {
@@ -63,46 +67,42 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         float scale = score != null && score.canvas != null ? score.canvas.rootCanvas.scaleFactor : 1;
         if (priorSize == root.rect.size && Mathf.Approximately(priorScale,scale)) return;
         priorSize = root.rect.size; priorScale = scale;
-        float w = root.rect.width, h = root.rect.height, s = h / 66f;
-        // Existing frame, settings, actor anchors and board hitboxes stay in their original layout.
-        Vector2 size = new Vector2(20,26)*s;
-        Position(crystal.rectTransform, 0, 0, size.x, size.y);
-        GameplayPixelGrid.FitImage(crystal, size);
-        var gem = crystal.rectTransform;
-        gem.anchoredPosition = new Vector2(w-22*s-gem.rect.width, -(h-gem.rect.height)*.5f);
-        GameplayPixelGrid.Snap(gem);
-        pixel = crystal.sprite != null ? crystal.rectTransform.rect.width / crystal.sprite.rect.width : 1/scale;
-        float left = Mathf.Round(19*s/pixel)*pixel;
-        float width = Mathf.Max(pixel, gem.anchoredPosition.x-8*pixel-left);
-        Position(score.rectTransform, left, 15*s, width, 25*s);
+        float w = root.rect.width, h = root.rect.height;
+        pixel = h / 32f;
+        Position(crystal.rectTransform, Mathf.Round(w/pixel-24)*pixel, 3*pixel, 20*pixel, 26*pixel);
+        float left = 9*pixel;
+        trackWidth = Mathf.Max(pixel, Mathf.Floor((crystal.rectTransform.anchoredPosition.x-left)/pixel-4)*pixel);
+        Position(score.rectTransform, left, 2*pixel, trackWidth, 19*pixel);
         score.alignment = TextAlignmentOptions.MidlineLeft;
         RefreshScore();
-        trackWidth = Mathf.Floor(width/pixel)*pixel;
-        Position(track,left,40*s,trackWidth,5*pixel);
+        Position(track,left,21*pixel,trackWidth,7*pixel);
+        var well = track.GetComponent<Image>();
+        if (well.sprite != null)
+            committed.pixelsPerUnitMultiplier = well.pixelsPerUnitMultiplier =
+                score.canvas.referencePixelsPerUnit / (well.sprite.pixelsPerUnit * pixel);
         for (int i=0;i<notches.Length;i++)
         {
             float x=Mathf.Round(trackWidth*resonance.Tuning.milestones[i]/resonance.Tuning.capacity/pixel)*pixel;
-            Position(notches[i].rectTransform,x, -pixel, pixel,track.rect.height+2*pixel);
+            Position(notches[i].rectTransform,x-2.5f*pixel,pixel,5*pixel,5*pixel);
+            GameplayPixelGrid.Snap(notches[i].rectTransform);
         }
-        Position(highlight.rectTransform,gem.anchoredPosition.x+gem.rect.width*.5f-pixel,
-            -gem.anchoredPosition.y+gem.rect.height*.5f-pixel,3*pixel,2*pixel);
         DrawFill();
     }
     private void RefreshScore()
     {
         float scale=score.canvas!=null?Mathf.Max(.01f,score.canvas.rootCanvas.scaleFactor):1;
-        string em=(16/scale).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture);
+        string em=(Mathf.Max(1,Mathf.FloorToInt(pixel*scale*.80f))*16/scale).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture);
         string value = resonance.RunScore.ToString("N0");
         score.richText = true;
         score.text = "<size=" + em + ">SCORE</size> " + value;
-        PixelTextFitter.ApplyNativeMenu(score, 28 * root.rect.height / 66f);
+        PixelTextFitter.ApplyNativeMenu(score, 26 * root.rect.height / 32f);
         if (score.preferredWidth > score.rectTransform.rect.width)
         {
             score.text = value + " PTS";
             if (score.preferredWidth > score.rectTransform.rect.width)
             {
                 score.text = value;
-                PixelTextFitter.ApplyNativeMenu(score,28*root.rect.height/66f,true);
+                PixelTextFitter.ApplyNativeMenu(score,26*root.rect.height/32f,true);
             }
         }
     }
@@ -113,13 +113,13 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         displayedState=resonance.State; displayedVisit=displayedState.visit;
         if (replaced)
         {
-            phase=emission=flash=0;
+            phase=emission=0;
             foreach (var mote in motes) mote.Stop();
         }
         if (!replaced && resonance.State.triggeredMask != previousMask)
-        { flash=0.5f; CombatAudioController.PlayMechanism(CombatSoundCue.ResonanceNotch); }
+        { CombatAudioController.PlayMechanism(CombatSoundCue.ResonanceNotch); }
         if (!replaced && previousCharge < resonance.Tuning.capacity && resonance.Committed >= resonance.Tuning.capacity)
-        { flash=.65f; CombatAudioController.PlayMechanism(CombatSoundCue.ResonanceFull); }
+        { CombatAudioController.PlayMechanism(CombatSoundCue.ResonanceFull); }
         previousCharge=resonance.Committed; previousMask=resonance.State.triggeredMask;
         DrawFill();
     }
@@ -130,15 +130,16 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         float fill=Mathf.Round(trackWidth*Mathf.Clamp01(resonance.Committed/capacity)/pixel)*pixel;
         float preview=Mathf.Round(trackWidth*Mathf.Clamp01((resonance.Committed+resonance.Pending)/capacity)/pixel)*pixel;
         Position(committed.rectTransform,0,0,fill,track.rect.height);
-        Position(fillEdge.rectTransform,0,0,fill,pixel);
+
         Position(pending.rectTransform,fill,0,Mathf.Max(0,preview-fill),track.rect.height);
         for (int i=0;i<notches.Length;i++)
-            notches[i].color=(resonance.State.claimedMask&(1<<i))!=0 ? Light :
-                (resonance.State.triggeredMask&(1<<i))!=0 ? Pale : Gold;
+            notches[i].sprite = (resonance.State.claimedMask & (1<<i)) != 0 ? claimed :
+                (resonance.State.triggeredMask & (1<<i)) != 0 ? queued : upcoming;
+        float fraction = resonance.Committed / capacity;
+        crystal.sprite = fraction >= .95f ? chargedCrystal : fraction >= .5f ? risingCrystal : cleanCrystal;
     }
     private void Mastery(ResonanceMastery earned)
     {
-        flash=.3f;
         CombatAudioController.PlayMechanism(CombatSoundCue.ResonanceMastery);
         if (PresentationPreferences.ReducedMotion) return;
         var mote=FreeMote(); if (mote==null) return;
@@ -147,12 +148,11 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         var screen=Camera.main!=null ? (Vector2)Camera.main.WorldToScreenPoint(resonance.LastMasteryOrigin) : (Vector2)resonance.LastMasteryOrigin;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(root,screen,canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,out var start);
         start-=root.rect.center;
-        Vector2 end=(Vector2)track.localPosition+new Vector2(trackWidth*.5f,0)-root.rect.center;
+        Vector2 end=(Vector2)track.localPosition+new Vector2(trackWidth*.5f,-track.rect.height*.5f)-root.rect.center;
         mote.PlayToward(start,end,.4f,2*pixel,Light,pixel);
     }
     private void Approaching()
     {
-        flash=.55f;
         CombatAudioController.PlayMechanism(CombatSoundCue.CapstoneApproach);
     }
     public void Tick()
@@ -165,11 +165,14 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         float dt=Time.deltaTime;
         if (dt<=0 || handedOff || (Application.isMobilePlatform && !Application.isFocused) ||
             RunSession.Current?.Continuation?.IsRestoring==true) return;
-        phase+=dt; flash=Mathf.Max(0,flash-dt);
+        phase+=dt;
         pending.color=reduced || (int)(phase*4)%2==0 ? Pale : Light;
         float charge=resonance.Committed/(float)resonance.Tuning.capacity;
-        highlight.enabled=crystal.sprite && (charge>=.25f || flash>0);
-        highlight.color=new Color(1,1,1,flash>0 ? 1 : Mathf.Clamp01(charge*(reduced?1:.72f+.28f*Mathf.Sin(phase*4))));
+        for (int i=0;i<notches.Length;i++)
+        {
+            bool near = notches[i].sprite == upcoming && resonance.Committed >= resonance.Tuning.milestones[i]-4;
+            notches[i].color = near && !reduced && (int)(phase*2)%2==1 ? new Color32(220,220,238,255) : Color.white;
+        }
         if (reduced) return;
         // A bounded local pool; no gameplay randomness, blurred particles or per-frame spawning allocations.
         if (charge>=.25f)
@@ -178,9 +181,6 @@ public sealed class CrystalResonanceHud : MonoBehaviour
             emission+=Mathf.Min(dt,.1f)*Mathf.Lerp(1.3f,20,intensity*intensity);
             if (emission>=1) { int count=Mathf.FloorToInt(emission); emission-=count; Burst(count); }
         }
-        for(int i=0;i<notches.Length;i++)
-            if ((resonance.State.triggeredMask&(1<<i))==0 && resonance.Committed>=resonance.Tuning.milestones[i]-4)
-                notches[i].color=(int)(phase*.7f)%2==0 ? Gold : Pale;
     }
     private UIPixelParticle FreeMote()
     { foreach(var mote in motes) if (!mote.IsPlaying) return mote; return null; }
@@ -208,7 +208,7 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         if (handedOff || !crystal || !crystal.sprite || !isActiveAndEnabled) return false;
         screenRect=GameplayPixelLayoutController.ScreenRect(crystal.rectTransform);
         if (screenRect.width<=0 || screenRect.height<=0) return false;
-        handedOff=true; crystal.enabled=highlight.enabled=false;
+        handedOff=true; crystal.enabled=false;
         foreach(var mote in motes) mote.Stop();
         return true;
     }

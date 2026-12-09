@@ -199,3 +199,12 @@ approval only: golden membership and all reference hashes above are unchanged.
 ## Drowned Court AIR layout reference, 2026-12-08
 
 The supplied portrait mockup sets the AIR placement between the player's affinity gem and character. The user's accompanying correction keeps the board rail clear of a countdown. The existing Court flood badge supplied the PixelLab style reference for the new oxygen pip. The resulting HUD art is a review candidate. [Editable art and source lineage](../../ArtSource/CourtAir/README.md)
+
+## Slim score HUD direction, 2026-12-09
+
+These two approved mockups govern the score plaque, milestone markers and the crystal used at departure. Their scope is specific to this control. The original files, native production source and lineage are in [ArtSource/ScoreHud/SlimRevision](../../ArtSource/ScoreHud/SlimRevision/).
+
+| Reference | SHA-256 | Role |
+| --- | --- | --- |
+| 01_Clean_Crystal_HUD.png | `721850194af847e39cdb8102ed40b3c454a78a2fb5061692ce1f092f53f21da5` | Frame, marker placement and clean crystal |
+| 02_Charged_Crystal_HUD.png | `f70e34814c0bac37c9460880b4a46f08ec0acc132b6a76c4ec5c7801139be752` | Registered inner seam and charge intensity |
