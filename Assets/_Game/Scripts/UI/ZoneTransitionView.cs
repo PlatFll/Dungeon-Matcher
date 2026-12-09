@@ -28,6 +28,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
     private RectTransform root,crystal;
     private Image veil;
     private RawImage crystalImage;
+    private Texture2D handoffFilm, cycleFilm, burstFilm;
     private CrystalResonanceHud sourceHud;
     private Rect sourcePixels;
     private float coveredAt;
@@ -75,7 +76,7 @@ public sealed class ZoneTransitionView : MonoBehaviour
                 if(hud.CrystalDensity>1)
                 {
                     var film=Resources.Load<Texture2D>("UI/Transition/TravelCrystal_"+hud.CrystalDensity+"x");
-                    if(film) crystalImage.texture=film;
+                    if(film) handoffFilm=film;
                 }
             }
         }
@@ -111,7 +112,10 @@ public sealed class ZoneTransitionView : MonoBehaviour
             var image=spark.gameObject.AddComponent<Image>();image.color=Color.clear;image.raycastTarget=false;sparkImages.Add(image);sparks.Add(spark);
         }
         crystal=GameUi.Rect("TravelCrystal",root,Vector2.zero,Vector2.zero);
-        crystalImage=crystal.gameObject.AddComponent<RawImage>();crystalImage.texture=Resources.Load<Texture2D>("UI/Transition/TravelCrystal");
+        handoffFilm=Resources.Load<Texture2D>("UI/Transition/TravelCrystal");
+        cycleFilm=Resources.Load<Texture2D>(TransitionCrystalArt.Cycle);
+        burstFilm=Resources.Load<Texture2D>(TransitionCrystalArt.Burst);
+        crystalImage=crystal.gameObject.AddComponent<RawImage>();crystalImage.texture=handoffFilm;
         crystalImage.enabled=crystalImage.texture;crystalImage.raycastTarget=false;
         title = ZoneTitleCard.Create(root, destinationName);
     }
@@ -242,7 +246,6 @@ public sealed class ZoneTransitionView : MonoBehaviour
         if(root==null) return;
         Cover=cover;bool reduced=PresentationPreferences.ReducedMotion;
         float scale=Mathf.Max(.001f,canvas.scaleFactor),pixel=1/scale;
-        float target=Mathf.Max(1,Mathf.Round(Screen.width*.56f/48));
         Vector2 origin=Vector2.zero;
         float startZoom=1;
         if(sourcePixels.width>0)
@@ -251,19 +254,8 @@ public sealed class ZoneTransitionView : MonoBehaviour
             origin-=root.rect.center;
             startZoom=sourcePixels.width/20f;
         }
-        bool departing=Phase=="Charging" || Phase=="Covering";
-        float flight=departing ? Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,1,gem)) : 1;
-        if(reduced && departing) flight=0;
-        crystal.anchoredPosition=Vector2.Lerp(origin,Vector2.zero,flight);
-        float zoom=Mathf.Lerp(startZoom,target,flight);
-        crystal.sizeDelta=Vector2.one*(48*zoom*pixel);
-        int frame=0;
-        if(!reduced && !resumedCover)
-            frame=departing ? Mathf.RoundToInt(8*Mathf.Clamp01(gem*1.35f)) :
-                Mathf.RoundToInt(Mathf.Lerp(8,16,Mathf.Clamp01((elapsed-coveredAt)/.52f)))%16;
-        SetCell(crystalImage,frame,4,4);
-        float alpha=departing ? (reduced ? 1-cover : 1) : cover;
-        crystalImage.color=new Color(1,1,1,alpha);veil.color=new Color(.18f,.12f,.23f,cover);
+        DrawCrystal(cover, gem, reduced, origin, startZoom, pixel);
+        veil.color=new Color(.18f,.12f,.23f,cover);
         Vector2 extent=new Vector2(Screen.width/scale,Screen.height/scale);
         float size=Mathf.Max(1,Mathf.Ceil(Screen.width/3.7f/64))*64*pixel;
         for(int i=0;i<clouds.Count;i++)
@@ -294,6 +286,52 @@ public sealed class ZoneTransitionView : MonoBehaviour
             sparkImages[i].color=new Color(1,1,1,!reduced && Phase=="Charging" && t>0 ? 1-t : 0);
         }
         title.Alpha = label;
+    }
+
+    private void DrawCrystal(float cover, float charge, bool reduced, Vector2 origin, float hudZoom, float pixel)
+    {
+        bool departing = Phase == "Charging" || Phase == "Covering";
+        int zoom = TransitionCrystalArt.ScreenZoom(Screen.width, Screen.height);
+        float flight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.22f, .82f, charge));
+        bool atPlaque = departing && handoffFilm && (reduced || flight == 0 || !cycleFilm);
+        bool bursting = !reduced && Phase == "Covering" && burstFilm;
+        float opacity = 1;
+        float size;
+        if (atPlaque)
+        {
+            crystalImage.texture = handoffFilm;
+            SetCell(crystalImage, reduced ? 0 : Mathf.Min(2, Mathf.RoundToInt(charge * 9)), 4, 4);
+            size = 48 * hudZoom;
+            crystal.anchoredPosition = origin;
+            opacity = 1-cover;
+        }
+        else if (bursting)
+        {
+            crystalImage.texture = burstFilm;
+            SetCell(crystalImage, Mathf.RoundToInt(cover * 8), 3, 3);
+            crystal.anchoredPosition = Vector2.zero;
+            size = TransitionCrystalArt.BurstCell * zoom;
+            opacity = 1-Mathf.InverseLerp(.82f,1,cover);
+        }
+        else
+        {
+            crystalImage.texture = cycleFilm;
+            float scale = departing ? Mathf.Lerp(hudZoom / 3f, zoom, flight) : zoom;
+            size = TransitionCrystalArt.Cell * scale;
+            crystal.anchoredPosition = departing ? Vector2.Lerp(origin,Vector2.zero,flight) : Vector2.zero;
+            int pose = departing && !reduced ? Mathf.RoundToInt(TransitionCrystalArt.OpenPose *
+                Mathf.InverseLerp(.45f,.96f,charge)) : 0;
+            SetCell(crystalImage, pose, 4, 5);
+            if (!departing)
+            {
+                // A resumed trip begins under an opaque cover. Do not replay its departure burst.
+                opacity = resumedCover ? cover : reduced ? cover * Mathf.Clamp01((elapsed-coveredAt)/.18f) : 0;
+            }
+            else if (Phase == "Covering") opacity = 1-cover;
+        }
+        crystal.sizeDelta = Vector2.one * (size * pixel);
+        crystalImage.enabled = crystalImage.texture && opacity > 0;
+        crystalImage.color = new Color(1,1,1,opacity);
     }
 
     private void HideArrivingFormation()

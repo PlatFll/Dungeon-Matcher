@@ -36,9 +36,9 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     private ZoneTitleCard titleCard;
     private TMP_Text tip;
     private float elapsed, crystalFrame, opening;
-    private const int SplitPose = 8;
+    private const int SplitPose = TransitionCrystalArt.OpenPose;
     private const int CycleFrames = 16;
-    private const int CrystalCell = 32;
+    private const int CrystalCell = TransitionCrystalArt.Cell;
     private int zoom, tipIndex;
     private Vector2Int screenSize;
     private Rect safe;
@@ -74,7 +74,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         lower = Picture("Lower", shell);
         upper.pivot = new Vector2(.5f, 0);
         lower.pivot = new Vector2(.5f, 1);
-        var film = Resources.Load<Texture2D>("UI/DungeonEntry/CrystalCycle");
+        var film = Resources.Load<Texture2D>(TransitionCrystalArt.Cycle);
         crystal = Film("Crystal", shell, film);
         departingTop = Film("UpperFacets", shell, film);
         departingBottom = Film("LowerFacets", shell, film);
@@ -124,8 +124,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     {
         screenSize=new Vector2Int(Screen.width,Screen.height);
         safe=Screen.safeArea;
-        zoom=Mathf.Max(1,Mathf.RoundToInt(Screen.width/360f),
-            Mathf.CeilToInt(Screen.width/512f),Mathf.CeilToInt(Screen.height/1024f));
+        zoom=TransitionCrystalArt.ScreenZoom(Screen.width,Screen.height);
         upper.sizeDelta=lower.sizeDelta=Vector2.one*(512*zoom);
         crystal.rectTransform.sizeDelta = departingTop.rectTransform.sizeDelta =
             departingBottom.rectTransform.sizeDelta = departingCore.rectTransform.sizeDelta = Vector2.one * (CrystalCell * zoom);

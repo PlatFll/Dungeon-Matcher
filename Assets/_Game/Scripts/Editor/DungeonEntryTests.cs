@@ -89,9 +89,9 @@ public sealed class DungeonEntryTests
             Assert.AreSame(Resources.Load<Texture2D>("UI/DungeonEntry/CrystalCycle"), gem.texture);
             Assert.NotNull(gem.texture);
             Assert.AreEqual(FilterMode.Point, gem.texture.filterMode);
-            Assert.AreEqual(128, gem.texture.width);
-            Assert.AreEqual(160, gem.texture.height);
-            Assert.AreEqual(new Vector2(32,32), gem.rectTransform.rect.size, "One native crystal cell at 360 px");
+            Assert.AreEqual(384, gem.texture.width);
+            Assert.AreEqual(480, gem.texture.height);
+            Assert.AreEqual(new Vector2(96,96), gem.rectTransform.rect.size, "One native crystal cell at 360 px");
             yield return Wait(()=>RunSession.Current && DungeonEntryTransition.HoldsFirstFormation,"Game did not initialize under the wall");
             var run=RunSession.Current;
             bool sawBanner=false;

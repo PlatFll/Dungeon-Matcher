@@ -102,56 +102,65 @@ def atlas(images,cols):
 
 
 def motion():
-    folder = source/'CompactCrystal'
-    def native(path):
-        return Image.open(path).convert('RGBA').resize((32,32),nearest)
-    closed, opened = [native(folder/name) for name in ('Closed.png','Open.png')]
-    palette = sorted(set(closed.getdata()) - {(0,0,0,0)})
+    folder = source/'LargeCrystal'
+    def read_frame(path):
+        return Image.open(path).convert('RGBA')
 
+    closed, opened = [read_frame(folder/name) for name in ('Closed.png','Open.png')]
+    palette = set(closed.get_flattened_data()) | set(opened.get_flattened_data())
+    palette = sorted(c for c in palette if c[3])
     def clean(path):
-        im = native(path)
-        # Restore the approved material ramp and hard transparent edges after registration.
+        im = read_frame(path)
         lookup = {c: min(palette, key=lambda p: sum((p[k]-c[k])**2 for k in range(3)))
-                  if c[3]>=128 else (0,0,0,0) for c in set(im.getdata())}
-        im.putdata([lookup[c] for c in im.getdata()])
+                  if c[3]>=128 else (0,0,0,0) for c in set(im.get_flattened_data())}
+        im.putdata([lookup[c] for c in im.get_flattened_data()])
         return im
 
-    frames = [closed] + [clean(folder/'Opening'/f'{i:02}.png') for i in range(1,8)]
-    frames += [opened] + [clean(folder/'Closing'/f'{i:02}.png') for i in range(1,8)]
-    release=isolated_islands(frames[8])
-    assert all(im.getbbox() for im in release)
-    # Remove the swelling glint from the generated opening. The ivory center
-    # stays on the lock while the facets travel with the gate leaves.
-    core = release[2]
-    frames[1] = closed.copy()
-    ImageDraw.Draw(frames[1]).line((10,13,14,9),fill=(255,240,250,255))
-    for index in range(2,7):
-        repair = (13,14,18,19) if index==2 else (13,13,19,20)
-        frames[index].paste((0,0,0,0),repair)
-        frames[index].alpha_composite(core)
-    joined=blank(opened.size)
-    for im in release:
-        joined.alpha_composite(im)
-    assert joined.tobytes()==frames[8].tobytes()
-    # At runtime each endpoint also gets half the neighboring frame exposure.
+    opening = [closed] + [clean(folder/'Opening'/f'{i:02}.png') for i in range(1,8)] + [opened]
+    # The joint closes along the same hinge path. Light runs down the bevel as it seats.
+    closing = [im.copy() for im in reversed(opening[1:8])]
+    for i, im in enumerate(closing):
+        y = 15+i*3
+        for x in range(im.width):
+            for v in range(y,y+3):
+                if im.getpixel((x,v))==(249,169,227,255) and x < 48:
+                    im.putpixel((x,v),(255,240,250,255))
+    frames = opening + closing
+    release = isolated_islands(opened)
+    joined = blank(opened.size)
+    for part in release:
+        assert part.getbbox()
+        joined.alpha_composite(part)
+    assert joined.tobytes()==opened.tobytes()
     times=[240]+[80]*7+[280]+[80]*7
-    ase(source/'CrystalLoop.aseprite',[(ms,[('PixelLab facets',im)]) for ms,im in zip(times,frames)])
+    ase(source/'CrystalLoop.aseprite',[(ms,[('Facets and bevel',im)]) for ms,im in zip(times,frames)])
     ase(source/'Crystal.aseprite',[(100,list(zip(('Upper facets','Lower facets','Core'),release)))])
-    # LibreSprite flattens the editable loop and the three registered release plates.
-    libre = os.environ.get('LIBRESPRITE_EXE', str(Path.home()/'Downloads/libresprite-development-windows-x86_64/libresprite.exe'))
+
+    burst = [read_frame(folder/'Burst-start.png')] + [clean(folder/'Burst'/f'{i:02}.png') for i in range(1,8)] + [read_frame(folder/'Burst-end.png')]
+    assert burst[0].crop((24,24,120,120)).tobytes() == opened.tobytes()
+    # A single pin of ivory at impact joins the separating shards and their radial flash.
+    flash = blank(burst[0].size)
+    ImageDraw.Draw(flash).polygon([(72,62),(74,70),(81,72),(74,74),(72,82),(70,74),(63,72),(70,70)],fill=(253,246,235,255))
+    burst_layers=[(50,[('Crystal fragments',im),('Core flash',flash if i==1 else blank(im.size))]) for i,im in enumerate(burst)]
+    ase(source/'CrystalBurst.aseprite',burst_layers)
+    burst[1]=Image.alpha_composite(burst[1],flash)
+    libre=os.environ.get('LIBRESPRITE_EXE',str(Path.home()/'Downloads/libresprite-development-windows-x86_64/libresprite.exe'))
     with tempfile.TemporaryDirectory() as temporary:
-        temp = Path(temporary)
-        env = dict(os.environ, APPDATA=temporary)
-        subprocess.run([libre,'-b',str(source/'CrystalLoop.aseprite'),'--sheet-type','rows',
-                        '--sheet-width','128','--sheet',str(temp/'loop.png')], env=env, check=True)
-        packed = blank((128,160))
-        packed.paste(Image.open(temp/'loop.png').convert('RGBA'),(0,0))
-        for i, name in enumerate(('Upper facets','Lower facets','Core')):
-            subprocess.run([libre,'-b','--layer',name,str(source/'Crystal.aseprite'),
-                            '--save-as',str(temp/'plate.png')], env=env, check=True)
-            packed.paste(Image.open(temp/'plate.png').convert('RGBA'),(i*32,128))
-        assert packed.tobytes() == atlas(frames+release,4).tobytes()
+        temp=Path(temporary)
+        env=dict(os.environ,APPDATA=temporary)
+        def sheet(document,width,path):
+            subprocess.run([libre,'-b',str(source/document),'--sheet-type','rows','--sheet-width',str(width),'--sheet',str(path)],env=env,check=True)
+        width=4*closed.width
+        sheet('CrystalLoop.aseprite',width,temp/'loop.png')
+        packed=blank((width,5*closed.height))
+        packed.paste(read_frame(temp/'loop.png'),(0,0))
+        for i,name in enumerate(('Upper facets','Lower facets','Core')):
+            subprocess.run([libre,'-b','--layer',name,str(source/'Crystal.aseprite'),'--save-as',str(temp/'plate.png')],env=env,check=True)
+            packed.paste(read_frame(temp/'plate.png'),(i*closed.width,4*closed.height))
+        assert packed.tobytes()==atlas(frames+release,4).tobytes()
         packed.save(out/'CrystalCycle.png')
+        sheet('CrystalBurst.aseprite',3*burst[0].width,out/'CrystalBurst.png')
+        assert read_frame(out/'CrystalBurst.png').tobytes()==atlas(burst,3).tobytes()
     return frames
 
 

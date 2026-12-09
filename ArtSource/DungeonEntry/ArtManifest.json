@@ -12,7 +12,8 @@
     "Assets/_Game/Art/DungeonPixelLab/BoardFrame/Board_Corner_TL.png": "7bd114cefc6c8cce144e654027e1293fefa4d8ff06d618eb332671c386ae8c59",
     "Assets/_Game/Resources/UI/Transition/ScoreCrystal.png": "43ecd405218d73406f7ef293c6cc7ffcdd3b58929039a89ffabeb0adb867fa07",
     "Docs/ArtDirection/Dungeon_Matcher_Art_Direction.txt": "fc8c3bf1f183b5ed0279176945fa458df62be63dd660c5b003c3f4e186bad428",
-    "Docs/ArtDirection/Golden_Reference_Register.md": "abe67e428b4ddc176d10019cd15389cce2a98070122f693de0c7443b06fb195d"
+    "Docs/ArtDirection/Golden_Reference_Register.md": "abe67e428b4ddc176d10019cd15389cce2a98070122f693de0c7443b06fb195d",
+    "Assets/_Game/Resources/UI/Transition/ScoreCrystal_3x.png": "2a5bc8338c2bdee20f141d93748110722a89ee34d1c60b75bb6429346031f985"
   },
   "pixellab_job": "e0b842df-653d-4f25-81f0-38ef70484891",
   "pixellab_master_sha256": "6ea01dc289f01c5bfffefe59b250a3b85cb4bd7490d47be9adc63d04336b163e",
@@ -44,10 +45,10 @@
   "runtime_assets": {
     "CrystalCycle.png": {
       "size": [
-        128,
-        160
+        384,
+        480
       ],
-      "sha256": "2c44f1614ed82450241368681c51ecf627ae8f6ade4d33f1718fc01e8440b864"
+      "sha256": "4a4841aff3d24010928a419ff41a6ac454ae6f28dc60d33fdf3bfa415ba4d9d0"
     },
     "Lower.png": {
       "size": [
@@ -62,10 +63,17 @@
         512
       ],
       "sha256": "5556cb85f65eada1470e6a0f6320db8c3880b4ab9126ca545b8e4a3c8d56cc03"
+    },
+    "CrystalBurst.png": {
+      "size": [
+        432,
+        432
+      ],
+      "sha256": "2f7ca7bfa7790efb06e5d012647aeea0febbc969abc702940b7e40811d2157d6"
     }
   },
   "crystal": {
-    "frame_px": 32,
+    "frame_px": 96,
     "loop_ms": 1640,
     "exposures_ms": [
       240,
@@ -97,21 +105,34 @@
       "core": 18
     },
     "intact_occupied_px": [
-      16,
-      24
+      48,
+      72
     ],
     "open_occupied_px": [
-      22,
-      28
+      62,
+      82
     ],
     "max_occupied_px": [
-      24,
-      28
+      62,
+      82
     ],
-    "supersedes": "The 128 px CrystalMotion source plates remain as generation history."
+    "supersedes": "The previous 32 px loop and the original gate keys are retained in source history."
   },
   "wall_seam_y": 512,
-  "compact_crystal": {
+  "wall": {
+    "source": "build.py: extended_wall",
+    "seed": 481,
+    "native_size": [
+      256,
+      512
+    ],
+    "export_scale": 2,
+    "editable": "Gate.aseprite",
+    "layers": [
+      "Bare masonry"
+    ]
+  },
+  "compact_crystal_history": {
     "identity": "Assets/_Game/Resources/UI/Transition/ScoreCrystal.png",
     "approval": "Merged score HUD in #274",
     "endpoint": "animate_image",
@@ -237,17 +258,69 @@
       }
     ]
   },
-  "wall": {
-    "source": "build.py: extended_wall",
-    "seed": 481,
-    "native_size": [
-      256,
-      512
+  "large_crystal": {
+    "identity": "Assets/_Game/Resources/UI/Transition/ScoreCrystal_3x.png",
+    "editable": [
+      "CrystalLoop.aseprite",
+      "Crystal.aseprite",
+      "CrystalBurst.aseprite"
     ],
-    "export_scale": 2,
-    "editable": "Gate.aseprite",
-    "layers": [
-      "Bare masonry"
+    "endpoint": "animate_image",
+    "first_last_fields": [
+      "first_frame_base64",
+      "last_frame_base64"
+    ],
+    "burst_cell_px": 144,
+    "burst_layout": [
+      3,
+      3
+    ],
+    "burst_phase_seconds": 0.4,
+    "jobs": [
+      {
+        "motion": "Opening",
+        "job": "e19deffe-f034-4860-8fd7-e47aa08f61d1",
+        "seed": 6521,
+        "action": "Unlock the pink crystal. Its four polished facets turn slightly and ease apart diagonally like the leaves of a jewel lock, revealing dark inner edges and leaving its small ivory diamond fixed at the exact center. Pin the clean intact first drawing and separated last drawing. Locked camera, constant scale, crisp isolated game sprite. No particles or backdrop.",
+        "charged_generations": 2,
+        "keys": {
+          "Closed": "085c7c0c783127548252edccd3df21621fc09efaa22b5f9545ec9b6a068ad913",
+          "Open": "6acc5fa54c2cb9211a0a41bf2517a5cb975b663a17122011afb02dc064a620a8"
+        },
+        "raw_frames": {
+          "LargeCrystal/Opening/00.png": "085c7c0c783127548252edccd3df21621fc09efaa22b5f9545ec9b6a068ad913",
+          "LargeCrystal/Opening/01.png": "80f81efc5109e8e8396466917b7d07845c75f8f0934aa6f1977dfb3691ade778",
+          "LargeCrystal/Opening/02.png": "13a85b187ec1e39fa3bc54fd7d71623dd690f766573434a7270fd5eb4c1d60a8",
+          "LargeCrystal/Opening/03.png": "8423c562721f0079c24bdccf7091c04ecbc886e906d5a0c9119e82e6e4a44819",
+          "LargeCrystal/Opening/04.png": "b05b6256362a7baba349ebc8b4a609db0e5f2a80960b221ae7960e628e7493d5",
+          "LargeCrystal/Opening/05.png": "61b37385b3f500d63f692fccfe2ff4c03af3ae657fbcfcc69b47672e61fc8fc6",
+          "LargeCrystal/Opening/06.png": "21c3196bd7ffa877d7db0b4834a8f2bfa19775b48a9ff886bf364bbad3103dc2",
+          "LargeCrystal/Opening/07.png": "103f92e923856108740398deef2f8d77e75d8c3d445a2c5aea48363d49d5955f",
+          "LargeCrystal/Opening/08.png": "b6ab2e9c46d48f7862036fc1cde5f3083a19d8508944ef2604f370cca5e07cda"
+        }
+      },
+      {
+        "motion": "Burst",
+        "job": "9fbcfa6c-7f1e-4534-b7c4-6e26127db402",
+        "seed": 6522,
+        "action": "Explode the four separated pink crystal facets radially away from the ivory core in one sharp magical impact. Lead with a tiny ivory star flash at the center; four weighty triangular shards kick outward and turn, leaving a few shorter diamond chips behind. The fragments diminish into the terminal pink splinters as violet smoke will meet them in game. Concentrate the impact into the first three drawings then dissipate, crisp pixel clusters, sharply tapered trails, fixed center, transparent background. No giant circular aura or lingering central gem.",
+        "charged_generations": 3,
+        "keys": {
+          "Burst-start": "5183c3a44034d8607f19b3b920619063e5e6abbb8e07f3b73a150cbbe2f265e2",
+          "Burst-end": "42dd59af7a1a97365a741b9466e0a00e7e55e5757a4c22b484ed71063a3a1953"
+        },
+        "raw_frames": {
+          "LargeCrystal/Burst/00.png": "5183c3a44034d8607f19b3b920619063e5e6abbb8e07f3b73a150cbbe2f265e2",
+          "LargeCrystal/Burst/01.png": "43b4a72133991dcb77602603549dd6c00ea79ade416c7f0ad62bbd6be1a35ccc",
+          "LargeCrystal/Burst/02.png": "0213eb22400b34e8265b1cea73daba1e4a4b67035e2c5f56fdfaa6900d15af83",
+          "LargeCrystal/Burst/03.png": "b67654926eb81aedf3e4b46a9b824765f7819ba1693ec6c602d57423bc3752c9",
+          "LargeCrystal/Burst/04.png": "2d0681160e39e81a7afd577682d7efede886d79d8dec6f22b79210ae6b612635",
+          "LargeCrystal/Burst/05.png": "1cf91e359b506cc42dfb83d8bded2ae432a833a8b5b9856e4bd940c19c991bdd",
+          "LargeCrystal/Burst/06.png": "abc9ff52e507a1d8dc7ec5300767c79e05630974ca54b56384f188ad86435409",
+          "LargeCrystal/Burst/07.png": "77e20c964899cff09729f3231d8e70245eb78e29c7766e47386ebb32b84b6a37",
+          "LargeCrystal/Burst/08.png": "e1d4c02c9d8a3b87902fdcd569037e8e67ad2f96f7eb6ce9e7392516550bc5e8"
+        }
+      }
     ]
   }
 }
