@@ -137,7 +137,7 @@ public static class FinalizedVisualTargetsReview
                 }
             }
             controls.OpenSettings(); yield return Shot(height + "-settings"); controls.Close(); yield return Wait(.1f);
-            controls.OpenGuide(CombatGuide.Ability(RunSession.Current.Player)); yield return Shot(height + "-guide"); controls.Close(); yield return Wait(.1f);
+            controls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]); yield return Shot(height + "-guide"); controls.Close(); yield return Wait(.1f);
             var upgrades = Object.FindFirstObjectByType<UpgradeChoiceUI>(FindObjectsInactive.Include);
             var choices = AssetDatabase.FindAssets("t:RunUpgradeDefinition").Take(3).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<RunUpgradeDefinition>).ToArray();
             if (upgrades != null) { Check(upgrades.Show(choices, _ => true), "upgrade cards open"); yield return Shot(height + "-upgrades"); upgrades.Hide(); }

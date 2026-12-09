@@ -41,6 +41,7 @@ MonoBehaviour:
   tributeTargetCount: 3
   tributeChannelMoves: 3
   tributeStackCap: 2
+  inspectionSummary: "Fires rivets and keeps shooting even if its builder falls."
   enemyId: rivet_turret
   race: Machine
   faction: Ironvein Expedition

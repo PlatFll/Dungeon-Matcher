@@ -73,14 +73,14 @@ public sealed partial class ForestFoundationPlayTests
             EventSystem.current.RaycastAll(pointer, hits);
             Assert.AreSame(badge, hits.FirstOrDefault().gameObject?.GetComponentInParent<Button>(), badge.name);
             ExecuteEvents.Execute(badge.gameObject, pointer, ExecuteEvents.pointerClickHandler);
-            var body = GameObject.Find("ZoneDetailText").GetComponent<TMP_Text>();
+            var body = GameObject.Find("DetailText").GetComponent<TMP_Text>();
             Assert.AreEqual(badge == gem ? ZoneHudBadges.EmpowermentText(Run.Zone) : zone.effectDescription, body.text);
             Assert.AreEqual(0, Time.timeScale);
             Assert.IsTrue(Run.Board.IsExternalInputBlocked);
             yield return null;
             if (zoneId == "drowned-court") ScreenCapture.CaptureScreenshot(Path.Combine(output, zoneId + "-" + badge.name + ".png"));
             yield return null; yield return null;
-            ExecuteEvents.Execute(GameObject.Find("CloseZoneDetail"), pointer, ExecuteEvents.pointerClickHandler);
+            ExecuteEvents.Execute(GameObject.Find("CloseDetail"), pointer, ExecuteEvents.pointerClickHandler);
             Assert.AreEqual(1, Time.timeScale);
             Assert.IsFalse(Run.Board.IsExternalInputBlocked);
             yield return null;

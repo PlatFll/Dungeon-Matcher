@@ -62,7 +62,7 @@ public sealed class EnemyUnifiedIntentView : MonoBehaviour
         warning.enabled=preparing;
         CombatStatusDisplay.Enemy(actor,displayed);
         int columns=Mathf.Max(1,Mathf.FloorToInt(((RectTransform)root.parent).rect.width/28));
-        statuses.Show(displayed,columns,description=>RunSession.Current?.GetComponent<RunControlsUI>()?.OpenGuide(description));
+        statuses.Show(displayed,columns,status=>RunSession.Current?.GetComponent<RunControlsUI>()?.OpenStatusDetail(status));
         if(visual!=null)
         {
             root.position=visual.TransformPoint(new Vector3(visual.rect.center.x+12,visual.rect.yMax,0));

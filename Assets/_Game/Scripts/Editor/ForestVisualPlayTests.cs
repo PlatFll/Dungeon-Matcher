@@ -57,7 +57,7 @@ public sealed class ForestVisualPlayTests
             GameplayPixelLayoutController.ValidationSafeArea=null;
             run.GetComponent<RunControlsUI>().OpenSettings();yield return Capture(output,"05-settings-preserved");
             Assert.That(Time.timeScale,Is.Zero);run.GetComponent<RunControlsUI>().Close();
-            run.GetComponent<RunControlsUI>().OpenGuide(CombatGuide.Basics);
+            run.GetComponent<RunControlsUI>().OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);
             yield return Capture(output,"10-guide");run.GetComponent<RunControlsUI>().Close();
             // Presentation fixture uses real catalog cards without claiming an
             // earned wave choice or granting a reward.

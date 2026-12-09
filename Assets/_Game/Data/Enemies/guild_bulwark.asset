@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: guild_bulwark
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Raises his shield to Taunt you. His allies are protected until the Taunt ends or you stagger or defeat him."
   enemyId: guild_bulwark
   displayName: Guild Bulwark
   race: Human

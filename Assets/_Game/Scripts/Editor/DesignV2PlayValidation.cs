@@ -158,7 +158,7 @@ public static class DesignV2PlayValidation
         yield return Wait(.5f);
         Check(run.Waves.ActiveEnemies.Select(e=>e.GetComponent<EnemyAutoAttack>().RemainingAttackTime).SequenceEqual(clocks),"settings pause gameplay clocks");
         Press("Resume");
-        run.GetComponent<RunControlsUI>().OpenGuide(CombatGuide.Basics);yield return Shot("guide");Press("ResumeGuide");
+        run.GetComponent<RunControlsUI>().OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return Shot("guide");Press("CloseDetail");
         run.ToggleBombTargeting();Check((bool)typeof(RunSession).GetMethod("PreviewBomb",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(run,new object[]{run.Board.GetGem(3,3)}),"Bomb preview");yield return Shot("bomb-preview");run.CancelTargeting();
         Check(run.ExitTo("MainMenu"),"practice exits");yield return Wait(.2f);
         Check(File.ReadAllText(Path.Combine(Output,"ui.json"))==original,"practice leaves real account file byte-identical");
@@ -166,7 +166,7 @@ public static class DesignV2PlayValidation
         Check(run.Challenge==RunChallenge.BoardOnly && run.Charges(ConsumableKind.Bomb)==0,"challenge carries no supply charges");
         run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(1000);
         Check(!run.Player.GetComponent<PlayerAbilityController>().CanActivate,"Board Only disables abilities");
-        run.GetComponent<RunControlsUI>().OpenGuide(CombatGuide.Ability(run.Player));yield return Shot("challenge");Press("ResumeGuide");
+        run.GetComponent<RunControlsUI>().OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return Shot("challenge");Press("CloseDetail");
         run.Player.TryTakeDamage(99999);yield return Wait(1.5f);yield return Shot("failure");
         Check(run.RewardFinalized,"defeat reward committed");
         SceneManager.LoadScene("MainMenu");yield return Wait(.2f);

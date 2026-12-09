@@ -60,7 +60,9 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(Enemy("shellback_porter").FortifiedStacks,Is.EqualTo(surviving>=2?1:0),"Queen first, then actual left slot");
         Assert.That(Enemy("reef_spearman").FortifiedStacks,Is.EqualTo(surviving>=3?1:0));
         yield return ResumeRoster();Assert.That(Run.Waves.ActiveEnemies.Sum(e=>e.FortifiedStacks),Is.EqualTo(surviving));
-        Assert.That(CombatGuide.Enemy(Enemy("queen_nacre")),Does.Contain("FORTIFIED"));
+        var badges=new System.Collections.Generic.List<CombatStatusDisplay>();
+        CombatStatusDisplay.Enemy(Enemy("queen_nacre"),badges);
+        Assert.That(badges.Any(b=>b.Name=="Fortified"),Is.True);
     }
     [UnityTest] public IEnumerator CourtRevisionTributeRealClearAndStaggerLeaveRemainingOxygen()
     {yield return TributeInterrupted();}

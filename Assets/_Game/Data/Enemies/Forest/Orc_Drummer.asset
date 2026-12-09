@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Orc_Drummer
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Beats a War Rhythm that speeds up the other enemies' basic attacks."
   enemyId: orc_drummer
   race: Orc
   faction: Woodland Clans

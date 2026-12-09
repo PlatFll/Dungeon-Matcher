@@ -32,6 +32,13 @@ public static class SettingsMenuArt
     public static void Panel(RectTransform panel, bool battle)
     {
         float height = battle ? 532 : 348;
+        Frame(panel, "SETTINGS", height);
+        Rows(panel);
+        if (battle) Art(panel, "Divider", 32, 272);
+    }
+
+    public static void Frame(RectTransform panel, string title, float height)
+    {
         panel.sizeDelta = new Vector2(304, height);
         if (panel.TryGetComponent<NativePixelUiSurface>(out var native)) native.enabled = false;
         if (panel.TryGetComponent<Outline>(out var outline)) outline.enabled = false;
@@ -48,9 +55,7 @@ public static class SettingsMenuArt
         Art(panel, "CornerTL", 0, 0); Art(panel, "CornerTR", 278, 0);
         Art(panel, "CornerBL", 0, height - 26); Art(panel, "CornerBR", 278, height - 26);
         Art(panel, "CrownedCrest", 120, -18);
-        GlobalMenuSkin.Label("SettingsHeading", panel, "SETTINGS", new Vector2(256, 48), Position(panel, 24, 12, 256, 48), 40);
-        Rows(panel);
-        if (battle) Art(panel, "Divider", 32, 272);
+        GlobalMenuSkin.Label("SettingsHeading", panel, title, new Vector2(256, 48), Position(panel, 24, 12, 256, 48), 40);
     }
 
     private static void Rows(RectTransform panel)

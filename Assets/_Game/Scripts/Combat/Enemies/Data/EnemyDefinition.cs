@@ -95,6 +95,9 @@ public sealed class EnemyDefinition : ScriptableObject
     [TextArea(2, 4)]
     private string description;
 
+    [SerializeField, TextArea(2, 4)] private string inspectionSummary;
+    public string InspectionSummary => string.IsNullOrWhiteSpace(inspectionSummary) ? description : inspectionSummary;
+
     [SerializeField] private bool useDescriptionForInspection;
     public bool UseDescriptionForInspection => useDescriptionForInspection;
 

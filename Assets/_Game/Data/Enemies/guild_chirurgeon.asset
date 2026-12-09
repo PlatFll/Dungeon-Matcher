@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: guild_chirurgeon
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Uses Field Medicine to instantly heal the wounded ally with the lowest percentage of HP."
   enemyId: guild_chirurgeon
   displayName: Elven Guild Chirurgeon
   race: Elf

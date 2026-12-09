@@ -1,3 +1,7 @@
+## Combat inspection and Continue
+
+Continue returns directly to the saved board when restoration finishes. Tap an enemy, a status badge or a zone badge to pause and read its own description in the Options frame. The Marionette can cut an active tether there. End Saved Run, End Run and Retry confirm on their original buttons. The second tap uses the existing reward and save flow.
+
 ## Zone HUD and enemy arrivals
 
 Two buttons below the score plaque identify the empowered gem and local hazard. Tap either to pause and inspect it. The Dungeon empowers Ruby, the Forest empowers Emerald, Ironvein empowers Amber, and Frostwake and the Court empower Sapphire. Each grants 15% more damage to eligible clears of its gem. All five zones introduce fresh visits with a location banner, then reveal the formation in a seeded slot order.
@@ -1602,7 +1606,7 @@ Current connected UI flow includes:
 
 ## Main menu
 
-- Play / Continue with the saved character and run recap
+- Play / Continue with the saved character and board
 - Characters
 - Gem Mastery
 - Shop

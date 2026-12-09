@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: iceborn_axeman
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Winds up for a single heavy axe blow."
   enemyId: iceborn_axeman
   displayName: Iceborn Axeman
   race: Iceborn

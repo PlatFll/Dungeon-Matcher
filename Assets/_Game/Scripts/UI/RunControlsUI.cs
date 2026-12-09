@@ -20,7 +20,6 @@ public sealed class RunControlsUI : MonoBehaviour
     private IDisposable inputBlock;
     private bool paused, victoryShown;
     private bool restoringOverlay;
-    private TMP_Text recovery;
     private bool recoveryFailed;
     private string lesson;
     private float lessonUntil;
@@ -173,14 +172,16 @@ public sealed class RunControlsUI : MonoBehaviour
         if(session.Continuation!=null && session.Continuation.IsRestoring && overlay==null &&
             (travel == null || travel.Phase != "Covered" || !string.IsNullOrEmpty(session.Continuation.Error)))
         {
-            BuildOverlay("Continuing your run..."); restoringOverlay=true;
-            recovery=GameUi.Label("Recovery",panel,"Restoring your board, build and pending actions.",new Vector2(330,110),Vector2.zero,20);
+            // Replay can advance the clock. Block taps quietly until its saved inputs have settled.
+            CreateOverlay();
+            overlay.GetComponent<Image>().color=Color.clear;
+            restoringOverlay=true;
         }
         if(restoringOverlay && !recoveryFailed && !string.IsNullOrEmpty(session.Continuation.Error))
         {
             recoveryFailed=true;
-            recovery.text="This run could not be restored. Your saved run is preserved. Return to the menu to try again.";
-            GameUi.Button("RecoveryMenu",panel,"Return to Menu",new Vector2(280,44),new Vector2(0,-120),()=>UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu"));
+            BuildDetail("Could not continue", "Your run is saved. Return to the menu and try again.", null,
+                "RecoveryMenu", "RETURN TO MENU", ()=>UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu"));
         }
         foreach (var entry in enemyInspectButtons)
             if (entry.Key != null && entry.Value != null)
@@ -331,77 +332,84 @@ public sealed class RunControlsUI : MonoBehaviour
         if (enemy==null) return;
         var ability=session.Player.GetComponent<PlayerAbilityController>();
         if (ability.IsChoosingEnemy) { ability.SelectEnemy(enemy); return; }
-        OpenGuide(CombatGuide.Enemy(enemy));
-        var tether=enemy.GetComponent<PuppetTether>();
-        if(panel!=null && tether!=null && tether.Moves>0 && session.Player.GetComponent<MarionetteRuntime>()?.CanCut==true)
-        {
-            var hint=panel.Find("InspectionHint");
-            if(hint!=null)hint.gameObject.SetActive(false);
-            GameUi.Button("CutStrings",panel,"Cut the Strings",new Vector2(210,40),new Vector2(0,-panel.rect.height/2+60),()=>{
-                int slot=session.Waves.ContinuationSlot(enemy);
+        OpenEnemyDetail(enemy);
+    }
+
+    public void OpenEnemyDetail(EnemyActor enemy)
+    {
+        if (enemy == null || enemy.IsDefeated || !BeginDetail()) return;
+        var puppet = session.Player.GetComponent<MarionetteRuntime>();
+        bool canCut = enemy.GetComponent<PuppetTether>()?.Moves > 0 && puppet?.CanCut == true;
+        BuildDetail(enemy.Definition.DisplayName, CombatGuide.Enemy(enemy), enemy.Definition.FallbackVisualSprite,
+            extra: canCut ? (UnityEngine.Events.UnityAction)(() =>
+            {
+                int slot = session.Waves.ContinuationSlot(enemy);
                 Close();
-                session.Player.GetComponent<MarionetteRuntime>()?.TryCut(slot);
-            });
-        }
+                puppet.TryCut(slot);
+            }) : null);
+    }
+
+    public void OpenStatusDetail(CombatStatusDisplay status)
+    {
+        if (BeginDetail()) BuildDetail(status.Name, status.Description, CombatStatusStrip.Icon(status.Icon));
     }
 
     public void OpenZoneDetail(string title, string description, Sprite sprite)
     {
-        if (!session || session.IsFinished || overlay || ZoneTransitionView.Active || session.Continuation.IsRestoring) return;
-        BuildOverlay(title);
-        Pause();
-        float width = Mathf.Min(410, safeRoot.rect.width - 24);
-        float height = Mathf.Min(320, safeRoot.rect.height - 24);
-        panel.sizeDelta = new Vector2(width, height);
-        panel.position = safeRoot.TransformPoint(safeRoot.rect.center);
-        var heading = (RectTransform)panel.Find("Title");
-        heading.sizeDelta = new Vector2(width - 32, 44);
-        heading.anchoredPosition = Vector2.up * (height * .5f - 38);
-        var icon = GameUi.Rect("ZoneDetailIcon", panel, Vector2.one * 48, Vector2.up * 59).gameObject.AddComponent<Image>();
-        icon.sprite = sprite;
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        GameUi.Label("ZoneDetailText", panel, description, new Vector2(width - 48, 108), Vector2.down * 25, 19);
-        GameUi.Button("CloseZoneDetail", panel, "Back", new Vector2(146, 44), Vector2.down * (height * .5f - 38), Close);
+        if (BeginDetail()) BuildDetail(title, description, sprite);
     }
 
-    public void OpenGuide(string text)
+    private bool BeginDetail()
     {
-        if(text==CombatGuide.Basics && session?.Zone?.Definition?.periodicallyFloods==true)
-            text+="\n\nDROWNED COURT\nFlooding lasts 10-12 accepted moves. AIR starts at five; each move spends one. Pop a bubbled gem to restore two. At zero AIR take 5 damage after enemy actions, except the final move drains first. Break Air Coffers or defeat their owners to recover captured bubbles. " + ZoneHudBadges.EmpowermentText(session.Zone);
-        if (session == null || session.IsFinished || overlay != null) return;
-        session.CancelTargeting(); BuildOverlay("Combat guide · paused"); Pause();
-        float pw = Mathf.Min(500, safeRoot.rect.width - 16);
-        float ph = Mathf.Min(660, safeRoot.rect.height - 20);
-        panel.sizeDelta = new Vector2(pw,ph);
-        panel.position = safeRoot.TransformPoint(safeRoot.rect.center);
-        var heading = (RectTransform)panel.Find("Title");
-        heading.sizeDelta = new Vector2(pw - 32, 54);
-        heading.anchoredPosition = new Vector2(0, ph/2 - 50);
-        var viewport=GameUi.Rect("GuideViewport",panel,new Vector2(pw-50,ph-250),new Vector2(0,25));
-        // Text-only scrolling uses rect clipping, avoiding an unnecessary
-        // stencil-write material over the native pixel font.
-        viewport.gameObject.AddComponent<RectMask2D>();
-        var content=GameUi.Label("GuideText",viewport,text,new Vector2(pw-60,ph-250),Vector2.zero,20);
-        content.alignment=TextAlignmentOptions.TopLeft;
-        content.rectTransform.anchorMin=content.rectTransform.anchorMax=content.rectTransform.pivot=new Vector2(.5f,1);
-        content.rectTransform.anchoredPosition=Vector2.zero;
-        content.rectTransform.sizeDelta=new Vector2(pw-60,Mathf.Max(ph-250,content.preferredHeight));
-        var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.content=content.rectTransform;scroll.viewport=viewport;scroll.horizontal=false;
-        GameUi.Button("AbilityGuide",panel,"Ability",new Vector2(Mathf.Floor((pw-95)/3),40),new Vector2(-Mathf.Floor((pw-50)/3),-ph/2+120),()=>{Close();OpenGuide(CombatGuide.Ability(session.Player));});
-        GameUi.Button("BuildGuide",panel,"Build",new Vector2(Mathf.Floor((pw-95)/3),40),new Vector2(0,-ph/2+120),()=>{Close();OpenGuide(CombatGuide.Build(RunUpgradeRuntime.Current));});
-        GameUi.Button("ResumeGuide",panel,"Resume",new Vector2(Mathf.Floor((pw-95)/3),40),new Vector2(Mathf.Floor((pw-50)/3),-ph/2+120),Close);
-        GameUi.Label("InspectionHint",panel,"Tap an enemy portrait to inspect its current state.",new Vector2(pw-50,40),new Vector2(0,-ph/2+60),17);
-        GameplayThemeSkin.Screen(panel.gameObject);
+        if (!session || session.IsFinished || overlay || ZoneTransitionView.Active || session.Continuation.IsRestoring) return false;
+        session.CancelTargeting();
+        CreateOverlay();
+        Pause();
+        return true;
     }
+
+    private void BuildDetail(string title, string description, Sprite sprite, string backName = "CloseDetail",
+        string backLabel = "BACK", UnityEngine.Events.UnityAction back = null, UnityEngine.Events.UnityAction extra = null)
+    {
+        const float width = 304;
+        const float bodyWidth = 250;
+        float bodyTop = sprite ? 146 : 84;
+        overlay.GetComponent<Image>().color = new Color(0, 0, 0, .65f);
+        var stage = GlobalMenuSkin.Root(overlay, "InspectionStage", new Vector2(328, 584), true);
+        panel = GameUi.Rect("Panel", stage, new Vector2(width, 300), Vector2.zero);
+        var body = GlobalMenuSkin.Label("DetailText", panel, description, new Vector2(bodyWidth, 250), Vector2.zero, 24);
+        body.textWrappingMode = TextWrappingModes.Normal;
+        PixelTextFitter.ApplyNativeMenu(body, 24);
+        float textHeight = Mathf.Ceil(body.GetPreferredValues(description, bodyWidth, Mathf.Infinity).y) + 8;
+        float height = bodyTop + textHeight + (extra != null ? 120 : 72);
+        SettingsMenuArt.Frame(panel, title, height);
+        if (sprite)
+        {
+            var icon = GameUi.Rect("DetailIcon", panel, Vector2.one * 56, Vector2.up * (height / 2 - 106)).gameObject.AddComponent<Image>();
+            icon.sprite = sprite;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+        }
+        body.transform.SetAsLastSibling();
+        body.rectTransform.sizeDelta = new Vector2(bodyWidth, textHeight);
+        body.rectTransform.anchoredPosition = Vector2.up * (height / 2 - bodyTop - textHeight / 2);
+        if (extra != null) SettingsMenuArt.Action(panel, "CutStrings", "CUT THE STRINGS", "EndRun", height - 108, extra);
+        SettingsMenuArt.Action(panel, backName, backLabel, "Back", height - 58, back ?? Close);
+    }
+
     private void BuildOverlay(string title)
+    {
+        CreateOverlay();
+        panel=GameUi.Panel("Panel",overlay,new Vector2(380,420));
+        GameUi.Label("Title",panel,title,new Vector2(340,54),new Vector2(0,163),28);
+    }
+
+    private void CreateOverlay()
     {
         overlay=GameUi.Rect("RunSettingsOverlay",canvas.transform,Vector2.zero,Vector2.zero);
         overlay.anchorMin=Vector2.zero;overlay.anchorMax=Vector2.one;overlay.offsetMin=overlay.offsetMax=Vector2.zero;
         GameUi.SortCombatModal(overlay, canvas);
         var dim=overlay.gameObject.AddComponent<Image>();dim.color=new Color(0,0,0,0.8f);
-        panel=GameUi.Panel("Panel",overlay,new Vector2(380,420));
-        GameUi.Label("Title",panel,title,new Vector2(340,54),new Vector2(0,163),28);
     }
     private void Pause()
     {
@@ -417,12 +425,9 @@ public sealed class RunControlsUI : MonoBehaviour
     private void RefreshAudio(){if(music!=null)music.text="Music: "+(AudioPreferences.MusicMuted?"Muted":"On");if(sfx!=null)sfx.text="SFX: "+(AudioPreferences.SfxMuted?"Muted":"On");if(motion!=null)motion.text="Reduced motion: "+(PresentationPreferences.ReducedMotion?"On":"Off");if(vibration!=null)vibration.text="Vibration: "+(AudioPreferences.VibrationMuted?"Off":"On");}
     private void ConfirmExit(string scene)
     {
-        if(overlay!=null){Destroy(overlay.gameObject);overlay=null;}
-        BuildOverlay(scene=="Game"?"Retry this run?":"Leave this run?");
-        panel.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(panel.sizeDelta, true);
-        GameUi.Label("Policy",panel,"Completed waves earn gold.\nThe current partial wave earns none.\nUnused consumables stay owned.",new Vector2(330,110),new Vector2(0,60),20);
-        GameUi.Button("Confirm",panel,"Confirm",new Vector2(280,48),new Vector2(0,-45),()=>Exit(scene));
-        GameUi.Button("Cancel",panel,"Back",new Vector2(280,48),new Vector2(0,-110),()=>{Close();OpenSettings();});
+        bool retry = scene == "Game";
+        var button = panel.Find(retry ? "Retry" : "Quit").GetComponent<Button>();
+        if (InlineRunConfirmation.Accept(button, retry ? "TAP TO RETRY" : "TAP TO END RUN", session.RunId)) Exit(scene);
     }
     private void OpenVictory()
     {
@@ -455,7 +460,7 @@ public sealed class RunControlsUI : MonoBehaviour
     public void Close()
     {
         if(overlay!=null)Destroy(overlay.gameObject);
-        overlay=null;restoringOverlay=false;recoveryFailed=false;recovery=null;
+        overlay=null;restoringOverlay=false;recoveryFailed=false;
         RestorePause();
         BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, false);
     }

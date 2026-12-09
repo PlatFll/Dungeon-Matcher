@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Orc_Bloomcaller
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Calls a Snapvine into an empty enemy slot. The plant keeps fighting if its caller falls."
   enemyId: orc_bloomcaller
   race: Orc
   faction: Woodland Clans

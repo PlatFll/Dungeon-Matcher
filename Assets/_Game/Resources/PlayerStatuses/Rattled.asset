@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStatusDefinition
   kind: 7
   displayName: Rattled
-  description: New Stagger buildup is halved for two accepted moves. Existing Stagger,
-    damage and energy are unchanged. Stone hits and drills do not cleanse it.
+  description: You build Stagger at half speed for two moves.
   durationMoves: 2
   multiplier: 0.5
   damagePerMove: 0

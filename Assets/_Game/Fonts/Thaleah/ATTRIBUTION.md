@@ -9,4 +9,4 @@ https://creativecommons.org/licenses/by/4.0/
 
 The original TTF is unmodified. Dungeon Matcher generates a monochrome bitmap
 TextMesh Pro atlas at 16 points, and maps unsupported typographic punctuation
-to the corresponding Thaleah ASCII glyph. Attribution also appears in the game guide.
+to the corresponding Thaleah ASCII glyph. The player build includes this credit in StreamingAssets/ThirdPartyNotices.txt.

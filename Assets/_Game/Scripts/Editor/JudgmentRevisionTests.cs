@@ -165,10 +165,10 @@ public sealed partial class ForestFoundationPlayTests
         var ministerData=AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/Enemy_RoyalArchbishop.asset");
         Assert.That(Run.Waves.TrySummonEnemy(ministerData,out var minister),Is.True);
         yield return Stable();QuietKitFixture();
-        Assert.That(CombatGuide.Enemy(minister),Does.Contain("The Minister"));
+        Assert.That(minister.Definition.DisplayName,Is.EqualTo("The Minister"));
         yield return ResumeRoster();
         Assert.That(Enemy("royal_arcanist").Definition,Is.SameAs(ministerData));
-        Assert.That(CombatGuide.Enemy(Enemy("royal_arcanist")),Does.Contain("The Minister"));
+        Assert.That(Enemy("royal_arcanist").Definition.DisplayName,Is.EqualTo("The Minister"));
         judgmentKing=Enemy("king");judgmentAbility=judgmentKing.GetComponent<KingEnemyAbility>();
         judgmentWarning=(BoardController.GemSetThreat)Get(judgmentAbility,"judgment");
         Assert.That(judgmentWarning.Targets.Select(g=>g.BoardIdentity),Is.EqualTo(new[]{identity}));

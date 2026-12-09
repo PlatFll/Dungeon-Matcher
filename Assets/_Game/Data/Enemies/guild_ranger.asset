@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: guild_ranger
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Fires two musket shots in quick succession. Each shot lands separately."
   enemyId: guild_ranger
   displayName: Guild Ranger
   race: Human

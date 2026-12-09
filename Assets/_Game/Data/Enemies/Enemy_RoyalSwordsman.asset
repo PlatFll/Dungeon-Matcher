@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Enemy_RoyalSwordsman
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "This royal swordsman strikes twice in quick succession."
   enemyId: royal_swordsman
   displayName: Royal Swordsman
   category: 0

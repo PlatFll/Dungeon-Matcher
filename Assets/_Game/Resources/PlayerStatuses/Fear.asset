@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 4
   displayName: Fear
-  description: Damage to the source reduced by 25 percent. Stagger or defeat it to clear.
+  description: You deal 25% less damage to the enemy that frightened you. Stagger or defeat it to recover.
   durationMoves: 3
   multiplier: 0.75
   damagePerMove: 0
