@@ -42,13 +42,6 @@
     }
   },
   "runtime_assets": {
-    "BrazierFlames.png": {
-      "size": [
-        288,
-        48
-      ],
-      "sha256": "8ecbf231be8eba68a781fab481be90cf041fb8210a2d295c9792564c38dea07a"
-    },
     "CrystalCycle.png": {
       "size": [
         128,
@@ -56,33 +49,19 @@
       ],
       "sha256": "2c44f1614ed82450241368681c51ecf627ae8f6ade4d33f1718fc01e8440b864"
     },
-    "Halo.png": {
-      "size": [
-        224,
-        224
-      ],
-      "sha256": "7216683630ccc73e57daaee0ba479049d1de1001e171208ad8e6aeb4645977ed"
-    },
     "Lower.png": {
       "size": [
         512,
         512
       ],
-      "sha256": "054c922d24d68ba12c1a1641786349ec3dffb11ef6982db36e4f4022796ea1f0"
-    },
-    "TipRule.png": {
-      "size": [
-        248,
-        10
-      ],
-      "sha256": "4ada4d7414158c874c8849412dbb20f10ccdfd3a20ce21503df1fa52c69458ce"
+      "sha256": "ce820a69e1a33153a97e100d8324c5e16cddcf79ee63e364d00f8108e463b9ce"
     },
     "Upper.png": {
       "size": [
         512,
         512
       ],
-      "sha256": "a4bb82995581d05baf60b4e4b290ad2b8c7cf08df683e6fea1a6d5e8b253b230"
+      "sha256": "5556cb85f65eada1470e6a0f6320db8c3880b4ab9126ca545b8e4a3c8d56cc03"
     }
   },
   "crystal": {
@@ -132,11 +111,6 @@
     "supersedes": "The 128 px CrystalMotion source plates remain as generation history."
   },
   "wall_seam_y": 512,
-  "brazier": {
-    "frame_px": 48,
-    "exposures": 6,
-    "exposure_ms": 125
-  },
   "compact_crystal": {
     "identity": "Assets/_Game/Resources/UI/Transition/ScoreCrystal.png",
     "approval": "Merged score HUD in #274",
@@ -261,6 +235,19 @@
           }
         ]
       }
+    ]
+  },
+  "wall": {
+    "source": "build.py: extended_wall",
+    "seed": 481,
+    "native_size": [
+      256,
+      512
+    ],
+    "export_scale": 2,
+    "editable": "Gate.aseprite",
+    "layers": [
+      "Bare masonry"
     ]
   }
 }
