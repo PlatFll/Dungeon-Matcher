@@ -17,6 +17,7 @@ public sealed class CrystalResonanceHud : MonoBehaviour
     private int previousCharge, previousMask, serial;
     private bool reduced, handedOff;
     private Sprite star, cleanCrystal, risingCrystal, chargedCrystal, upcoming, queued, claimed;
+    public int CrystalDensity { get; private set; }
     private const string Art = "UI/Transition/";
     private CrystalResonanceSnapshot displayedState;
     private int displayedVisit;
@@ -27,9 +28,7 @@ public sealed class CrystalResonanceHud : MonoBehaviour
     {
         resonance = RunSession.Current.Resonance; root = (RectTransform)transform; score = existingScore;
         crystal = Picture("ResonanceStoryCrystal", root, Color.white);
-        cleanCrystal = Resources.Load<Sprite>(Art + "ScoreCrystal");
-        risingCrystal = Resources.Load<Sprite>(Art + "ScoreCrystalRising") ?? cleanCrystal;
-        chargedCrystal = Resources.Load<Sprite>(Art + "ScoreCrystalCharged") ?? risingCrystal;
+        SetCrystalDensity(1);
         upcoming = Resources.Load<Sprite>(Art + "DiamondUpcoming");
         queued = Resources.Load<Sprite>(Art + "DiamondQueued");
         claimed = Resources.Load<Sprite>(Art + "DiamondClaimed");
@@ -62,6 +61,23 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0,1);
         rect.anchoredPosition = new Vector2(x,-y); rect.sizeDelta = new Vector2(width,height);
     }
+    // Choose a registered drawing whose texels occupy whole screen pixels.
+    private void SetCrystalDensity(int physicalPixels)
+    {
+        int density = physicalPixels % 3 == 0 ? 3 : physicalPixels % 2 == 0 ? 2 : 1;
+        if (CrystalDensity == density) return;
+        string suffix = density == 1 ? "" : "_" + density + "x";
+        cleanCrystal = Resources.Load<Sprite>(Art + "ScoreCrystal" + suffix);
+        risingCrystal = Resources.Load<Sprite>(Art + "ScoreCrystalRising" + suffix);
+        chargedCrystal = Resources.Load<Sprite>(Art + "ScoreCrystalCharged" + suffix);
+        if (density > 1 && (!cleanCrystal || !risingCrystal || !chargedCrystal))
+        {
+            CrystalDensity = 0;
+            SetCrystalDensity(1);
+            return;
+        }
+        CrystalDensity = density;
+    }
     private void Layout()
     {
         float scale = score != null && score.canvas != null ? score.canvas.rootCanvas.scaleFactor : 1;
@@ -69,6 +85,7 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         priorSize = root.rect.size; priorScale = scale;
         float w = root.rect.width, h = root.rect.height;
         pixel = h / 32f;
+        SetCrystalDensity(Mathf.Max(1,Mathf.RoundToInt(pixel*scale)));
         Position(crystal.rectTransform, Mathf.Round(w/pixel-24)*pixel, 3*pixel, 20*pixel, 26*pixel);
         float left = 9*pixel;
         trackWidth = Mathf.Max(pixel, Mathf.Floor((crystal.rectTransform.anchoredPosition.x-left)/pixel-4)*pixel);
@@ -136,7 +153,8 @@ public sealed class CrystalResonanceHud : MonoBehaviour
             notches[i].sprite = (resonance.State.claimedMask & (1<<i)) != 0 ? claimed :
                 (resonance.State.triggeredMask & (1<<i)) != 0 ? queued : upcoming;
         float fraction = resonance.Committed / capacity;
-        crystal.sprite = fraction >= .95f ? chargedCrystal : fraction >= .5f ? risingCrystal : cleanCrystal;
+        crystal.sprite = fraction >= .95f && chargedCrystal ? chargedCrystal :
+            fraction >= .5f && risingCrystal ? risingCrystal : cleanCrystal;
     }
     private void Mastery(ResonanceMastery earned)
     {

@@ -45,7 +45,7 @@ public sealed partial class ForestFoundationPlayTests
                 state.claimedMask=(charge>12?1:0)|(charge>40?2:0)|(charge>70?4:0);
                 Run.Resonance.Restore(state);
                 yield return null;
-                float pixel=crystal.rectTransform.rect.width/crystal.sprite.rect.width;
+                float pixel=track.rect.height/7;
                 float endpoint=Mathf.Round(track.rect.width*charge/(100f*pixel))*pixel;
                 float pendingEnd=Mathf.Round(track.rect.width*Mathf.Min(charge+3,100)/(100f*pixel))*pixel;
                 Assert.That(fill.rect.width,Is.EqualTo(endpoint).Within(.01f));
@@ -74,6 +74,7 @@ public sealed partial class ForestFoundationPlayTests
             Assert.IsFalse(view.TryPlay("Duplicate"));
             Assert.IsFalse(crystal.enabled);
             var overlay=view.transform.Find("TravelCrystal").GetComponent<RawImage>();
+            Assert.AreEqual(192*hud.CrystalDensity,overlay.texture.width,"Travel uses the HUD drawing at its native density");
             var bounds=GameplayPixelLayoutController.ScreenRect(overlay.rectTransform);
             Assert.That(Vector2.Distance(bounds.center,origin.center),Is.LessThan(1.1f));
             Assert.That(bounds.width*20/48,Is.EqualTo(origin.width).Within(1));

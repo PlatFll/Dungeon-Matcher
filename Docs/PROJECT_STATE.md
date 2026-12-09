@@ -1,6 +1,6 @@
 ## Score HUD, 2026-12-09
 
-The shared battle plaque has a slim silver rim and a continuous Resonance track. Cumulative score appears above it. Hollow silver, bright gold and settled gold diamonds distinguish upcoming, queued and claimed card milestones. Committed charge develops a seam in the right-hand crystal. Zone travel takes that crystal from the HUD when departure is accepted. [Native artwork and source lineage](../ArtSource/ScoreHud/SlimRevision/README.md)
+The shared battle plaque has a slim silver rim and a continuous Resonance track. Cumulative score appears above it. Hollow silver, bright gold and settled gold diamonds distinguish upcoming, queued and claimed card milestones. The right-hand pink crystal uses the close-up’s hexagonal cut, diagonal upper-left reflection and narrow ivory core. It selects a registered drawing at whole-pixel scale and develops a seam with committed charge. Zone travel takes that crystal from the HUD when departure is accepted. [Native artwork and source lineage](../ArtSource/ScoreHud/SlimRevision/README.md)
 
 ## Combat inspection and Continue
 

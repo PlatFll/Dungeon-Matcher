@@ -37,7 +37,7 @@ public sealed partial class ForestFoundationPlayTests
                 board.ReplayPlayerSwap(safeMoveFrom.x,safeMoveFrom.y,safeMoveTo.x,safeMoveTo.y);
                 yield return Until(()=>earned,"actual intentional four emits feedback");yield return null;
                 AssertScoreOnly(hud);
-                Assert.That(hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>().sprite.name,Is.EqualTo("ScoreCrystal"), "Provisional mastery preserves the committed crystal appearance");
+                Assert.That(hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>().sprite.name,Is.EqualTo("ScoreCrystal" + (hud.CrystalDensity==1 ? "" : "_"+hud.CrystalDensity+"x")), "Provisional mastery preserves the committed crystal appearance");
                 Assert.That(hud.GetComponentsInChildren<UIPixelParticle>(true).Any(m=>m.IsPlaying),Is.True,"mastery has a native spark");
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-excellent-spark.png"));yield return null;yield return null;
                 yield return Until(()=>board.CompletedValidPlayerMoves==before+1&&Run.Continuation.CanCapture,"four settles");

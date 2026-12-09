@@ -1,6 +1,7 @@
-"""Register the three PixelLab originals and export the native HUD via LibreSprite."""
+"""Register the PixelLab originals and export the native HUD via LibreSprite."""
 from pathlib import Path
 import hashlib
+import math
 import json
 import os
 import subprocess
@@ -37,13 +38,6 @@ def master(name):
         trimmed=Image.open(registered_file).convert("RGBA")
         assert trimmed.size==(right-x,bottom-y)
         return trimmed
-
-
-def registered(image, size, extent):
-    result = blank(size)
-    result.alpha_composite(image.resize(extent, Image.Resampling.NEAREST),
-                           ((size[0]-extent[0])//2, (size[1]-extent[1])//2))
-    return result
 
 
 def record(name, file):
@@ -101,34 +95,70 @@ for y in range(frame.height):
             rim.putpixel((x, y), color)
 still("ScoreFrameSlim", [("Navy inset", inset), ("Silver rails", rim)], "BattlePresentation/Silver")
 
-clean = registered(master("clean"), (20, 26), (16, 24))
-face = ImageDraw.Draw(clean)
-for y in range(10,16):
-    for x in range(6,14):
-        if min(clean.getpixel((x,y))[:3]) > 169:
-            face.point((x,y),fill="#ee7faa" if x<10 else "#dd5697")
-face.polygon([(10,10),(11,12),(10,15),(9,13)],fill="#ffedf8")
-charged = registered(master("charged"), (20, 26), (16, 24))
-# Keep the selected outline and broad facets. Transfer only interior rose-white
-# accents from the edit; preserve the seed sprite at all boundary pixels.
-seam = blank(clean.size)
-for y in range(3, 23):
-    for x in range(3, 17):
-        color = charged.getpixel((x, y))
-        if color[3] and min(color[:3]) >= 201 and all(clean.getpixel(p)[3] for p in
-                ((x-1,y), (x+1,y), (x,y-1), (x,y+1))) and abs(x-(18-y*.65))<2.2:
-            seam.putpixel((x,y), (255, 217, 241, 255))
-draw = ImageDraw.Draw(seam)
-draw.line([(5,18),(8,15),(9,15),(11,12),(12,12),(15,9)], fill="#fff2fa")
-draw.line([(10,14),(11,15),(13,15)], fill="#ffa2db")
-seam.putalpha(Image.composite(seam.getchannel("A"), blank(clean.size).getchannel("A"), clean.getchannel("A")))
-rising = blank(clean.size)
-rising.paste(seam.crop((8, 11, 13, 16)), (8, 11))
-still("ScoreCrystal", [("Pink facets", clean)])
-still("ScoreCrystalRising", [("Pink facets", clean), ("Waking seam", rising)])
-still("ScoreCrystalCharged", [("Pink facets", clean), ("Contained energy", seam)])
-full = Image.alpha_composite(clean, seam)
-assert full.getchannel("A").tobytes() == clean.getchannel("A").tobytes()
+# The close-up correction has a hexagonal outline with equal upper/lower cuts,
+# a straight ridge and four uninterrupted planes. The PixelLab paint supplies
+# the native ivory. Re-register each face to the 16 x 24 occupied rectangle.
+paint = master("closeup")
+ivory = max((count, rgb) for count, rgb in paint.getcolors(65536)
+            if rgb[3] and min(rgb[:3]) > 230)[1]
+def crystal_cels(density):
+    size = (20*density,26*density)
+    silhouette, facets, gleam, core, rising, seam = (blank(size) for _ in range(6))
+    # Coordinates are authored in the original HUD registration. Rasterize at the
+    # destination grid so the narrow bevel and diamond retain a real slope.
+    for y in range(size[1]):
+        for x in range(size[0]):
+            u,v = (x+.5)/density, (y+.5)/density
+            half_width = min(8, (v-1)*1.035, (25-v)*1.035)
+            radius = abs(u-10)
+            if half_width <= 0 or radius > half_width:
+                continue
+            silhouette.putpixel((x,y), (53,29,64,255))
+            side = 8-radius
+            slope = min((v-1)*1.035-radius,(25-v)*1.035-radius) / math.sqrt(1+1.035**2)
+            if min(side,slope) < .76:
+                continue
+            if u < 10:
+                color = (249,169,227) if v < 8.75+.59*(u-2) else (250,112,201)
+            elif v < 13.47-.59*(u-10):
+                color = (226,65,165)
+            else:
+                color = (152,24,99) if u > 18-.50*(v-8.75) else (199,42,138)
+            facets.putpixel((x,y),color+(255,))
+            if u < 9.7 and 2.7 < v < 9.5 and 11.72 < u+v < 13.16 and v < 8.78+.59*(u-2):
+                gleam.putpixel((x,y),(255,240,250,255))
+            if abs(u-10)/1.70 + abs(v-13.30)/3.35 <= 1:
+                core.putpixel((x,y),ivory)
+            # Register a fine charged seam to the same center and diagonal cut.
+            axial = abs(u-10) < max(.26,.51/density)
+            diagonal = abs(v-13.3+.69*(u-10)) < max(.30,.51/density)
+            if (axial and 7 < v < 18.5) or (diagonal and 9.5 < u < 13.5):
+                rising.putpixel((x,y),(255,214,239,255))
+            if (axial and 3.7 < v < 22.0) or (diagonal and 3.8 < u < 16.5):
+                seam.putpixel((x,y),(255,224,245,255))
+    # Let the warm ivory center remain in front of both seam strengths.
+    base = [("Plum contour",silhouette),("Four pink facets",facets),("Upper left bevel",gleam)]
+    core_layer = [("Ivory diamond",core)]
+    return [base+core_layer,base+[("Waking seam",rising)]+core_layer,
+            base+[("Contained energy",seam)]+core_layer]
+
+
+def composite(layers):
+    result = blank(layers[0][1].size)
+    for _, layer in layers:
+        result.alpha_composite(layer)
+    return result
+
+
+crystals = {}
+for density in (1,2,3):
+    states = crystal_cels(density)
+    suffix = "" if density == 1 else f"_{density}x"
+    for name,layers in zip(("ScoreCrystal","ScoreCrystalRising","ScoreCrystalCharged"),states):
+        still(name+suffix,layers)
+    clean,_,charged = map(composite,states)
+    assert clean.getchannel("A").tobytes() == charged.getchannel("A").tobytes()
+    crystals[density] = (clean,charged)
 
 for name, colors in {"ScoreTrack": ("#20172e","#33233e","#503051"),
                      "ScoreFill": ("#ffb4de","#ee53a3","#b12f79")}.items():
@@ -158,30 +188,40 @@ with tempfile.TemporaryDirectory() as temp:
     subprocess.run([libre,"-b",str(here.parent/"TravelCrystal.aseprite"),"--sheet-type","rows",
                     "--sheet-width","192","--sheet",str(tmp)],env=dict(os.environ, APPDATA=temp),check=True,capture_output=True)
     old_film = Image.open(tmp).convert("RGBA")
-rose_ramp = ["#451436","#681547","#ae336f","#dd5697","#ee7faa","#f6b1d2","#ffdbef","#fff2fa"]
-travel=[]
-for index, ms in enumerate([240]+[80]*7+[280]+[80]*7):
-    pose, energy = blank((48,48)), blank((48,48))
-    if index in (0,1,2,3,15):
-        pose.alpha_composite(clean,(14,11))
-        energy.alpha_composite(seam,(14,11))
-        if index in (1,2,3):
-            ImageDraw.Draw(energy).line([(21,27),(23,24),(24,24),(27,21)],
-                                        fill=["#ffdbef","#fff2fa","#ffdbef"][index-1])
-    else:
-        x,y=index%4*48,index//4*48
-        shards=old_film.crop((x,y,x+48,y+48)).resize((39,44),Image.Resampling.NEAREST)
-        for sy in range(shards.height):
-            for sx in range(shards.width):
-                r,g,b,a=shards.getpixel((sx,sy))
-                if a:
-                    rank=min(7,round((.32*r+.50*g+.18*b)/255*7))
-                    layer=energy if rank>=6 else pose
-                    ImageDraw.Draw(layer).point((sx+4,sy+2),fill=rose_ramp[rank])
-    travel.append((ms,[("Registered facets",pose),("Fracture light",energy)]))
-export("TravelCrystal", travel, columns=4)
-atlas_first = Image.open(ui/"Transition/TravelCrystal.png").convert("RGBA").crop((14,11,34,37))
-assert atlas_first.tobytes() == full.tobytes()
+rose_ramp = ["#351d40","#781552","#961760","#c52a88","#e445a8","#fa71c9","#f9a8e2","#fdf6eb"]
+def travel_film(density):
+    clean,charged = crystals[density]
+    canvas = (48*density,48*density)
+    frames = []
+    for index, ms in enumerate([240]+[80]*7+[280]+[80]*7):
+        pose, energy = blank(canvas), blank(canvas)
+        if index in (0,1,2,3,15):
+            pose.alpha_composite(charged,(14*density,11*density))
+            if index in (1,2,3):
+                draw=ImageDraw.Draw(energy)
+                draw.line([(21*density,27*density),(27*density,21*density)],
+                          fill=["#ffdbef","#fff2fa","#ffdbef"][index-1],width=density)
+        else:
+            x,y=index%4*48,index//4*48
+            shards=old_film.crop((x,y,x+48,y+48)).resize((39,44),Image.Resampling.NEAREST)
+            parts=[blank((48,48)),blank((48,48))]
+            for sy in range(shards.height):
+                for sx in range(shards.width):
+                    r,g,b,a=shards.getpixel((sx,sy))
+                    if a:
+                        rank=min(7,round((.32*r+.50*g+.18*b)/255*7))
+                        ImageDraw.Draw(parts[int(rank>=6)]).point((sx+4,sy+2),fill=rose_ramp[rank])
+            pose,energy=(part.resize(canvas,Image.Resampling.NEAREST) for part in parts)
+        frames.append((ms,[("Registered facets",pose),("Fracture light",energy)]))
+    name = "TravelCrystal" if density == 1 else f"TravelCrystal_{density}x"
+    export(name, frames, columns=4)
+    film = Image.open(ui/"Transition"/(name+".png")).convert("RGBA")
+    box = tuple(n*density for n in (14,11,34,37))
+    assert film.crop(box).tobytes() == charged.tobytes()
+
+
+for density in crystals:
+    travel_film(density)
 (here/"NativeManifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
 
 # Art-only registration proof; the in-game evidence contains the live text.

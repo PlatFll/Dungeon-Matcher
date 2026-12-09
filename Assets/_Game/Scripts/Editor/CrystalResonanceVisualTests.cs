@@ -45,7 +45,12 @@ public sealed partial class ForestFoundationPlayTests
                     var trackCorners=new Vector3[4];track.GetWorldCorners(trackCorners);
                     Assert.That(trackCorners[3].x,Is.LessThan(corners[0].x),"bar ends before crystal");
                     Assert.That(score.rectTransform.TransformPoint(score.textBounds.min).y,Is.GreaterThan(trackCorners[1].y),"score above track");
-                    Assert.That(crystal.sprite,Is.SameAs(Resources.Load<Sprite>("UI/Transition/ScoreCrystalRising")));
+                    int screenTexels = Mathf.RoundToInt(pixels / 20);
+                    int density = screenTexels % 3 == 0 ? 3 : screenTexels % 2 == 0 ? 2 : 1;
+                    string suffix=density==1 ? "" : "_"+density+"x";
+                    Assert.AreEqual(density,hud.CrystalDensity);
+                    Assert.That(crystal.sprite.rect.size,Is.EqualTo(new Vector2(20,26)*density));
+                    Assert.That(crystal.sprite,Is.SameAs(Resources.Load<Sprite>("UI/Transition/ScoreCrystalRising"+suffix)));
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-"+size.x+"x"+size.y+"-70.png"));yield return null;yield return null;
                 }
                 state.score=999999;Run.Resonance.Restore(state);yield return null;yield return null;
@@ -65,7 +70,7 @@ public sealed partial class ForestFoundationPlayTests
                     typeof(CrystalResonanceHud).GetMethod("Approaching",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(hud,null);
                     yield return null;yield return null;
                     AssertScoreOnly(hud);
-                    Assert.AreEqual("ScoreCrystalCharged", hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>().sprite.name);
+                    Assert.AreEqual("ScoreCrystalCharged" + (hud.CrystalDensity==1 ? "" : "_"+hud.CrystalDensity+"x"), hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>().sprite.name);
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,"frostwake-approach-contrast.png"));yield return null;yield return null;
                 }
                 if(zone=="dungeon")
