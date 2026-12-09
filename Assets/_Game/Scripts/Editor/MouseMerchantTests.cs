@@ -56,7 +56,7 @@ public sealed class MouseMerchantTests
     [Test] public void ShopArtLoadsAsPointFilteredSprites()
     {
         var paths = Directory.GetFiles("Assets/_Game/Resources/UI/MerchantStall", "*.png");
-        Assert.AreEqual(25, paths.Length);
+        Assert.AreEqual(26, paths.Length);
         foreach (string file in paths)
         {
             string path=file.Replace((char)92,'/');

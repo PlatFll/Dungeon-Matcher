@@ -53,43 +53,10 @@ var swords=canvas(28,28);for(var n=0;n<2;n++){var x=n?24:3,X=n?4:23;line(swords,
 var cup=canvas(28,28);poly(cup,[[6,4],[22,4],[20,15],[16,19],[16,23],[22,24],[22,27],[6,27],[6,24],[12,23],[12,19],[8,15]],OUT);rect(cup,8,5,12,8,'c58826');rect(cup,9,5,4,9,'fbea90');poly(cup,[[8,11],[20,11],[18,15],[14,18],[10,15]],'c58826');rect(cup,13,18,3,6,'c58826');rect(cup,8,24,12,2,'fbea90');for(var n=0;n<2;n++){var x=n?22:4;line(cup,x,5,x,11,'c58826',1);line(cup,x,12,n?18:8,15,'c58826',1);}save(cup,'Challenges');
 var knight=skull(false);bevel(knight,4,7,21,8,MID);bevel(knight,7,3,15,10,STEEL);line(knight,13,2,13,11,WHITE);line(knight,5,12,24,12,LIGHT);save(knight,'Characters');
 save(read(PROJECT+'Assets/_Game/Resources/UI/Consumables/Potion.png'),'Shop');
-// Native brand lettering, a distinct asset. Long UI labels remain TMP text.
-var glyph={D:['11110','11011','11001','11001','11001','11011','11110'],U:['11011','11011','11011','11011','11011','11011','01110'],N:['11001','11101','11101','11011','11011','11011','11001'],G:['01111','11000','11000','11011','11001','11001','01111'],E:['11111','11000','11000','11110','11000','11000','11111'],O:['01110','11011','11011','11011','11011','11011','01110'],M:['11011','11111','11111','11011','11011','11011','11011'],A:['01110','11011','11011','11111','11011','11011','11011'],T:['11111','01110','00100','00100','00100','00100','00100'],C:['01111','11000','11000','11000','11000','11000','01111'],H:['11011','11011','11011','11111','11011','11011','11011'],R:['11110','11011','11011','11110','11100','11010','11011']};
-var logo=canvas(280,124);line(logo,13,18,267,18,OUT,5);line(logo,13,16,267,16,SHADOW,3);line(logo,18,14,262,14,STEEL);
-for(var x=55;x<250;x+=85){poly(logo,[[x-8,15],[x,0],[x+8,15]],OUT);poly(logo,[[x-5,14],[x,4],[x+4,14]],STEEL);line(logo,x,4,x,12,WHITE);}jewel(logo,16,13,9);jewel(logo,263,13,9);
-function word(str,y,s,gold){var x=Math.floor((logo.w-(str.length*6-1)*s)/2),mask=canvas(logo.w,logo.h);
- for(var n=0;n<str.length;n++)for(var Y=0;Y<7;Y++)for(var X=0;X<5;X++)if(glyph[str[n]][Y][X]==='1')rect(mask,x+(n*6+X)*s,y+Y*s+Math.round(Math.abs(n-3)*1.3),s,s,WHITE);
- function has(X,Y){return X>=0&&X<mask.w&&Y>=0&&Y<mask.h&&mask.p[(Y*mask.w+X)*4+3];}
- for(var Y=0;Y<mask.h;Y++)for(var X=0;X<mask.w;X++)if(has(X,Y))rect(logo,X-2,Y-2,5,8,OUT);
- for(var Y=0;Y<mask.h;Y++)for(var X=0;X<mask.w;X++)if(has(X,Y))dot(logo,X+1,Y+4,gold?'8a3622':'4e3d6c');
- for(var Y=0;Y<mask.h;Y++)for(var X=0;X<mask.w;X++)if(has(X,Y)){var t=(Y-y)/(7*s),c=gold?(t<.38?'facd42':t<.7?'f39122':'d87621'):(t<.38?LIGHT:t<.7?'b6b4c6':'9c94b1');if(!has(X,Y-1)||!has(X-1,Y))c=gold?'ffe99a':WHITE;else if(!has(X,Y+1)||!has(X+1,Y))c=gold?'a74e1b':'747086';dot(logo,X,Y,c);if(!gold&&has(X,Y-2)&&has(X+2,Y)&&((X*7+Y*13)%293===0)){dot(logo,X,Y,'8e879e');dot(logo,X+1,Y,'a7a0b4');}}
-}
-word('DUNGEON',23,6,false);word('MATCHER',72,5,true);line(logo,49,117,232,117,OUT,3);line(logo,49,115,232,115,STEEL);jewel(logo,140,114,10);jewel(logo,37,100,8);jewel(logo,244,100,8);
-// The reference's skull-shaped O, with connected jaw and dark sockets.
-rect(logo,195,23,32,46,null);var skullO=canvas(32,44);bevel(skullO,0,0,31,31,OUT);bevel(skullO,2,1,27,28,STEEL);bevel(skullO,3,1,24,23,LIGHT);rect(skullO,7,27,19,10,OUT);rect(skullO,8,26,4,8,LIGHT);rect(skullO,14,26,4,9,LIGHT);rect(skullO,20,26,4,7,STEEL);bevel(skullO,5,12,9,10,OUT);bevel(skullO,18,12,9,10,OUT);rect(skullO,14,23,4,4,OUT);stamp(logo,skullO,195,26);save(logo,'Logo');
+// Logo and HallTall are maintained layered native drawings.
 var rule=canvas(24,8);rect(rule,0,0,24,8,OUT);rect(rule,0,1,24,6,SHADOW);rect(rule,1,1,21,4,STEEL);line(rule,2,1,21,1,LIGHT);line(rule,22,2,22,5,MID);dot(rule,4,3,LIGHT);save(rule,'HeaderRule');
 // Clean the generated portal's hottest tones so the unchanged hero remains focal.
 var hall=read(ROOT+'candidates/Hall.png');
 for(var y=170;y<300;y++)for(var x=130;x<232;x++){var k=(y*hall.w+x)*4,r=hall.p[k],g=hall.p[k+1],b=hall.p[k+2];if(b>180&&r>70&&r>b*.45&&g<r*.8){hall.p[k]=Math.round(r*.67);hall.p[k+1]=Math.round(g*.75);hall.p[k+2]=Math.round(b*.74);}}
 save(hall,'Hall');
-// Tall phones retain the original scene at the top. Continue the foreground
-// and carpet at native resolution, taking the boundary palette from the hall.
-var tall=canvas(360,800);stamp(tall,hall,0,0);
-for(var y=640;y<800;y++)for(var x=0;x<360;x++){
- var edge=(639*360+x)*4,k=(y*360+x)*4,depth=y-640;
- // Draw a stepped, widening carpet between dark foreground silhouettes.
- var sampleX=Math.max(0,Math.min(359,Math.round(180+(x-180)/(1+depth/600))));
- edge=(639*360+sampleX)*4;
- for(var c=0;c<3;c++)tall.p[k+c]=hall.p[edge+c];tall.p[k+3]=255;
- // Foreground highlights resolve into connected dark shapes, never long stripes.
- if(sampleX<79||sampleX>281){
-  var fade=8+Math.round(11*Math.sin(sampleX*.09))+Math.round(8*Math.cos(sampleX*.04));
-  if(depth>fade+16)dot(tall,x,y,'110624');
-  else if(depth>fade+8)dot(tall,x,y,'1f123c');
-  else if(depth>fade)dot(tall,x,y,'271235');
- }
-}
-// Quiet connected wear on the extended carpet, using the scene's dark palette.
-for(var y=660;y<790;y+=29){var x=130+(y%37);line(tall,x,y,x+9,y,'220735');line(tall,x+7,y+1,x+14,y+1,'220735');}
-save(tall,'HallTall');
 app.command.Exit();

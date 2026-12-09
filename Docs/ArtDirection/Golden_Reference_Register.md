@@ -209,3 +209,7 @@ These two approved mockups and the subsequent crystal detail govern the score pl
 | 01_Clean_Crystal_HUD.png | `721850194af847e39cdb8102ed40b3c454a78a2fb5061692ce1f092f53f21da5` | Frame, marker placement and clean crystal |
 | 02_Charged_Crystal_HUD.png | `f70e34814c0bac37c9460880b4a46f08ec0acc132b6a76c4ec5c7801139be752` | Registered inner seam and charge intensity |
 | 03_Crystal_Closeup.png | `9058c7e39d9d8b5f9e1f8c72133246c727f2634dd8d39dacc1c0222152537aa0` | User correction for the silhouette, broad facets, diagonal bevel and ivory center |
+
+## Main-menu wordmark, paving and shop masonry · 2026-12-09
+
+The clean score crystal also governs the O in the menu wordmark. Ali's original layered hall governs the paving and carpet at row 640. The shop alcove governs the stone colors, chain and arch at its upper edge. The two marked phone screenshots identify the reported defects. The new drawings are available for review at native scale and in the Unity scene. [Reference hashes, generations and editable sources](../../ArtSource/MenuUI/MenuShopRevision/NativeManifest.json)

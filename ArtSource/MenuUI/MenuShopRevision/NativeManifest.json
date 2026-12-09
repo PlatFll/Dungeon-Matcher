@@ -1,0 +1,190 @@
+{
+  "baseline": "552edee4d5af645c00810ce2dc2d600a56181497",
+  "references": {
+    "approved/01_Clean_Crystal_Direction.png": "721850194af847e39cdb8102ed40b3c454a78a2fb5061692ce1f092f53f21da5",
+    "native_current/Hall_Current.png": "88498cf1bf4b7444531f0ad11369801408f595ddd27ed257e7027af3fade15b0",
+    "native_current/HallTall_Current.png": "0f865e4f26515394c58f8049f689a8633e32d10b18dc5801c05b4b8d103ff0a7",
+    "native_current/Logo_Current.png": "5cf25894affd8dd57d84c5d6fe1bfaf72450e7e8dc98981885d12b59b51ebaed",
+    "native_current/Rattlebones_Golden.png": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c",
+    "native_current/ScoreCrystal_2x_Current.png": "73df7930b6a55327d5aaa62d923faf584e3ab0a871ed7efe2674d7648511aaa5",
+    "native_current/ScoreCrystal_3x_Current.png": "2a5bc8338c2bdee20f141d93748110722a89ee34d1c60b75bb6429346031f985",
+    "native_current/ScoreCrystal_Current.png": "43ecd405218d73406f7ef293c6cc7ffcdd3b58929039a89ffabeb0adb867fa07",
+    "native_current/Shop_Alcove_Current.png": "82c17c5ab2ad9203b0a91dbbf8963a11e6efc3552d30437af0a6acf1402428aa",
+    "user_feedback/01_Menu_Title_and_Floor.jpg": "4dc5e598e94e37a46d74f391abd00dddbec3df56d24a7f9276d22bde0dd56cf9",
+    "user_feedback/02_Shop_Top_Cutout.jpg": "47a09bce5fe99d949390005ff975701f63008b8ae5c50a9869103bb04181b9ac"
+  },
+  "jobs": [
+    {
+      "name": "title",
+      "id": "ff30f681-03d5-4ee0-bea5-6b471df819b7",
+      "seed": 90211,
+      "tool": "create_image_pro",
+      "inputs": {
+        "Logo_Current": "5cf25894affd8dd57d84c5d6fe1bfaf72450e7e8dc98981885d12b59b51ebaed",
+        "ScoreCrystal_Current": "43ecd405218d73406f7ef293c6cc7ffcdd3b58929039a89ffabeb0adb867fa07",
+        "concept-detail": "a68244bc2b2b86cfdda9d7aa2619440ec4773318eeab416435dc346b6e1f7298",
+        "hall-title-context": "12a0678e8d9c80a8be4e43019d5f72b7df005f1822a88595146d15e1705a5529",
+        "Rattlebones_Golden": "705c4c8379d56a262e287d256664db8d180a79917f4a84289bbb813730b9616c"
+      },
+      "role": "First concept. Its room elements duplicated the live hall.",
+      "result_sha256": "d16b8c646822d31867d6578b7226dac99030145685f08d99233f5d364f0c3797"
+    },
+    {
+      "name": "title2",
+      "id": "dd31e548-3aa9-43dd-8369-0936ad9c43a6",
+      "seed": 90231,
+      "tool": "create_image_pro",
+      "inputs": {
+        "Logo_Current": "5cf25894affd8dd57d84c5d6fe1bfaf72450e7e8dc98981885d12b59b51ebaed",
+        "ScoreCrystal_Current": "43ecd405218d73406f7ef293c6cc7ffcdd3b58929039a89ffabeb0adb867fa07"
+      },
+      "role": "Selected lettering and material study. Chisel cuts, counter shapes, depth and crystal registration redrawn for the menu.",
+      "result_sha256": "d1812e6aaf6e4c8b14339304431828a3d4b407a1e39c99becfe44f96e0958b87",
+      "source_file": "PixelLab/title2.png"
+    },
+    {
+      "name": "floor0",
+      "id": "1a1fd828-e339-4d67-922c-28fc423fed6a",
+      "seed": 90220,
+      "tool": "inpaint_image",
+      "inputs": {
+        "floor0": "47ad7858caabe644310c2ea1f880a91895410565830f36c2a57e8b96497904e1"
+      },
+      "role": "Left paving study.",
+      "result_sha256": "8b028af3c64f187a7055da61a859973235ba6f4d48ec5777c57be9b6b18821ba",
+      "source_file": "PixelLab/floor0.png"
+    },
+    {
+      "name": "floor1",
+      "id": "a930dbed-fbe2-4a84-8fc6-e7a96cdba884",
+      "seed": 90221,
+      "tool": "inpaint_image",
+      "inputs": {
+        "floor1": "5418df4ad9a35eaf951e95868b9767f209ce0e090e663c350617c10f928854b5"
+      },
+      "role": "Right paving study.",
+      "result_sha256": "355dfa243ebf3f9018e415b9fd32f249c228190d8c9181c3579ed020a7b2a538",
+      "source_file": "PixelLab/floor1.png"
+    },
+    {
+      "name": "shop0",
+      "id": "59868ed5-6955-4863-8d21-1fd101e714b4",
+      "seed": 90222,
+      "tool": "inpaint_image",
+      "inputs": {
+        "shop0": "e9407e0a652c7157500a914324ed53a1514af5f1cf5ced12eb6c801e395e6e59"
+      },
+      "role": "Left masonry, ivy and chain.",
+      "result_sha256": "cef50fe728a363e1f392e117938f7fc8d9dcc0a483325c1754605d42321aceb9",
+      "source_file": "PixelLab/shop0.png"
+    },
+    {
+      "name": "shop1",
+      "id": "60ac5a23-dd60-4b10-ad15-1ec7719af93b",
+      "seed": 90223,
+      "tool": "inpaint_image",
+      "inputs": {
+        "shop1": "0417de673d5a6b6a145313fca2f4857640f3ac1100c4db9b572a079260d586af"
+      },
+      "role": "Right masonry and arch.",
+      "result_sha256": "d8581fb076a2a94acf486d606332a9b56e9f38218a37211f32da5cefe342599a",
+      "source_file": "PixelLab/shop1.png"
+    }
+  ],
+  "exports": [
+    {
+      "resource": "Assets/_Game/Resources/UI/GlobalMenu/Logo.png",
+      "source": "ArtSource/MenuUI/native/Logo.aseprite",
+      "source_sha256": "703cc0ecfc4f7f69e09a90a874a881cc3cd5f9f54e4615bbfef51dcde48d6ce1",
+      "export_sha256": "ad89efb01b663c6f9b3c5a310fe06cdc44c7fb96a4f4e5e437e17253dd67dfc8",
+      "size": [
+        280,
+        124
+      ],
+      "bounds_xyxy": [
+        7,
+        1,
+        273,
+        123
+      ],
+      "opaque_colors": 39,
+      "alpha": [
+        0,
+        255
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixels_per_unit": 100,
+      "layers": [
+        "Rail and jewel pins",
+        "Silver cast depth",
+        "Silver chisel faces",
+        "Gold cast depth",
+        "Gold chisel faces",
+        "Clean rose crystal"
+      ]
+    },
+    {
+      "resource": "Assets/_Game/Resources/UI/GlobalMenu/HallTall.png",
+      "source": "ArtSource/MenuUI/native/HallTall.aseprite",
+      "source_sha256": "40e34b111c06caf54e76b6643de93b7f5ca8d197d6ce696286ef77772c025409",
+      "export_sha256": "6658f0ac5574a5ec5340ae3e7e8b4e5038a376d8fe38b63baf3b9b65d5ed856b",
+      "size": [
+        360,
+        1280
+      ],
+      "bounds_xyxy": [
+        0,
+        0,
+        360,
+        1280
+      ],
+      "opaque_colors": 30,
+      "alpha": [
+        255
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixels_per_unit": 100,
+      "layers": [
+        "Original room - native 360x640",
+        "Paving continuation",
+        "Carpet and gold inlay"
+      ]
+    },
+    {
+      "resource": "Assets/_Game/Resources/UI/MerchantStall/AlcoveSurround.png",
+      "source": "ArtSource/MouseMerchant/Native/AlcoveSurround.aseprite",
+      "source_sha256": "77049669b30800516c6ff8a24200e2dea9ed36aed80c7291758de6aff5184c0f",
+      "export_sha256": "00b3b99f3faea6681ff8b22b59f3b13613a2cc20e48ba14da78a97421fa8906e",
+      "size": [
+        448,
+        226
+      ],
+      "bounds_xyxy": [
+        0,
+        0,
+        448,
+        226
+      ],
+      "opaque_colors": 26,
+      "alpha": [
+        0,
+        255
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixels_per_unit": 100,
+      "layers": [
+        "Laid upper wall and side returns",
+        "Alcove join and chain fixing"
+      ]
+    }
+  ]
+}

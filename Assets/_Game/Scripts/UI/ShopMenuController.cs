@@ -23,6 +23,11 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private readonly List<Row> rows = new List<Row>();
     private readonly Dictionary<string, Sprite> art = new Dictionary<string, Sprite>();
     private RectTransform safe, page, viewport, content, rail, footer;
+    private RawImage alcoveSurround;
+    private Canvas shopCanvas;
+    private Rect lastShopWindow;
+    private Vector3 lastPageOrigin, lastPageScale;
+    private float lastSlideOffset;
     private ScrollRect scroll;
     private Image mouse;
     private TMP_Text wallet, comment, spendReceipt;
@@ -84,12 +89,17 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private void LateUpdate()
     {
         if (initialized && (safe.rect.size - lastSize).sqrMagnitude > .01f) Layout();
+        if (initialized) FitAlcoveSurround();
         if (purchasedRow != null && Time.unscaledTime >= receiptUntil) ClearReceipt();
     }
 
     private void BuildHeader()
     {
         var header = Box("Merchant", page, 0, 0, Width, HeaderHeight);
+        shopCanvas = GetComponentInParent<Canvas>().rootCanvas;
+        alcoveSurround = Box("AlcoveSurround", header, 0, 0, 0, 0).gameObject.AddComponent<RawImage>();
+        alcoveSurround.texture = Art("AlcoveSurround")?.texture;
+        alcoveSurround.raycastTarget = false;
         Picture("StoneAlcove", header, "Alcove", 0, 0, Width, 219);
         mouse = Picture("Shopkeeper", header, "MouseHappy", 101, 88, 143, 137, preserve: true);
         Picture("CounterEdge", header, "Counter", 0, 219, Width, 27);
@@ -107,6 +117,40 @@ public sealed partial class ShopMenuController : MonoBehaviour
         // The tail sits below the speech face.
         comment = Label("MerchantComment", bubble.transform, "Have a look around!", 9, 5, 154, 59, 17, TextAlignmentOptions.Midline, true);
         comment.color = Ink;
+    }
+
+    private void FitAlcoveSurround()
+    {
+        const float nativeWidth = 320, nativeHeight = 146;
+        const float unitsPerPixel = Width / nativeWidth;
+        var texture = alcoveSurround.texture;
+        if (!texture) { alcoveSurround.enabled = false; return; }
+
+        // Measure the resting page. The entire assembly then moves with the shop slide.
+        var window = shopCanvas.pixelRect;
+        float slide = MenuScreenSlide.ScreenOffset(page);
+        var origin = page.position;
+        var scale = page.lossyScale;
+        if (window == lastShopWindow && origin == lastPageOrigin && scale == lastPageScale && slide == lastSlideOffset) return;
+        lastShopWindow = window;
+        lastPageOrigin = origin;
+        lastPageScale = scale;
+        lastSlideOffset = slide;
+        var camera = shopCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : shopCanvas.worldCamera;
+        float top = window.yMax + slide;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(page, new Vector2(window.xMin, top), camera, out var left);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(page, new Vector2(window.xMax, top), camera, out var right);
+        bool exposed = left.y > .01f || left.x < -.01f || right.x > Width + .01f;
+        alcoveSurround.enabled = exposed;
+        if (!exposed) return;
+        float height = Mathf.Max(0, left.y + nativeHeight * unitsPerPixel);
+        var size = new Vector2(right.x - left.x, height);
+        var rect = alcoveSurround.rectTransform;
+        if (rect.anchoredPosition != left) rect.anchoredPosition = left;
+        if (rect.sizeDelta != size) rect.sizeDelta = size;
+        float gutter = (texture.width - nativeWidth) * .5f;
+        alcoveSurround.uvRect = new Rect((gutter + left.x / unitsPerPixel) / texture.width, 0,
+            size.x / (unitsPerPixel * texture.width), size.y / (unitsPerPixel * texture.height));
     }
 
     private void BuildList()

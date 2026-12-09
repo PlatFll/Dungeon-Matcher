@@ -1,0 +1,28 @@
+{
+  "unity": "6000.3.19f1",
+  "device": "Unity Game view, simulated top inset",
+  "viewport": [
+    1080,
+    2400
+  ],
+  "safe_area": [
+    0,
+    0,
+    1080,
+    2280
+  ],
+  "shop_top_samples": 129600,
+  "shop_exact_rgb_matches": 127679,
+  "shop_texel_boundary_ties": 1921,
+  "floor_source_pixels_displayed": [
+    360,
+    760
+  ],
+  "floor_physical_pixel_equality": true,
+  "raw_captures": {
+    "BeforeHome.png": "e2fa79ab5eb4d95e1d096ac8ce9ff877c4c615de17eafd9ba5ce6c41ae45fb5e",
+    "BeforeShop.png": "e9a00521eef58d61e1bc7346067bb706cd0bcffdcb3e2b437e6f0776bbb5059b",
+    "AfterHome.png": "f092a5b0b696a191c5af66a3d8a8fc83a3d9585f52480b11984bc054a01bda88",
+    "AfterShop.png": "af3fd174da45472f78494b39736e1d828c18b3c589a3e3dae7ad95acc4275d95"
+  }
+}
