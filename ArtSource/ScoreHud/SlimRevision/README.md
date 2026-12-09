@@ -24,4 +24,4 @@ Run `python ArtSource/ScoreHud/SlimRevision/build.py` with Pillow and the projec
 | Crystal | 20×26, centered pivot in all three states. The clean, rising and charged appearances use the same exterior mask. The seam develops at 50% and 95% committed charge. |
 | Travel | Sixteen 48×48 cels. Crop [14,11,34,37) of the first cel is exactly the charged HUD PNG. Existing zoom, smoke, cover and reveal timing remain owned by the transition. |
 
-The [native-size study](Review/Native.png) and [4× enlargement](Review/Native-4x.png) show the art layers without text. Score, threshold positions, provisional fill and accepted departure all come from the existing runtime owners. See the Game evidence in the review directory for the live composite.
+The [native-size study](Review/Native.png) and [4× enlargement](Review/Native-4x.png) show the art layers without text. Score, threshold positions, provisional fill and accepted departure all come from the existing runtime owners. See the [Game captures, recording and validation results](Review/Validation.md) for the live composite.
