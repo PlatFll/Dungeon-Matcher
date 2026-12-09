@@ -214,8 +214,6 @@ public sealed class RunUpgradeRuntime : MonoBehaviour
 
         PlayerDefinition playerDefinition =
             runPlayer != null ? runPlayer.Definition : null;
-        if (RunSession.Current != null && RunSession.Current.Challenge == RunChallenge.BoardOnly &&
-            definition.Theme == RunUpgradeTheme.Ability) return false;
         if (definition.RequiredSpecial != GemSpecialType.None &&
             !GemMasterySettings.IsAvailableInRun(definition.RequiredSpecial)) return false;
         CharacterAbilityDefinition abilityDefinition =

@@ -176,12 +176,6 @@ public sealed class CharacterChamberPlayTests
                 Assert.AreEqual(GemMasteryReward.ColorCrystal,profile.ActiveRun.mastery[0]);
                 Assert.True(profile.RememberCardOffer(cards,2));
                 Assert.True(profile.RememberCardOffer(cards,2));
-                using (AccountProgression.UsePracticeProfile())
-                {
-                    var practice = AccountProgression.Current;
-                    practice.BeginRun("bardley");
-                    practice.RememberCardOffer(cards,3);
-                }
             }
             using (AccountProgression.UseDisposableProfile(path))
             {

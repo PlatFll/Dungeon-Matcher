@@ -4,16 +4,6 @@ using System.IO;
 using UnityEngine;
 
 public enum ConsumableKind { HealthPotion = 0, Bomb = 1, ShieldPotion = 2, MegaPotion = 3, ColorBomb = 4 }
-public enum RunChallenge { Standard, NoSupplies, BoardOnly }
-
-[Serializable]
-public sealed class ChallengeRecord
-{
-    public RunChallenge challenge;
-    public int bestWave;
-    public int victories;
-}
-
 [Serializable]
 public sealed class CharacterProgress
 {
@@ -65,7 +55,6 @@ public sealed class AccountRunJournal
     public int draftWave;
     public List<string> draft = new List<string>();
     public bool refinementUsed;
-    public RunChallenge challenge;
 }
 
 [Serializable]
@@ -86,7 +75,6 @@ public sealed class AccountSave
     public bool firstKingClaimed;
     public AccountRunJournal run;
     public RunRewardSummary lastReward;
-    public List<ChallengeRecord> challengeRecords = new List<ChallengeRecord>();
     public List<string> discoveredCards;
     public List<GemMasteryReward> inheritedMastery;
     public List<string> seenLessons = new List<string>();
@@ -104,7 +92,6 @@ public sealed class AccountProgression
     private AccountMemorySeal beforeReplaySeal;
     private bool replayIntegrityFailed;
     private bool loadedFromBackup;
-    public bool IsPractice { get; private set; }
     public event Action Changed;
     public event Action<GemSpecialType> Unlocked;
     public string LastError { get; private set; }
@@ -124,7 +111,6 @@ public sealed class AccountProgression
     public int Gold => state.gold;
     public int BestWave => state.bestWave;
     public bool HasClearedKing => state.firstKingClaimed;
-    public ChallengeRecord Record(RunChallenge challenge) => Clone(state.challengeRecords.Find(r => r.challenge == challenge)) ?? new ChallengeRecord { challenge = challenge };
     public RunRewardSummary LastReward => Clone(state.lastReward);
     public bool HasSeenLesson(string id) => state.seenLessons != null && state.seenLessons.Contains(id);
     public bool RememberLesson(string id) => HasSeenLesson(id) || Commit(next=>
@@ -198,7 +184,6 @@ public sealed class AccountProgression
         current = account;
         return new RestoreProfile(() => current = prior);
     }
-#endif
 
     private sealed class RestoreProfile : IDisposable
     {
@@ -207,11 +192,13 @@ public sealed class AccountProgression
         public void Dispose() { restore?.Invoke(); restore = null; }
     }
 
+#endif
+
     public bool HasDiscoveredCard(string id) => state.discoveredCards.Contains(id);
 
     public bool RememberCardOffer(IReadOnlyList<RunUpgradeDefinition> offers, int count)
     {
-        if (IsPractice || state.run == null) return true;
+        if (state.run == null) return true;
         var additions = new List<string>();
         for (int i = 0; i < count; i++)
         {
@@ -248,21 +235,6 @@ public sealed class AccountProgression
         return entry != null ? entry.level : 1;
     }
 
-    private AccountProgression(AccountSave practiceState)
-    {
-        state = Clone(practiceState);
-        state.run = null; state.lastReward = null;
-        state.potions = state.bombs = 3; state.equipPotions = state.equipBombs = true;
-        Stock(state, state.potionKind) = Stock(state, state.bombKind) = 3;
-        IsPractice = true;
-    }
-
-    public static IDisposable UsePracticeProfile()
-    {
-        var prior = Current;
-        current = new AccountProgression(prior.state);
-        return new RestoreProfile(() => current = prior);
-    }
     private static ref int Stock(AccountSave save, ConsumableKind kind)
     {
         switch (kind)
@@ -344,18 +316,17 @@ public sealed class AccountProgression
         });
     }
 
-    public string BeginRun(string playerId, RunChallenge challenge = RunChallenge.Standard)
+    public string BeginRun(string playerId)
     {
-        if (state.run != null || !CharacterSelectionSettings.IsKnownCharacter(playerId) || !Enum.IsDefined(typeof(RunChallenge), challenge) ||
-            (challenge != RunChallenge.Standard && !HasClearedKing)) return null;
+        if (state.run != null || !CharacterSelectionSettings.IsKnownCharacter(playerId)) return null;
         string id = Guid.NewGuid().ToString("N");
         int cap = Math.Min(3, Math.Max(0, BalanceV1.Current.maximumRunCharges));
-        int potions = challenge == RunChallenge.Standard && state.equipPotions ? Math.Min(cap, Owned(state.potionKind)) : 0;
-        int bombs = challenge == RunChallenge.Standard && state.equipBombs ? Math.Min(cap, Owned(state.bombKind)) : 0;
+        int potions = state.equipPotions ? Math.Min(cap, Owned(state.potionKind)) : 0;
+        int bombs = state.equipBombs ? Math.Min(cap, Owned(state.bombKind)) : 0;
         var build = GemMasterySettings.ForCharacter(this, playerId);
         return Commit(next => next.run = new AccountRunJournal
         {
-            id = id, playerId = playerId, level = Level(playerId), challenge = challenge,
+            id = id, playerId = playerId, level = Level(playerId),
             supportsContinuation=true,
             mastery=new List<GemMasteryReward> { build.StraightFive, build.LShape, build.TShape, build.CrossShape },
             potionKind = next.potionKind, bombKind = next.bombKind,
@@ -516,7 +487,6 @@ public sealed class AccountProgression
         var r = state.run;
         var balance = BalanceV1.Current;
         var summary = new RunRewardSummary { runId = r.id, reason = reason, waves = r.completedWaves };
-        if (IsPractice) { summary.reason = "Practice - no gold or progression"; return summary; }
         for (int wave = 1; wave <= r.completedWaves; wave++) summary.progressGold += balance.WaveGold(wave);
         summary.milestoneGold = r.milestoneCount * balance.milestoneGold + (r.kingCleared ? balance.kingGold : 0);
         summary.bestGold = Math.Max(0, r.completedWaves - state.bestWave) * balance.bestWaveGold;
@@ -537,13 +507,6 @@ public sealed class AccountProgression
             next.bestWave = Math.Max(next.bestWave, next.run.completedWaves);
             next.firstKingClaimed |= next.run.kingCleared;
             next.lastReward = summary;
-            if (!IsPractice && next.run.challenge != RunChallenge.Standard)
-            {
-                var record = next.challengeRecords.Find(r => r.challenge == next.run.challenge);
-                if (record == null) { record = new ChallengeRecord { challenge = next.run.challenge }; next.challengeRecords.Add(record); }
-                record.bestWave = Math.Max(record.bestWave, next.run.completedWaves);
-                if (next.run.kingCleared) record.victories++;
-            }
             next.run = null;
         });
     }
@@ -555,7 +518,7 @@ public sealed class AccountProgression
         var next = Clone(state, currentJson);
         change(next);
         string protectedJson = memorySeal != null ? JsonUtility.ToJson(next) : null;
-        if (IsPractice || beforeReplay!=null)
+        if (beforeReplay!=null)
         {
             memorySeal?.Accept(protectedJson);
             state = next; PublishChanged(); return true;
@@ -727,8 +690,6 @@ public sealed class AccountProgression
         }
         save.characters ??= new List<CharacterProgress>();
         save.unlocked ??= new List<GemSpecialType>();
-        save.challengeRecords ??= new List<ChallengeRecord>();
-        save.challengeRecords.RemoveAll(record => record == null || !Enum.IsDefined(typeof(RunChallenge), record.challenge));
         save.gold = Math.Max(0, save.gold);
         save.potions = Mathf.Clamp(save.potions, 0, 9999);
         save.bombs = Mathf.Clamp(save.bombs, 0, 9999);

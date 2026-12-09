@@ -371,7 +371,7 @@ public static class DungeonPresentationValidation
             Check(Mathf.Abs(ratio - Mathf.Round(ratio)) < .001f && Mathf.Abs(bounds.height / image.sprite.rect.height - ratio) < .001f,
                 image.name + " integer physical source pixels");
         }
-        var names = new[] { "PlayButton", "CharactersButton", "ShopButton", "GemMasteryButton", "PracticeButton", "ChallengesButton" };
+        var names = new[] { "PlayButton", "CharactersButton", "ShopButton", "GemMasteryButton", "MenuSettings" };
         var controls = new List<Rect>();
         foreach (string name in names)
         {

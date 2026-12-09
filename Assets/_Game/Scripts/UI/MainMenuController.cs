@@ -32,7 +32,6 @@ public sealed class MainMenuController : MonoBehaviour
     private bool isLoadingGame;
     private ShopMenuController shopScreen;
     private TMP_Text accountLabel;
-    private RectTransform challengePanel;
     private Button endSavedRun;
     private MainMenuArtwork menuArtwork;
     private AccountProgression loadedAccount;
@@ -117,11 +116,7 @@ public sealed class MainMenuController : MonoBehaviour
             var leaving = openPage;
             openPage = null;
             RefreshAccount();
-            MenuScreenSlide.Play(leaving,false,()=>
-            {
-                if(leaving==challengePanel){Destroy(leaving.gameObject);challengePanel=null;}
-                else leaving.gameObject.SetActive(false);
-            });
+            MenuScreenSlide.Play(leaving,false,()=>leaving.gameObject.SetActive(false));
             return;
         }
         gemMasteryScreen.SetActive(false);
@@ -207,9 +202,9 @@ public sealed class MainMenuController : MonoBehaviour
 
         var saved = loadedAccount.ActiveRun;
         // A durable inter-zone arrival already has its own smoke and recovery UI.
-        if(!RunLaunchOptions.Practice && (saved?.checkpoint?.travel?.stage ?? 0)!=0)
+        if((saved?.checkpoint?.travel?.stage ?? 0)!=0)
             SceneManager.LoadScene(GameSceneName,LoadSceneMode.Single);
-        else DungeonEntryTransition.Open(RunLaunchOptions.Practice || saved==null || saved.AwaitingFirstBoard);
+        else DungeonEntryTransition.Open(saved==null || saved.AwaitingFirstBoard);
     }
 
     private void ConfigureHome()
@@ -232,14 +227,14 @@ public sealed class MainMenuController : MonoBehaviour
         masteryRect.anchorMin=masteryRect.anchorMax=new Vector2(0.5f,0.5f);masteryRect.anchoredPosition=new Vector2(0,-170);masteryRect.sizeDelta=new Vector2(300,56);
         GameUi.Button("CharactersButton",homeScreen.transform,"Characters",new Vector2(300,56),new Vector2(0,-30),ShowCharacterSelect);
         GameUi.Button("ShopButton",homeScreen.transform,"Shop",new Vector2(300,56),new Vector2(0,-100),ShowShop);
-        GameUi.Button("PracticeButton",homeScreen.transform,"Free practice",new Vector2(145,48),new Vector2(-78,-238),()=>{RunLaunchOptions.Practice=true;PlayGame();});
-        GameUi.Button("ChallengesButton",homeScreen.transform,"Challenges",new Vector2(145,48),new Vector2(78,-238),ShowChallenges);
+        var artwork = homeScreen.AddComponent<MainMenuArtwork>();
+        var options = GameUi.Button("MenuSettings",homeScreen.transform,"Options",new Vector2(300,56),new Vector2(0,-240),artwork.OpenSettings);
         endSavedRun=GameUi.Button("EndSavedRun",homeScreen.transform,"End saved run",new Vector2(300,44),new Vector2(0,-302),ConfirmEndSavedRun);
         accountLabel=GameUi.Label("AccountSummary",homeScreen.transform,"",new Vector2(420,76),new Vector2(0,130),21);
         if (GlobalMenuSkin.Load("Hall") != null)
         {
-            menuArtwork=homeScreen.AddComponent<MainMenuArtwork>();
-            menuArtwork.Initialize(homeScreen,playButton,gemMasteryButton,accountLabel,endSavedRun);
+            menuArtwork=artwork;
+            menuArtwork.Initialize(homeScreen,playButton,gemMasteryButton,accountLabel,endSavedRun,options);
         }
         else
         {
@@ -278,24 +273,6 @@ public sealed class MainMenuController : MonoBehaviour
         if (run == null || !InlineRunConfirmation.Accept(endSavedRun, "TAP TO END RUN", run.id)) return;
         if (loadedAccount.FinalizeRun(run.id, "End Run")) ShowHome();
         else endSavedRun.GetComponentInChildren<TMP_Text>().text = "SAVE FAILED · RETRY";
-    }
-    public void ShowChallenges()
-    {
-        if (challengePanel != null) return;
-        challengePanel=GameUi.Panel("Challenges",homeScreen.transform.parent,new Vector2(480,580));
-        challengePanel.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(challengePanel.sizeDelta, true);
-        GameUi.Label("Title",challengePanel,"Personal challenges",new Vector2(440,55),new Vector2(0,230),28);
-        bool unlocked=AccountProgression.Current.HasClearedKing;
-        GameUi.Label("Rules",challengePanel,unlocked ? "Always available. No expiry or attendance rewards.\nNormal rewards; personal records stay separate." : "Defeat the King to unlock optional challenge runs.\nFree practice is already available from Home.",new Vector2(430,90),new Vector2(0,150),20);
-        for(int i=1;i<=2;i++)
-        {
-            var challenge=(RunChallenge)i;var record=AccountProgression.Current.Record(challenge);
-            string label=i==1?"No Supplies — abilities allowed":"Board Only — no ability or supplies";
-            var button=GameUi.Button("Challenge"+i,challengePanel,label+ $"\nBest wave {record.bestWave} · Wins {record.victories}",new Vector2(420,80),new Vector2(0,40-(i-1)*105),()=>{RunLaunchOptions.Challenge=challenge;PlayGame();});
-            button.interactable=unlocked && AccountProgression.Current.ActiveRun==null;
-        }
-        GameUi.Button("Back",challengePanel,"Back",new Vector2(280,48),new Vector2(0,-215),ShowHome);
-        EnterPage(challengePanel);
     }
     public void ShowShop()
     {

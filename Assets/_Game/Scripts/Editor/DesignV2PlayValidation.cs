@@ -144,13 +144,11 @@ public static class DesignV2PlayValidation
     {
         priorMotion=PresentationPreferences.ReducedMotion;PresentationPreferences.SetReducedMotion(false);
         Profile("ui.json",true);
-        string original=File.ReadAllText(Path.Combine(Output,"ui.json"));
         SceneManager.LoadScene("MainMenu");yield return Wait(.5f);yield return Shot("menu");
         Press("ShopButton");yield return Wait(.2f);yield return Shot("shop");
-        Press("Back");Press("PracticeButton");yield return Stable();
+        Press("Back");yield return Until(()=>GameObject.Find("NavigationInputShield")==null,"shop closed");Press("PlayButton");yield return Stable();
         var run=RunSession.Current;
-        Check(run.IsPractice,"practice launched from menu");
-        run.Player.TryTakeDamage(20);Check(run.TryUsePotion(),"practice Potion accepted");
+        run.Player.TryTakeDamage(20);Check(run.TryUsePotion(),"equipped Potion accepted");
         run.GetComponent<RunControlsUI>().OpenSettings();yield return Shot("settings");
         Check(!run.Waves.ActiveEnemies[0].GetComponent<EnemyAutoAttack>().PerformAttackImmediately(),"pause rejects a ready enemy attack");
         var clocks=run.Waves.ActiveEnemies.Select(e=>e.GetComponent<EnemyAutoAttack>().RemainingAttackTime).ToArray();
@@ -160,17 +158,10 @@ public static class DesignV2PlayValidation
         Press("Resume");
         run.GetComponent<RunControlsUI>().OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return Shot("guide");Press("CloseDetail");
         run.ToggleBombTargeting();Check((bool)typeof(RunSession).GetMethod("PreviewBomb",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(run,new object[]{run.Board.GetGem(3,3)}),"Bomb preview");yield return Shot("bomb-preview");run.CancelTargeting();
-        Check(run.ExitTo("MainMenu"),"practice exits");yield return Wait(.2f);
-        Check(File.ReadAllText(Path.Combine(Output,"ui.json"))==original,"practice leaves real account file byte-identical");
-        RunLaunchOptions.Challenge=RunChallenge.BoardOnly;SceneManager.LoadScene("Game");yield return Stable();run=RunSession.Current;
-        Check(run.Challenge==RunChallenge.BoardOnly && run.Charges(ConsumableKind.Bomb)==0,"challenge carries no supply charges");
-        run.Player.GetComponent<PlayerAbilityEnergy>().AddEnergy(1000);
-        Check(!run.Player.GetComponent<PlayerAbilityController>().CanActivate,"Board Only disables abilities");
-        run.GetComponent<RunControlsUI>().OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return Shot("challenge");Press("CloseDetail");
         run.Player.TryTakeDamage(99999);yield return Wait(1.5f);yield return Shot("failure");
         Check(run.RewardFinalized,"defeat reward committed");
         SceneManager.LoadScene("MainMenu");yield return Wait(.2f);
-        RunLaunchOptions.Challenge=RunChallenge.Standard;SceneManager.LoadScene("Game");yield return Stable();run=RunSession.Current;
+        SceneManager.LoadScene("Game");yield return Stable();run=RunSession.Current;
         foreach(int wave in new[]{1,2})
         {
             yield return Until(()=>run.Waves.CurrentWave==wave&&run.Continuation.CanCapture,"draft wave");
@@ -180,7 +171,7 @@ public static class DesignV2PlayValidation
         yield return Shot("draft");
         SetSize(720,1280);yield return Wait(.3f);yield return Shot("draft-720");
         run.GetComponent<RunControlsUI>().OpenSettings();yield return Shot("settings-720");
-        Debug.Log("Design v2 UI: live menus/practice/supplies/settings pause/guide/Bomb preview/challenge/defeat/draft checked and rendered at two portrait sizes.");
+        Debug.Log("Design v2 UI: live menus/supplies/settings pause/inspection/Bomb preview/defeat/draft checked and rendered at two portrait sizes.");
     }
     private static void Press(string name)
     {

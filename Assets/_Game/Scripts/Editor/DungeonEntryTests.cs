@@ -152,10 +152,6 @@ public sealed class DungeonEntryTests
                     yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Settings enter");
                     Tap("CloseMenuSettings");
                     yield return Wait(()=>!GameObject.Find("MenuSettingsOverlay"),"Settings return");
-                    Tap("ChallengesButton");
-                    yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Challenges enter");
-                    Tap("Back");
-                    yield return Wait(()=>!GameObject.Find("Challenges"),"Challenges return");
                     Tap("PlayButton");
                     yield return Wait(()=>RunSession.Current && DungeonEntryTransition.HoldsFirstFormation,"Run journal");
                     var run=RunSession.Current;

@@ -13,7 +13,7 @@ clarifies that visit duration is a flexible design reference, not a pass/fail ba
 
 ## Progression loop
 
-Fresh standard, Practice and challenge runs and every Retry start in the Kingdom
+New runs and every Retry start in the Kingdom
 Dungeon. Continue restores the exact saved zone and resources. The starting-zone
 picker is removed from ordinary navigation; explicit Editor tools retain isolated
 zone diagnostics. After the first visit, random eligible travel can select any

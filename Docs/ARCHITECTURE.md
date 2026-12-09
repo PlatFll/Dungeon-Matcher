@@ -336,8 +336,8 @@ centered together beneath HP. Disabling/removing the intent view releases that
 width. These layout rules do not resize character art or affect combat state.
 
 `MainMenuController` starts the Game directly and clears stale development
-requests. Fresh standard/Practice/challenge runs and Retry always begin in Dungeon;
-Continue restores its checkpoint zone/state. `RunLaunchOptions.StartingZone` exists
+requests. Fresh runs and Retry always begin in Dungeon;
+Continue restores its checkpoint zone/state. Older journals resume under standard rules with their original charges and pending offers. The account reader ignores obsolete mode and leaderboard fields. `RunLaunchOptions.StartingZone` exists
 only under UNITY_EDITOR, is consumed once by RunSession, and is ignored whenever
 a saved run exists. Explicit Editor diagnostics retain live travel and the unified
 move profile; the older Forest fixture remains isolated. Both menu entry and Retry

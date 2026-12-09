@@ -67,7 +67,7 @@ public static class GlobalMenuSkin
         ((RectTransform)button.transform).sizeDelta=size;
         var label=button.GetComponentInChildren<TMP_Text>();
         if(family=="Gear") {label.text="";Place(label.rectTransform,button.transform,size,Vector2.zero);return;}
-        bool light=family=="Play"||family=="Secondary"||family=="Challenge";
+        bool light=family=="Play"||family=="Secondary";
         bool shortAction=family=="Affirmative"||family=="Destructive";
         float inset=family=="Play"?62:light?56:shortAction?68:48;
         Place(label.rectTransform,button.transform,new Vector2(size.x-inset,size.y-12),new Vector2(family=="Play"?19:light?14:shortAction?22:16,0));
@@ -78,7 +78,7 @@ public static class GlobalMenuSkin
         if(icon!=null)
         {
             Image plate = null;
-            if (family == "Play" || family == "Challenge" || icon == "Practice")
+            if (family == "Play")
                 plate = Art("IconPlate", button.transform, "IconPlate", new Vector2(32,32), Vector2.zero);
             var glyph = Art("ActionIcon", plate != null ? plate.transform : button.transform, icon, Load(icon).rect.size, Vector2.zero);
             // Top-left alpha bounds of the unplated native glyphs. The plate itself fills 32 x 32.
