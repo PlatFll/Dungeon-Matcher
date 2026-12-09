@@ -1,0 +1,81 @@
+{
+  "baseline": {
+    "result": "Passed",
+    "unity_exit_code": 0,
+    "test_count": "1",
+    "cases": [
+      {
+        "fullname": "MenuSceneryTests.HomeAndShopAcrossPortraitInsets",
+        "result": "Passed",
+        "duration": "12.446455"
+      }
+    ],
+    "geometry": [
+      "Menu scenery 0-720x1280 safe=(x:0.00, y:0.00, width:720.00, height:1280.00) alcove=(x:0.00, y:951.50, width:720.00, height:328.50) back=(x:12.00, y:1176.50, width:91.50, height:75.00)",
+      "Menu scenery 1-1080x1920 safe=(x:0.00, y:0.00, width:1080.00, height:1920.00) alcove=(x:0.00, y:1427.25, width:1080.00, height:492.75) back=(x:18.00, y:1764.75, width:137.25, height:112.50)",
+      "Menu scenery 2-1080x2400 safe=(x:0.00, y:0.00, width:1080.00, height:2280.00) alcove=(x:0.00, y:1787.25, width:1080.00, height:492.75) back=(x:18.00, y:2124.75, width:137.25, height:112.50)",
+      "Menu scenery 3-1080x2400 safe=(x:33.00, y:18.00, width:1035.00, height:2262.00) alcove=(x:33.00, y:1807.78, width:1035.00, height:472.22) back=(x:50.25, y:2131.22, width:131.53, height:107.81)"
+    ]
+  },
+  "release-tests": {
+    "result": "Passed",
+    "unity_exit_code": 0,
+    "test_count": "7",
+    "cases": [
+      {
+        "fullname": "MenuSceneryTests.HomeAndShopAcrossPortraitInsets",
+        "result": "Passed",
+        "duration": "17.360091"
+      },
+      {
+        "fullname": "MouseMerchantTests.EquippedPotionAndBombUseTheirShopSpritesInBattle",
+        "result": "Passed",
+        "duration": "7.678642"
+      },
+      {
+        "fullname": "MouseMerchantTests.FiveInventoriesShareTwoSlotsAndKeepTheirIdentityOnReload",
+        "result": "Passed",
+        "duration": "0.112732"
+      },
+      {
+        "fullname": "MouseMerchantTests.MerchantHumsReactsAndWavesBackToHome",
+        "result": "Passed",
+        "duration": "26.867149"
+      },
+      {
+        "fullname": "MouseMerchantTests.PortraitShopScrollPurchaseEquipAndBack",
+        "result": "Passed",
+        "duration": "5.550232"
+      },
+      {
+        "fullname": "MouseMerchantTests.SelectedVariantsWorkInTheGameScene",
+        "result": "Passed",
+        "duration": "12.533478"
+      },
+      {
+        "fullname": "MouseMerchantTests.ShopArtLoadsAsPointFilteredSprites",
+        "result": "Passed",
+        "duration": "0.018107"
+      }
+    ],
+    "geometry": [
+      "Menu scenery 0-720x1280 safe=(x:0.00, y:0.00, width:720.00, height:1280.00) alcove=(x:0.00, y:951.50, width:720.00, height:328.50) back=(x:12.00, y:1176.50, width:91.50, height:75.00)",
+      "Menu scenery 1-1080x1920 safe=(x:0.00, y:0.00, width:1080.00, height:1920.00) alcove=(x:0.00, y:1427.25, width:1080.00, height:492.75) back=(x:18.00, y:1764.75, width:137.25, height:112.50)",
+      "Menu scenery 2-1080x2400 safe=(x:0.00, y:0.00, width:1080.00, height:2280.00) alcove=(x:0.00, y:1787.25, width:1080.00, height:492.75) back=(x:18.00, y:2124.75, width:137.25, height:112.50)",
+      "Menu scenery 3-1080x2400 safe=(x:33.00, y:18.00, width:1035.00, height:2262.00) alcove=(x:33.00, y:1807.78, width:1035.00, height:472.22) back=(x:50.25, y:2131.22, width:131.53, height:107.81)",
+      "Menu scenery 4-1080x2400 safe=(x:12.00, y:36.00, width:1035.00, height:2262.00) alcove=(x:12.00, y:1825.78, width:1035.00, height:472.22) back=(x:29.25, y:2149.22, width:131.53, height:107.81)"
+    ]
+  },
+  "floor-scale-revision": {
+    "result": "Passed",
+    "unity_exit_code": 0,
+    "cases": [
+      {
+        "fullname": "MenuSceneryTests.HomeAndShopAcrossPortraitInsets",
+        "result": "Passed",
+        "duration": "17.111453"
+      }
+    ],
+    "configuration_count": 5
+  }
+}

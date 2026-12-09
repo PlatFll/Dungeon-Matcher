@@ -14,7 +14,12 @@ public sealed class MainMenuArtwork : MonoBehaviour
     {
         var stage=GlobalMenuSkin.Root(home.transform,"NativeMenuStage",new Vector2(360,640));
         stage.GetComponent<GlobalMenuPixelRoot>().AlignTop=true;
-        var hall=GlobalMenuSkin.Art("MenuDungeonArtwork",stage,"HallTall",new Vector2(360,800),new Vector2(0,-80));
+        var hall = GlobalMenuSkin.Art("MenuDungeonArtwork", stage, "HallTall", new Vector2(360,640), Vector2.zero);
+        if (hall.sprite)
+        {
+            hall.rectTransform.sizeDelta = hall.sprite.rect.size;
+            hall.rectTransform.anchoredPosition = Vector2.up * ((640 - hall.sprite.rect.height) * .5f);
+        }
         hall.transform.SetAsFirstSibling();
         GlobalMenuSkin.Art("DungeonMatcherLogo",stage,"Logo",new Vector2(280,124),new Vector2(0,236));
         character=GlobalMenuSkin.Art("MenuCharacter",stage,"CrownedSkull",new Vector2(64,64),new Vector2(0,53));

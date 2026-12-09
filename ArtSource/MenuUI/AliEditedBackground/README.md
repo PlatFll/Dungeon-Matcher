@@ -1,5 +1,7 @@
 # Ali's edited main-menu background
 
+This is the November source record. The December [floor continuation](../MenuShopRevision/README.md) supersedes this directory's repeated tall tail. The eight-layer original remains the source of the upper room.
+
 The user edited and saved `MenuBackground-Ali.aseprite` in LibreSprite and
 authorized its production integration and merge on 2026-11-08. This directory
 preserves that exact layered document, its lossless LibreSprite PNG export,

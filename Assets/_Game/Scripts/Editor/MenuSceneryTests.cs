@@ -1,0 +1,151 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+public sealed class MenuSceneryTests
+{
+    private IDisposable profile;
+    private static readonly string Output = Path.GetFullPath(".utmp/MenuSceneryEvidence");
+
+    private static IEnumerator Until(Func<bool> condition)
+    {
+        float end = Time.realtimeSinceStartup + 45;
+        while (!condition())
+        {
+            Assert.Less(Time.realtimeSinceStartup, end);
+            yield return null;
+        }
+    }
+
+    private static IEnumerator Capture(string filename)
+    {
+        string path = Path.Combine(Output, filename + ".png");
+        var previous = File.GetLastWriteTimeUtc(path);
+        ScreenCapture.CaptureScreenshot(path);
+        yield return Until(() => File.Exists(path) && File.GetLastWriteTimeUtc(path) > previous && new FileInfo(path).Length > 0);
+    }
+
+    [UnityTearDown] public IEnumerator Cleanup()
+    {
+        GlobalMenuPixelRoot.ValidationSafeArea = null;
+        profile?.Dispose();
+        if (Application.isPlaying) yield return new ExitPlayMode();
+    }
+
+    [UnityTest] public IEnumerator HomeAndShopAcrossPortraitInsets()
+    {
+        Directory.CreateDirectory(Output);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        profile = AccountProgression.UseDisposableProfile(Path.Combine(Output, Guid.NewGuid() + ".json"));
+        SceneManager.LoadScene("MainMenu");
+        yield return Until(() => Object.FindFirstObjectByType<MainMenuController>() != null);
+        var menu = Object.FindFirstObjectByType<MainMenuController>();
+        var fitter = menu.GetComponentInChildren<SafeAreaFitter>(true);
+        if (!fitter) fitter = Object.FindFirstObjectByType<SafeAreaFitter>();
+        var safe = (RectTransform)fitter.transform;
+        fitter.enabled = false;
+        var sizes = new[] {new Vector2Int(720,1280), new Vector2Int(1080,1920), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400)};
+        var insets = new[] {new Rect(0,0,720,1280), new Rect(0,0,1080,1920), new Rect(0,0,1080,2280), new Rect(33,18,1035,2262), new Rect(12,36,1035,2262)};
+        for (int i = 0; i < sizes.Length; i++)
+        {
+            Vector2Int size = sizes[i];
+            GameplayPixelLayoutTests.SetGameViewSize(size);
+            yield return Until(() => Screen.width == size.x && Screen.height == size.y);
+            Rect area = insets[i];
+            safe.anchorMin = area.min / (Vector2)size;
+            safe.anchorMax = area.max / (Vector2)size;
+            safe.offsetMin = safe.offsetMax = Vector2.zero;
+            GlobalMenuPixelRoot.ValidationSafeArea = area;
+            yield return null;
+            yield return new WaitForSecondsRealtime(.45f);
+            string tag = i + "-" + size.x + "x" + size.y;
+            var logo = GameObject.Find("DungeonMatcherLogo").GetComponent<Image>();
+            var hall = GameObject.Find("MenuDungeonArtwork").GetComponent<Image>();
+            Assert.IsNotNull(logo.sprite);
+            Assert.IsNotNull(hall.sprite);
+            Assert.AreEqual(FilterMode.Point, logo.sprite.texture.filterMode);
+            Assert.AreEqual(FilterMode.Point, hall.sprite.texture.filterMode);
+            yield return Capture("Home-" + tag);
+            Assert.That(hall.sprite.rect.height, Is.EqualTo(1280));
+            var hallBounds = GameplayPixelLayoutController.ScreenRect(hall.rectTransform);
+            Assert.LessOrEqual(hallBounds.yMin, 1);
+            if (i == 2)
+            {
+                var peers = hall.transform.parent.Cast<Transform>()
+                    .Where(t => t != hall.transform && t.gameObject.activeSelf).ToArray();
+                foreach (var peer in peers) peer.gameObject.SetActive(false);
+                yield return Capture("Floor-art-only");
+                foreach (var peer in peers) peer.gameObject.SetActive(true);
+                menu.GetComponentInChildren<MainMenuArtwork>().OpenSettings();
+                yield return new WaitForSecondsRealtime(.32f);
+                GameObject.Find("CloseMenuSettings").GetComponent<Button>().onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.32f);
+                Assert.That(GameplayPixelLayoutController.ScreenRect(hall.rectTransform), Is.EqualTo(hallBounds));
+            }
+            menu.ShowShop();
+            yield return new WaitForSecondsRealtime(.5f);
+            var shop = Object.FindFirstObjectByType<ShopMenuController>();
+            var merchant = shop.GetComponentsInChildren<RectTransform>().First(r => r.name == "Merchant");
+            var back = merchant.Find("Back").GetComponent<Button>();
+            Rect backBounds = GameplayPixelLayoutController.ScreenRect((RectTransform)back.transform);
+            Rect alcove = GameplayPixelLayoutController.ScreenRect((RectTransform)merchant.Find("StoneAlcove"));
+            Assert.That(backBounds.yMax, Is.LessThanOrEqualTo(area.yMax + 1));
+            Assert.That(backBounds.xMin, Is.GreaterThanOrEqualTo(area.xMin - 1));
+            Assert.That(alcove.yMax, Is.EqualTo(area.yMax).Within(1));
+            Debug.Log($"Menu scenery {tag} safe={area} alcove={alcove} back={backBounds}");
+            var surround = merchant.Find("AlcoveSurround").GetComponent<RawImage>();
+            Assert.IsFalse(surround.raycastTarget);
+            Assert.AreEqual(i >= 2, surround.enabled);
+            if (surround.enabled)
+            {
+                Rect spill = GameplayPixelLayoutController.ScreenRect(surround.rectTransform);
+                Assert.That(spill.yMax, Is.EqualTo(size.y).Within(1));
+                Assert.That(spill.xMin, Is.EqualTo(0).Within(1));
+                Assert.That(spill.xMax, Is.EqualTo(size.x).Within(1));
+                Assert.That(spill.yMin, Is.EqualTo(alcove.yMin).Within(1));
+                Assert.That(spill.height / (surround.uvRect.height * surround.texture.height),
+                    Is.EqualTo(alcove.height / 146).Within(.01f));
+                Assert.That(merchant.Find("CurrencyPlaque").gameObject.activeInHierarchy, Is.True);
+            }
+            var speech = merchant.Find("SpeechBubble/MerchantComment").GetComponent<TMPro.TMP_Text>();
+            yield return Until(() => speech.maxVisibleCharacters >= speech.textInfo.characterCount);
+            yield return Capture("Shop-" + tag);
+            if (i == 3)
+            {
+                // Move an already open shop to an equal-size safe area with a different origin.
+                var shifted = insets[i + 1];
+                safe.anchorMin = shifted.min / (Vector2)size;
+                safe.anchorMax = shifted.max / (Vector2)size;
+                yield return null;
+                yield return null;
+                var moved = GameplayPixelLayoutController.ScreenRect((RectTransform)merchant.Find("StoneAlcove"));
+                var window = GameplayPixelLayoutController.ScreenRect(surround.rectTransform);
+                Assert.That(moved.yMax, Is.EqualTo(shifted.yMax).Within(1));
+                Assert.That(moved.xMin, Is.EqualTo(shifted.xMin).Within(1));
+                Assert.That(window.yMax, Is.EqualTo(size.y).Within(1));
+                Assert.That(window.xMin, Is.EqualTo(0).Within(1));
+            }
+            back.onClick.Invoke();
+            yield return Until(() => !shop.gameObject.activeInHierarchy);
+            Assert.IsTrue(logo.isActiveAndEnabled);
+            Assert.IsFalse(surround.isActiveAndEnabled);
+            if (i == 2)
+            {
+                menu.ShowShop();
+                yield return null;
+                menu.ShowHome();
+                yield return Until(() => !shop.gameObject.activeInHierarchy);
+                Assert.IsFalse(surround.isActiveAndEnabled);
+            }
+        }
+    }
+}
