@@ -143,7 +143,7 @@ public sealed class DesignV2Tests
             run.ToggleBombTargeting();run.Board.BeginPointerGesture(target,Vector2.zero,0);
             Assert.That(run.ConfirmBomb(),Is.True);Assert.That(run.Charges(ConsumableKind.Bomb),Is.EqualTo(1));
             yield return Until(()=>!run.Board.IsBusy,"Bomb settles");
-            var ui=UnityEngine.Object.FindFirstObjectByType<RunControlsUI>();ui.OpenGuide(CombatGuide.Ability(player));
+            var ui=UnityEngine.Object.FindFirstObjectByType<RunControlsUI>();ui.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);
             Assert.That(Time.timeScale,Is.Zero);Assert.That(ability.CanActivate,Is.False);ui.Close();
             Assert.That(Time.timeScale,Is.EqualTo(1));Assert.That(run.ExitTo("MainMenu"),Is.True);yield return null;
         }

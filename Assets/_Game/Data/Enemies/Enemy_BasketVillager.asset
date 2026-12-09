@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Enemy_BasketVillager
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Carries a basket of berries and attacks once."
   enemyId: basket_villager
   displayName: Basket Villager
   category: 0

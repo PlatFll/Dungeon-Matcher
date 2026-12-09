@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Enemy_King
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Judgment marks gems and Royal Assault calls allied attacks. Bombardment strikes a lane. Reinforcements arrive as the King loses health."
   enemyId: king
   displayName: The King
   category: 3

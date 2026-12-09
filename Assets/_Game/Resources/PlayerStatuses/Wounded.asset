@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 3
   displayName: Wounded
-  description: Healing received reduced by 50 percent. Shields unaffected.
+  description: You receive half as much healing. Shields keep their full strength.
   durationMoves: 3
   multiplier: 0.5
   damagePerMove: 0

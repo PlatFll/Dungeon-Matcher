@@ -252,9 +252,9 @@ public sealed class MenuUiReviewTests
     {
         SceneManager.LoadScene("MainMenu");yield return new WaitForSecondsRealtime(.6f);
         var menu=Object.FindFirstObjectByType<MainMenuController>();
-        Click("CharactersButton");yield return null;Assert.That(Object.FindFirstObjectByType<CharacterSelectMenuController>(),Is.Not.Null);menu.ShowHome();yield return null;
-        Click("ShopButton");yield return null;Assert.That(Object.FindFirstObjectByType<ShopMenuController>(),Is.Not.Null);menu.ShowHome();yield return null;
-        menu.ShowGemMastery();yield return null;Assert.That(GameObject.Find("SpecialGemBuild"),Is.Not.Null);menu.ShowHome();yield return null;
+        Click("CharactersButton");yield return null;Assert.That(Object.FindFirstObjectByType<CharacterSelectMenuController>(),Is.Not.Null);menu.ShowHome();yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
+        Click("ShopButton");yield return null;Assert.That(Object.FindFirstObjectByType<ShopMenuController>(),Is.Not.Null);menu.ShowHome();yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
+        menu.ShowGemMastery();yield return null;Assert.That(GameObject.Find("SpecialGemBuild"),Is.Not.Null);menu.ShowHome();yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
         bool music=AudioPreferences.MusicMuted,sfx=AudioPreferences.SfxMuted,vibration=AudioPreferences.VibrationMuted,motion=PresentationPreferences.ReducedMotion;
         try
         {
@@ -280,19 +280,34 @@ public sealed class MenuUiReviewTests
         Assert.That(RunSession.Current.Zone.Definition.zoneId,Is.EqualTo("dungeon"));
         Assert.That(GameObject.Find("TestingZonePicker"),Is.Null,"normal Play goes straight to the Dungeon");
         string id=AccountProgression.Current.ActiveRun.id;
-        var controls=Object.FindFirstObjectByType<RunControlsUI>();controls.OpenSettings();yield return null;
-        Click("Retry");yield return null;Assert.That(GameObject.Find("Confirm"),Is.Not.Null);Assert.That(Time.timeScale,Is.Zero);
-        Click("Cancel");yield return null;Assert.That(GameObject.Find("Suspend"),Is.Not.Null);
+        yield return Until(()=>GameObject.Find("EntryInputShield")==null);
+        Click("Settings");yield return null;
+        Click("Retry");yield return null;Assert.AreEqual("TAP TO RETRY",GameObject.Find("Retry").GetComponentInChildren<TMP_Text>().text);Assert.That(Time.timeScale,Is.Zero);
+        Assert.That(GameObject.Find("Suspend"),Is.Not.Null);
         Click("Suspend");yield return Until(()=>Object.FindFirstObjectByType<MainMenuController>()!=null);
         yield return new WaitForSecondsRealtime(.3f);
         AssertHomeButtonGroups();
         yield return Shot("saved-run");
         Assert.That(AccountProgression.Current.ActiveRun.id,Is.EqualTo(id));
+        Click("EndSavedRun");
+        Assert.AreEqual("TAP TO END RUN",GameObject.Find("EndSavedRun").GetComponentInChildren<TMP_Text>().text);
+        Assert.IsNull(GameObject.Find("EndRunConfirmation"));
+        Assert.AreEqual(id,AccountProgression.Current.ActiveRun.id);
         Click("PlayButton");yield return Until(()=>RunSession.Current!=null&&RunSession.Current.Continuation.CanCapture&&RunSession.Current.Waves.IsWaveActive);
-        // Successful restore deliberately opens the existing paused build recap.
-        Assert.That(GameObject.Find("ResumeGuide"),Is.Not.Null);
-        Assert.That(Time.timeScale,Is.Zero);Click("ResumeGuide");yield return null;
+        Assert.IsFalse(RunSession.Current.GetComponent<RunControlsUI>().IsModalOpen,"Continue returns directly to play");
         Assert.That(AccountProgression.Current.ActiveRun.id,Is.EqualTo(id));Assert.That(Time.timeScale,Is.EqualTo(1));
+        yield return Until(()=>GameObject.Find("EntryInputShield")==null);
+        Click("Settings");yield return null;
+        Click("Suspend"); yield return Until(()=>Object.FindFirstObjectByType<MainMenuController>()!=null);
+        yield return new WaitForSecondsRealtime(.3f);
+        var account=AccountProgression.Current;
+        int gold=account.Gold, reward=account.PreviewReward("End Run").Total;
+        Click("EndSavedRun"); Assert.AreEqual(id,account.ActiveRun.id);
+        Click("EndSavedRun"); yield return null;
+        Assert.IsNull(account.ActiveRun);
+        Assert.AreEqual(gold+reward,account.Gold);
+        Assert.IsNull(GameObject.Find("EndSavedRun"));
+
     }
     [UnityTest] public IEnumerator NativeMenuLayoutsFitSafeAreasAndEveryPlayable()
     {
@@ -319,10 +334,71 @@ public sealed class MenuUiReviewTests
             ValidateNativeStage();yield return Shot("hero-"+id);
         }
     }
+    [UnityTest] public IEnumerator TappingCombatDetailsExplainsOnlyTheSelectedSubject()
+    {
+        SceneManager.LoadScene("Game");
+        yield return Until(()=>RunSession.Current?.Continuation?.CanCapture==true && RunSession.Current.Waves.IsWaveActive);
+        var run=RunSession.Current;
+        yield return Until(()=>!DungeonEntryTransition.HoldsFirstFormation && !Object.FindObjectsByType<EnemyLifecycleVFX>(FindObjectsSortMode.None).Any(v=>v.IsSpawning));
+        var slot=Object.FindObjectsByType<EnemySlotUI>(FindObjectsSortMode.None).First(v=>v.CurrentEnemy!=null);
+        var enemy=slot.CurrentEnemy;
+        var inspect=slot.transform.Find("InspectEnemy").GetComponent<Button>();
+        Click(inspect);
+        yield return null;
+        void Verify(string title,string description)
+        {
+            Assert.AreEqual(0,Time.timeScale);
+            Assert.IsTrue(run.Board.IsExternalInputBlocked);
+            var stage=GameObject.Find("InspectionStage");
+            Assert.NotNull(stage.transform.Find("Panel/CrownedCrest"));
+            Assert.AreEqual(title,stage.transform.Find("Panel/SettingsHeading").GetComponent<TMP_Text>().text);
+            var body=stage.transform.Find("Panel/DetailText").GetComponent<TMP_Text>();
+            body.ForceMeshUpdate();
+            Assert.AreEqual(description,body.text);
+            Assert.IsFalse(body.isTextTruncated);
+            Assert.That(body.fontSize,Is.GreaterThanOrEqualTo(18f),"Description must be comfortably readable at the reference phone size.");
+            Assert.AreEqual(1,stage.GetComponentsInChildren<Button>().Length);
+        }
+        Verify(enemy.Definition.DisplayName,CombatGuide.Enemy(enemy));
+        yield return Shot("inspection-enemy");
+        Click("CloseDetail");yield return null;
+        var burn=Resources.Load<PlayerStatusDefinition>("PlayerStatuses/Burn");
+        var sapped=Resources.Load<PlayerStatusDefinition>("PlayerStatuses/Sapped");
+        var slippery=Resources.Load<PlayerStatusDefinition>("PlayerStatuses/Slippery");
+        run.Player.Statuses.Apply(slippery,enemy);
+        run.Player.Statuses.Apply(burn,enemy);
+        run.Player.Statuses.Apply(sapped,enemy);
+        yield return null;yield return null;
+        var badges=Object.FindFirstObjectByType<PlayerStatusPanel>().StatusRoot.GetComponentsInChildren<Button>();
+        foreach(var effect in new[]{sapped,burn,slippery})
+        {
+            Click(badges.Single(b=>b.image.sprite==CombatStatusStrip.Icon(effect.kind.ToString())));
+            yield return null;
+            Verify(effect.displayName,effect.description);
+            if(effect==sapped)yield return Shot("inspection-status");
+            Click("CloseDetail");yield return null;
+        }
+        enemy.GrantFortified(1);
+        yield return null;yield return null;
+        var fort=enemy.GetComponent<EnemyUnifiedIntentView>().Statuses.GetComponentsInChildren<Button>()
+            .Single(b=>b.image.sprite==CombatStatusStrip.Icon("Fortified"));
+        Click(fort); yield return null;
+        Assert.AreEqual("Fortified",GameObject.Find("SettingsHeading").GetComponent<TMP_Text>().text);
+        StringAssert.Contains("pearl",GameObject.Find("DetailText").GetComponent<TMP_Text>().text);
+        Click("CloseDetail");yield return null;
+        Assert.AreEqual(1,Time.timeScale);
+        Assert.IsFalse(run.Board.IsExternalInputBlocked);
+    }
     private static void Click(string name)
     {
         var button=GameObject.Find(name)?.GetComponent<Button>();
-        Assert.That(button,Is.Not.Null,name);Assert.That(button.interactable,Is.True,name);
+        Assert.That(button,Is.Not.Null,name);
+        Click(button);
+    }
+    private static void Click(Button button)
+    {
+        string name=button.name;
+        Assert.That(button.interactable,Is.True,name);
         Canvas.ForceUpdateCanvases();
         var rect=(RectTransform)button.transform;
         var canvas=button.GetComponentInParent<Canvas>().rootCanvas;
@@ -370,8 +446,7 @@ public sealed class MenuUiReviewTests
             SceneManager.LoadScene("Game");
             yield return Until(()=>RunSession.Current!=null && RunSession.Current.Continuation.CanCapture && RunSession.Current.Waves.IsWaveActive);
             // The second viewport resumes the attempt suspended by the first.
-            // Dismiss its intentional recap before opening the settings modal.
-            if(GameObject.Find("ResumeGuide")!=null) {Click("ResumeGuide");yield return null;}
+            Assert.IsFalse(RunSession.Current.GetComponent<RunControlsUI>().IsModalOpen);
             yield return new WaitForSecondsRealtime(.7f);
             var controls=Object.FindFirstObjectByType<RunControlsUI>();
             controls.OpenSettings(); yield return new WaitForSecondsRealtime(.3f);
@@ -420,8 +495,8 @@ public sealed class MenuUiReviewTests
                 }
                 GlobalMenuPixelRoot.ValidationSafeArea=null;
                 controls.OpenSettings();yield return null;Click("Quit");yield return null;
-                Assert.That(GameObject.Find("Confirm"),Is.Not.Null,"End Run retains its confirmation");
-                Click("Cancel");yield return null;Click("Resume");yield return null;
+                Assert.AreEqual("TAP TO END RUN",GameObject.Find("Quit").GetComponentInChildren<TMP_Text>().text);
+                Click("Resume");yield return null;
                 SceneManager.LoadScene("MainMenu");yield return new WaitForSecondsRealtime(.2f);
             }
         }
@@ -570,7 +645,7 @@ public sealed class MenuUiReviewTests
         ((RectTransform)hud.transform.Find("ResonanceTrack")).GetWorldCorners(barCorners);
         Assert.That(barCorners[3].x,Is.LessThan(crystalCorners[0].x));
         RunSession.Current.Resonance.Restore(saved);
-        controls.OpenGuide(CombatGuide.Ability(RunSession.Current.Player));
+        controls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);
         yield return Capture("Inspect");
         controls.Close(); yield return null;
         controls.OpenSettings(); yield return Capture("Paused");

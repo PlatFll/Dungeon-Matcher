@@ -76,7 +76,7 @@ public static class IronveinImporter
         ImportNormals();
         var rattled = Load<PlayerStatusDefinition>("Assets/_Game/Resources/PlayerStatuses/Rattled.asset");
         rattled.kind = PlayerStatusKind.Rattled; rattled.displayName = "Rattled";
-        rattled.description = "New Stagger buildup is halved for two accepted moves. Existing Stagger, damage and energy are unchanged. Stone hits and drills do not cleanse it.";
+        rattled.description = "You build Stagger at half speed for two moves.";
         rattled.durationMoves = 2; rattled.multiplier = .5f; rattled.damagePerMove = 0;
         if (rattled.icon == null) rattled.icon = Resources.Load<Sprite>("UI/PlayerStatuses/Weakened");
         EditorUtility.SetDirty(rattled);

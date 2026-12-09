@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Orc_Berserker
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Bloodrage makes the Berserker hit harder and faster when his health drops below half."
   enemyId: orc_berserker
   race: Orc
   faction: Woodland Clans

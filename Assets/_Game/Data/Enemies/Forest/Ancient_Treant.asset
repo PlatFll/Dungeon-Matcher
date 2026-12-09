@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Ancient_Treant
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Bark Armor shields the Treant. Breaking it staggers him. Falling Bough marks a group of gems. Clear any mark to stop the blow."
   enemyId: ancient_treant
   race: Plant
   faction: Woodland Clans

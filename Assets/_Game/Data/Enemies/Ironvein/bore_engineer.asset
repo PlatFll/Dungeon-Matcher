@@ -41,6 +41,7 @@ MonoBehaviour:
   tributeTargetCount: 3
   tributeChannelMoves: 3
   tributeStackCap: 2
+  inspectionSummary: "Sends a small drill down the lane with the fewest stones. The first stone stops the drill. An open lane lets it hit you."
   enemyId: bore_engineer
   race: Dwarf
   faction: Ironvein Expedition

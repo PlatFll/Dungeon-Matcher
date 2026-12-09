@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Enemy_SpearGuard
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "A town guard who strikes once with his spear."
   enemyId: spear_guard
   displayName: Spear Guard
   category: 0

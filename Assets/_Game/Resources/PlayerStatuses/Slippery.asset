@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 6
   displayName: Slippery
-  description: While flooded, deliberate swaps slide one extra cell when the path allows. Drag to preview and release to commit. With taps, tap the destination again to confirm.
+  description: Underwater, your swapped gem slides one extra space if the way is clear. Drag to preview, or tap its destination twice to confirm.
   durationMoves: 3
   multiplier: 1
   damagePerMove: 0

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Briar_Matriarch
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Plants Heartroots to strengthen her healing. Verdant Surge spreads vines and Thorn Harvest turns them into damage. Break both Heartroots to stagger her."
   enemyId: briar_matriarch
   race: Elf
   faction: Deep-Grove Court

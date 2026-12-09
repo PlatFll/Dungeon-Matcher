@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 1
   displayName: Burn
-  description: Burns once per accepted move. Can be extinguished.
+  description: You take burn damage at the end of each move.
   durationMoves: 3
   multiplier: 1
   damagePerMove: 5

@@ -207,8 +207,8 @@ public sealed class DungeonHybridIntegrationTests
                 foreach(var text in layout.TopHud.GetComponentsInChildren<TMPro.TMP_Text>().Where(t=>t.name=="PlayerHPText"||t.name=="EnemyHPText"))
                 { text.ForceMeshUpdate();Assert.That(text.textInfo.lineCount,Is.LessThanOrEqualTo(1),name+" health number wrapping"); }
                 var liveControls=Object.FindFirstObjectByType<RunControlsUI>();
-                liveControls.OpenGuide(CombatGuide.Basics);yield return null;yield return null;
-                var resume=GameObject.Find("ResumeGuide").GetComponent<Button>();
+                liveControls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return null;yield return null;
+                var resume=GameObject.Find("CloseDetail").GetComponent<Button>();
                 var resumeBounds=GameplayPixelLayoutController.ScreenRect((RectTransform)resume.transform);
                 Assert.That(layout.Current.Safe.Contains(resumeBounds.min)&&layout.Current.Safe.Contains(resumeBounds.max),Is.True,name+" guide resume fits safe area");
                 resume.onClick.Invoke();yield return null;Assert.That(liveControls.IsModalOpen,Is.False);

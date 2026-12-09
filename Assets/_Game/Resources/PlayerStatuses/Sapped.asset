@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 2
   displayName: Sapped
-  description: New energy generation reduced by 50 percent.
+  description: You gain half as much ability energy.
   durationMoves: 3
   multiplier: 0.5
   damagePerMove: 0

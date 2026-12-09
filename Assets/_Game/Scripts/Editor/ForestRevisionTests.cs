@@ -52,7 +52,9 @@ public sealed partial class ForestFoundationPlayTests
         {
             Assert.That(member.IsWarded,Is.True);int hp=member.CurrentHealth;member.ResolveDirectDamage(20);
             Assert.That(hp-member.CurrentHealth,Is.EqualTo(15),"two sources still give 25%, once");
-            Assert.That(CombatGuide.Enemy(member),Does.Contain("WARDED: 25%"));
+            var badges=new System.Collections.Generic.List<CombatStatusDisplay>();
+            CombatStatusDisplay.Enemy(member,badges);
+            Assert.That(badges.Single(b=>b.Name=="Warded").Description,Does.Contain("25%"));
         }
         yield return ResumeRoster();first=Enemy("barkhide_warden");ally=Enemy("elven_scout");
         Assert.That(ally.IsWarded,Is.True,"sources are rebuilt after the board restores");
@@ -119,7 +121,7 @@ public sealed partial class ForestFoundationPlayTests
         int[] ids=threat.Targets.Select(g=>g.BoardIdentity).ToArray();
         yield return ResumeRoster();actor=Enemy("ancient_treant");board=Run.Board;threat=board.RestoredSet(actor);
         Assert.That(threat.Targets.Select(g=>g.BoardIdentity).ToArray(),Is.EqualTo(ids));
-        Assert.That(CombatGuide.Enemy(actor),Does.Contain("Falling Bough: 3 marks"));
+        Assert.That(board.DescribeOwnedBoardThreats(actor),Does.Contain("Falling Bough: 3 marks"));
         var cells=threat.Targets.Select(g=>new Vector2Int(g.Column,g.Row)).ToArray();
         typeof(BoardController.GemSetThreat).GetProperty("DueMove").SetValue(threat,board.CompletedValidPlayerMoves+1);
         int hp=Run.Player.CurrentHealth,hits=0;

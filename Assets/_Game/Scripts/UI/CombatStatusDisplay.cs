@@ -10,12 +10,15 @@ public readonly struct CombatStatusDisplay
     { Icon=icon; Name=name; Counter=counter; Description=description; }
     public static string Duration(float value, bool moves) => Mathf.CeilToInt(value) + (moves ? "" : "s");
 
-    public static void Player(PlayerActor player, List<CombatStatusDisplay> output)
+    public static void Player(PlayerActor player, IReadOnlyDictionary<PlayerStatusKind, PlayerStatusDefinition> definitions, List<CombatStatusDisplay> output)
     {
         output.Clear();
         if (player == null) return;
         foreach (var kind in player.Statuses.Effects.Select(e=>e.kind).Distinct().OrderBy(k=>k))
-            output.Add(new CombatStatusDisplay(kind.ToString(),kind.ToString(),player.Statuses.Remaining(kind).ToString(),"Accepted moves remaining."));
+        {
+            if (definitions.TryGetValue(kind, out var data))
+                output.Add(PlayerEffect(data, player.Statuses.Remaining(kind)));
+        }
         var wolf=player.GetComponent<GrandmaBiteRuntime>();
         if (wolf != null && wolf.Appetite > 0)
             output.Add(new CombatStatusDisplay("Appetite","Appetite",wolf.Appetite.ToString(),
@@ -26,8 +29,11 @@ public readonly struct CombatStatusDisplay
                 "At three, tentacles strike every foe. Crossings and chains caused by your portals feed Hunger."));
         var decree=player.GetComponent<RoyalDecreeRuntime>();
         if (decree?.IsActive == true) output.Add(new CombatStatusDisplay("RoyalDecree","Royal Decree",
-            Duration(decree.RemainingDuration,CombatMoveClock.MoveEffects),"Bonus damage through the complete remaining moves, including cascades."));
+            Duration(decree.RemainingDuration,CombatMoveClock.MoveEffects),"Matching any gem color damages the marked enemy and builds Stagger."));
     }
+
+    public static CombatStatusDisplay PlayerEffect(PlayerStatusDefinition data, int remaining) =>
+        new CombatStatusDisplay(data.kind.ToString(), data.displayName, remaining.ToString(), data.description);
 
     public static void Enemy(EnemyActor actor, List<CombatStatusDisplay> output)
     {
@@ -36,11 +42,11 @@ public readonly struct CombatStatusDisplay
         var heal=actor.GetComponent<EnemyChannelRuntime>();
         if(heal?.IsChanneling==true && actor.Definition.bubbleCounterHeal)
             output.Add(new CombatStatusDisplay("Benediction","Pending heal",heal.PendingHeal.ToString(),
-                  heal.BubblesReduceHeal ? "HP remaining on the fixed recipient. Each collected bubble during this flooded channel removes 10 HP." :
-                  "HP remaining on the fixed recipient. Dry-mode healing is unchanged; bubbles do not reduce this channel."));
+                  heal.BubblesReduceHeal ? "The singer is preparing to heal an ally. Each bubble you collect reduces the heal by 10 HP." :
+                  "The singer is preparing to heal an ally. Stagger the singer to interrupt the heal."));
         var charge=actor.GetComponent<ShieldbreakerChargeRuntime>();
         if(charge?.RecoveryMoves>0)output.Add(new CombatStatusDisplay("MarshalRetreat","Recovering",charge.RecoveryMoves.ToString(),
-            "Shieldbreaker recovery: no attacks or new channel until the remaining accepted moves finish."));
+            "The Champion is catching his breath after charging. He cannot attack during recovery."));
         var tether = actor.GetComponent<PuppetTether>();
         if (tether != null && tether.Moves > 0)
             output.Add(new CombatStatusDisplay("PuppetTether", "PULL THE STRINGS", tether.Moves.ToString(),
@@ -52,10 +58,10 @@ public readonly struct CombatStatusDisplay
         if(ember?.HasEmber==true)output.Add(new CombatStatusDisplay("Burn","Hearth Ember",ember.RemainingMoves.ToString(),
             "One-hit Ember heals its fixed ally 5 HP per future move. Destroy it to thaw nearby ice."));
         if (actor.IsWarded) output.Add(new CombatStatusDisplay("Warded","Warded","·","25% less damage while a living Warden Root remains."));
-        if (actor.FortifiedStacks>0) output.Add(new CombatStatusDisplay("Fortified","Fortified",actor.FortifiedStacks.ToString(),"Each pearl halves one eligible direct hit. Periodic damage does not consume it."));
-        if (actor.GetComponent<EnemyOrePower>()?.IsPowered==true) output.Add(new CombatStatusDisplay("OrePowered","Ore-Powered","·","Strengthens the next entire basic sequence once."));
+        if (actor.FortifiedStacks>0) output.Add(new CombatStatusDisplay("Fortified","Fortified",actor.FortifiedStacks.ToString(),"Each pearl halves one eligible direct hit. Poison leaves the pearl intact."));
+        if (actor.GetComponent<EnemyOrePower>()?.IsPowered==true) output.Add(new CombatStatusDisplay("OrePowered","Ore-Powered","·","The next basic attack hits harder, including every hit in a combo."));
         var poison=actor.GetComponent<EnemyPoisonStatus>();
-        if (poison?.IsPoisoned==true) output.Add(new CombatStatusDisplay("Poison","Poison",Duration(poison.RemainingDuration,CombatMoveClock.MoveEffects),"Periodic poison damage remaining."));
+        if (poison?.IsPoisoned==true) output.Add(new CombatStatusDisplay("Poison","Poison",Duration(poison.RemainingDuration,CombatMoveClock.MoveEffects),"Poison deals damage over time until it wears off."));
         var stagger=actor.GetComponent<EnemyStagger>();
         if (stagger?.IsStaggered==true) output.Add(new CombatStatusDisplay("Stagger","Stagger",Duration(stagger.RemainingStaggerTime,CombatMoveClock.MoveEffects),"Cannot act until these future moves finish."));
         else if (stagger?.RemainingImmunityTime>0) output.Add(new CombatStatusDisplay("StaggerImmunity","Stagger immunity",Duration(stagger.RemainingImmunityTime,CombatMoveClock.MoveEffects),"New Stagger buildup and forced Stagger are blocked."));
@@ -77,10 +83,10 @@ public readonly struct CombatStatusDisplay
             if(aquatic?.Rallies(actor)==true) conch=Mathf.Max(conch,aquatic.RallyRemaining);
             blessed|=source.GetComponent<RoyalArchbishopEnemyAbility>()?.Blesses(actor)==true;
         }
-        if(rhythm>0) output.Add(new CombatStatusDisplay("WarRhythm","War Rhythm",Duration(rhythm,CombatMoveClock.MoveEffects),"Faster basics; duplicate rhythms do not multiply."));
-        if(rally>0) output.Add(new CombatStatusDisplay("MarshalRally","Marshal rally",Duration(rally,CombatMoveClock.MoveEffects),"Faster local allies; source-owned duration."));
-        if(conch>0) output.Add(new CombatStatusDisplay("RallyingConch","Rallying Conch",Duration(conch,CombatMoveClock.Unified),"Stronger damage; attack speed is unchanged."));
-        if(blessed) output.Add(new CombatStatusDisplay("Benediction","Benediction","·","Strengthens the next whole basic sequence."));
+        if(rhythm>0) output.Add(new CombatStatusDisplay("WarRhythm","War Rhythm",Duration(rhythm,CombatMoveClock.MoveEffects),"The drumbeat makes this enemy attack more often."));
+        if(rally>0) output.Add(new CombatStatusDisplay("MarshalRally","Marshal rally",Duration(rally,CombatMoveClock.MoveEffects),"The Marshal’s call makes this ally attack more often."));
+        if(conch>0) output.Add(new CombatStatusDisplay("RallyingConch","Rallying Conch",Duration(conch,CombatMoveClock.Unified),"The conch makes this enemy’s basic attacks hit harder."));
+        if(blessed) output.Add(new CombatStatusDisplay("Benediction","Benediction","·","The next basic attack hits harder, including every hit in a combo."));
         if(run.Board.GetComponent<RoyalBannerAuraRuntime>()?.Affects(actor)==true)
             output.Add(new CombatStatusDisplay("RoyalStandard","Royal standard","·","Faster Crown basics while any supporting banner survives."));
     }

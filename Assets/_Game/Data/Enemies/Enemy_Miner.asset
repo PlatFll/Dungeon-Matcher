@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Enemy_Miner
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Mines a hole where a gem used to sit. Defeat the Miner to restore his missing tiles."
   enemyId: miner
   displayName: Miner
   category: 1

@@ -1070,7 +1070,7 @@ Snapshot versions/layouts and catalog references are validated during reconstruc
 
 ## Shared pixel typography and effect numbers
 
-`UiTypography` supplies the Thaleah TTF and static 16-point bitmap TMP atlas. `GameUi` configures new labels, while `BalanceRuntimeBootstrap` applies the same family to scene and dynamically created text. `PixelTextFitter` measures containers and selects whole physical-pixel glyph scales; guides and build recaps keep a readable scrolling size. `HudTypographyImporter` binds serialized game labels and the TMP default to the same font/material.
+`UiTypography` supplies the Thaleah TTF and static 16-point bitmap TMP atlas. `GameUi` configures new labels, while `BalanceRuntimeBootstrap` applies the same family to scene and dynamically created text. `PixelTextFitter` measures containers and selects whole physical-pixel glyph scales; build recaps keep a readable scrolling size. `HudTypographyImporter` binds serialized game labels and the TMP default to the same font/material.
 
 `CombatTextController` observes actual player/enemy healing, shield gain/loss and damage events. It does not calculate or apply combat changes. `EnemyPoisonStatusPresenter` retains poison-tick ownership, preventing duplicate ordinary damage numbers. `CombatTextStyles_Default` defines opaque type colors, rise and fade timing; `FloatingCombatText` uses the existing pool with immediate Thaleah setup. Re-enabling the controller rebinds current enemies without duplicate subscriptions.
 
@@ -1117,7 +1117,7 @@ one shared socket/slab supplies the material. Whole-pixel translation exposes th
 socket, without resampling or scaling artwork. Game pause freezes the state;
 Reduced Motion removes translation/pulse. Missing optional engraving data retains
 the existing icon fallback. RunControlsUI no longer creates Guide in any art path;
-enemy inspection and Settings remain owned by the same modal controller.
+enemy, status and zone inspection share the Options frame. RunControlsUI owns their input block and restores the prior time scale on close. Successful Continue resumes directly after replay.
 
 The 2026-11-12 user-edited Silver controls take precedence in `BattlePresentationSkin.Shared`.
 `StoneAbilityButtonView` retains its existing role/name but renders the shared

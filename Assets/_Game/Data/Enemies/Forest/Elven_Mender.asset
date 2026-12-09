@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Elven_Mender
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Channels Mend to heal a wounded ally. Stagger the Mender before the cast finishes to stop it."
   enemyId: elven_mender
   race: Elf
   faction: Grove Wardens

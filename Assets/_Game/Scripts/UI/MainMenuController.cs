@@ -274,19 +274,10 @@ public sealed class MainMenuController : MonoBehaviour
     }
     private void ConfirmEndSavedRun()
     {
-        var account=AccountProgression.Current; var run=account.ActiveRun;
-        if(run==null || challengePanel!=null) return;
-        challengePanel=GameUi.Panel("EndRunConfirmation",homeScreen.transform.parent,new Vector2(440,460));
-        challengePanel.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(challengePanel.sizeDelta, true);
-        GameUi.Label("Title",challengePanel,"End this attempt?",new Vector2(400,55),new Vector2(0,175),28);
-        GameUi.Label("Reward",challengePanel,account.PreviewReward("End Run")+"\n\nYour saved board and build will end.\nUnused items stay owned.",new Vector2(390,225),new Vector2(0,25),19);
-        GameUi.Button("End",challengePanel,"End run and collect gold",new Vector2(350,46),new Vector2(0,-125),()=>
-        {
-            if(!account.FinalizeRun(run.id,"End Run")) return;
-            ShowHome();
-        });
-        GameUi.Button("Back",challengePanel,"Keep saved run",new Vector2(350,46),new Vector2(0,-185),ShowHome);
-        EnterPage(challengePanel);
+        var run = loadedAccount.ActiveRun;
+        if (run == null || !InlineRunConfirmation.Accept(endSavedRun, "TAP TO END RUN", run.id)) return;
+        if (loadedAccount.FinalizeRun(run.id, "End Run")) ShowHome();
+        else endSavedRun.GetComponentInChildren<TMP_Text>().text = "SAVE FAILED · RETRY";
     }
     public void ShowChallenges()
     {

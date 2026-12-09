@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 5
   displayName: Frostbite
-  description: Incoming damage increased by 25 percent.
+  description: You take 25% more damage.
   durationMoves: 3
   multiplier: 1.25
   damagePerMove: 0

@@ -86,7 +86,7 @@ public sealed class DrownedCourtProductionTests
                     {
                         PresentationPreferences.SetReducedMotion(false);motion.automatic=true;yield return null;var moving=State(motion);yield return new WaitForSecondsRealtime(.5f);Assert.That(State(motion),Is.Not.EqualTo(moving));
                         controls.OpenSettings();yield return null;Assert.That(Time.timeScale,Is.Zero);var paused=State(motion);yield return new WaitForSecondsRealtime(.3f);Assert.That(State(motion),Is.EqualTo(paused));controls.Close();
-                        controls.OpenGuide(CombatGuide.Basics);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
+                        controls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
                     }finally{PresentationPreferences.SetReducedMotion(reduced);}
                     var board=RunSession.Current.Board;var response=board.GetImmediateResponses().First();int tick=RunSession.Current.MoveClock.Tick;
                     board.ReplayPlayerSwap(response.Source.Column,response.Source.Row,response.Target.Column,response.Target.Row);yield return null;yield return Until(()=>RunSession.Current.Continuation.CanCapture);Assert.That(RunSession.Current.MoveClock.Tick,Is.GreaterThan(tick));

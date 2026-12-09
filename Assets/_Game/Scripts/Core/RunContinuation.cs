@@ -304,7 +304,6 @@ public sealed class RunContinuation : MonoBehaviour
         Time.timeScale=ZoneTransitionView.Active!=null ? 0 : 1;
         var controls=session.GetComponent<RunControlsUI>();
         controls?.Close();
-        if(ZoneTransitionView.Active==null) controls?.OpenGuide(CombatGuide.Continue(session));
     }
     private void FailReplay(Exception exception)
     {

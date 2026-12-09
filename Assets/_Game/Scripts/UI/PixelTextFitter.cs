@@ -66,7 +66,7 @@ public sealed class PixelTextFitter : MonoBehaviour
         label.fontStyle = FontStyles.Normal;
         float step = 16 / scale;
         // Thaleah's seven-pixel capitals occupy less of the em than the old face.
-        bool scrollContent = label.name == "GuideText" || label.name == "BuildRecap";
+        bool scrollContent = label.name == "BuildRecap";
         float target = Mathf.Max(step, nativeMenuSizing ? requestedSize : requestedSize * (scrollContent ? 1.2f : 2));
         // Native stages are integral; avoid dropping a whole glyph pixel for
         // floating-point transform noise such as 2.999999 physical pixels.

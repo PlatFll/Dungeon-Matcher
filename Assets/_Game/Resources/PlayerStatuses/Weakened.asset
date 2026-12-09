@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kind: 0
   displayName: Weakened
-  description: Outgoing damage reduced by 25 percent.
+  description: You deal 25% less damage.
   durationMoves: 3
   multiplier: 0.75
   damagePerMove: 0

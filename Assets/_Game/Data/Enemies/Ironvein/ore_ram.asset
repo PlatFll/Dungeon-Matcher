@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: ore_ram
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Lowers its head for a heavy charge. Ore can strengthen its next hit."
   enemyId: ore_ram
   displayName: Ore Ram
   race: Mine construct

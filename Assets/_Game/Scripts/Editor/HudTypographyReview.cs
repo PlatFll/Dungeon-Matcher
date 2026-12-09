@@ -56,7 +56,7 @@ public static class HudTypographyReview
             Check(Mathf.Abs(physical-Mathf.Round(physical))<.001f, "integer glyph scaling: "+text.name);
             foreach (var c in text.text.Where(c=>!char.IsControl(c))) Check(text.font.HasCharacter(c), "missing Thaleah glyph "+(int)c+" in "+text.name);
             var preferred=text.GetPreferredValues(text.text,text.rectTransform.rect.width,float.PositiveInfinity);
-            bool scroll=text.name=="GuideText"||text.name=="BuildRecap";
+            bool scroll=text.name=="BuildRecap";
             Check(preferred.x<=text.rectTransform.rect.width+.5f && (scroll||preferred.y<=text.rectTransform.rect.height+.5f), "text container overflow: "+text.name+" "+preferred+" / "+text.rectTransform.rect.size);
             report.AppendLine(text.name+" | size="+text.fontSize+" | rect="+text.rectTransform.rect.size+" | "+text.text.Replace('\n',' '));
         }

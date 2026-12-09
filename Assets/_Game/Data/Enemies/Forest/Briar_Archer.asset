@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Briar_Archer
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Thorn Volley marks vines for a volley of arrows. Remove a marked vine to cancel its shot."
   enemyId: briar_archer
   race: Elf
   faction: Briar Wardens

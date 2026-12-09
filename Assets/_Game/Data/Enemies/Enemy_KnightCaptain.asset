@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e183439795c4fc345a38a3e031111fa7, type: 3}
   m_Name: Enemy_KnightCaptain
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  inspectionSummary: "Chain Volley binds gems. Advance the Ranks brings his allies closer to their next attacks and abilities."
   enemyId: knight_captain
   displayName: Knight Captain
   category: 2

@@ -76,7 +76,7 @@ public sealed class CaveSceneryCoverageTests
                 }
                 if(verify&&zone=="ironvein-excavation")
                 {
-                    var controls=Object.FindFirstObjectByType<RunControlsUI>();controls.OpenSettings();yield return null;Assert.That(Time.timeScale,Is.Zero);controls.Close();controls.OpenGuide(CombatGuide.Basics);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
+                    var controls=Object.FindFirstObjectByType<RunControlsUI>();controls.OpenSettings();yield return null;Assert.That(Time.timeScale,Is.Zero);controls.Close();controls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
                 }
                 }
             }

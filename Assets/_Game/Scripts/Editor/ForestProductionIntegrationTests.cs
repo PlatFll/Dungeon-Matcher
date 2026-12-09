@@ -105,7 +105,7 @@ public sealed class ForestProductionIntegrationTests
                     board.ReplayPlayerSwap(response.Source.Column,response.Source.Row,response.Target.Column,response.Target.Row);
                     yield return null;
                     yield return Until(()=>RunSession.Current.Continuation.CanCapture);
-                    controls.OpenGuide(CombatGuide.Basics);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
+                    controls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
                 }
             }
         }

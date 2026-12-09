@@ -80,7 +80,7 @@ public sealed class SnowyMountainProductionTests
                         string extraPng=Path.GetFullPath(folder+"/frostwake-peaks-"+extra.x+"x"+extra.y+".png");ScreenCapture.CaptureScreenshot(extraPng);yield return Wait(.2f);
                     }
                     var controls=Object.FindFirstObjectByType<RunControlsUI>();controls.OpenSettings();yield return null;Assert.That(Time.timeScale,Is.Zero);controls.Close();
-                    controls.OpenGuide(CombatGuide.Basics);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
+                    controls.OpenEnemyDetail(RunSession.Current.Waves.ActiveEnemies[0]);yield return null;Assert.That(controls.IsModalOpen,Is.True);controls.Close();
                     var b=RunSession.Current.Board;var response=b.GetImmediateResponses().First();int tick=RunSession.Current.MoveClock.Tick;
                     b.ReplayPlayerSwap(response.Source.Column,response.Source.Row,response.Target.Column,response.Target.Row);yield return null;yield return Until(()=>RunSession.Current.Continuation.CanCapture);Assert.That(RunSession.Current.MoveClock.Tick,Is.GreaterThan(tick));
                 }

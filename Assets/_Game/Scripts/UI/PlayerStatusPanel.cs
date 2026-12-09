@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -102,7 +101,8 @@ public sealed class PlayerStatusPanel : MonoBehaviour
                 icon.raycastTarget = true;
                 var button = icon.gameObject.AddComponent<Button>(); button.targetGraphic = icon;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
-                button.onClick.AddListener(() => RunSession.Current?.GetComponent<RunControlsUI>()?.OpenGuide(Describe()));
+                if (data != null)
+                    button.onClick.AddListener(() => Inspect(CombatStatusDisplay.PlayerEffect(data, player.Statuses.Remaining(kind))));
                 var label = GameUi.Label("Moves", cell, player.Statuses.Remaining(kind).ToString(), new Vector2(10, 10), new Vector2(6, -5), 10);
                 label.color = new Color32(242, 233, 208, 255); label.fontStyle = FontStyles.Normal;
                 cells.Add(cell);
@@ -134,33 +134,13 @@ public sealed class PlayerStatusPanel : MonoBehaviour
     }
     private void RefreshUnified()
     {
-        CombatStatusDisplay.Player(player, displayed);
+        CombatStatusDisplay.Player(player, definitions, displayed);
         int columns = UnifiedColumns;
         // Three rows can use the badges' own transparent padding on short phone viewports.
         // Keep every 24px icon and its full button intact.
         int rowStep = displayed.Count > 2 * columns ? 24 : 28;
-        strip.Show(displayed, columns, _ => RunSession.Current?.GetComponent<RunControlsUI>()?.OpenGuide(Describe()), rowStep);
+        strip.Show(displayed, columns, Inspect, rowStep);
     }
-    public string Describe()
-    {
-        var text = new StringBuilder("PLAYER STATUSES\n\n");
-        if (player == null) return text.ToString();
-        foreach (var entry in player.Statuses.Effects.OrderBy(e => e.kind).ThenBy(e => e.sourceId))
-        {
-            definitions.TryGetValue(entry.kind, out var data);
-            text.Append(data != null ? data.displayName : entry.kind.ToString());
-            if (entry.kind == PlayerStatusKind.Fear)
-            {
-                var source = RunSession.Current?.Waves?.ActiveEnemies.FirstOrDefault(e => e != null && e.PersistentId == entry.sourceId);
-                if (source != null) text.Append(" (" + source.Definition.DisplayName + ")");
-            }
-            text.Append(": " + entry.remainingMoves + " moves\n");
-            if (data != null) text.AppendLine(data.description);
-            text.AppendLine();
-        }
-        var decree=player.GetComponent<RoyalDecreeRuntime>();
-        if(decree?.IsActive==true)text.AppendLine("Royal Decree: "+CombatStatusDisplay.Duration(decree.RemainingDuration,CombatMoveClock.MoveEffects)+" remaining. Bonus damage includes all cascades.");
-        return text.ToString();
-    }
+    private static void Inspect(CombatStatusDisplay status) => RunSession.Current?.GetComponent<RunControlsUI>()?.OpenStatusDetail(status);
     private void OnDestroy() { if (player != null) player.Statuses.Changed -= Refresh; }
 }
