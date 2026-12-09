@@ -19,6 +19,7 @@ public sealed class UIPixelParticle :
     private bool isPlaying, pooled, toward;
     private float pixelStep;
     private Vector2 precisePosition, startPosition, destination;
+    private Vector2 gridOffset;
     public bool IsPlaying => isPlaying;
     public void Stop() { isPlaying = false; gameObject.SetActive(false); }
     public void PlayToward(Vector2 start, Vector2 end, float duration, float size, Color color, float nativePixel)
@@ -104,7 +105,17 @@ public sealed class UIPixelParticle :
 
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
+        if (pixelStep > 0)
+        {
+            // Register the visible corner once, including the half-pixel pivot of odd-sized stars.
+            rectTransform.anchoredPosition = SteppedPosition();
+            GameplayPixelGrid.Snap(rectTransform);
+            gridOffset = rectTransform.anchoredPosition - SteppedPosition();
+        }
     }
+
+    private Vector2 SteppedPosition() => new Vector2(
+        Mathf.Round(precisePosition.x / pixelStep), Mathf.Round(precisePosition.y / pixelStep)) * pixelStep;
 
     private void Update()
     {
@@ -122,8 +133,7 @@ public sealed class UIPixelParticle :
 
         precisePosition = toward ? Vector2.Lerp(startPosition, destination, Mathf.Clamp01(elapsedTime / lifetime)) :
             precisePosition + velocity * deltaTime;
-        rectTransform.anchoredPosition = pixelStep > 0 ? new Vector2(
-            Mathf.Round(precisePosition.x / pixelStep), Mathf.Round(precisePosition.y / pixelStep)) * pixelStep : precisePosition;
+        rectTransform.anchoredPosition = pixelStep > 0 ? SteppedPosition() + gridOffset : precisePosition;
 
         /*
          * Gradually slows horizontal movement while

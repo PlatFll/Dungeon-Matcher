@@ -1,8 +1,10 @@
 # Score crystal and zone travel
 
+Current frame, track, diamonds, charged crystal and travel exports are maintained in the [slim revision](SlimRevision/README.md).
+
 ## Battle zone badges
 
-The board's existing 16-pixel gem, its up arrow and the zone-effect icon sit together just beneath the plaque's skull. Each icon sits toward the inner edge of its transparent 38 × 36 touch area. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
+The board's existing 16-pixel gem, its up arrow and the zone-effect icon sit together just beneath the plaque’s lower silver rim. Each icon sits toward the inner edge of its transparent 38 × 36 touch area. Five transparent 24 × 24 PixelLab stills illustrate the local rules. The following gallery job IDs identify the source images.
 
 | Zone | Motif | PixelLab job |
 | --- | --- | --- |
@@ -14,7 +16,9 @@ The board's existing 16-pixel gem, its up arrow and the zone-effect icon sit tog
 
 The Ironvein export removes a detached three-pixel speck above the drill. The five [Game-scene HUD captures](../../Docs/Validation/ZoneBadgeHud.png) show each badge at the same point in a fresh visit. The [flooded Court capture](../../Docs/Validation/ZoneBadgeCourt.png) shows the badges beneath the water tint.
 
-The battle HUD uses a 20 × 26 miniature of the dungeon gate crystal. Its eight colors preserve the plum contour and white core at phone resolution. The first departure frame contains the exact HUD pixels at the same apparent position and size. The sixteen 48 × 48 travel frames carry the gate crystal’s fracture and return into the smoke.
+## Previous crystal and travel reference, 2026-12-07
+
+The earlier battle HUD used a 20 × 26 miniature of the dungeon gate crystal. Its eight colors preserve the plum contour and white core at phone resolution. The first departure frame contains the exact HUD pixels at the same apparent position and size. The sixteen 48 × 48 travel frames carry the gate crystal’s fracture and return into the smoke.
 
 The bar measures committed Resonance for the current visit. Its three marks read their positions from the reward milestones. A lighter segment shows provisional mastery. The crystal emits white sparks from 25% upward, with increasing frequency near full charge. At 100% it can remain sealed while the capstone or a reward is outstanding. The departure animation begins when the travel controller accepts the trip. Score carries over and the next visit starts with a quiet crystal.
 

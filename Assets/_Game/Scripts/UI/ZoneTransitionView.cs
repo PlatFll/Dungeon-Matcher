@@ -69,7 +69,15 @@ public sealed class ZoneTransitionView : MonoBehaviour
         if (!resumedCover && crystalImage.texture)
         {
             var hud=FindFirstObjectByType<CrystalResonanceHud>();
-            if(hud && hud.TakeCrystal(out sourcePixels)) sourceHud=hud;
+            if(hud && hud.TakeCrystal(out sourcePixels))
+            {
+                sourceHud=hud;
+                if(hud.CrystalDensity>1)
+                {
+                    var film=Resources.Load<Texture2D>("UI/Transition/TravelCrystal_"+hud.CrystalDensity+"x");
+                    if(film) crystalImage.texture=film;
+                }
+            }
         }
         StartCoroutine(Play(prepareUnderCover,revealOnly,destinationZoneId));return true;
     }

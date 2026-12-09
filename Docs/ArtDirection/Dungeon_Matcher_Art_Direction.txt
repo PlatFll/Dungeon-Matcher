@@ -1263,3 +1263,19 @@ The board rail stays clear. Use the live pixel font, a recessed dark teal face,
 a thin silver-teal bevel, and cyan bubbles that retain a hollow slot when spent.
 Only the last breath changes brightness. Reduced Motion holds its warning color.
 This direction applies to the flooded Court HUD.
+
+## 2026-12-09 — approved slim score HUD and refined travel crystal
+
+Ali approved the latest slim score-bar and pink-white crystal direction and requested native production using PixelLab and LibreSprite.
+
+For the score plaque only, replace the old bulky silver bevel, top/side gold studs and hanging skull with a thin silver clipped-corner frame and a quiet dark blue-gray/plum inset. This scoped approval supersedes earlier instructions to preserve that control's exact old frame geometry. Other controls, health art, characters, gems, zone palettes and the AIR layout retain their current authority.
+
+Use live SCORE text and the live run score above a continuous pink charge track. Small milestone diamonds sit inside the track, geometrically centered vertically with balanced clearance. Filled gold denotes reached rewards; hollow silver denotes upcoming rewards. Retain queued/claimed state distinctions. Horizontal positions come from current milestone/capacity data, not the reference image's approximate spacing.
+
+The right-side crystal uses a pointed pink silhouette, a few broad facets, a dark plum contour and a compact ivory core. The approved clean and contained-energy mockups are direction references. Recommended production mapping uses the clean master as the normal appearance and the contained-energy treatment as charge rises; this mapping is cosmetic and does not establish new gameplay thresholds. A/B states share native silhouette, canvas and pivot.
+
+Use PixelLab for new/redesigned native masters with actual reference-image inputs, then LibreSprite for cleanup, registration, editable files and final exports. Reuse the existing ArtSource/ScoreHud and ArtSource/DungeonEntry lineage. Large concept images are not production sprites and must not be downscaled into runtime UI.
+
+Integrate with the existing score/Resonance/travel presentation owners. Preserve cumulative score, committed/pending charge, reward data, full/sealed/ready semantics, save rules and current travel choreography. Match the new HUD crystal to the first departure drawing at the same visible position and scale. Re-anchor the existing zone badges as necessary when the old skull padding is removed.
+
+Verify actual native dimensions, palette, alpha, occupied bounds, runtime scale and alignment. Review at 1× and actual Game size in all enabled zones. User approval covers the direction; record new native exports and the real implementation accurately until their visual review.

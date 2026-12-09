@@ -15,12 +15,13 @@ public sealed partial class ForestFoundationPlayTests
     {
         string dir=Path.GetFullPath(".utmp/CrystalResonance/Visual");Directory.CreateDirectory(dir);
         bool reduced=PresentationPreferences.ReducedMotion;
-        var sizes=new[]{new Vector2Int(720,1280),new Vector2Int(1080,1920),new Vector2Int(1080,2340),new Vector2Int(1170,2532),new Vector2Int(1080,2400)};
+        var sizes=new[]{new Vector2Int(360,640),new Vector2Int(720,1280),new Vector2Int(1080,1920),new Vector2Int(1080,2340),new Vector2Int(1170,2532),new Vector2Int(1080,2400)};
         try
         {
             PresentationPreferences.SetReducedMotion(false);
             foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation","frostwake-peaks"})
             {
+                GameplayPixelLayoutController.ValidationSafeArea=null;
                 yield return LaunchUnified(zone);
                 yield return Until(()=>Run.Waves.ActiveEnemies.All(e=>e.GetComponent<EnemyLifecycleVFX>()?.IsSpawning!=true),"visual entrance settled");
                 var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();Assert.IsNotNull(hud);
@@ -28,30 +29,37 @@ public sealed partial class ForestFoundationPlayTests
                 Run.Resonance.Restore(state);
                 foreach(var size in sizes)
                 {
-                    typeof(GameplayPixelLayoutTests).GetMethod("SetGameViewSize",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{size});
-                    GameplayPixelLayoutController.ValidationSafeArea=new Rect(0,40,size.x,size.y-110);
+                    GameplayPixelLayoutController.ValidationSafeArea=null;
+                    GameplayPixelLayoutTests.SetGameViewSize(size);
+                    yield return Until(()=>Screen.width==size.x && Screen.height==size.y,"Game view resized");
+                    GameplayPixelLayoutController.ValidationSafeArea=size.x < 720 ? (Rect?)null : new Rect(0,40,size.x,size.y-110);
                     yield return null;yield return null;yield return null;
                     var crystal=hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>();
                     float pixels=crystal.rectTransform.rect.width*crystal.canvas.rootCanvas.scaleFactor;
                     Assert.That(pixels/crystal.sprite.rect.width,Is.EqualTo(Mathf.Round(pixels/crystal.sprite.rect.width)).Within(.001f),"integer native crystal scale");
                     var track=(RectTransform)hud.transform.Find("ResonanceTrack");
                     Assert.That(track.rect.width,Is.GreaterThan(0));
-                    var score=hud.GetComponentsInChildren<TMPro.TMP_Text>().First(t=>t.text.Contains("SCORE"));
+                    var score=hud.GetComponentsInChildren<TMPro.TMP_Text>().Single();
                     score.ForceMeshUpdate();var corners=new Vector3[4];crystal.rectTransform.GetWorldCorners(corners);
                     Assert.That(score.rectTransform.TransformPoint(score.textBounds.max).x,Is.LessThan(corners[0].x),"score clears right-hand crystal");
                     var trackCorners=new Vector3[4];track.GetWorldCorners(trackCorners);
                     Assert.That(trackCorners[3].x,Is.LessThan(corners[0].x),"bar ends before crystal");
                     Assert.That(score.rectTransform.TransformPoint(score.textBounds.min).y,Is.GreaterThan(trackCorners[1].y),"score above track");
-                    Assert.That(crystal.sprite,Is.SameAs(Resources.Load<Sprite>("UI/Transition/ScoreCrystal")));
+                    int screenTexels = Mathf.RoundToInt(pixels / 20);
+                    int density = screenTexels % 3 == 0 ? 3 : screenTexels % 2 == 0 ? 2 : 1;
+                    string suffix=density==1 ? "" : "_"+density+"x";
+                    Assert.AreEqual(density,hud.CrystalDensity);
+                    Assert.That(crystal.sprite.rect.size,Is.EqualTo(new Vector2(20,26)*density));
+                    Assert.That(crystal.sprite,Is.SameAs(Resources.Load<Sprite>("UI/Transition/ScoreCrystalRising"+suffix)));
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-"+size.x+"x"+size.y+"-70.png"));yield return null;yield return null;
                 }
                 state.score=999999;Run.Resonance.Restore(state);yield return null;yield return null;
-                var largeScore=hud.GetComponentsInChildren<TMPro.TMP_Text>().First(t=>t.text.Contains("SCORE"));
+                var largeScore=hud.GetComponentsInChildren<TMPro.TMP_Text>().Single();
                 largeScore.ForceMeshUpdate();
                 Assert.IsFalse(largeScore.isTextOverflowing,"six-digit run score fits the plaque");
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir,zone+"-large-score.png"));yield return null;yield return null;
                 state.score=12345;
-                foreach(int charge in new[]{80,100})
+                foreach(int charge in new[]{0,40,80,100})
                 {
                     state.charge=charge;Run.Resonance.Restore(state);yield return new WaitForSeconds(.5f);
                     AssertScoreOnly(hud);
@@ -62,7 +70,7 @@ public sealed partial class ForestFoundationPlayTests
                     typeof(CrystalResonanceHud).GetMethod("Approaching",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(hud,null);
                     yield return null;yield return null;
                     AssertScoreOnly(hud);
-                    Assert.IsTrue(hud.transform.Find("ChargeGlint").GetComponent<Image>().enabled);
+                    Assert.AreEqual("ScoreCrystalCharged" + (hud.CrystalDensity==1 ? "" : "_"+hud.CrystalDensity+"x"), hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>().sprite.name);
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir,"frostwake-approach-contrast.png"));yield return null;yield return null;
                 }
                 if(zone=="dungeon")

@@ -12,10 +12,7 @@ public sealed class ZoneHudBadges : MonoBehaviour
     {
         plaque = (RectTransform)transform;
         row = GameUi.Rect("ZoneBadges", plaque, new Vector2(76, 36), Vector2.zero);
-        // The silver plaque has nine transparent source rows below its skull.
-        // Anchor inside that padding so the icons sit just below the ornament.
-        float anchorY = BattlePresentationSkin.HasUnifiedControls && BattlePresentationSkin.Shared("Wave") ? 6f / 99f : 0f;
-        row.anchorMin = row.anchorMax = new Vector2(.5f, anchorY);
+        row.anchorMin = row.anchorMax = new Vector2(.5f, 0f);
         row.pivot = new Vector2(.5f, 1);
         var definition = zone.Definition;
         var gem = RunSession.Current.Board.GetSpecialBombSourceIcon(zone.CurrentGem);

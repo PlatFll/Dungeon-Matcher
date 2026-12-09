@@ -123,8 +123,8 @@ public sealed class SilverRoyalRelicProductionTests
         Assert.That(pos.y+cy-icon.rect.height*.5f,Is.EqualTo(-3).Within(.51),"Visible icon centered in inset");
         foreach(var im in supply)Assert.That(Bounds(im).Overlaps(Bounds(plate)),Is.False,"Supply/ability margin");
         var wave=layout.TopHud.Find("WaveTracker").GetComponent<Image>();
-        Assert.That(wave.sprite.name,Is.EqualTo("WavePlaqueSilver"));
-        Assert.That(wave.sprite.rect.size,Is.EqualTo(new Vector2(264,99)));
+        Assert.That(wave.sprite.name,Is.EqualTo("ScoreFrameSlim"));
+        Assert.That(wave.sprite.rect.size,Is.EqualTo(new Vector2(182,32)));
         Assert.That(wave.transform.Find("SharedWavePendant")?.gameObject.activeSelf??false,Is.False,"No duplicate skull");
         Assert.That(Bounds(wave).Overlaps(Bounds(controls.SettingsButton.image)),Is.False);
         var hud=wave.GetComponent<CrystalResonanceHud>();
@@ -158,21 +158,20 @@ public sealed class SilverRoyalRelicProductionTests
             var iconRect=im.transform.Find("Icon") as RectTransform;
             var ib=GameplayPixelLayoutController.ScreenRect(iconRect);
             Assert.That(Vector2.Distance(ib.center,Bounds(im).center),Is.LessThan(.8f));
-            Assert.That(ib.width,Is.EqualTo(48*expected*layout.Current.Scale).Within(.01f));
+            var supplySprite=iconRect.GetComponent<Image>().sprite;
+            float texel=Mathf.Max(1,Mathf.FloorToInt(48*expected*layout.Current.Scale/Mathf.Max(supplySprite.rect.width,supplySprite.rect.height)+.00001f));
+            Assert.That(ib.size.x,Is.EqualTo(supplySprite.rect.width*texel).Within(.01f));
+            Assert.That(ib.size.y,Is.EqualTo(supplySprite.rect.height*texel).Within(.01f));
             var count=im.transform.Find("CountBacking") as RectTransform;
             var cb=GameplayPixelLayoutController.ScreenRect(count);
             Assert.That(Bounds(im).Contains(cb.min)&&Bounds(im).Contains(cb.max),Is.True,"Count stays inside holder");
             var hint=layout.BottomHud.Find("ConsumableHint") as RectTransform;
             if(hint.gameObject.activeInHierarchy)Assert.That(Bounds(im).Overlaps(GameplayPixelLayoutController.ScreenRect(hint)),Is.False,"Holder clears HUD caption");
         }
-        for(int i=0;i<5;i++)
-        {
-            var part=wave.transform.Find("SilverWavePart"+i).GetComponent<Image>();
-            var pb=Bounds(part);
-            Assert.That(pb.height,Is.EqualTo(66*expected*layout.Current.Scale).Within(.01));
-            if(i>0)Assert.That(pb.xMin,Is.EqualTo(Bounds(wave.transform.Find("SilverWavePart"+(i-1)).GetComponent<Image>()).xMax).Within(.001),"No wave strip seam");
-            if(i==1||i==3)Assert.That(part.canvas.rootCanvas.scaleFactor*part.canvas.referencePixelsPerUnit/(part.sprite.pixelsPerUnit*part.pixelsPerUnitMultiplier),Is.EqualTo(expected/1.5f*layout.Current.Scale).Within(.001));
-        }
+        Assert.That(wave.enabled, Is.True);
+        Assert.That(wave.type, Is.EqualTo(Image.Type.Sliced));
+        Assert.That(wave.sprite.border, Is.EqualTo(new Vector4(12,9,12,9)));
+        Assert.That(Bounds(wave).height, Is.EqualTo(32 * Mathf.Max(1, Mathf.RoundToInt(expected*layout.Current.Scale))).Within(.01));
         var board=RunSession.Current.Board.GetComponentsInChildren<SpriteRenderer>().Where(s=>s.name.StartsWith("CellTile"));
         foreach(var tile in board)
         {var lo=Camera.main.WorldToScreenPoint(tile.bounds.min);var hi=Camera.main.WorldToScreenPoint(tile.bounds.max);var b=Rect.MinMaxRect(lo.x,lo.y,hi.x,hi.y);
