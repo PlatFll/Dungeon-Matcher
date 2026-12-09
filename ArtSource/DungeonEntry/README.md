@@ -1,20 +1,21 @@
 # The Dungeon entry gate
 
-Home opens a sealed archway when the player enters the Game scene. The arch, recessed masonry, supporting piers, bowls and footings come from one front-facing PixelLab illustration. The production pass restores the cropped left sconce, extends the flagstones into the foreground and lights the surrounding stone from the two braziers and the relic. The live loading label and tip use Thaleah.
+The menu-to-game loading screen uses the original violet masonry courses across the whole screen. A pink crystal sits at the center seam. A white Thaleah tip sits inside the bottom safe area and rotates during longer loads.
 
-## Crystal and fire
+## Crystal
 
-PixelLab animated the fracture and return as separate eight-frame generations using the intact crystal and the open four-facet pose as pinned endpoints. Both clips use the same two keys in the final film. The intervening drawings expose and turn the internal facets, then fold them back around the core. A single rose-to-amethyst color treatment carries across both directions.
+At 360 px wide, the loading crystal occupies 48 × 72 screen pixels when whole and 62 × 82 when open. The closed pose uses the 3× score crystal’s native facets, ivory center and plum contour. Each of the 16 loop poses uses a 96 × 96 cell. The loop runs for 1.64 seconds. Reduced Motion holds the intact drawing on the wall.
 
-The production film contains 16 distinct 128 × 128 drawings and runs for 1.64 seconds. The outer columns each carry a six-frame flame with a 125 ms exposure. The two fires play two frames apart. Reduced Motion holds the crystal intact and the flames still.
+Zone travel picks up the charged artwork at its exact HUD position and size. In flight it opens into the same full-sized drawing used on the wall. The first burst frame exactly matches that open pose. Four pink fragments and smaller chips scatter from an ivory flash while the smoke expands, and the last splinters fade beneath the cover. The burst uses nine 144 × 144 cels during the existing 400 ms cover phase. Resuming a saved trip under cover skips the departure burst.
 
 When the Game scene signals readiness, the crystal travels from its current exposure to the open pose over 180 ms. Only then do the two groups of already open facets travel with the wall. The core light fades at the seam. The wall clears in 430 ms, followed by the location title and first formation. A slower load can play the whole cycle repeatedly. The animation adds no wait for a loop to finish.
 
 ## Editable sources
 
-- `Masonry/00.png` is the generated architectural plate. `Gate.aseprite` contains its extended stonework and light on independent layers. `Brazier.aseprite` contains the six fire exposures.
-- `Crystal-PixelLab.png` is the original rose master. `CrystalMotion/` holds the pinned keys and both complete PixelLab outputs. `CrystalLoop.aseprite` contains the graded playback drawings with their exposure times. `Crystal.aseprite` contains the upper facets, lower facets and center light from the open pose for the gate reveal.
-- `build.py` rebuilds the native documents and runtime PNGs using Pillow. The crystal and flames use point-filtered flipbooks. [Source hashes, jobs, seeds and atlas registration](ArtManifest.json)
-- The mockups guide the composition and split silhouette. The current Dungeon violet wall supplied the PixelLab architectural material reference. The original crystal used a native crop of the current menu divider for its style reference. The new fracture and return use the crystal itself for identity.
+- `Gate.aseprite` contains the bare masonry. The top and bottom wall textures export from this single continuous image. `Masonry/00.png` and `Brazier.aseprite` document the earlier decorated design.
+- `LargeCrystal/` holds the registered keys and PixelLab opening and burst outputs. `CrystalLoop.aseprite` holds the timed loop, `Crystal.aseprite` the separated gate leaves and core, and `CrystalBurst.aseprite` the fragments and impact flash.
+- `build.py` registers the drawings and exports the Unity atlas with LibreSprite. `CrystalMotion/` preserves the previous gate design. [Source hashes, generation settings and atlas registration](ArtManifest.json)
 
-[Full crystal loop](Review/crystal-cycle.gif) · [New run in Unity](Review/new-run.mp4) · [Menu navigation in Unity](Review/menu-screens.mp4)
+The Unity Game recording at 360 × 640 shows the 48 × 72 closed crystal pixel for pixel. In the 720 × 1280 run, 41 accepted swaps and three card selections earned departure from the Dungeon to Frostwake Peaks. The captured travel ends with score 8,170 and local Resonance reset to zero.
+
+[Loading in Unity](Review/loading-game.gif) · [Zone-travel burst in Unity](Review/zone-burst.gif) · [Full new-run recording](Review/new-run.mp4) · [Zone departure recording](Review/zone-departure.mp4)

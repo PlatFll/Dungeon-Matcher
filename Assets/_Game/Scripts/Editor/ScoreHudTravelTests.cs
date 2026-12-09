@@ -92,6 +92,14 @@ public sealed partial class ForestFoundationPlayTests
             yield return new WaitForSecondsRealtime(.16f);
             Assert.AreEqual(frame,overlay.uvRect);
             view.SendMessage("OnApplicationFocus",true);
+            var large = Resources.Load<Texture2D>("UI/DungeonEntry/CrystalCycle");
+            var burst = Resources.Load<Texture2D>("UI/DungeonEntry/CrystalBurst");
+            Assert.NotNull(large);
+            Assert.NotNull(burst);
+            yield return Until(()=>overlay.texture==large && overlay.rectTransform.anchoredPosition == Vector2.zero,"loading crystal reaches center at full size");
+            Assert.That(GameplayPixelLayoutController.ScreenRect(overlay.rectTransform).width,Is.EqualTo(96).Within(1));
+            yield return Until(()=>overlay.texture==burst && view.Cover>0,"smoke accompanies the large crystal burst");
+            Assert.That(GameplayPixelLayoutController.ScreenRect(overlay.rectTransform).width,Is.EqualTo(144).Within(1));
             yield return Until(()=>ZoneTransitionView.Active==null,"failed travel releases its source crystal");
             Assert.AreEqual(1,prepared);Assert.IsTrue(crystal.enabled);Assert.AreEqual(100,Run.Resonance.Committed);
         }

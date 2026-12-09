@@ -16,11 +16,11 @@ When the water reaches the top, the AIR panel pops into place below the affinity
 
 ## Score plaque and inter-zone crystal, 2026-12-07
 
-The battle plaque shows cumulative score above a notched Resonance track, with the rose loading crystal on its right. The area beneath the plaque stays clear of status text. Pending mastery shimmers on the track and white sparks build from committed local charge. Accepted travel carries the same crystal into rolling smoke on the overlay's unscaled clock. Restoring a durable trip resumes under cover. [Art and runtime evidence](../ArtSource/ScoreHud/README.md)
+The battle plaque shows cumulative score above a notched Resonance track, with the rose loading crystal on its right. The area beneath the plaque stays clear of status text. Pending mastery shimmers on the track and white sparks build from committed local charge. On accepted travel the small plaque crystal moves to the center, takes the loading crystal’s larger form and bursts into shards as rolling smoke covers the board. Restoring a durable trip resumes under cover. [Art and runtime evidence](../ArtSource/ScoreHud/README.md)
 
 ## Menu entry and Dungeon reveal, 2026-12-06
 
-Starting a run from Home opens a stone archway lit by two animated braziers. Its rose crystal fractures into four turning facets and folds together again while the game prepares the board and arena. The gate opens vertically, then the first formation appears after the location title fades. Shop, Characters, Cards, Special Gems and Options use menu slides. Reduced Motion holds the crystal and flames still, fades the gate, and uses immediate menu navigation. See the [entry artwork and timing notes](../ArtSource/DungeonEntry/README.md).
+Starting a run from Home shows a plain violet tile wall, a larger drawing of the score crystal centered on its seam and a white gameplay tip at the bottom. The facets separate around the ivory center while the game prepares. Once ready, the wall opens vertically and the location title precedes the first formation. Reduced Motion holds the crystal still and fades the wall. Shop, Characters, Cards, Special Gems and Options use menu slides. [Loading artwork and timing](../ArtSource/DungeonEntry/README.md)
 
 ## Four playable characters and stored charges, 2026-12-04
 

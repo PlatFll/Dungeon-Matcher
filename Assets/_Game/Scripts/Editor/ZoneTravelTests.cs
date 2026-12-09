@@ -250,7 +250,8 @@ public sealed partial class ForestFoundationPlayTests
             yield return Until(()=>view.Phase=="Covered","crystal and smoke coverage");
             var crystal=view.transform.Find("TravelCrystal").GetComponent<UnityEngine.UI.RawImage>();
             Assert.That(crystal.rectTransform.anchoredPosition,Is.EqualTo(Vector2.zero));
-            Assert.That(crystal.uvRect,Is.EqualTo(new Rect(0,.75f,.25f,.25f)));
+            Assert.That(crystal.texture, Is.SameAs(Resources.Load<Texture2D>("UI/DungeonEntry/CrystalCycle")));
+            Assert.That(crystal.uvRect,Is.EqualTo(new Rect(0,.8f,.25f,.2f)));
             yield return CaptureTravel("04-crystal-smoke");
             yield return Until(()=>ZoneTransitionView.Active==null,"failed preparation reveal");
             Assert.That(Time.timeScale,Is.EqualTo(1));Assert.That(Run.Board.IsExternalInputBlocked,Is.False);
