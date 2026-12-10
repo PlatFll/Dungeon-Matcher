@@ -4,6 +4,8 @@ Use **Characters** on the main menu and swipe the portrait shelf. Select a chara
 
 ## Game-scene checks
 
+The current chibi Doll recording follows three accepted gem swaps and all three finale impacts at game speed. The camera crop includes the music box, the dancer and the enemy health bars. The capture contains 312 consecutive rendered frames at a 20 ms game step. The Game-scene fixture observed damage on arrival at each of the three reprise poses. [Watch the approved ballet in battle](../../../ArtSource/PlayableExpansion/ChibiWaltz/Game-preview.gif)
+
 The December 6 revision was exercised in the production Game scene at 720 × 1280. Rift Hunger opened at the right edge and all three enemies registered damage in the same frame. Three legal swaps moved the Doll into arabesque, retiré and révérence. She held the third for one second, then dealt a separate formation hit on arriving at each reprise pose. The clip checks verify five passing drawings between every pair of endpoints, including the return to idle. Replacing a board with one where the displayed color could no longer match selected another legal color without advancing the act. Unity 6000.3.19f1 passed the repository validator and all 78 tests across eight gameplay, continuation, lifecycle and menu fixtures.
 
 [Rift Hunger across three occupied slots](RiftHunger.gif) · [Clockwork Waltz and its three-hit reprise](ClockworkWaltz.gif) · [Gem shuffle inside the socket](GemShuffle.gif)

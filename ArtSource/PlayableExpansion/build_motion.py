@@ -41,11 +41,12 @@ def render(directory=OUT):
         box=read(APPROVED/"music-box-empty.png")
         for phase in ("idle","action"):
             k=f"{actor}-{phase}"
+            standing = opening_body(0) if actor == "doll" and phase == "action" else neutral
             indices,durations=timings[actor][:2] if phase=="idle" else timings[actor][2:]
             frames=[]
             for idx in indices:
                 f=read(RAW/f"{k}-{idx}.png")
-                if idx==0: f=neutral.copy()
+                if idx==0: f=standing.copy()
                 if phase=="action" and idx==6: f=contact.copy()
                 if actor=="cthulhu" and 0<idx<6:
                     # The roughly rein­terpreted hood and face in the generated motion
@@ -72,9 +73,9 @@ def render(directory=OUT):
                 f.putalpha(palette)
                 assert f.size==neutral.size
                 frames.append(f)
-            assert frames[0].tobytes()==neutral.tobytes()
+            assert frames[0].tobytes()==standing.tobytes()
             if phase=="action":
-                assert frames[-1].tobytes()==neutral.tobytes() and frames[indices.index(6)].tobytes()==contact.tobytes()
+                assert frames[-1].tobytes()==standing.tobytes() and frames[indices.index(6)].tobytes()==contact.tobytes()
             strip=Image.new("RGBA",(neutral.width*len(frames),neutral.height))
             for i,frame in enumerate(frames): strip.alpha_composite(frame,(i*neutral.width,0))
             strip.save(directory/f"{k}.png")
@@ -86,7 +87,8 @@ def render(directory=OUT):
             previews[0].save(directory/f"{k}.gif",save_all=True,append_images=previews[1:],duration=durations,loop=0,disposal=2)
             manifest[k]={"cell":list(neutral.size),"source_frames":indices,"durations_ms":durations,
                          "loop":phase=="idle","contact_frame":indices.index(6) if phase=="action" else None,
-                         "floor_from_bottom":4,"sha256":hashlib.sha256((directory/f"{k}.png").read_bytes()).hexdigest()}
+                         "floor_from_bottom":neutral.height-standing.getbbox()[3] if actor=="doll" else 4,
+                         "sha256":hashlib.sha256((directory/f"{k}.png").read_bytes()).hexdigest()}
     for key, clip in manifest.items():
         (directory/f"{key}.json").write_text(json.dumps(clip,indent=2)+"\n")
     (directory/"timing.json").write_text(json.dumps(manifest,indent=2)+"\n")
