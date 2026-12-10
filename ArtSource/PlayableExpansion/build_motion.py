@@ -30,15 +30,14 @@ def add_base(body, box):
 
 def render(directory=OUT):
     manifest = {}
-    doll_drawings=read(ROOT/'IdleRevision/cels.png')
-    def doll_body(index):
-        x=index*73+2
-        return doll_drawings.crop((x,0,x+69,73))
+    waltz = read(ROOT / "ChibiWaltz/bodies.png")
+    def opening_body(index):
+        # The battle grid has two extra pixels on either side of the body-only strip.
+        x = index * 73 + 2
+        return waltz.crop((x, 0, x + 69, 73))
     for actor in actors:
         neutral=read(APPROVED/f"{actor}-idle.png")
-        if actor=="doll":
-            neutral=doll_body(0)
-        contact=read(APPROVED/f"{actor}-action.png")
+        contact=opening_body(6) if actor=="doll" else read(APPROVED/f"{actor}-action.png")
         box=read(APPROVED/"music-box-empty.png")
         for phase in ("idle","action"):
             k=f"{actor}-{phase}"
@@ -67,11 +66,8 @@ def render(directory=OUT):
                         if idx in (1,3): g.point((12,20),fill="#e4bbff")
                         if idx==2: g.line((10,20,13,20),fill="#f5e5ff");g.line((12,19,12,22),fill="#f5e5ff")
                         f=fixed
-                if actor=="doll":
-                    if phase=="idle":
-                        f=doll_body(idx)
-                    elif 1<=idx<=3:
-                        f=doll_body(3+idx)
+                if actor=="doll" and phase=="action" and idx>0:
+                    f=opening_body(idx)
                 palette=f.getchannel("A").point(lambda a:255 if a>=128 else 0)
                 f.putalpha(palette)
                 assert f.size==neutral.size

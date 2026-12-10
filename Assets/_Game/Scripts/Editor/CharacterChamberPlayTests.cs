@@ -124,8 +124,18 @@ public sealed class CharacterChamberPlayTests
                 yield return Shot(panel,"skeleton-360x640");
                 // Simulate a top cutout and bottom gesture inset in the safe-area container.
                 var safe=panel.GetComponentsInChildren<RectTransform>().Single(rt=>rt.name=="CharacterSafeArea");
+                Assert.NotNull(safe.GetComponent<SafeAreaFitter>());
                 safe.anchorMin=new Vector2(.035f,.045f);safe.anchorMax=new Vector2(.965f,.95f);
                 yield return null; yield return null;
+                var wall = GameplayPixelLayoutController.ScreenRect(Find<Image>(panel,"StoneCourses").rectTransform);
+                Assert.That(wall.xMin, Is.EqualTo(0).Within(1));
+                Assert.That(wall.yMin, Is.EqualTo(0).Within(1));
+                Assert.That(wall.xMax, Is.EqualTo(Screen.width).Within(1));
+                Assert.That(wall.yMax, Is.EqualTo(Screen.height).Within(1));
+                var inset = GameplayPixelLayoutController.ScreenRect(safe);
+                Assert.That(inset.yMax, Is.LessThan(wall.yMax - 10));
+                Assert.That(GameplayPixelLayoutController.ScreenRect(Find<Button>(panel,"BackButton").image.rectTransform).yMax,
+                    Is.LessThanOrEqualTo(inset.yMax + 1));
                 yield return Shot(panel,"skeleton-safe-insets");
                 Click("CardsTab"); yield return Shot(panel,"cards-safe-insets");
                 Click("SpecialGemsTab"); yield return Shot(panel,"gems-safe-insets");

@@ -48,6 +48,7 @@ public sealed class DungeonEntryTests
             recorder.Start("menu-screens");
             yield return new WaitForSecondsRealtime(.3f);
             Tap("ShopButton");
+            if (!PresentationPreferences.ReducedMotion) Assert.NotNull(GameObject.Find("NavigationInputShield"));
             yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Shop failed to settle");
             Assert.NotNull(GameObject.Find("ShopScreen"));
             Assert.IsNull(Object.FindFirstObjectByType<DungeonEntryTransition>());
@@ -56,16 +57,16 @@ public sealed class DungeonEntryTests
             yield return Wait(()=>!GameObject.Find("ShopScreen"),"Merchant failed to leave");
             yield return new WaitForSecondsRealtime(.35f);
             Tap("CharactersButton");
-            yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Roster failed to settle");
+            Assert.IsNull(GameObject.Find("NavigationInputShield"), "Characters should open immediately");
             yield return new WaitForSecondsRealtime(.5f);
             Tap("CardsTab");
-            yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Cards failed to settle");
+            Assert.IsNull(GameObject.Find("NavigationInputShield"), "Cards should open immediately");
             yield return new WaitForSecondsRealtime(.35f);
             Tap("SpecialGemsTab");
-            yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Special Gems failed to settle");
+            Assert.IsNull(GameObject.Find("NavigationInputShield"), "Mastery should open immediately");
             yield return new WaitForSecondsRealtime(.35f);
             Tap("BackButton");
-            yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Return to roster failed");
+            Assert.IsNull(GameObject.Find("NavigationInputShield"), "Back should restore the roster immediately");
             Tap("BackButton");
             yield return Wait(()=>!GameObject.Find("CharacterSelectScreen"),"Roster failed to leave");
             yield return new WaitForSecondsRealtime(.3f);
@@ -154,7 +155,7 @@ public sealed class DungeonEntryTests
                     PresentationPreferences.SetReducedMotion(phase=="Title");
                     yield return OpenMenu();
                     Tap("MenuSettings");
-                    yield return Wait(()=>!GameObject.Find("NavigationInputShield"),"Settings enter");
+                    Assert.IsNull(GameObject.Find("NavigationInputShield"), "Options should open immediately");
                     Tap("CloseMenuSettings");
                     yield return Wait(()=>!GameObject.Find("MenuSettingsOverlay"),"Settings return");
                     Tap("PlayButton");

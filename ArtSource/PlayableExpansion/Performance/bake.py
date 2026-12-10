@@ -14,39 +14,24 @@ def load(path):
 
 def bake_poses():
     box = load(source / 'Approved/music-box-empty.png')
-    strip = Image.new('RGBA', (73 * 3, 106))
-    for i, filename in enumerate([source/'Approved/doll-action.png', here/'retire.png', here/'reverence.png']):
-        pose = load(filename)
-        cell = Image.new('RGBA', (73, 106))
-        cell.alpha_composite(box, (9, 64))
-        if i == 0:
-            cell.alpha_composite(pose, (2, 0))
-        else:
-            pose = pose.crop(pose.getbbox())
-            if pose.height > 68:
-                pose = pose.resize((round(pose.width*68/pose.height),68), Image.Resampling.NEAREST)
-            cell.alpha_composite(pose, ((73-pose.width)//2,69-pose.height))
-        strip.paste(cell,(i*73,0))
-    strip.save(assets/'Art/PlayableExpansion/doll-poses.png')
+    bodies = load(source / 'ChibiWaltz/bodies.png')
+    def cell(row, column):
+        x, y = 73 * column, 73 * row
+        result = Image.new('RGBA', (73, 106))
+        result.alpha_composite(box, (9, 64))
+        result.alpha_composite(bodies.crop((x, y, x + 73, y + 73)))
+        return result
 
-    # Five passing drawings per transition. The clips share the approved held
-    # cels and the original grounded idle. The metal box never moves with her.
-    passing = Image.new('RGBA', (73 * 5,106 * 4))
-    revised = load(source/'IdleRevision/cels.png')
-    for row, transition in enumerate(('12','23','31','30')):
-        bodies = load(here/f'pass-{transition}.png')
-        for i in range(5):
-            body = bodies.crop((i*73,0,(i+1)*73,73))
-            if transition=='30' and i>=2:
-                x=(5+i)*73
-                body=revised.crop((x,0,x+73,73))
-            body.putalpha(body.getchannel('A').point(lambda a: 255 if a>=128 else 0))
-            bounds = body.getbbox()
-            cell = Image.new('RGBA',(73,106))
-            cell.alpha_composite(box,(9,64))
-            cell.alpha_composite(body,(0,69-bounds[3]))
-            passing.paste(cell,(i*73,row*106))
-    passing.save(assets/'Art/PlayableExpansion/doll-passing.png')
+    poses = Image.new('RGBA', (73 * 3, 106))
+    for row in range(3):
+        poses.paste(cell(row, 6), (73 * row, 0))
+    poses.save(assets / 'Art/PlayableExpansion/doll-poses.png')
+
+    passing = Image.new('RGBA', (73 * 5, 106 * 4))
+    for row in range(4):
+        for column in range(5):
+            passing.paste(cell(row + 1, column + 1), (73 * column, 106 * row))
+    passing.save(assets / 'Art/PlayableExpansion/doll-passing.png')
 
 
 # Cubic spine from the portal lip to the tip. A short elevated coil unfolds

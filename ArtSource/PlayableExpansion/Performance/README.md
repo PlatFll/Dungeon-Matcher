@@ -1,5 +1,7 @@
 # Rift Hunger and Clockwork Waltz
 
+The current Doll artwork and rebuild instructions are in [ChibiWaltz](../ChibiWaltz/). The following records the earlier pose set.
+
 The reference for the Doll is her approved box-free idle. The first pose is the approved arabesque. PixelLab generated an overhead retiré and a low révérence using the first frame of the existing Doll idle job `e839d3a5-d29e-41b0-aefa-557ae2359add`. The winding key stays part of the figure. All three poses are registered to the same music-box lid and gem socket.
 
 | PixelLab job | Output |

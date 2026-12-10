@@ -82,7 +82,7 @@ public sealed partial class CharacterSelectMenuController
 
     private void GoBack()
     {
-        if (currentPage == MenuPage.Gems && masteryBackToRoster) ShowPage(MenuPage.Characters,true);
+        if (currentPage == MenuPage.Gems && masteryBackToRoster) ShowPage(MenuPage.Characters);
         else backRequested?.Invoke();
     }
 
@@ -92,9 +92,8 @@ public sealed partial class CharacterSelectMenuController
         ShowPage(MenuPage.Gems);
     }
 
-    private void ShowPage(MenuPage target, bool animate = false)
+    private void ShowPage(MenuPage target)
     {
-        var previous = currentPage;
         currentPage = target;
         bool rosterOpen = target == MenuPage.Characters;
         chamber.gameObject.SetActive(rosterOpen);
@@ -102,10 +101,8 @@ public sealed partial class CharacterSelectMenuController
         details.gameObject.SetActive(rosterOpen);
         collection.gameObject.SetActive(rosterOpen);
         libraryScenery.gameObject.SetActive(!rosterOpen);
-        var outgoing = previous == MenuPage.Cards ? cardPage : masteryPage;
-        bool returning = animate && rosterOpen && previous != target;
-        cardPage.gameObject.SetActive(target == MenuPage.Cards || (returning && outgoing == cardPage));
-        masteryPage.gameObject.SetActive(target == MenuPage.Gems || (returning && outgoing == masteryPage));
+        cardPage.gameObject.SetActive(target == MenuPage.Cards);
+        masteryPage.gameObject.SetActive(target == MenuPage.Gems);
         titleLabel.text = rosterOpen ? "CHARACTERS" : target == MenuPage.Cards ? "CARDS" : "SPECIAL GEMS";
         titleLabel.rectTransform.sizeDelta = new Vector2(rosterOpen ? 112 : 162, 28);
         if (target == MenuPage.Gems)
@@ -129,9 +126,6 @@ public sealed partial class CharacterSelectMenuController
         gemsTab.image.sprite = Art(target == MenuPage.Gems ? "RosterSelected" : "Stats");
         if (target == MenuPage.Cards) RefreshJournal();
         if (target == MenuPage.Gems) RefreshMastery();
-        if (returning) MenuScreenSlide.Play(outgoing,false,()=>outgoing.gameObject.SetActive(false));
-        else if (animate && previous != target && !rosterOpen)
-            MenuScreenSlide.Play(target == MenuPage.Cards ? cardPage : masteryPage,true);
     }
 
     private void RefreshJournal()
