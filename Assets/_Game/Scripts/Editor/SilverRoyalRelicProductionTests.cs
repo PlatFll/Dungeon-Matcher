@@ -84,7 +84,16 @@ public sealed class SilverRoyalRelicProductionTests
             finally{if(hadMotion)PlayerPrefs.SetInt(PresentationPreferences.ReducedMotionKey,oldMotion);else PlayerPrefs.DeleteKey(PresentationPreferences.ReducedMotionKey);}
             int charge=energy.CurrentEnergy;buttons.Single(b=>b.name=="AbilityButton").onClick.Invoke();yield return null;
             Assert.That(energy.CurrentEnergy,Is.EqualTo(charge-controller.RequiredEnergy));
-            yield return Until(()=>run.Continuation.CanCapture);
+            float settleDeadline=Time.realtimeSinceStartup+90;
+            while (!run.Continuation.CanCapture)
+            {
+                if (Time.realtimeSinceStartup >= settleDeadline)
+                    Assert.Fail($"{ids[c]} in {zones[c]} after cast. Board ready={run.Board.CanCaptureContinuation}, " +
+                        $"busy={run.Board.IsBusy}, waves ready={run.Waves.CanCaptureContinuation}, " +
+                        $"waves active={run.Waves.IsWaveActive}, clock blocked={run.MoveClock.IsBlockingWaveProgression}, " +
+                        $"finished={run.IsFinished}, timeScale={Time.timeScale}, modal={controls.IsModalOpen}.");
+                yield return null;
+            }
             profile.Dispose();selection.Dispose();profile=null;selection=null;
         }
         yield return new ExitPlayMode();

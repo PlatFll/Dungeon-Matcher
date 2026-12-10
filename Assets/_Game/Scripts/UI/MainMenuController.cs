@@ -111,14 +111,7 @@ public sealed class MainMenuController : MonoBehaviour
         }
 
         homeScreen.SetActive(true);
-        if (openPage)
-        {
-            var leaving = openPage;
-            openPage = null;
-            RefreshAccount();
-            MenuScreenSlide.Play(leaving,false,()=>leaving.gameObject.SetActive(false));
-            return;
-        }
+        openPage = null;
         gemMasteryScreen.SetActive(false);
         if (shopScreen != null) shopScreen.gameObject.SetActive(false);
         RefreshAccount();
@@ -137,14 +130,16 @@ public sealed class MainMenuController : MonoBehaviour
         if (characterSelectScreen != null) characterSelectScreen.OpenMasteryFromHome();
     }
 
-    private void EnterPage(RectTransform page)
+    private void EnterPage(RectTransform page, bool slideFromHome = false)
     {
-        if(openPage==page)return;
-        if(openPage)openPage.gameObject.SetActive(false);
-        openPage=page;
+        if (openPage == page) return;
+        bool slide = slideFromHome && !openPage && homeScreen.activeSelf;
+        if (openPage) openPage.gameObject.SetActive(false);
+        openPage = page;
         page.gameObject.SetActive(true);
         page.SetAsLastSibling();
-        MenuScreenSlide.Play(page,true,()=>homeScreen.SetActive(false));
+        if (slide) MenuScreenSlide.Play(page, true, () => homeScreen.SetActive(false));
+        else homeScreen.SetActive(false);
     }
 
     public void ShowCharacterSelect()
@@ -283,7 +278,7 @@ public sealed class MainMenuController : MonoBehaviour
             shopScreen=rect.gameObject.AddComponent<ShopMenuController>();shopScreen.Initialize(ShowHome);
         }
         gemMasteryScreen.SetActive(false);
-        EnterPage((RectTransform)shopScreen.transform);
+        EnterPage((RectTransform)shopScreen.transform, slideFromHome: true);
     }
 
     private bool EnsureCharacterSelectScreen()
@@ -313,8 +308,8 @@ public sealed class MainMenuController : MonoBehaviour
             return false;
         }
 
-        Transform screenParent =
-            homeScreen.transform.parent;
+        // The wall covers the display. CharacterSafeArea fits the interactive content.
+        Transform screenParent = homeScreen.GetComponentInParent<Canvas>().rootCanvas.transform;
 
         GameObject instance =
             Instantiate(

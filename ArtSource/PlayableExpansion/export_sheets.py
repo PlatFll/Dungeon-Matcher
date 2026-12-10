@@ -36,7 +36,8 @@ for key,clip in times.items():
         for i in range(count):
             frame=art.crop((i*w,0,(i+1)*w,h))
             strip.alpha_composite(box,(i*(w+4)+9,h-9))
-            strip.alpha_composite(frame,(i*(w+4)+2,0))
+            # The ballet toes meet row 69. Register the battle idle to the same lid.
+            strip.alpha_composite(frame,(i*(w+4)+2,1 if phase=='idle' else 0))
         art=strip
     art.save(out/f'{key}.png')
     if phase!='action':continue

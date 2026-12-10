@@ -30,23 +30,23 @@ def add_base(body, box):
 
 def render(directory=OUT):
     manifest = {}
-    doll_drawings=read(ROOT/'IdleRevision/cels.png')
-    def doll_body(index):
-        x=index*73+2
-        return doll_drawings.crop((x,0,x+69,73))
+    waltz = read(ROOT / "ChibiWaltz/bodies.png")
+    def opening_body(index):
+        # The battle grid has two extra pixels on either side of the body-only strip.
+        x = index * 73 + 2
+        return waltz.crop((x, 0, x + 69, 73))
     for actor in actors:
         neutral=read(APPROVED/f"{actor}-idle.png")
-        if actor=="doll":
-            neutral=doll_body(0)
-        contact=read(APPROVED/f"{actor}-action.png")
+        contact=opening_body(6) if actor=="doll" else read(APPROVED/f"{actor}-action.png")
         box=read(APPROVED/"music-box-empty.png")
         for phase in ("idle","action"):
             k=f"{actor}-{phase}"
+            standing = opening_body(0) if actor == "doll" and phase == "action" else neutral
             indices,durations=timings[actor][:2] if phase=="idle" else timings[actor][2:]
             frames=[]
             for idx in indices:
                 f=read(RAW/f"{k}-{idx}.png")
-                if idx==0: f=neutral.copy()
+                if idx==0: f=standing.copy()
                 if phase=="action" and idx==6: f=contact.copy()
                 if actor=="cthulhu" and 0<idx<6:
                     # The roughly rein­terpreted hood and face in the generated motion
@@ -67,18 +67,15 @@ def render(directory=OUT):
                         if idx in (1,3): g.point((12,20),fill="#e4bbff")
                         if idx==2: g.line((10,20,13,20),fill="#f5e5ff");g.line((12,19,12,22),fill="#f5e5ff")
                         f=fixed
-                if actor=="doll":
-                    if phase=="idle":
-                        f=doll_body(idx)
-                    elif 1<=idx<=3:
-                        f=doll_body(3+idx)
+                if actor=="doll" and phase=="action" and idx>0:
+                    f=opening_body(idx)
                 palette=f.getchannel("A").point(lambda a:255 if a>=128 else 0)
                 f.putalpha(palette)
                 assert f.size==neutral.size
                 frames.append(f)
-            assert frames[0].tobytes()==neutral.tobytes()
+            assert frames[0].tobytes()==standing.tobytes()
             if phase=="action":
-                assert frames[-1].tobytes()==neutral.tobytes() and frames[indices.index(6)].tobytes()==contact.tobytes()
+                assert frames[-1].tobytes()==standing.tobytes() and frames[indices.index(6)].tobytes()==contact.tobytes()
             strip=Image.new("RGBA",(neutral.width*len(frames),neutral.height))
             for i,frame in enumerate(frames): strip.alpha_composite(frame,(i*neutral.width,0))
             strip.save(directory/f"{k}.png")
@@ -90,7 +87,8 @@ def render(directory=OUT):
             previews[0].save(directory/f"{k}.gif",save_all=True,append_images=previews[1:],duration=durations,loop=0,disposal=2)
             manifest[k]={"cell":list(neutral.size),"source_frames":indices,"durations_ms":durations,
                          "loop":phase=="idle","contact_frame":indices.index(6) if phase=="action" else None,
-                         "floor_from_bottom":4,"sha256":hashlib.sha256((directory/f"{k}.png").read_bytes()).hexdigest()}
+                         "floor_from_bottom":neutral.height-standing.getbbox()[3] if actor=="doll" else 4,
+                         "sha256":hashlib.sha256((directory/f"{k}.png").read_bytes()).hexdigest()}
     for key, clip in manifest.items():
         (directory/f"{key}.json").write_text(json.dumps(clip,indent=2)+"\n")
     (directory/"timing.json").write_text(json.dumps(manifest,indent=2)+"\n")
