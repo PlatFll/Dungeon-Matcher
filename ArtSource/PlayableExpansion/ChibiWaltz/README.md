@@ -19,4 +19,6 @@ Export the full timeline as a sheet with seven 73 × 73 cells per row (`--sheet-
 
 The initial arabesque study held the near arm low. Its three transition studies were superseded after the arm was raised to follow the existing choreography. LibreSprite cleanup removed stray accents from the reprise, restored the blank porcelain face during recovery and hardened the alpha edges.
 
-[Watch the dance in battle](Game-preview.gif). The recording follows three accepted notes and the finale in Unity’s Game scene. The crop plays at game speed.
+The standing idle supplies the head size, torso width and exposed leg length for the whole dance. Each cel is registered to the same lid. Raising an arm or bending into a bow changes the silhouette while keeping the Doll’s proportions consistent.
+
+[Watch the idle beside the dance](Game-preview.gif). The left panel holds the idle for comparison. The right follows three accepted notes and the finale in Unity’s Game scene at the same magnification and at game speed.
