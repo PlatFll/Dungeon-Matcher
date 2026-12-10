@@ -17,7 +17,22 @@ public sealed class DungeonEntryTests
     private static IEnumerator Wait(Func<bool> ready,string description)
     {
         float end=Time.realtimeSinceStartup+35;
-        while(!ready()){Assert.Less(Time.realtimeSinceStartup,end,description);yield return null;}
+        while(!ready())
+        {
+            if (Time.realtimeSinceStartup >= end)
+            {
+                var run=RunSession.Current;
+                Assert.Fail($"{description}. Scene={SceneManager.GetActiveScene().name}, " +
+                    $"holding formation={DungeonEntryTransition.HoldsFirstFormation}, run ready={run?.InitialStateReady}, " +
+                    $"board ready={run?.Board?.CanCaptureContinuation}, board busy={run?.Board?.IsBusy}, " +
+                    $"pending mutation={run?.Board?.HasPendingBoardMutation}, gem present={run?.Board?.GetGem(0,0)!=null}, " +
+                    $"blocked={run?.Board?.IsExternalInputBlocked}, legal moves={run?.Board?.GetImmediateResponses()?.Count}, " +
+                    $"waves ready={run?.Waves?.CanCaptureContinuation}, restoring={run?.Continuation?.IsRestoring}, " +
+                    $"time scale={Time.timeScale}, modal={Object.FindFirstObjectByType<RunControlsUI>()?.IsModalOpen}, " +
+                    $"restore error={run?.Continuation?.Error}.");
+            }
+            yield return null;
+        }
     }
     private static void Tap(string name)
     {
@@ -28,10 +43,11 @@ public sealed class DungeonEntryTests
         ExecuteEvents.Execute(button.gameObject,input,ExecuteEvents.pointerUpHandler);
         ExecuteEvents.Execute(button.gameObject,input,ExecuteEvents.pointerClickHandler);
     }
-    private static void Menu()=>SceneManager.LoadScene("MainMenu");
     private static IEnumerator OpenMenu()
     {
-        Menu();
+        // The interruption test can reload MainMenu from MainMenu. The outgoing
+        // Play button can still exist until the requested scene has activated.
+        yield return SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single);
         yield return Wait(()=>GameObject.Find("PlayButton"),"Home did not open");
         yield return null;
     }
@@ -184,7 +200,7 @@ public sealed class DungeonEntryTests
                 {
                     yield return OpenMenu();
                     Tap("PlayButton");
-                    yield return Wait(()=>RunSession.Current && RunSession.Current.Continuation.CanCapture,"Resumed first formation");
+                    yield return Wait(()=>RunSession.Current && RunSession.Current.Continuation.CanCapture,$"Resumed first formation after {phase}");
                     Assert.AreEqual(id,RunSession.Current.RunId);
                     Assert.NotNull(RunSession.Current.MoveClock);
                     Assert.AreEqual(1,RunSession.Current.Waves.CurrentWave);
