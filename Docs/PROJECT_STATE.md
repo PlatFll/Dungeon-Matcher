@@ -10,7 +10,7 @@ Home uses a silver and gold wordmark with the pink-white crystal in DUNGEON. The
 
 The shared battle plaque has a slim silver rim and a continuous Resonance track. Cumulative score appears above it. Hollow silver, bright gold and settled gold diamonds distinguish upcoming, queued and claimed card milestones. The right-hand pink crystal uses the close-up’s hexagonal cut, diagonal upper-left reflection and narrow ivory core. It selects a registered drawing at whole-pixel scale and develops a seam with committed charge. Zone travel takes that crystal from the HUD when departure is accepted. [Native artwork and source lineage](../ArtSource/ScoreHud/SlimRevision/README.md)
 
-The plaque, battle Options button, ability button and powerup holders share the original neutral silver trim and dark navy inset. The plaque is 38 native pixels tall to give the text, meter and crystal more space.
+The score plaque and battle Options button have a uniformly bright silver rim and the dark navy inset used on the ability and powerup buttons. The 38-pixel-tall plaque gives the meter room to animate each Resonance gain. The ability meter has two sections at permanent level 7 and three at level 15. Each section represents one stored cast at its current energy cost.
 
 ## Combat inspection and Continue
 

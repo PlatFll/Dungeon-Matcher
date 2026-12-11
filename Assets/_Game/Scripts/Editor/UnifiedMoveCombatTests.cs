@@ -60,7 +60,7 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(Run.Waves.ActiveEnemies.Count,Is.EqualTo(1));
     }
 
-    private IEnumerator LaunchUnified(string zone = "dungeon")
+    private IEnumerator LaunchUnified(string zone = "dungeon", bool hudFixture = false)
     {
         if (AccountProgression.Current.ActiveRun != null)
         {
@@ -71,7 +71,12 @@ public sealed partial class ForestFoundationPlayTests
         }
         RunLaunchOptions.StartingZone = zone;
         SceneManager.LoadScene("Game");
-        yield return Stable();
+        if (hudFixture)
+        {
+            yield return null;
+            yield return Until(GameplayPixelLayoutTests.BattleHudReady, "HUD fixture ready");
+        }
+        else yield return Stable();
         Assert.That(CombatMoveClock.Unified, Is.True);
         Assert.That(Run.Zone.Definition.zoneId, Is.EqualTo(zone));
         Assert.That(Run.Continuation.Capture().clock.profile, Is.EqualTo(CombatClockSnapshot.UnifiedProfile));

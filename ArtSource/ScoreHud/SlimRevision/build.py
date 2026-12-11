@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 here = Path(__file__).resolve().parent
 repo = here.parents[2]
@@ -86,21 +86,16 @@ rows = [0,2,3] + list(range(5,14)) + [14]*14 + list(range(15,24)) + [26,27,29]
 for dst, src in enumerate(rows):
     frame.paste(raw_frame.crop((0,src,182,src+1)), (0,dst))
 rim, inset = blank(frame.size), blank(frame.size)
-# Neutral silver from the original Options bevel and the navy used inside
-# the hand-edited ability and powerup holders.
-silver = {
-    "000001": "11101b", "000010": "11101b", "171e35": "171622",
-    "243941": "343341", "445861": "565568", "768097": "89899c",
-    "a3acb6": "c2c1d0", "e6eef1": "eceaf2",
-}
+# Use the powerup holder's bright silver around the entire navy inset.
+# Padding the silhouette also marks the contour where it reaches the canvas edge.
+interior = ImageOps.expand(frame.getchannel("A"), 1).filter(ImageFilter.MinFilter(3))
 for y in range(frame.height):
     for x in range(frame.width):
         color = frame.getpixel((x, y))
         if color[:3] == (1, 24, 36):
             inset.putpixel((x, y), (28, 36, 56, 255))
         elif color[3]:
-            rgb = bytes.fromhex(silver[bytes(color[:3]).hex()])
-            rim.putpixel((x, y), (*rgb, 255))
+            rim.putpixel((x, y), (236,234,242,255) if interior.getpixel((x+1,y+1)) else (17,16,27,255))
 still("ScoreFrameSlim", [("Navy inset", inset), ("Silver rails", rim)], "BattlePresentation/Silver")
 
 # The close-up correction has a hexagonal outline with equal upper/lower cuts,

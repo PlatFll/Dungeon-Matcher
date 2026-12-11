@@ -54,7 +54,7 @@ public sealed class SilverRoyalRelicProductionTests
             File.WriteAllText(path,JsonUtility.ToJson(new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true}));
             profile=AccountProgression.UseDisposableProfile(path);selection=CharacterSelectionSettings.UseTemporarySelection(ids[c]);
             RunLaunchOptions.StartingZone=zones[c];SceneManager.LoadScene("Game");yield return null;
-            yield return Until(()=>RunSession.Current?.Continuation?.CanCapture==true&&RunSession.Current.Waves.IsWaveActive);
+            yield return Until(GameplayPixelLayoutTests.BattleHudReady);
             yield return Until(()=>RunSession.Current.Waves.ActiveEnemies.All(e=>e.GetComponent<EnemyLifecycleVFX>()?.IsSpawning!=true));
             var run=RunSession.Current;Assert.That(run.Player.Definition.PlayerId,Is.EqualTo(ids[c]));
             var layout=Object.FindFirstObjectByType<GameplayPixelLayoutController>();

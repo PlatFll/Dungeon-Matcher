@@ -29,6 +29,8 @@ The [native-size study](Review/Native.png) and [4× enlargement](Review/Native-4
 
 [Close-up comparison with the previous drawing](Review/Crystal-comparison.png)
 
-The current rim uses the silver bevel of the [original Options button](../../SilverRoyalRelicUI/UserEditedLargeControls/Inputs/SettingsButtonSilver_Large.png). The inset uses `#1C2438` from the [original ability button](../../SilverRoyalRelicUI/Production/Inputs/AbilityButtonSilver.png) and [powerup holder](../../SilverRoyalRelicUI/UserEditedLargeControls/Inputs/PowerUpTileSilver_Large.png). The crystal keeps its 20×26 footprint with 6 px above and below it.
+The entire rim uses the bright silver (`#ECEAF2`) sampled from the [original powerup holder](../../SilverRoyalRelicUI/UserEditedLargeControls/Inputs/PowerUpTileSilver_Large.png). It has a thin dark outer contour and a navy inset (`#1C2438`). The crystal keeps its 20×26 footprint with 6 px above and below it. Live Resonance gains ease across the meter in whole-pixel steps. Restoring a save draws the saved fill immediately.
 
 [Compact Game scene at 360×640 with a six-digit test score](Review/Compact-palette.png)
+
+[Recorded Resonance gain](Review/Bright-score-fill.gif) · [Ability bar at each charge capacity](Review/Ability-charge-sections.png)

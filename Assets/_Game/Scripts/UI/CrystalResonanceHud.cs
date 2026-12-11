@@ -13,6 +13,8 @@ public sealed class CrystalResonanceHud : MonoBehaviour
     private Image[] notches;
     private readonly UIPixelParticle[] motes = new UIPixelParticle[28];
     private Vector2 priorSize;
+    // X is banked Resonance. Y is the endpoint including provisional mastery.
+    private Vector2 displayedFill, targetFill, fillVelocity;
     private float priorScale, phase, emission, trackWidth, pixel = 1;
     private int previousCharge, previousMask, serial;
     private bool reduced, handedOff;
@@ -88,6 +90,7 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         float w = root.rect.width, h = root.rect.height;
         pixel = h / BattlePresentationSkin.ScorePlaqueHeight;
         SetCrystalDensity(Mathf.Max(1,Mathf.RoundToInt(pixel*scale)));
+        RefreshCrystal();
         // The plaque edges are already on physical pixels. On safe-area layouts
         // its width can end partway through a native texel.
         Position(crystal.rectTransform, w-28*pixel, 6*pixel, 20*pixel, 26*pixel);
@@ -132,6 +135,20 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         RefreshScore();
         bool replaced=displayedState!=resonance.State || displayedVisit!=resonance.State.visit;
         displayedState=resonance.State; displayedVisit=displayedState.visit;
+        float capacity = resonance.Tuning.capacity;
+        targetFill = new Vector2(Mathf.Clamp01(resonance.Committed / capacity),
+            Mathf.Clamp01((resonance.Committed + resonance.Pending) / capacity));
+        if (replaced || PresentationPreferences.ReducedMotion)
+        {
+            displayedFill = targetFill;
+            fillVelocity = Vector2.zero;
+        }
+        else if (targetFill.y < displayedFill.y)
+        {
+            // Discarded mastery should disappear as soon as the game revokes it.
+            displayedFill.y = targetFill.y;
+            fillVelocity.y = 0;
+        }
         if (replaced)
         {
             phase=emission=0;
@@ -143,22 +160,24 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         { CombatAudioController.PlayMechanism(CombatSoundCue.ResonanceFull); }
         previousCharge=resonance.Committed; previousMask=resonance.State.triggeredMask;
         DrawFill();
-    }
-    private void DrawFill()
-    {
-        if (track == null || trackWidth <= 0) return;
-        float capacity=resonance.Tuning.capacity;
-        float fill=Mathf.Round(trackWidth*Mathf.Clamp01(resonance.Committed/capacity)/pixel)*pixel;
-        float preview=Mathf.Round(trackWidth*Mathf.Clamp01((resonance.Committed+resonance.Pending)/capacity)/pixel)*pixel;
-        Position(committed.rectTransform,0,0,fill,track.rect.height);
-
-        Position(pending.rectTransform,fill,0,Mathf.Max(0,preview-fill),track.rect.height);
         for (int i=0;i<notches.Length;i++)
             notches[i].sprite = (resonance.State.claimedMask & (1<<i)) != 0 ? claimed :
                 (resonance.State.triggeredMask & (1<<i)) != 0 ? queued : upcoming;
-        float fraction = resonance.Committed / capacity;
+        RefreshCrystal();
+    }
+    private void RefreshCrystal()
+    {
+        float fraction = resonance.Committed / (float)resonance.Tuning.capacity;
         crystal.sprite = fraction >= .95f && chargedCrystal ? chargedCrystal :
             fraction >= .5f && risingCrystal ? risingCrystal : cleanCrystal;
+    }
+    private void DrawFill()
+    {
+        if (trackWidth <= 0) return;
+        float fill = Mathf.Round(trackWidth * displayedFill.x / pixel) * pixel;
+        float preview = Mathf.Round(trackWidth * displayedFill.y / pixel) * pixel;
+        Position(committed.rectTransform, 0, 0, fill, track.rect.height);
+        Position(pending.rectTransform, fill, 0, Mathf.Max(0, preview-fill), track.rect.height);
     }
     private void Mastery(ResonanceMastery earned)
     {
@@ -184,6 +203,17 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         bool nowReduced=PresentationPreferences.ReducedMotion;
         if (nowReduced && !reduced) foreach (var mote in motes) mote.Stop();
         reduced=nowReduced;
+        if (displayedFill != targetFill)
+        {
+            displayedFill = Vector2.SmoothDamp(displayedFill, targetFill, ref fillVelocity,
+                .18f, Mathf.Infinity, Time.unscaledDeltaTime);
+            if (reduced || (targetFill - displayedFill).sqrMagnitude < .0000001f)
+            {
+                displayedFill = targetFill;
+                fillVelocity = Vector2.zero;
+            }
+            DrawFill();
+        }
         float dt=Time.deltaTime;
         if (dt<=0 || handedOff || (Application.isMobilePlatform && !Application.isFocused) ||
             RunSession.Current?.Continuation?.IsRestoring==true) return;

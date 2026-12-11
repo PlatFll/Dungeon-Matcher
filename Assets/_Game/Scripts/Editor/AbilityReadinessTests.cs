@@ -36,14 +36,16 @@ public sealed class AbilityReadinessTests
         profile?.Dispose();selection?.Dispose();RunLaunchOptions.StartingZone=null;GameplayPixelLayoutController.ValidationSafeArea=null;
         if(Application.isPlaying)yield return new ExitPlayMode();
     }
-    IEnumerator Load(string id,string zone)
+    IEnumerator Load(string id,string zone,int level=1)
     {
         profile?.Dispose();selection?.Dispose();
         string path=Path.GetFullPath(Root+"/Profiles/"+Guid.NewGuid()+".json");Directory.CreateDirectory(Path.GetDirectoryName(path));
-        File.WriteAllText(path,JsonUtility.ToJson(new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true}));
+        var save=new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true};
+        save.characters.Add(new CharacterProgress{id=id,level=level});
+        File.WriteAllText(path,JsonUtility.ToJson(save));
         profile=AccountProgression.UseDisposableProfile(path);selection=CharacterSelectionSettings.UseTemporarySelection(id);
         RunLaunchOptions.StartingZone=zone;SceneManager.LoadScene("Game");yield return null;
-        yield return Until(()=>RunSession.Current?.Continuation?.CanCapture==true&&RunSession.Current.Waves.IsWaveActive);
+        yield return Until(GameplayPixelLayoutTests.BattleHudReady);
         yield return Until(()=>RunSession.Current.Waves.ActiveEnemies.All(e=>e.GetComponent<EnemyLifecycleVFX>()?.IsSpawning!=true));
         Assert.That(RunSession.Current.Player.Definition.PlayerId,Is.EqualTo(id));
     }
@@ -81,6 +83,46 @@ public sealed class AbilityReadinessTests
             }
         }
         Object.Destroy(shot);Assert.That(count,Is.EqualTo(expected).Within(1),"Visible fill width: "+path);
+    }
+    [UnityTest] public IEnumerator ChargeDividersStayVisibleAtTheStorageThresholds()
+    {
+        string dir=Path.GetFullPath(Root+"/Dividers/"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        foreach (var entry in new[]{(level:6,capacity:1),(level:7,capacity:2),(level:15,capacity:3)})
+        {
+            yield return Load("skeleton","dungeon",entry.level);
+            var player=RunSession.Current.Player;
+            var controller=player.GetComponent<PlayerAbilityController>();
+            Assert.AreEqual(entry.capacity,controller.ChargeCapacity);
+            var bar=Object.FindFirstObjectByType<AbilityButtonUI>().transform.Find("AbilityEnergyBar");
+            var track=GameplayPixelLayoutController.ScreenRect((RectTransform)bar.Find("EmptyEnergyTrack"));
+            var lines=bar.GetComponentsInChildren<Image>().Where(i=>i.name.StartsWith("ChargeDivider")).ToArray();
+            Assert.That(lines.Length,Is.EqualTo(entry.capacity-1));
+            foreach (bool full in new[]{false,true})
+            {
+                if (full) player.GetComponent<PlayerAbilityEnergy>().AddEnergy(controller.RequiredEnergy*entry.capacity);
+                float expected=full ? 117 : 0;
+                yield return Until(()=>Mathf.Approximately(((RectTransform)bar.Find("EnergyFillMask")).rect.width,expected));
+                string path=Path.Combine(dir,$"level-{entry.level}-{(full ? "full" : "empty")}.png");
+                ScreenCapture.CaptureScreenshot(path);
+                yield return Until(()=>File.Exists(path));yield return null;
+                var shot=new Texture2D(2,2,TextureFormat.RGBA32,false);
+                try
+                {
+                    shot.LoadImage(File.ReadAllBytes(path));
+                    for (int i=0;i<lines.Length;i++)
+                    {
+                        Assert.IsFalse(lines[i].raycastTarget);
+                        var line=GameplayPixelLayoutController.ScreenRect(lines[i].rectTransform);
+                        Assert.That(line.center.x,Is.EqualTo(track.xMin+track.width*(i+1)/entry.capacity).Within(track.width/117*.51f));
+                        Assert.That(line.height,Is.EqualTo(track.height).Within(.01f));
+                        Color32 pixel=shot.GetPixel(Mathf.FloorToInt(line.center.x),Mathf.FloorToInt(line.center.y));
+                        Assert.That(pixel,Is.EqualTo(new Color32(194,193,208,255)),path);
+                    }
+                }
+                finally { Object.Destroy(shot); }
+            }
+        }
     }
     [UnityTest] public IEnumerator FreshRunShowsAnEmptyMeterForEveryCharacter()
     {
