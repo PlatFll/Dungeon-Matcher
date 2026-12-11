@@ -19,7 +19,10 @@ public sealed partial class ForestFoundationPlayTests
             PresentationPreferences.SetReducedMotion(false);
             foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation","frostwake-peaks"})
             {
-                yield return LaunchUnified(zone);PrepareSafeMove();var board=Run.Board;
+                // This fixture needs an ordinary match followed by a deliberate four.
+                // Keep both swaps clear of the Ironvein drill intakes.
+                avoidMineIntakes = zone == "ironvein-excavation";
+                yield return LaunchUnified(zone,hudFixture:true);PrepareSafeMove();var board=Run.Board;
                 var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();
                 var state=Run.Resonance.State.Copy();state.charge=8;Run.Resonance.Restore(state);
                 int before=board.CompletedValidPlayerMoves;

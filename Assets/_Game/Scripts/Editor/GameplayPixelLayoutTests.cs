@@ -8,6 +8,25 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class GameplayPixelLayoutTests
 {
+    // Fresh HUD fixtures launch Game directly. A batch editor losing desktop
+    // focus can open Options before the first formation has finished spawning.
+    internal static bool BattleHudReady()
+    {
+        var run = RunSession.Current;
+        if (!run) return false;
+        if (Application.isBatchMode && !Application.isFocused && Time.timeScale == 0)
+        {
+            var controls = run.GetComponent<RunControlsUI>();
+            if (controls && controls.IsModalOpen)
+                foreach (var button in controls.GameplayCanvas.GetComponentsInChildren<UnityEngine.UI.Button>())
+                    if (button.name == "Resume" && button.IsInteractable())
+                    {
+                        button.onClick.Invoke();
+                        break;
+                    }
+        }
+        return run.Continuation?.CanCapture == true && run.Waves.IsWaveActive;
+    }
     private const string Pending = "DungeonMatcher.PixelLayoutTests";
     private const string SimulatorPending = "DungeonMatcher.PortraitSimulatorTests";
     private const string Output = ".utmp/PortraitLayout";

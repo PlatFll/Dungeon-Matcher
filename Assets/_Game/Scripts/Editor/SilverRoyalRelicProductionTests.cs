@@ -18,7 +18,22 @@ public sealed class SilverRoyalRelicProductionTests
     const string Root=".utmp/SilverControlSizing";
     IDisposable profile,selection;
     static void Size(int w,int h)=>typeof(GameplayPixelLayoutTests).GetMethod("SetGameViewSize",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{new Vector2Int(w,h)});
-    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+90;while(!ready()){Assert.That(Time.realtimeSinceStartup,Is.LessThan(end));yield return null;}}
+    static IEnumerator Until(Func<bool> ready)
+    {
+        float end = Time.realtimeSinceStartup + 90;
+        while (!ready())
+        {
+            if (Time.realtimeSinceStartup >= end)
+            {
+                var run = RunSession.Current;
+                Assert.Fail($"Battle HUD fixture timed out in {run?.Zone?.Definition?.zoneId} at {Screen.width}×{Screen.height}. " +
+                    $"Board ready={run?.Board?.CanCaptureContinuation}, wave active={run?.Waves?.IsWaveActive}, " +
+                    $"wave ready={run?.Waves?.CanCaptureContinuation}, time scale={Time.timeScale}, " +
+                    $"modal={run?.GetComponent<RunControlsUI>()?.IsModalOpen}, focused={Application.isFocused}.");
+            }
+            yield return null;
+        }
+    }
     static IEnumerator Wait(float seconds){float end=Time.realtimeSinceStartup+seconds;yield return Until(()=>Time.realtimeSinceStartup>=end);}
     static Rect Bounds(Image im)=>GameplayPixelLayoutController.ScreenRect(im.rectTransform);
     [UnityTearDown] public IEnumerator Cleanup()
@@ -39,7 +54,7 @@ public sealed class SilverRoyalRelicProductionTests
             File.WriteAllText(path,JsonUtility.ToJson(new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true}));
             profile=AccountProgression.UseDisposableProfile(path);selection=CharacterSelectionSettings.UseTemporarySelection(ids[c]);
             RunLaunchOptions.StartingZone=zones[c];SceneManager.LoadScene("Game");yield return null;
-            yield return Until(()=>RunSession.Current?.Continuation?.CanCapture==true&&RunSession.Current.Waves.IsWaveActive);
+            yield return Until(GameplayPixelLayoutTests.BattleHudReady);
             yield return Until(()=>RunSession.Current.Waves.ActiveEnemies.All(e=>e.GetComponent<EnemyLifecycleVFX>()?.IsSpawning!=true));
             var run=RunSession.Current;Assert.That(run.Player.Definition.PlayerId,Is.EqualTo(ids[c]));
             var layout=Object.FindFirstObjectByType<GameplayPixelLayoutController>();
@@ -106,7 +121,13 @@ public sealed class SilverRoyalRelicProductionTests
         var plate=view.Slab.GetComponent<Image>();
         Assert.That(plate.sprite.name,Is.EqualTo("AbilityButtonSilver"));
         Assert.That(controls.SettingsButton.image.sprite.name,Is.EqualTo("SettingsButtonSilver"));
+        Assert.That(supply.Length, Is.EqualTo(2));
         Assert.That(supply.All(im=>im.sprite.name=="PowerUpTileSilver"),Is.True);
+        CollectionAssert.AreEqual(File.ReadAllBytes("ArtSource/SilverRoyalRelicUI/Production/Inputs/AbilityButtonSilver.png"),
+            File.ReadAllBytes(AssetDatabase.GetAssetPath(plate.sprite)), "Ability uses the hand-edited gold-diamond plate");
+        foreach (var holder in supply)
+            CollectionAssert.AreEqual(File.ReadAllBytes("ArtSource/SilverRoyalRelicUI/UserEditedLargeControls/Inputs/PowerUpTileSilver_Large.png"),
+                File.ReadAllBytes(AssetDatabase.GetAssetPath(holder.sprite)), "Both supplies use the hand-edited gold-diamond holder");
         Assert.That(controls.SettingsButton.image.sprite.rect.size,Is.EqualTo(new Vector2(84,84)));
         foreach(var im in supply)Assert.That(im.sprite.rect.size,Is.EqualTo(new Vector2(105,105)));
         foreach(var im in supply.Concat(new[]{plate,controls.SettingsButton.image,view.Engraving}))
@@ -133,7 +154,7 @@ public sealed class SilverRoyalRelicProductionTests
         foreach(var im in supply)Assert.That(Bounds(im).Overlaps(Bounds(plate)),Is.False,"Supply/ability margin");
         var wave=layout.TopHud.Find("WaveTracker").GetComponent<Image>();
         Assert.That(wave.sprite.name,Is.EqualTo("ScoreFrameSlim"));
-        Assert.That(wave.sprite.rect.size,Is.EqualTo(new Vector2(182,32)));
+        Assert.That(wave.sprite.rect.size,Is.EqualTo(new Vector2(182,38)));
         Assert.That(wave.transform.Find("SharedWavePendant")?.gameObject.activeSelf??false,Is.False,"No duplicate skull");
         Assert.That(Bounds(wave).Overlaps(Bounds(controls.SettingsButton.image)),Is.False);
         var hud=wave.GetComponent<CrystalResonanceHud>();
@@ -154,6 +175,20 @@ public sealed class SilverRoyalRelicProductionTests
             Assert.That(label.textBounds.min.x, Is.GreaterThanOrEqualTo(label.rectTransform.rect.xMin - .1f));
             Assert.That(label.textBounds.max.x, Is.LessThanOrEqualTo(label.rectTransform.rect.xMax + .1f),
                 "five score digits fit the native plaque");
+            var frame = Bounds(wave);
+            var track = GameplayPixelLayoutController.ScreenRect((RectTransform)wave.transform.Find("ResonanceTrack"));
+            var crystal = GameplayPixelLayoutController.ScreenRect((RectTransform)wave.transform.Find("ResonanceStoryCrystal"));
+            float pixel = track.height / 7f;
+            Assert.That(track.xMin - frame.xMin, Is.GreaterThanOrEqualTo(12*pixel - .1f));
+            Assert.That(track.yMin - frame.yMin, Is.GreaterThanOrEqualTo(6*pixel - .1f));
+            Assert.That(crystal.xMin - track.xMax, Is.GreaterThanOrEqualTo(7*pixel - .6f));
+            Assert.That(frame.xMax - crystal.xMax, Is.GreaterThanOrEqualTo(8*pixel - .6f));
+            Assert.That(crystal.center.y, Is.EqualTo(frame.center.y).Within(.1f));
+            var camera = label.canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : label.canvas.worldCamera;
+            Vector2 inkTop = RectTransformUtility.WorldToScreenPoint(camera, label.rectTransform.TransformPoint(label.textBounds.max));
+            Vector2 inkBottom = RectTransformUtility.WorldToScreenPoint(camera, label.rectTransform.TransformPoint(label.textBounds.min));
+            Assert.That(frame.yMax - inkTop.y, Is.GreaterThanOrEqualTo(4*pixel - .1f));
+            Assert.That(inkBottom.y - track.yMax, Is.GreaterThanOrEqualTo(2*pixel - .1f));
         }
         finally { resonance.Restore(saved); }
         Assert.That(wave.transform.Find("ResonanceTrack"),Is.Not.Null);
@@ -180,7 +215,7 @@ public sealed class SilverRoyalRelicProductionTests
         Assert.That(wave.enabled, Is.True);
         Assert.That(wave.type, Is.EqualTo(Image.Type.Sliced));
         Assert.That(wave.sprite.border, Is.EqualTo(new Vector4(12,9,12,9)));
-        Assert.That(Bounds(wave).height, Is.EqualTo(32 * Mathf.Max(1, Mathf.RoundToInt(expected*layout.Current.Scale))).Within(.01));
+        Assert.That(Bounds(wave).height, Is.EqualTo(38 * Mathf.Max(1, Mathf.RoundToInt(expected*layout.Current.Scale))).Within(.01));
         var board=RunSession.Current.Board.GetComponentsInChildren<SpriteRenderer>().Where(s=>s.name.StartsWith("CellTile"));
         foreach(var tile in board)
         {var lo=Camera.main.WorldToScreenPoint(tile.bounds.min);var hi=Camera.main.WorldToScreenPoint(tile.bounds.max);var b=Rect.MinMaxRect(lo.x,lo.y,hi.x,hi.y);

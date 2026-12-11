@@ -30,7 +30,7 @@ public sealed partial class ForestFoundationPlayTests
             PresentationPreferences.SetReducedMotion(false);
             GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(360,640));
             yield return Until(()=>Screen.width==360 && Screen.height==640,"compact Game view");
-            yield return LaunchUnified();
+            yield return LaunchUnified(hudFixture:true);
             yield return Until(()=>Object.FindFirstObjectByType<CrystalResonanceHud>()?.transform.Find("ResonanceTrack/Committed")!=null,"score track constructed");
             var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();
             var crystal=hud.transform.Find("ResonanceStoryCrystal").GetComponent<Image>();
@@ -64,6 +64,9 @@ public sealed partial class ForestFoundationPlayTests
                     bit++;
                 }
                 Assert.IsNull(ZoneTransitionView.Active);
+                string screenshot = Environment.GetEnvironmentVariable("DM_SCORE_PLAQUE_SCREENSHOT");
+                if (charge == 69 && !string.IsNullOrEmpty(screenshot))
+                    ScreenCapture.CaptureScreenshot(screenshot);
             }
             Assert.IsTrue(Run.Resonance.Sealed);
             AssertScoreOnly(hud);
@@ -116,7 +119,7 @@ public sealed partial class ForestFoundationPlayTests
         {
             tuning.milestones=new[]{15,48,87};
             tuning.capacity=120;
-            yield return LaunchUnified();
+            yield return LaunchUnified(hudFixture:true);
             var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();
             var track=(RectTransform)hud.transform.Find("ResonanceTrack");
             foreach (int milestone in tuning.milestones)
@@ -146,6 +149,53 @@ public sealed partial class ForestFoundationPlayTests
         }
     }
 
+    [UnityTest] public IEnumerator BankedResonanceTravelsThroughIntermediatePixels()
+    {
+        bool reduced=PresentationPreferences.ReducedMotion;
+        int oldRate=Time.captureFramerate;
+        try
+        {
+            PresentationPreferences.SetReducedMotion(false);
+            yield return LaunchUnified(hudFixture:true);
+            var meter=Run.Resonance;
+            var state=meter.Capture();
+            state.charge=22;
+            state.triggeredMask=state.claimedMask=1;
+            meter.Restore(state);
+            var hud=Object.FindFirstObjectByType<CrystalResonanceHud>();
+            var track=(RectTransform)hud.transform.Find("ResonanceTrack");
+            var fill=(RectTransform)track.Find("Committed");
+            float pixel=track.rect.height/7;
+            float Endpoint(int charge)=>Mathf.Round(track.rect.width*charge/(meter.Tuning.capacity*pixel))*pixel;
+            float start=Endpoint(22);
+            Assert.That(fill.rect.width,Is.EqualTo(start).Within(.01f),"Continue shows the saved fill immediately");
+            Time.captureFramerate=30;
+            string folder=Environment.GetEnvironmentVariable("DM_SCORE_FILL_FRAMES");
+            if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+            KillEncounter();
+            yield return Until(()=>meter.Committed>22,"encounter reward banked");
+            float end=Endpoint(meter.Committed), previous=start;
+            bool intermediate=false;
+            // The HUD uses unscaled seconds. A batch editor can render 45
+            // frames in far less than the 1.5 seconds represented by the recording.
+            double deadline=Time.realtimeSinceStartupAsDouble+1.5;
+            for(int frame=0;Time.realtimeSinceStartupAsDouble<deadline;frame++)
+            {
+                float width=fill.rect.width;
+                intermediate |= width>start && width<end;
+                Assert.That(width,Is.InRange(previous,end+.01f),"Fill advances without overshoot");
+                Assert.That(width/pixel,Is.EqualTo(Mathf.Round(width/pixel)).Within(.001f));
+                previous=width;
+                if (frame<45 && !string.IsNullOrEmpty(folder))
+                    ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"bank-{frame:D2}.png"));
+                yield return null;
+            }
+            Assert.IsTrue(intermediate,"Banked charge must visibly advance before reaching its target");
+            Assert.That(fill.rect.width,Is.EqualTo(end).Within(.01f));
+        }
+        finally { Time.captureFramerate=oldRate;PresentationPreferences.SetReducedMotion(reduced); }
+    }
+
     // Optional recording of an ordinary run. The existing input driver plays the
     // production board, accepts offers and earns the trip through settlement.
     [UnityTest] public IEnumerator RecordEarnedScoreCrystalTravel()
@@ -163,7 +213,7 @@ public sealed partial class ForestFoundationPlayTests
             File.WriteAllText(path,JsonUtility.ToJson(save));
             profile=AccountProgression.UseDisposableProfile(path);
             GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(720,1280));
-            yield return LaunchUnified();
+            yield return LaunchUnified(hudFixture:true);
             var driver=new HumanLikePlaytestDriver(ResonancePlaystyle.Skilled,19207);
             float start=Time.realtimeSinceStartup,last=-1,arrived=-1;
             var controls=Run.GetComponent<RunControlsUI>();

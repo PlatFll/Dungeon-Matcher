@@ -57,6 +57,8 @@ public sealed class AbilityButtonUI : MonoBehaviour
     private bool pixelLabSkin;
     private StoneAbilityButtonView stoneView;
     private TMPro.TMP_Text chargeCount;
+    private readonly RectTransform[] chargeDividers = new RectTransform[2];
+    private (RectTransform mask, Vector2 origin, Vector2 size, int capacity) dividerLayout;
     private void LateUpdate()
     {
         if(BattlePresentationSkin.HasUnifiedControls){ApplyUnifiedSkin();return;}
@@ -413,6 +415,44 @@ public sealed class AbilityButtonUI : MonoBehaviour
                 RectTransform.Axis.Horizontal,
                 Mathf.Round(energyBarMaximumWidth * normalizedCharge)
             );
+        LayoutChargeDividers();
+    }
+
+    private void LayoutChargeDividers()
+    {
+        int capacity = playerAbilityController != null ? playerAbilityController.ChargeCapacity : 1;
+        if (capacity == 1 && dividerLayout.capacity <= 1) return;
+        Vector2 origin = energyBarFillMask.anchoredPosition;
+        Vector2 size = new Vector2(energyBarMaximumWidth, energyBarFillMask.rect.height);
+        var layout = (energyBarFillMask, origin, size, capacity);
+        if (dividerLayout.Equals(layout)) return;
+        dividerLayout = layout;
+
+        for (int i = 0; i < chargeDividers.Length; i++)
+        {
+            var line = chargeDividers[i];
+            if (i + 1 >= capacity)
+            {
+                if (line) line.gameObject.SetActive(false);
+                continue;
+            }
+            if (!line)
+            {
+                line = GameUi.Rect("ChargeDivider" + (i+1), energyBarFillMask.parent, Vector2.zero, Vector2.zero);
+                chargeDividers[i] = line;
+                var ink = line.gameObject.AddComponent<Image>();
+                ink.color = new Color32(194,193,208,255);
+                ink.raycastTarget = false;
+            }
+            // Above the moving fill mask, so the line is visible even on an empty bar.
+            line.SetSiblingIndex(energyBarFillMask.GetSiblingIndex() + i + 1);
+            line.gameObject.SetActive(true);
+            line.anchorMin = energyBarFillMask.anchorMin;
+            line.anchorMax = energyBarFillMask.anchorMax;
+            line.pivot = energyBarFillMask.pivot;
+            line.sizeDelta = new Vector2(1, size.y);
+            line.anchoredPosition = origin + Vector2.right * Mathf.Round((size.x*(i+1)/capacity) - .5f);
+        }
     }
 
     private void ApplyBottomHudLayout()

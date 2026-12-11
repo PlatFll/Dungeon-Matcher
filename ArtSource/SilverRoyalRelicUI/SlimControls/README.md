@@ -1,7 +1,7 @@
 # Slim silver battle controls
 
-The reference is the production score plaque, `ScoreFrameSlim.png`. PixelLab job `38b0ac78-3d70-4d40-8d48-291a6467b89a` produced the two square bezels and the horizontal button together. The corners retain their native bevels when fitted to the original canvas sizes. LibreSprite cleanup maps the metal and blue-steel face to the score plaque palette. The Settings gear has its own layer.
+PixelLab job `38b0ac78-3d70-4d40-8d48-291a6467b89a` produced the slim frame studies. Only `SettingsButtonSilver.aseprite` supplies a production sprite from this folder. Its 84 × 84 frame has a flat bright silver rim (`#ECEAF2`), a navy inset (`#1C2438`) and a separate gear layer.
 
-Export each LibreSprite document as a same-name PNG into `Assets/_Game/Resources/UI/BattlePresentation/Silver/`. Both supplies share the 105 × 105 holder. The character-specific glyph is centered on the 176 × 66 ability plate. The Settings canvas is 84 × 84.
+For the battle ability button, use the [original 176 × 66 plate](../Production/Inputs/AbilityButtonSilver.png). Both supply slots use the [hand-edited 105 × 105 holder](../UserEditedLargeControls/Inputs/PowerUpTileSilver_Large.png). Copy these PNGs to `Assets/_Game/Resources/UI/BattlePresentation/Silver/` as `AbilityButtonSilver.png` and `PowerUpTileSilver.png`. Both feature beveled silver corners and four gold diamonds.
 
-[Battle screenshot at 720 × 1280](Game.png)
+[Original blue-steel version at 720 × 1280](Game.png)
