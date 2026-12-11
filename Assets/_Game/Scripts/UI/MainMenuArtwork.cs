@@ -74,8 +74,8 @@ public sealed class MainMenuArtwork : MonoBehaviour
     {
         // Every drawing meets the same piers. Choose the tallest complete
         // crown that fits, keeping each stone at the hall's native scale.
-        Sprite drawing = headroom >= 32 && highArch ? highArch :
-                         headroom >= 15 && middleArch ? middleArch : lowArch;
+        Sprite drawing = headroom >= 40 && highArch ? highArch :
+                         headroom >= 20 && middleArch ? middleArch : lowArch;
         if (arch.sprite != drawing) arch.sprite = drawing;
         float height = Mathf.Max(drawing.border.y, ArchOverlap + Mathf.Ceil(headroom));
         var rect = arch.rectTransform;

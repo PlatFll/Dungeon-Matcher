@@ -59,11 +59,12 @@ public sealed class MenuSceneryTests
             int rows = Mathf.FloorToInt((shot.height - hall.yMax) / scale);
             // Read the curved band itself on screen. A textured wall above a
             // horizontal lintel cannot satisfy these shoulder and crown checks.
+            var stoneFace = new Color32(84, 69, 104, 255);
             int FaceHeight(int nativeX)
             {
                 int x = Mathf.FloorToInt(hall.xMin + (nativeX + .5f) * scale);
                 for (int y = shot.height - 1; y >= hall.yMax - 31 * scale; y--)
-                    if (pixels[y * shot.width + x].Equals(new Color32(84, 69, 104, 255))) return y;
+                    if (pixels[y * shot.width + x].Equals(stoneFace)) return y;
                 Assert.Fail($"No arch stone at column {nativeX} in {filename}");
                 return -1;
             }
@@ -71,11 +72,23 @@ public sealed class MenuSceneryTests
             {
                 int X(int x) => side == 0 ? x : 359 - x;
                 Assert.Less(FaceHeight(X(66)), FaceHeight(X(100)));
-                Assert.Less(FaceHeight(X(100)), FaceHeight(X(140)));
-                Assert.Less(FaceHeight(X(140)), FaceHeight(180));
+                Assert.Less(FaceHeight(X(100)), FaceHeight(X(148)));
+                Assert.Less(FaceHeight(X(148)), FaceHeight(180));
             }
-            if (rows >= 32) Assert.Greater(FaceHeight(180), hall.yMax + 24 * scale);
-            else if (rows >= 15) Assert.Greater(FaceHeight(180), hall.yMax + 8 * scale);
+            if (rows >= 40) Assert.Greater(FaceHeight(180), hall.yMax + 30 * scale);
+            else if (rows >= 20) Assert.Greater(FaceHeight(180), hall.yMax + 12 * scale);
+
+            // Just off the crown, both the outer slab and the inner keystone
+            // must have a solid face at least four native pixels deep.
+            int crownX = Mathf.FloorToInt(hall.xMin + 172.5f * scale);
+            int faceDepth = 0, courses = 0;
+            for (int row = -rows; row < 24; row++)
+            {
+                int y = Mathf.FloorToInt(hall.yMax - (row + .5f) * scale);
+                faceDepth = pixels[y * shot.width + crownX].Equals(stoneFace) ? faceDepth + 1 : 0;
+                if (faceDepth == 4) courses++;
+            }
+            Assert.AreEqual(2, courses, $"Outer slabs and inner crown in {filename}");
             for (int row = 0; row < rows; row += 3)
             {
                 int spriteRow = row + 32;

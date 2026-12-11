@@ -1,5 +1,5 @@
 """Draw the home hall's arch and spandrel at three native rises (Pillow)."""
-from math import asin, atan2, hypot
+from math import asin, atan2, cos, hypot, sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -48,14 +48,47 @@ for start, end in ((0, 49), (311, 360)):
     stone.paste(hall.crop((start, 0, end, overlap)), (start, seam))
 
 
-def draw_arch(name, rise):
-    """Draw one ring of wedge stones, from the left pier to the right pier."""
+def lay_slabs(image, radius, center_y, thickness):
+    """Lay broad, flat-topped blocks on the curved bed of the inner ring."""
+    painter = ImageDraw.Draw(image)
+    bed = radius + 10
+    # Joints in the two courses are staggered. Each end stone projects over
+    # its pier by the width of its bevel, following the radial end cut.
+    cuts = [asin(x / bed) for x in (-131, -111, -89, -63, -38, -14, 14, 38, 63, 89, 111, 131)]
+    face = hall.getpixel((160, 6))
+    bevel = hall.getpixel((160, 4))
+    foot = hall.getpixel((10, 5))
+
+    def point(distance, angle):
+        return round(179.5 + distance * sin(angle)), round(center_y - distance * cos(angle))
+
+    for index, (left, right) in enumerate(zip(cuts, cuts[1:])):
+        top = bed + thickness + (index in (2, 5, 8))
+        # One dark mortar pixel separates the upright faces. Short chamfers
+        # turn the top edge onto the recessed side of each slab.
+        joint_gap = .7 / bed
+        left += joint_gap
+        right -= joint_gap
+        corners = [point(bed - 1, left), point(top - 2, left),
+                   point(top, left + 2 / top), point(top, right - 2 / top),
+                   point(top - 2, right), point(bed - 1, right)]
+        painter.polygon(corners, fill=face, outline=joint)
+        painter.line([point(top - 2, left + 1 / top), point(top - 1, left + 2 / top),
+                      point(top - 1, right - 3 / top)], fill=bevel)
+        painter.line([point(bed + 1, left + 1 / bed), point(top - 3, left + 1 / top)], fill=bevel)
+        painter.line([point(top - 2, right - 1 / top), point(bed + 1, right - 1 / bed),
+                      point(bed + 1, left + 2 / bed)], fill=foot)
+
+
+def draw_arch(name, rise, slab_thickness):
+    """Draw the staggered slab course behind the narrow arch and its keystone."""
     image = stone.copy()
     pixels = image.load()
     left, right = 49, 310
     half_span = (right - left) / 2
     radius = (half_span ** 2 + rise ** 2) / (2 * rise)
-    center_y = seam + 29 - rise + radius
+    center_y = seam + 31 - rise + radius
+    lay_slabs(image, radius, center_y, slab_thickness)
     mid_radius = radius + 5
     joints = [asin(x / mid_radius) for x in (-117, -96, -74, -52, -31, -11, 11, 31, 52, 74, 96, 117)]
     bevel, face, shade = (hall.getpixel(p) for p in ((160, 4), (160, 6), (10, 5)))
@@ -88,6 +121,6 @@ def draw_arch(name, rise):
     image.save(ART / f"{name}.png")
 
 
-draw_arch("HallUpperLow", 16)
-draw_arch("HallUpperMid", 31)
-draw_arch("HallUpperCourses", 48)
+draw_arch("HallUpperLow", 10, 9)
+draw_arch("HallUpperMid", 26, 12)
+draw_arch("HallUpperCourses", 43, 15)
