@@ -42,7 +42,7 @@ public sealed class MenuSceneryTests
             Assert.IsTrue(shot.LoadImage(File.ReadAllBytes(Path.Combine(Output, filename + ".png"))));
             var pixels = shot.GetPixels32();
             int bottom = Mathf.CeilToInt(safeArea.yMax);
-            for (int third = 0; third < 3; third++)
+            for (int third = 0; bottom < shot.height && third < 3; third++)
             {
                 int xMin = third * shot.width / 3;
                 int xMax = (third + 1) * shot.width / 3;
@@ -57,9 +57,29 @@ public sealed class MenuSceneryTests
             float scale = hall.width / native.width;
             int border = (int)upper.border.y;
             int rows = Mathf.FloorToInt((shot.height - hall.yMax) / scale);
+            // Read the curved band itself on screen. A textured wall above a
+            // horizontal lintel cannot satisfy these shoulder and crown checks.
+            int FaceHeight(int nativeX)
+            {
+                int x = Mathf.FloorToInt(hall.xMin + (nativeX + .5f) * scale);
+                for (int y = shot.height - 1; y >= hall.yMax - 31 * scale; y--)
+                    if (pixels[y * shot.width + x].Equals(new Color32(84, 69, 104, 255))) return y;
+                Assert.Fail($"No arch stone at column {nativeX} in {filename}");
+                return -1;
+            }
+            foreach (int side in new[] {0, 1})
+            {
+                int X(int x) => side == 0 ? x : 359 - x;
+                Assert.Less(FaceHeight(X(66)), FaceHeight(X(100)));
+                Assert.Less(FaceHeight(X(100)), FaceHeight(X(140)));
+                Assert.Less(FaceHeight(X(140)), FaceHeight(180));
+            }
+            if (rows >= 32) Assert.Greater(FaceHeight(180), hall.yMax + 24 * scale);
+            else if (rows >= 15) Assert.Greater(FaceHeight(180), hall.yMax + 8 * scale);
             for (int row = 0; row < rows; row += 3)
             {
-                int sourceY = row < border ? row : border + (row - border) % (native.height - border);
+                int spriteRow = row + 32;
+                int sourceY = spriteRow < border ? spriteRow : border + (spriteRow - border) % (native.height - border);
                 int screenY = Mathf.FloorToInt(hall.yMax + (row + .5f) * scale);
                 foreach (int x in new[] {3, 22, 46, 48, 66, 113, 151, 179, 311, 334, 355})
                 {
@@ -92,8 +112,8 @@ public sealed class MenuSceneryTests
         if (!fitter) fitter = Object.FindFirstObjectByType<SafeAreaFitter>();
         var safe = (RectTransform)fitter.transform;
         fitter.enabled = false;
-        var sizes = new[] {new Vector2Int(720,1280), new Vector2Int(1080,1920), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400)};
-        var insets = new[] {new Rect(0,0,720,1280), new Rect(0,0,1080,1920), new Rect(0,0,1080,2280), new Rect(33,18,1035,2262), new Rect(12,36,1035,2262), new Rect(0,0,1080,2388), new Rect(0,0,1080,2040)};
+        var sizes = new[] {new Vector2Int(720,1280), new Vector2Int(1080,1920), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400)};
+        var insets = new[] {new Rect(0,0,720,1280), new Rect(0,0,1080,1920), new Rect(0,0,1080,2280), new Rect(33,18,1035,2262), new Rect(12,36,1035,2262), new Rect(0,0,1080,2388), new Rect(0,0,1080,2040), new Rect(0,0,1080,2340)};
         for (int i = 0; i < sizes.Length; i++)
         {
             Vector2Int size = sizes[i];
@@ -138,9 +158,9 @@ public sealed class MenuSceneryTests
             var crown = GameplayPixelLayoutController.ScreenRect(upper.rectTransform);
             Assert.That(crown.xMin, Is.EqualTo(hallBounds.xMin).Within(.01f));
             Assert.That(crown.xMax, Is.EqualTo(hallBounds.xMax).Within(.01f));
-            Assert.That(crown.yMin, Is.EqualTo(hallBounds.yMax).Within(.01f));
+            Assert.That(crown.yMin, Is.EqualTo(hallBounds.yMax - 32 * hallBounds.width / 360).Within(.01f));
             Assert.GreaterOrEqual(crown.yMax + .01f, size.y);
-            if (area.yMax < size.y) CheckCutoutPixels("Home-" + tag, area, hallBounds, upper.sprite);
+            CheckCutoutPixels("Home-" + tag, area, hallBounds, upper.sprite);
             if (i == 2)
             {
                 var peers = hall.transform.parent.Cast<Transform>()

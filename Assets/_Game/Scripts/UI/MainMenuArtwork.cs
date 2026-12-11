@@ -10,6 +10,9 @@ public sealed class MainMenuArtwork : MonoBehaviour
     private RectTransform settings;
     private bool hasSavedRun;
     private FramedActionContent playContent;
+    private const int ArchOverlap = 32;
+    private Image arch;
+    private Sprite lowArch, middleArch, highArch;
     public void Initialize(GameObject home,Button play,Button mastery,TMP_Text account,Button endSaved,Button options)
     {
         var stage=GlobalMenuSkin.Root(home.transform,"NativeMenuStage",new Vector2(360,640));
@@ -28,16 +31,19 @@ public sealed class MainMenuArtwork : MonoBehaviour
         {
             hall.rectTransform.sizeDelta = hall.sprite.rect.size;
             hall.rectTransform.anchoredPosition = Vector2.up * ((640 - hall.sprite.rect.height) * .5f);
-            var upper = GlobalMenuSkin.Art("HallUpperCourses", hall.transform, "HallUpperCourses",
-                new Vector2(hall.sprite.rect.width, 0), Vector2.zero);
-            upper.rectTransform.anchorMin = upper.rectTransform.anchorMax = new Vector2(.5f, 1);
-            upper.rectTransform.pivot = new Vector2(.5f, 0);
-            upper.enabled = upper.sprite != null;
-            if (upper.sprite)
+            arch = GlobalMenuSkin.Art("HallUpperCourses", hall.transform, "HallUpperLow",
+                new Vector2(hall.sprite.rect.width, 0), Vector2.down * ArchOverlap);
+            arch.rectTransform.anchorMin = arch.rectTransform.anchorMax = new Vector2(.5f, 1);
+            arch.rectTransform.pivot = new Vector2(.5f, 0);
+            lowArch = arch.sprite;
+            middleArch = GlobalMenuSkin.Load("HallUpperMid");
+            highArch = GlobalMenuSkin.Load("HallUpperCourses");
+            arch.enabled = lowArch != null;
+            if (arch.enabled)
             {
-                upper.type = Image.Type.Tiled;
-                upper.pixelsPerUnitMultiplier = upper.canvas.referencePixelsPerUnit / upper.sprite.pixelsPerUnit;
-                layout.UpperCourses = upper;
+                arch.type = Image.Type.Tiled;
+                arch.pixelsPerUnitMultiplier = arch.canvas.referencePixelsPerUnit / lowArch.pixelsPerUnit;
+                layout.HomeArtwork = this;
             }
         }
         GlobalMenuSkin.Art("DungeonMatcherLogo",stage,"Logo",new Vector2(280,124),new Vector2(0,236));
@@ -64,6 +70,18 @@ public sealed class MainMenuArtwork : MonoBehaviour
         var backdrop=home.GetComponentInParent<Canvas>().transform.Find("Backdrop");
         if(backdrop!=null&&backdrop.TryGetComponent<Image>(out var bg))bg.color=new Color32(17,12,29,255);
     }
+    internal void FitArch(float headroom)
+    {
+        // Every drawing meets the same piers. Choose the tallest complete
+        // crown that fits, keeping each stone at the hall's native scale.
+        Sprite drawing = headroom >= 32 && highArch ? highArch :
+                         headroom >= 15 && middleArch ? middleArch : lowArch;
+        if (arch.sprite != drawing) arch.sprite = drawing;
+        float height = Mathf.Max(drawing.border.y, ArchOverlap + Mathf.Ceil(headroom));
+        var rect = arch.rectTransform;
+        if (rect.rect.height != height) rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+    }
+
     private static RectTransform Arrange(Button button, RectTransform parent, string face, string symbol,
         int y = 0, int height = 38, int fontSize = 32)
     {

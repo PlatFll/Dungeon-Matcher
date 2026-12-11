@@ -1,4 +1,5 @@
-"""Generate the native masonry immediately above the home hall (Pillow)."""
+"""Draw the home hall's arch and spandrel at three native rises (Pillow)."""
+from math import asin, atan2, hypot
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -8,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / "Assets/_Game/Resources/UI/GlobalMenu"
 hall = Image.open(ART / "HallTall.png").convert("RGB")
 assert hall.width == 360
-height = 108
+seam = 108
+overlap = 32
+height = seam + overlap
 stone = Image.new("RGB", (hall.width, height))
 draw = ImageDraw.Draw(stone)
 
@@ -24,8 +27,8 @@ lower_joints = [x for x in range(49, 311) if hall.getpixel((x, 0)) == joint]
 lower_joints += [144, 169, 195, 217]
 upper_joints = [55, 80, 102, 128, 153, 179, 202, 229, 252, 275, 299]
 draw.rectangle((0, 0, 359, height - 1), fill=wall)
-for course in range(-1, 7):
-    top = height - 11 - 18 * course
+for course in range(-2, 7):
+    top = seam - 11 - 18 * course
     draw.line((49, top, 310, top), fill=joint)
     joints = lower_joints if course % 2 == 0 else upper_joints
     for x in joints:
@@ -36,18 +39,55 @@ for course in range(-1, 7):
         if right - left > 5:
             draw.line((left + 2, top + 1, right - 3, top + 1), fill=edge)
 
-# Finish the cut-off crown with a shallow outer stone course. Its ends descend
-# behind the existing rim. The crown meets the dark lip already in the old art.
-for x in range(130, 230):
-    distance = abs(x - 179.5) / 50
-    crest = height - 4 + round(4 * distance ** 2)
-    draw.line((x, crest, x, height - 1), fill=shadow)
-
 # Continue the piers on their original 18-pixel course, including both mortar
 # columns, bevels and the different widths of the outer and inner stones.
 for start, end in ((0, 49), (311, 360)):
     course = hall.crop((start, 0, end, 18))
-    for y in range(0, height, course.height):
+    for y in range(0, seam, course.height):
         stone.paste(course, (start, y))
+    stone.paste(hall.crop((start, 0, end, overlap)), (start, seam))
 
-stone.save(ART / "HallUpperCourses.png")
+
+def draw_arch(name, rise):
+    """Draw one ring of wedge stones, from the left pier to the right pier."""
+    image = stone.copy()
+    pixels = image.load()
+    left, right = 49, 310
+    half_span = (right - left) / 2
+    radius = (half_span ** 2 + rise ** 2) / (2 * rise)
+    center_y = seam + 29 - rise + radius
+    mid_radius = radius + 5
+    joints = [asin(x / mid_radius) for x in (-117, -96, -74, -52, -31, -11, 11, 31, 52, 74, 96, 117)]
+    bevel, face, shade = (hall.getpixel(p) for p in ((160, 4), (160, 6), (10, 5)))
+    for x in range(left, right + 1):
+        dx = x - (left + right) / 2
+        for y in range(seam - 36, height):
+            dy = center_y - y
+            depth = hypot(dx, dy) - radius
+            angle = atan2(dx, dy)
+            keystone = joints[5] < angle < joints[6]
+            outer = 12 if keystone else 10
+            inner = -1 if keystone else 0
+            if depth > outer:
+                continue
+            if depth < inner:
+                pixels[x, y] = shadow
+                continue
+            mortar = mid_radius * min(abs(angle - cut) for cut in joints)
+            if depth < inner + 1 or depth > outer - 1:
+                color = joint
+            elif mortar < .6:
+                color = wall
+            elif depth < inner + 2.5 or mortar < 1.4:
+                color = shade
+            elif depth > outer - 2.3:
+                color = bevel
+            else:
+                color = face
+            pixels[x, y] = color
+    image.save(ART / f"{name}.png")
+
+
+draw_arch("HallUpperLow", 16)
+draw_arch("HallUpperMid", 31)
+draw_arch("HallUpperCourses", 48)

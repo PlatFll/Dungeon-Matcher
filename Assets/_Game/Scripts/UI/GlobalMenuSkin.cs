@@ -139,7 +139,7 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
     public static Rect? ValidationSafeArea;
     public bool AlignTop { get; set; }
     public RectTransform FullBleedBackground { private get; set; }
-    public Image UpperCourses { private get; set; }
+    internal MainMenuArtwork HomeArtwork { private get; set; }
     public float AvailableHeight { get; private set; } = 640;
     public void Initialize(Vector2 size, bool constrainModal = false)
     {
@@ -178,15 +178,7 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
             Vector2 offset = (window.center - center) / zoom;
             if (FullBleedBackground.sizeDelta != size) FullBleedBackground.sizeDelta = size;
             if (FullBleedBackground.anchoredPosition != offset) FullBleedBackground.anchoredPosition = offset;
-            if (UpperCourses)
-            {
-                float gap = (window.yMax - center.y) / zoom - nativeSize.y * .5f;
-                // Preserve the non-repeating stones at the join even when only
-                // a few of their rows are visible. Taller insets tile above them.
-                float height = gap > 0 ? Mathf.Max(UpperCourses.sprite.border.y, Mathf.Ceil(gap)) : 0;
-                var courses = UpperCourses.rectTransform;
-                if (courses.rect.height != height) courses.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
-            }
+            if (HomeArtwork) HomeArtwork.FitArch((window.yMax - center.y) / zoom - nativeSize.y * .5f);
         }
     }
 }

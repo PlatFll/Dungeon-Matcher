@@ -6,7 +6,7 @@ The launcher shows the pink-white score crystal in a torchlit dungeon shrine. Un
 
 Home uses a silver and gold wordmark with the pink-white crystal in DUNGEON. The layered tall hall continues Ali's floor down to native row 1279. In the shop, the page carries an upper wall and side stones into the visible area around the camera cutout. Back, currency, the merchant and the list keep their safe-area positions. [Unity captures and native sources](../ArtSource/MenuUI/MenuShopRevision/README.md)
 
-The main menu’s arch and side pillars continue upward into the camera-cutout area. Their lower stones meet the original hall at its native pixel scale. Taller insets reveal additional courses above them. The logo, character and buttons stay on the safe-area stage. [Before and after on a simulated phone cutout](../ArtSource/MenuUI/MenuShopRevision/HomeCutoutComparison.png)
+The main menu’s curved arch spans the original piers. Three native drawings give its keystone room to rise into the camera inset while keeping the whole curve visible on shorter displays. The logo, character and buttons stay on the safe-area stage. [In-game arch comparison](../ArtSource/MenuUI/MenuShopRevision/HomeCutoutComparison.png)
 
 ## Score HUD, 2026-12-09
 
