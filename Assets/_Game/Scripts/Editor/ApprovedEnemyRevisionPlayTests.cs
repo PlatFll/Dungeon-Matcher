@@ -226,6 +226,51 @@ public sealed partial class ForestFoundationPlayTests
         Assert.That(Ice.Count,Is.InRange(1,2));Assert.That(Ice.Values.All(i=>i.stage==FrostStage.Frost && Run.Board.FindGemIdentity(i.identity).Column==column.FrostColumn),Is.True);
         Assert.That(Run.Player.CurrentHealth,Is.EqualTo(hp),"no retired Avalanche Blow damage");
     }
+    [UnityTest] public IEnumerator HearthAppearsAtCastContactAndReturnsBoardInput()
+    {
+        yield return LaunchFrostwakeKit("hearthkeeper","iceborn_raider");
+        StopAmbientFrost();
+        var owner=Enemy("hearthkeeper");
+        var ally=Enemy("iceborn_raider");
+        Set(ally,"currentHealth",ally.MaxHealth-25);
+        var board=Run.Board;
+        float start=-1, impact=-1, visible=-1;
+        void Started(EnemyActor actor) => start=Time.time;
+        void Impact(EnemyActor actor) => impact=Time.time;
+        IEnumerator ObserveFlame()
+        {
+            while (!board.HasHearthEmber(owner.GetInstanceID())) yield return null;
+            if (board.GetComponentInChildren<HearthEmberFlameView>() != null) visible=Time.time;
+        }
+        float previousStep=Time.captureDeltaTime;
+        Time.captureFramerate=60;
+        owner.SpecialMotionRequested+=Started;
+        owner.SpecialAbilityImpactReached+=Impact;
+        var observer=board.StartCoroutine(ObserveFlame());
+        try
+        {
+            yield return ReadyRevisionHearth(owner,ally);
+            float settled=Time.time;
+            Assert.That(start,Is.GreaterThanOrEqualTo(0));
+            Assert.That(impact,Is.GreaterThan(start));
+            Assert.That(visible,Is.GreaterThanOrEqualTo(impact));
+            Debug.Log($"Hearthkeeper cast: contact {impact-start:F3}s, flame {visible-start:F3}s, settled {settled-start:F3}s.");
+            Assert.That(visible-impact,Is.InRange(0f,.10f),"The flame should appear on the authored contact beat.");
+            Assert.That(settled-start,Is.LessThan(1.5f),"A single cast should settle without an animation timeout.");
+            Assert.That(board.IsExternalInputBlocked,Is.False);
+            int priorMove=board.CompletedValidPlayerMoves;
+            yield return EnvironmentMove();
+            Assert.That(board.CompletedValidPlayerMoves,Is.EqualTo(priorMove+1));
+        }
+        finally
+        {
+            owner.SpecialMotionRequested-=Started;
+            owner.SpecialAbilityImpactReached-=Impact;
+            board.StopCoroutine(observer);
+            Time.captureDeltaTime=previousStep;
+        }
+    }
+
     [UnityTest] public IEnumerator RevisionHearthThreeFutureMovesContinueAndOwnerDeath()
     {
         yield return LaunchFrostwakeKit("hearthkeeper","iceborn_raider");StopAmbientFrost();
