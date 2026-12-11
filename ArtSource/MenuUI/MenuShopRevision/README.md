@@ -27,6 +27,8 @@ The original floor's last three complete rows grow from 40 to 42 to 45 native pi
 
 ## Verification
 
+Eleven beveled stone slabs follow the outer curve from pier to pier. Their joints are offset from the narrower stones around the keystone. The [editable drawing script](build_upper_hall.py) uses colors from the shipped hall and overlaps its upper 32 rows. Unity uses the shallow arch by default, the middle arch at 20 native pixels of headroom and the high arch at 40. Each 360 × 140 sprite holds both stone courses in its lower 104 rows. The upper 36 rows of wall can repeat on taller displays. Run the script with Python and Pillow to regenerate all three drawings.
+
 The repository validator passed with Unity 6000.3.19f1. All seven final Edit Mode tests passed, including tests that enter Play Mode and exercise the production MainMenu and Game scenes. The shop regression suite covers purchases, owned quantities, equipment, scrolling, merchant reactions, farewell and battle consumables. The focused scenery test covers Options return, interrupted navigation, reopening and a live safe-area shift while the shop stays open. [Test cases and measured geometry](UnityChecks.json)
 
 The portrait cases included 720×1280, 1080×1920 and 1080×2400. Two different safe-area origins used the same 1035×2262 dimensions. The 1080×2400 comparison above uses a full-width safe area ending 120 physical pixels below the display top. Back and the alcove retained their measured baseline coordinates in all four shared configurations.

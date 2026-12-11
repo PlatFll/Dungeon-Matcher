@@ -138,6 +138,8 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
     private bool fitModal;
     public static Rect? ValidationSafeArea;
     public bool AlignTop { get; set; }
+    public RectTransform FullBleedBackground { private get; set; }
+    internal MainMenuArtwork HomeArtwork { private get; set; }
     public float AvailableHeight { get; private set; } = 640;
     public void Initialize(Vector2 size, bool constrainModal = false)
     {
@@ -167,5 +169,16 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
         if(AlignTop)center.y+=Mathf.Round(Mathf.Max(0,AvailableHeight-nativeSize.y)*zoom*.5f);
         RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)rect.parent,center,canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,out Vector3 position);
         rect.position=position;
+        if (FullBleedBackground)
+        {
+            // The stage is positioned in the safe area. Its decorative layer
+            // spans the physical canvas at the same native pixel scale.
+            Rect window = canvas.pixelRect;
+            Vector2 size = window.size / zoom;
+            Vector2 offset = (window.center - center) / zoom;
+            if (FullBleedBackground.sizeDelta != size) FullBleedBackground.sizeDelta = size;
+            if (FullBleedBackground.anchoredPosition != offset) FullBleedBackground.anchoredPosition = offset;
+            if (HomeArtwork) HomeArtwork.FitArch((window.yMax - center.y) / zoom - nativeSize.y * .5f);
+        }
     }
 }
