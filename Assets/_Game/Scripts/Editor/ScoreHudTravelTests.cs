@@ -64,6 +64,9 @@ public sealed partial class ForestFoundationPlayTests
                     bit++;
                 }
                 Assert.IsNull(ZoneTransitionView.Active);
+                string screenshot = Environment.GetEnvironmentVariable("DM_SCORE_PLAQUE_SCREENSHOT");
+                if (charge == 69 && !string.IsNullOrEmpty(screenshot))
+                    ScreenCapture.CaptureScreenshot(screenshot);
             }
             Assert.IsTrue(Run.Resonance.Sealed);
             AssertScoreOnly(hud);

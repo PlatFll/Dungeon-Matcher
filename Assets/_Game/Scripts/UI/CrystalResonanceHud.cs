@@ -86,15 +86,17 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         // Existing sparks use the previous plaque's pixel spacing.
         foreach (var mote in motes) if (mote.IsPlaying) mote.Stop();
         float w = root.rect.width, h = root.rect.height;
-        pixel = h / 32f;
+        pixel = h / BattlePresentationSkin.ScorePlaqueHeight;
         SetCrystalDensity(Mathf.Max(1,Mathf.RoundToInt(pixel*scale)));
-        Position(crystal.rectTransform, Mathf.Round(w/pixel-24)*pixel, 3*pixel, 20*pixel, 26*pixel);
-        float left = 9*pixel;
-        trackWidth = Mathf.Max(pixel, Mathf.Floor((crystal.rectTransform.anchoredPosition.x-left)/pixel-4)*pixel);
-        Position(score.rectTransform, left, 2*pixel, trackWidth, 19*pixel);
+        // The plaque edges are already on physical pixels. On safe-area layouts
+        // its width can end partway through a native texel.
+        Position(crystal.rectTransform, w-28*pixel, 6*pixel, 20*pixel, 26*pixel);
+        float left = 12*pixel;
+        trackWidth = Mathf.Max(pixel, Mathf.Floor((crystal.rectTransform.anchoredPosition.x-left)/pixel-7)*pixel);
+        Position(score.rectTransform, left, 4*pixel, trackWidth, 19*pixel);
         score.alignment = TextAlignmentOptions.MidlineLeft;
         RefreshScore();
-        Position(track,left,21*pixel,trackWidth,7*pixel);
+        Position(track,left,25*pixel,trackWidth,7*pixel);
         var well = track.GetComponent<Image>();
         if (well.sprite != null)
             committed.pixelsPerUnitMultiplier = well.pixelsPerUnitMultiplier =
@@ -114,14 +116,14 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         string value = resonance.RunScore.ToString("N0");
         score.richText = true;
         score.text = "<size=" + em + ">SCORE</size> " + value;
-        PixelTextFitter.ApplyNativeMenu(score, 26 * root.rect.height / 32f);
+        PixelTextFitter.ApplyNativeMenu(score, 26 * pixel);
         if (score.preferredWidth > score.rectTransform.rect.width)
         {
             score.text = value + " PTS";
             if (score.preferredWidth > score.rectTransform.rect.width)
             {
                 score.text = value;
-                PixelTextFitter.ApplyNativeMenu(score,26*root.rect.height/32f,true);
+                PixelTextFitter.ApplyNativeMenu(score,26*pixel,true);
             }
         }
     }

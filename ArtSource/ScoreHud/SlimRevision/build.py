@@ -79,20 +79,28 @@ def still(name, layers, folder="Transition"):
 
 
 raw_frame = master("frame")
-frame = blank((182,32))
+frame = blank((182,38))
 # Remove duplicate bevel rows at the top and bottom, extending only the flat
 # vertical section. The top lip and lower shadow each have three native rows.
-rows = [0,2,3] + list(range(5,14)) + [14]*8 + list(range(15,24)) + [26,27,29]
+rows = [0,2,3] + list(range(5,14)) + [14]*14 + list(range(15,24)) + [26,27,29]
 for dst, src in enumerate(rows):
     frame.paste(raw_frame.crop((0,src,182,src+1)), (0,dst))
 rim, inset = blank(frame.size), blank(frame.size)
+# Neutral silver from the original Options bevel and the navy used inside
+# the hand-edited ability and powerup holders.
+silver = {
+    "000001": "11101b", "000010": "11101b", "171e35": "171622",
+    "243941": "343341", "445861": "565568", "768097": "89899c",
+    "a3acb6": "c2c1d0", "e6eef1": "eceaf2",
+}
 for y in range(frame.height):
     for x in range(frame.width):
         color = frame.getpixel((x, y))
         if color[:3] == (1, 24, 36):
-            inset.putpixel((x, y), (24, 40, 60, 255))
+            inset.putpixel((x, y), (28, 36, 56, 255))
         elif color[3]:
-            rim.putpixel((x, y), color)
+            rgb = bytes.fromhex(silver[bytes(color[:3]).hex()])
+            rim.putpixel((x, y), (*rgb, 255))
 still("ScoreFrameSlim", [("Navy inset", inset), ("Silver rails", rim)], "BattlePresentation/Silver")
 
 # The close-up correction has a hexagonal outline with equal upper/lower cuts,
@@ -226,7 +234,7 @@ for density in crystals:
 
 # Art-only registration proof; the in-game evidence contains the live text.
 def preview():
-    swatch = Image.new("RGB",(186,105),"#272332")
+    swatch = Image.new("RGB",(186,123),"#272332")
     for row,(name,portion) in enumerate([("ScoreCrystal",0),("ScoreCrystalRising",.54),("ScoreCrystalCharged",1)]):
         plate=Image.open(ui/"BattlePresentation/Silver/ScoreFrameSlim.png").convert("RGBA")
         def put(sprite, position, extent=None):
@@ -234,16 +242,16 @@ def preview():
             if extent:
                 part=part.resize(extent,Image.Resampling.NEAREST)
             plate.alpha_composite(part,position)
-        put(name,(158,3))
-        put("ScoreTrack",(9,21),(145,7))
+        put(name,(154,6))
+        put("ScoreTrack",(12,25),(135,7))
         if portion:
-            put("ScoreFill",(9,21),(round(145*portion),7))
+            put("ScoreFill",(12,25),(round(135*portion),7))
         for milestone in [12,40,70]:
-            put("DiamondClaimed" if milestone<=100*portion else "DiamondUpcoming",(7+round(145*milestone/100),22))
-        swatch.paste(plate,(2,1+row*35),plate)
+            put("DiamondClaimed" if milestone<=100*portion else "DiamondUpcoming",(10+round(135*milestone/100),26))
+        swatch.paste(plate,(2,1+row*41),plate)
     review=here/"Review"
     review.mkdir(exist_ok=True)
     swatch.save(review/"Native.png")
-    swatch.resize((744,420),Image.Resampling.NEAREST).save(review/"Native-4x.png")
+    swatch.resize((swatch.width*4,swatch.height*4),Image.Resampling.NEAREST).save(review/"Native-4x.png")
 
 preview()

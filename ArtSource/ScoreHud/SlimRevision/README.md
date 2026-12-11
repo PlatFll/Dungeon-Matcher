@@ -19,7 +19,7 @@ Run `python ArtSource/ScoreHud/SlimRevision/build.py` with Pillow and the projec
 
 | Component | Native registration |
 | --- | --- |
-| ScoreFrameSlim | 182×32. Sliced caps 12 px wide, upper and lower borders 9 px. Only flat interior regions change length. |
+| ScoreFrameSlim | 182×38. Sliced caps 12 px wide, upper and lower borders 9 px. Six added rows extend the straight sides. The track sits 12 px from the left edge and 6 px above the bottom. A 7 px gap separates the track and crystal. |
 | ScoreTrack, ScoreFill | 1×7 strips. Separate upper and lower 1 px rows and one continuous center. Provisional fill remains a separate pale layer. |
 | Milestones | 5×5, with one clear source row above and below. The horizontal center follows the configured threshold divided by capacity, rounded to the display grid. |
 | Crystal | 20×26 logical footprint. The 20×26, 40×52 and 60×78 drawings resolve the same cut at whole-texel display sizes. All three states share their centered pivot. The clean, rising and charged appearances use the same exterior mask. The seam develops at 50% and 95% committed charge. |
@@ -28,3 +28,7 @@ Run `python ArtSource/ScoreHud/SlimRevision/build.py` with Pillow and the projec
 The [native-size study](Review/Native.png) and [4× enlargement](Review/Native-4x.png) show the art layers without text. Score, threshold positions, provisional fill and accepted departure all come from the existing runtime owners. See the [Game captures, recording and validation results](Review/Validation.md) for the live composite.
 
 [Close-up comparison with the previous drawing](Review/Crystal-comparison.png)
+
+The current rim uses the silver bevel of the [original Options button](../../SilverRoyalRelicUI/UserEditedLargeControls/Inputs/SettingsButtonSilver_Large.png). The inset uses `#1C2438` from the [original ability button](../../SilverRoyalRelicUI/Production/Inputs/AbilityButtonSilver.png) and [powerup holder](../../SilverRoyalRelicUI/UserEditedLargeControls/Inputs/PowerUpTileSilver_Large.png). The crystal keeps its 20×26 footprint with 6 px above and below it.
+
+[Compact Game scene at 360×640 with a six-digit test score](Review/Compact-palette.png)

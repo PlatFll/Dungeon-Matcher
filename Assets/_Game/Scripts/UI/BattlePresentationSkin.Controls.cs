@@ -20,6 +20,7 @@ public static partial class BattlePresentationSkin
     // User-edited controls now have 1.5x native canvases. Keep the approved
     // logical sizes; do not apply the enlargement to the new artwork twice.
     public const float SilverControlSourceScale=1.5f;
+    internal const float ScorePlaqueHeight = 38f;
     // Small viewports retain the compact family so controls never cover each other.
     public static float TopControlScale(RectTransform top) => top.rect.width >= 400 ? 1.5f : 1;
     public static float SupplyControlScale(RectTransform hud) => hud.rect.width >= 400 && hud.rect.height >= 156 ? 1.5f : 1;
@@ -43,7 +44,7 @@ public static partial class BattlePresentationSkin
             var canvas=top.GetComponentInParent<Canvas>().rootCanvas;
             float texel=Mathf.Max(1,Mathf.RoundToInt(canvas.scaleFactor*displayScale))/canvas.scaleFactor;
             float available=Mathf.Floor((waveRight-minLeft)*canvas.scaleFactor)/canvas.scaleFactor;
-            size=new Vector2(Mathf.Min(182*texel,available),32*texel);
+            size=new Vector2(Mathf.Min(182*texel,available),ScorePlaqueHeight*texel);
             left=Mathf.Clamp(Mathf.Round((top.rect.width-size.x)*.5f),minLeft,waveRight-size.x);y=10;
         }
         rect.sizeDelta=size;rect.anchoredPosition=new Vector2(left,-y);GameplayPixelGrid.Snap(rect);
