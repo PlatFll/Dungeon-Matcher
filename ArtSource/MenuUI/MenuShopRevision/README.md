@@ -27,6 +27,8 @@ The original floor's last three complete rows grow from 40 to 42 to 45 native pi
 
 ## Verification
 
+The menu arch and both 49-pixel-wide piers now extend above the original hall into the camera inset. The [editable drawing script](build_upper_hall.py) samples the shipped hall’s stone palette, pier faces and mortar positions to generate [HallUpperCourses.png](../../../Assets/_Game/Resources/UI/GlobalMenu/HallUpperCourses.png). The bottom 36 rows complete the arch. The 72 rows above them repeat every four courses when a taller inset needs more stone. Run the script with Python and Pillow to regenerate the 360 × 108 native sprite.
+
 The repository validator passed with Unity 6000.3.19f1. All seven final Edit Mode tests passed, including tests that enter Play Mode and exercise the production MainMenu and Game scenes. The shop regression suite covers purchases, owned quantities, equipment, scrolling, merchant reactions, farewell and battle consumables. The focused scenery test covers Options return, interrupted navigation, reopening and a live safe-area shift while the shop stays open. [Test cases and measured geometry](UnityChecks.json)
 
 The portrait cases included 720×1280, 1080×1920 and 1080×2400. Two different safe-area origins used the same 1035×2262 dimensions. The 1080×2400 comparison above uses a full-width safe area ending 120 physical pixels below the display top. Back and the alcove retained their measured baseline coordinates in all four shared configurations.

@@ -33,9 +33,10 @@ public sealed class MenuSceneryTests
         yield return Until(() => File.Exists(path) && File.GetLastWriteTimeUtc(path) > previous && new FileInfo(path).Length > 0);
     }
 
-    private static void CheckCutoutPixels(string filename, Rect safeArea)
+    private static void CheckCutoutPixels(string filename, Rect safeArea, Rect hall, Sprite upper)
     {
         var shot = new Texture2D(2, 2);
+        var native = new Texture2D(2, 2);
         try
         {
             Assert.IsTrue(shot.LoadImage(File.ReadAllBytes(Path.Combine(Output, filename + ".png"))));
@@ -52,8 +53,23 @@ public sealed class MenuSceneryTests
                         if (!pixels[y * shot.width + x].Equals(first)) { textured = true; break; }
                 Assert.IsTrue(textured, $"Empty camera-cutout band in third {third + 1} of {filename}");
             }
+            Assert.IsTrue(native.LoadImage(File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(upper))));
+            float scale = hall.width / native.width;
+            int border = (int)upper.border.y;
+            int rows = Mathf.FloorToInt((shot.height - hall.yMax) / scale);
+            for (int row = 0; row < rows; row += 3)
+            {
+                int sourceY = row < border ? row : border + (row - border) % (native.height - border);
+                int screenY = Mathf.FloorToInt(hall.yMax + (row + .5f) * scale);
+                foreach (int x in new[] {3, 22, 46, 48, 66, 113, 151, 179, 311, 334, 355})
+                {
+                    int screenX = Mathf.FloorToInt(hall.xMin + (x + .5f) * scale);
+                    Assert.AreEqual((Color32)native.GetPixel(x, sourceY), pixels[screenY * shot.width + screenX],
+                        $"Upper hall texel ({x}, {row}) on {filename}");
+                }
+            }
         }
-        finally { Object.Destroy(shot); }
+        finally { Object.Destroy(shot); Object.Destroy(native); }
     }
 
     [UnityTearDown] public IEnumerator Cleanup()
@@ -76,8 +92,8 @@ public sealed class MenuSceneryTests
         if (!fitter) fitter = Object.FindFirstObjectByType<SafeAreaFitter>();
         var safe = (RectTransform)fitter.transform;
         fitter.enabled = false;
-        var sizes = new[] {new Vector2Int(720,1280), new Vector2Int(1080,1920), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400)};
-        var insets = new[] {new Rect(0,0,720,1280), new Rect(0,0,1080,1920), new Rect(0,0,1080,2280), new Rect(33,18,1035,2262), new Rect(12,36,1035,2262)};
+        var sizes = new[] {new Vector2Int(720,1280), new Vector2Int(1080,1920), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400)};
+        var insets = new[] {new Rect(0,0,720,1280), new Rect(0,0,1080,1920), new Rect(0,0,1080,2280), new Rect(33,18,1035,2262), new Rect(12,36,1035,2262), new Rect(0,0,1080,2388), new Rect(0,0,1080,2040)};
         for (int i = 0; i < sizes.Length; i++)
         {
             Vector2Int size = sizes[i];
@@ -117,7 +133,14 @@ public sealed class MenuSceneryTests
                 Rect bounds = GameplayPixelLayoutController.ScreenRect((RectTransform)button.transform);
                 Assert.IsTrue(area.Contains(bounds.min) && area.Contains(bounds.max), button.name);
             }
-            if (area.yMax < size.y) CheckCutoutPixels("Home-" + tag, area);
+            var upper = hall.transform.Find("HallUpperCourses").GetComponent<Image>();
+            Assert.IsFalse(upper.raycastTarget);
+            var crown = GameplayPixelLayoutController.ScreenRect(upper.rectTransform);
+            Assert.That(crown.xMin, Is.EqualTo(hallBounds.xMin).Within(.01f));
+            Assert.That(crown.xMax, Is.EqualTo(hallBounds.xMax).Within(.01f));
+            Assert.That(crown.yMin, Is.EqualTo(hallBounds.yMax).Within(.01f));
+            Assert.GreaterOrEqual(crown.yMax + .01f, size.y);
+            if (area.yMax < size.y) CheckCutoutPixels("Home-" + tag, area, hallBounds, upper.sprite);
             if (i == 2)
             {
                 var peers = hall.transform.parent.Cast<Transform>()

@@ -28,6 +28,17 @@ public sealed class MainMenuArtwork : MonoBehaviour
         {
             hall.rectTransform.sizeDelta = hall.sprite.rect.size;
             hall.rectTransform.anchoredPosition = Vector2.up * ((640 - hall.sprite.rect.height) * .5f);
+            var upper = GlobalMenuSkin.Art("HallUpperCourses", hall.transform, "HallUpperCourses",
+                new Vector2(hall.sprite.rect.width, 0), Vector2.zero);
+            upper.rectTransform.anchorMin = upper.rectTransform.anchorMax = new Vector2(.5f, 1);
+            upper.rectTransform.pivot = new Vector2(.5f, 0);
+            upper.enabled = upper.sprite != null;
+            if (upper.sprite)
+            {
+                upper.type = Image.Type.Tiled;
+                upper.pixelsPerUnitMultiplier = upper.canvas.referencePixelsPerUnit / upper.sprite.pixelsPerUnit;
+                layout.UpperCourses = upper;
+            }
         }
         GlobalMenuSkin.Art("DungeonMatcherLogo",stage,"Logo",new Vector2(280,124),new Vector2(0,236));
         character=GlobalMenuSkin.Art("MenuCharacter",stage,"CrownedSkull",new Vector2(64,64),new Vector2(0,53));
