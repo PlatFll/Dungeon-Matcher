@@ -176,14 +176,17 @@ public sealed partial class ForestFoundationPlayTests
             yield return Until(()=>meter.Committed>22,"encounter reward banked");
             float end=Endpoint(meter.Committed), previous=start;
             bool intermediate=false;
-            for(int frame=0;frame<45;frame++)
+            // The HUD uses unscaled seconds. A batch editor can render 45
+            // frames in far less than the 1.5 seconds represented by the recording.
+            double deadline=Time.realtimeSinceStartupAsDouble+1.5;
+            for(int frame=0;Time.realtimeSinceStartupAsDouble<deadline;frame++)
             {
                 float width=fill.rect.width;
                 intermediate |= width>start && width<end;
                 Assert.That(width,Is.InRange(previous,end+.01f),"Fill advances without overshoot");
                 Assert.That(width/pixel,Is.EqualTo(Mathf.Round(width/pixel)).Within(.001f));
                 previous=width;
-                if (!string.IsNullOrEmpty(folder))
+                if (frame<45 && !string.IsNullOrEmpty(folder))
                     ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"bank-{frame:D2}.png"));
                 yield return null;
             }

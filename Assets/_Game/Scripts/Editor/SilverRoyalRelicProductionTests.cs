@@ -121,7 +121,13 @@ public sealed class SilverRoyalRelicProductionTests
         var plate=view.Slab.GetComponent<Image>();
         Assert.That(plate.sprite.name,Is.EqualTo("AbilityButtonSilver"));
         Assert.That(controls.SettingsButton.image.sprite.name,Is.EqualTo("SettingsButtonSilver"));
+        Assert.That(supply.Length, Is.EqualTo(2));
         Assert.That(supply.All(im=>im.sprite.name=="PowerUpTileSilver"),Is.True);
+        CollectionAssert.AreEqual(File.ReadAllBytes("ArtSource/SilverRoyalRelicUI/Production/Inputs/AbilityButtonSilver.png"),
+            File.ReadAllBytes(AssetDatabase.GetAssetPath(plate.sprite)), "Ability uses the hand-edited gold-diamond plate");
+        foreach (var holder in supply)
+            CollectionAssert.AreEqual(File.ReadAllBytes("ArtSource/SilverRoyalRelicUI/UserEditedLargeControls/Inputs/PowerUpTileSilver_Large.png"),
+                File.ReadAllBytes(AssetDatabase.GetAssetPath(holder.sprite)), "Both supplies use the hand-edited gold-diamond holder");
         Assert.That(controls.SettingsButton.image.sprite.rect.size,Is.EqualTo(new Vector2(84,84)));
         foreach(var im in supply)Assert.That(im.sprite.rect.size,Is.EqualTo(new Vector2(105,105)));
         foreach(var im in supply.Concat(new[]{plate,controls.SettingsButton.image,view.Engraving}))
