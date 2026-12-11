@@ -428,8 +428,14 @@ public partial class BoardController
 
         bool roots=IsRootStyle(request.BarricadeStyle);
         List<Vector2Int> candidates = BuildBarricadableCellList(request.ProtectSpecialGems);
-        if(request.BarricadeStyle==EnemyBarricadeStyle.HearthEmber)
-            candidates.RemoveAll(c=>IsProtectedWarningTarget(GetGem(c.x,c.y)) || !HasReachableCofferHit(c));
+        bool isHearth = request.BarricadeStyle == EnemyBarricadeStyle.HearthEmber;
+        if (isHearth)
+        {
+            // All candidates see the same settled board until placement starts.
+            var clearable = ImmediatelyClearableOrdinaryGems();
+            candidates.RemoveAll(cell => IsProtectedWarningTarget(GetGem(cell.x, cell.y)) ||
+                !HasReachableAdjacentClear(cell, clearable));
+        }
         if(roots) candidates.RemoveAll(c=>!CanHostRoot(GetGem(c.x,c.y)) ||
             (request.SetThreat!=null && !request.SetThreat.Targets.Contains(GetGem(c.x,c.y))));
 
@@ -567,9 +573,10 @@ public partial class BoardController
          * this destruction grants no damage, energy, healing or special proc.
          */
         request.Succeeded = true;
-        if (request.WaitForAnimationImpact) MaterializeBarricades(selectedCells);
+        bool showAtContact = request.WaitForAnimationImpact || isHearth;
+        if (showAtContact) MaterializeBarricades(selectedCells);
         yield return ClearMatches(gemsToDestroy, null);
-        if (!request.WaitForAnimationImpact) MaterializeBarricades(selectedCells);
+        if (!showAtContact) MaterializeBarricades(selectedCells);
 
         yield return ResolveEnvironmentalBoardChange();
         if (request.BarricadeStyle == EnemyBarricadeStyle.MineStone) { RunCardEffects.Live?.Seen(RunUpgradeMechanic.LeafThroughStone); MineChanged?.Invoke(); }

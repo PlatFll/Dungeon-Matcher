@@ -275,7 +275,7 @@ public partial class BoardController
         {
             int index=BoardRandomRange(0,choices.Count);var cell=choices[index];choices.RemoveAt(index);
             barricadeCells[cell] = new BarricadeCellState { RemainingDurability = 1 };
-            bool safe=HasReachableCofferHit(cell) && RetainsUsefulResponse();
+            bool safe=HasReachableAdjacentClear(cell, ImmediatelyClearableOrdinaryGems()) && RetainsUsefulResponse();
             barricadeCells.Remove(cell);
             if (!safe) continue;
             site = cell; return true;
@@ -286,8 +286,8 @@ public partial class BoardController
         aquatic.bubbles.Where(id=>FindAquaticGem(id)!=null &&
             (includeProtected || !IsProtectedWarningTarget(FindAquaticGem(id))))
             .OrderBy(id=>FindAquaticGem(id).Row).ThenBy(id=>FindAquaticGem(id).Column).ToList();
-    private bool HasReachableCofferHit(Vector2Int cell) => ImmediatelyClearableOrdinaryGems().Any(g=>
-        Mathf.Abs(g.Column-cell.x)+Mathf.Abs(g.Row-cell.y)==1);
+    private static bool HasReachableAdjacentClear(Vector2Int cell, HashSet<Gem> clearable) =>
+        clearable.Any(g => Mathf.Abs(g.Column - cell.x) + Mathf.Abs(g.Row - cell.y) == 1);
 
     public bool TryQueueAirTheft(EnemyActor owner, List<int> targets, Vector2Int site, int durability,
         bool royal, Action<bool> completed)
@@ -337,7 +337,7 @@ public partial class BoardController
         barricadeCells[site] = state;
         // The coffer itself is the oxygen answer. Do not mint a free rescue
         // bubble after theft; require a real adjacent clear instead.
-        if (!RetainsUsefulResponse() || !HasReachableCofferHit(site))
+        if (!RetainsUsefulResponse() || !HasReachableAdjacentClear(site, ImmediatelyClearableOrdinaryGems()))
         { barricadeCells.Remove(site); yield break; }
         foreach (int id in charges) aquatic.bubbles.Remove(id);
         aquatic.coffer = new AquaticCofferState { id = aquatic.nextCofferId++, x = site.x, y = site.y,

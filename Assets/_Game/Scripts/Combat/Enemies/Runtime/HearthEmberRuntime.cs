@@ -47,9 +47,10 @@ public sealed class HearthEmberRuntime : MonoBehaviour, IEnemySpecialAbilityRunt
                 candidate.PersistentId<selected.PersistentId)))selected=candidate;
         if(selected==null || !actor.TryBeginSpecialAbilityAnimationAction())return;
         pending=true;target=selected;state.targetId=target.PersistentId;
+        // The board plays this cast and waits for its authored contact beat.
         actor.PrepareSpecialMotion("Ability");
         if(!board.TryQueuePlaceBarricades(actor,1,1,1,EnemyBarricadeStyle.HearthEmber,
-            protectSpecialGems:true,waitForAnimationImpact:true,
+            protectSpecialGems:true,
             isCancelled:()=>InvalidCaster || !ValidTarget || actor.GetComponent<EnemyStagger>()?.IsStaggered==true,
             completed:placed=>
             {
