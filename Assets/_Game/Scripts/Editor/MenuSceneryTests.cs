@@ -33,6 +33,29 @@ public sealed class MenuSceneryTests
         yield return Until(() => File.Exists(path) && File.GetLastWriteTimeUtc(path) > previous && new FileInfo(path).Length > 0);
     }
 
+    private static void CheckCutoutPixels(string filename, Rect safeArea)
+    {
+        var shot = new Texture2D(2, 2);
+        try
+        {
+            Assert.IsTrue(shot.LoadImage(File.ReadAllBytes(Path.Combine(Output, filename + ".png"))));
+            var pixels = shot.GetPixels32();
+            int bottom = Mathf.CeilToInt(safeArea.yMax);
+            for (int third = 0; third < 3; third++)
+            {
+                int xMin = third * shot.width / 3;
+                int xMax = (third + 1) * shot.width / 3;
+                Color32 first = pixels[bottom * shot.width + xMin];
+                bool textured = false;
+                for (int y = bottom; y < shot.height && !textured; y += 2)
+                    for (int x = xMin; x < xMax; x += 2)
+                        if (!pixels[y * shot.width + x].Equals(first)) { textured = true; break; }
+                Assert.IsTrue(textured, $"Empty camera-cutout band in third {third + 1} of {filename}");
+            }
+        }
+        finally { Object.Destroy(shot); }
+    }
+
     [UnityTearDown] public IEnumerator Cleanup()
     {
         GlobalMenuPixelRoot.ValidationSafeArea = null;
@@ -78,6 +101,23 @@ public sealed class MenuSceneryTests
             Assert.That(hall.sprite.rect.height, Is.EqualTo(1280));
             var hallBounds = GameplayPixelLayoutController.ScreenRect(hall.rectTransform);
             Assert.LessOrEqual(hallBounds.yMin, 1);
+            var masonry = hall.transform.parent.Find("HallMasonry").GetComponent<Image>();
+            Assert.IsTrue(masonry.isActiveAndEnabled);
+            Assert.AreEqual(Image.Type.Tiled, masonry.type);
+            Assert.IsFalse(masonry.raycastTarget);
+            Assert.Less(masonry.transform.GetSiblingIndex(), hall.transform.GetSiblingIndex());
+            Rect wall = GameplayPixelLayoutController.ScreenRect(masonry.rectTransform);
+            Assert.That(wall.xMin, Is.EqualTo(0).Within(1));
+            Assert.That(wall.xMax, Is.EqualTo(size.x).Within(1));
+            Assert.That(wall.yMin, Is.EqualTo(0).Within(1));
+            Assert.That(wall.yMax, Is.EqualTo(size.y).Within(1));
+            Assert.LessOrEqual(GameplayPixelLayoutController.ScreenRect(logo.rectTransform).yMax, area.yMax + 1);
+            foreach (var button in hall.transform.parent.GetComponentsInChildren<Button>())
+            {
+                Rect bounds = GameplayPixelLayoutController.ScreenRect((RectTransform)button.transform);
+                Assert.IsTrue(area.Contains(bounds.min) && area.Contains(bounds.max), button.name);
+            }
+            if (area.yMax < size.y) CheckCutoutPixels("Home-" + tag, area);
             if (i == 2)
             {
                 var peers = hall.transform.parent.Cast<Transform>()
@@ -94,6 +134,7 @@ public sealed class MenuSceneryTests
             menu.ShowShop();
             yield return new WaitForSecondsRealtime(.5f);
             var shop = Object.FindFirstObjectByType<ShopMenuController>();
+            Assert.IsFalse(masonry.isActiveAndEnabled);
             var merchant = shop.GetComponentsInChildren<RectTransform>().First(r => r.name == "Merchant");
             var back = merchant.Find("Back").GetComponent<Button>();
             Rect backBounds = GameplayPixelLayoutController.ScreenRect((RectTransform)back.transform);
@@ -137,6 +178,7 @@ public sealed class MenuSceneryTests
             back.onClick.Invoke();
             yield return Until(() => !shop.gameObject.activeInHierarchy);
             Assert.IsTrue(logo.isActiveAndEnabled);
+            Assert.IsTrue(masonry.isActiveAndEnabled);
             Assert.IsFalse(surround.isActiveAndEnabled);
             if (i == 2)
             {

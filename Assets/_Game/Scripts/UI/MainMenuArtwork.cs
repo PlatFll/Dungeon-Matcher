@@ -13,14 +13,22 @@ public sealed class MainMenuArtwork : MonoBehaviour
     public void Initialize(GameObject home,Button play,Button mastery,TMP_Text account,Button endSaved,Button options)
     {
         var stage=GlobalMenuSkin.Root(home.transform,"NativeMenuStage",new Vector2(360,640));
-        stage.GetComponent<GlobalMenuPixelRoot>().AlignTop=true;
+        var layout = stage.GetComponent<GlobalMenuPixelRoot>();
+        layout.AlignTop = true;
+        var masonry = GameUi.Rect("HallMasonry", stage, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+        masonry.sprite = Resources.Load<Sprite>("UI/CharacterChamber/Masonry");
+        masonry.type = Image.Type.Tiled;
+        masonry.enabled = masonry.sprite != null;
+        if (masonry.sprite)
+            masonry.pixelsPerUnitMultiplier = masonry.canvas.referencePixelsPerUnit / masonry.sprite.pixelsPerUnit;
+        masonry.raycastTarget = false;
+        layout.FullBleedBackground = masonry.rectTransform;
         var hall = GlobalMenuSkin.Art("MenuDungeonArtwork", stage, "HallTall", new Vector2(360,640), Vector2.zero);
         if (hall.sprite)
         {
             hall.rectTransform.sizeDelta = hall.sprite.rect.size;
             hall.rectTransform.anchoredPosition = Vector2.up * ((640 - hall.sprite.rect.height) * .5f);
         }
-        hall.transform.SetAsFirstSibling();
         GlobalMenuSkin.Art("DungeonMatcherLogo",stage,"Logo",new Vector2(280,124),new Vector2(0,236));
         character=GlobalMenuSkin.Art("MenuCharacter",stage,"CrownedSkull",new Vector2(64,64),new Vector2(0,53));
         animator=character.gameObject.AddComponent<Animator>();animator.updateMode=AnimatorUpdateMode.UnscaledTime;
