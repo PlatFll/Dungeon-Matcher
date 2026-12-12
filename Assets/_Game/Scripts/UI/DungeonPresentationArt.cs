@@ -68,8 +68,6 @@ public sealed partial class DungeonPresentationArt : MonoBehaviour
         if (snowArt) { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += PixelLabBeforeCamera; return; }
         if (dungeonArt || courtArt || mineArt)
         {
-            if(dungeonArt && worldCamera.TryGetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>(out var pixelCamera))
-            { pixelCamera.refResolutionX=360; pixelCamera.refResolutionY=640; }
             if(!TryGetComponent<BattleAmbientPresentation>(out _)) gameObject.AddComponent<BattleAmbientPresentation>();
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += PixelLabBeforeCamera; return;
         }

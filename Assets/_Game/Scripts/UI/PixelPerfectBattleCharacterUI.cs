@@ -51,14 +51,21 @@ public sealed class PixelPerfectBattleCharacterUI : MonoBehaviour
             observedImage = image;
         }
         Vector2 available = requestedBox;
-        if(DungeonPixelLabBattleArt.Current || (isPlayer && IronveinBattleAssembly.Current))
+        // All five zones share the same pixel density and standing line.
+        // A legacy 104-unit box would choose 3x on a 2x Court canvas.
+        if(BattlePresentationSkin.HasUnifiedControls || DungeonPixelLabBattleArt.Current || (isPlayer && IronveinBattleAssembly.Current))
         {
-            Vector2 sourceReference=isPlayer ? RunSession.Current.Player.Definition.BattleReferenceCanvas : EnemyReferenceCanvasSize;
+            Vector2 sourceReference = isPlayer
+                ? RunSession.Current?.Player?.Definition?.BattleReferenceCanvas ?? EnemyReferenceCanvasSize
+                : EnemyReferenceCanvasSize;
             if(sourceReference.x<=0 || sourceReference.y<=0)sourceReference=EnemyReferenceCanvasSize;
-            available=sourceReference*DungeonPixelLabBattleArt.Unit(image.canvas);
+            available = sourceReference * BattleFloorAnchor.Unit(image.canvas);
         }
         if (!isPlayer && root.parent is RectTransform slot)
-            available.x = Mathf.Min(available.x, slot.rect.width);
+            // The three-unit gutters on either side are safe for the
+            // transparent standing canvas. Ignoring them halves 2x sprites
+            // in a 62-unit lane on a narrow 720px Android screen.
+            available.x = Mathf.Min(available.x, slot.rect.width + 6);
         root.localScale = Vector3.one;
         visual.localScale = Vector3.one;
         GameplayPixelGrid.Snap(root);

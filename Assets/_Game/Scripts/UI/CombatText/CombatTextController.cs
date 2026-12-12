@@ -246,6 +246,8 @@ public sealed class CombatTextController :
         enemy.Healed += HandleEnemyHealed;
         enemy.ShieldGranted += HandleEnemyShieldGranted;
         enemy.ShieldDamaged += HandleEnemyShieldDamaged;
+        if (enemy.TryGetComponent(out EnemyStagger stagger))
+            stagger.StaggerApplied += HandleStaggerApplied;
 
         enemy.Defeated +=
             HandleEnemyDefeated;
@@ -264,6 +266,8 @@ public sealed class CombatTextController :
         enemy.Healed -= HandleEnemyHealed;
         enemy.ShieldGranted -= HandleEnemyShieldGranted;
         enemy.ShieldDamaged -= HandleEnemyShieldDamaged;
+        if (enemy.TryGetComponent(out EnemyStagger stagger))
+            stagger.StaggerApplied -= HandleStaggerApplied;
 
         enemy.Defeated -=
             HandleEnemyDefeated;
@@ -279,22 +283,8 @@ public sealed class CombatTextController :
                 boundEnemies
             );
 
-        foreach (
-            EnemyActor enemy
-            in snapshot)
-        {
-            if (enemy != null)
-            {
-                enemy.DamageReceived -=
-                    HandleEnemyDamaged;
-                enemy.Healed -= HandleEnemyHealed;
-                enemy.ShieldGranted -= HandleEnemyShieldGranted;
-                enemy.ShieldDamaged -= HandleEnemyShieldDamaged;
-
-                enemy.Defeated -=
-                    HandleEnemyDefeated;
-            }
-        }
+        foreach (EnemyActor enemy in snapshot)
+            UnbindEnemy(enemy);
 
         boundEnemies.Clear();
         enemyDamageSequenceByTarget.Clear();
@@ -322,10 +312,7 @@ public sealed class CombatTextController :
     {
         if (actualDamage <= 0 || playerTextAnchor == null) return;
 
-        // Actor reports actual shield loss after mitigation. A separate lane
-        // keeps a simultaneous HP spill readable without double-counting it.
-        ShowText($"-{actualDamage}", CombatTextKind.Shield,
-            playerTextAnchor, playerTextOffset + new Vector2(28f, 0f));
+        ShowShieldLoss(playerTextAnchor, player.CurrentShield, actualDamage, playerTextOffset, new Vector2(28f, 0f));
     }
 
     private void HandlePlayerHealed(
@@ -366,8 +353,28 @@ public sealed class CombatTextController :
 
     private void HandleEnemyShieldDamaged(EnemyActor enemy, int amount)
     {
-        if (enemy != null && amount > 0) ShowText($"-{amount}", CombatTextKind.Shield,
-            enemy.transform, enemyTextOffset + new Vector2(22, 10));
+        if (enemy != null && amount > 0)
+            ShowShieldLoss(enemy.transform, enemy.CurrentShield, amount, enemyTextOffset, new Vector2(22, 10));
+    }
+
+    private void ShowShieldLoss(Transform anchor, int remaining, int actualLoss, Vector2 origin, Vector2 offset)
+    {
+        // One receipt for the actual shield loss. No second hit, even on a break.
+        if (remaining == 0)
+            ShowText($"BREAK -{actualLoss}", CombatTextKind.Block, anchor, origin - Vector2.up * 14f);
+        else
+            ShowText($"-{actualLoss}", CombatTextKind.Shield, anchor, origin + offset);
+    }
+
+    private void HandleStaggerApplied(EnemyStagger stagger, float duration, float remaining)
+    {
+        // A lethal hit can fill the meter too. Only label a stagger on a
+        // surviving target. Pin the word near the feet, clear of the attack clock.
+        var enemy = stagger.EnemyActor;
+        if (!enemy || enemy.CurrentHealth <= 0 || !stagger.IsStaggered) return;
+        var bar = enemy.GetComponentInParent<EnemySlotUI>()?.CombatBarRect;
+        var position = bar ? bar.TransformPoint(new Vector2(bar.rect.center.x, bar.rect.yMax)) : enemy.transform.position;
+        ShowTextAtWorldPosition("STAGGER", CombatTextKind.Stagger, position, Vector2.up * 14f, Vector2.zero, bar);
     }
 
     private void HandleEnemyDamaged(
@@ -550,7 +557,8 @@ public sealed class CombatTextController :
         CombatTextKind kind,
         Vector3 worldPosition,
         Vector2 localOffset,
-        Vector2 additionalTravelDistance)
+        Vector2 additionalTravelDistance,
+        RectTransform laneBar = null)
     {
         if (!TryConvertToLayerPosition(
                 worldPosition,
@@ -582,6 +590,7 @@ public sealed class CombatTextController :
             additionalTravelDistance,
             ReleaseText
         );
+        if (laneBar) instance.PinToLane(laneBar, localOffset);
     }
 
     private bool TryConvertToLayerPosition(

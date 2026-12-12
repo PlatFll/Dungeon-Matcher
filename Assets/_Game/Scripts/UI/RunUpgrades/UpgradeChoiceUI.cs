@@ -20,8 +20,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
     private int visibleOfferCount;
     private object choiceSession;
     private RectTransform shell;
-    private RectTransform header;
-    private RectTransform seal;
+    private RectTransform frame;
     private TMP_Text retryMessage;
 
     public event Action Hidden;
@@ -93,7 +92,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
                 RectTransform cardRect = card.transform as RectTransform;
                 cardRect.anchoredPosition = new Vector2(
                     0f,
-                    ((count - 1) * 0.5f - index) * step - 44f
+                    ((count - 1) * 0.5f - index) * step - 40f
                 );
                 card.FitRow(tall);
                 card.Bind(choices[index], definition =>
@@ -110,10 +109,22 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         overlayRect.gameObject.SetActive(true);
         if (shell != null)
         {
-            float height = 112f + count * step;
-            shell.sizeDelta = new Vector2(ModalWidth, height);
-            header.anchoredPosition = new Vector2(0f, height / 2f - 42f);
-            seal.anchoredPosition = new Vector2(0f, -height / 2f + 3f);
+            float height = 120f + count * step;
+            if (!frame || shell.rect.height != height)
+            {
+                if (frame)
+                {
+                    frame.gameObject.SetActive(false);
+                    Destroy(frame.gameObject);
+                }
+                shell.sizeDelta = new Vector2(ModalWidth, height);
+                frame = GameUi.Rect("OfferFrame", shell, shell.sizeDelta, Vector2.zero);
+                frame.SetAsFirstSibling();
+                SettingsMenuArt.Frame(frame, "Choose an upgrade", height, ModalWidth).name = "UpgradeHeading";
+                var pick = SettingsMenuArt.Body(frame,"UpgradeHeadingSecondLine","Pick one",69,24,23);
+                pick.color = new Color32(255,211,98,255);
+            }
+            ((RectTransform)retryMessage.transform.parent).anchoredPosition = new Vector2(0, height / 2f - 81f);
             retryMessage.transform.parent.gameObject.SetActive(false);
         }
         overlayRect.SetAsLastSibling();
@@ -231,25 +242,16 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
 
         overlayRect = GameUi.Rect(OverlayName, rootCanvas.transform, Vector2.zero, Vector2.zero);
         StretchToParent(overlayRect);
-        var dimmer = overlayRect.gameObject.AddComponent<Image>();
+        var dimmer = overlayRect.gameObject.AddComponent<UpgradeBackdrop>();
         dimmer.color = new Color32(16, 14, 24, 146);
         // Stay on the game canvas so the settings gear can suspend a pending draft.
 
-        float fullHeight = 112f + cardViews.Length * (CardStep + UpgradeCardView.ExtraHeight);
-        var offerLayout = GlobalMenuSkin.Root(overlayRect, "OfferLayout", new Vector2(ModalWidth, fullHeight + 8), true);
-        shell = Art("Shell", offerLayout, "Shell", new Vector2(ModalWidth, fullHeight), Vector2.zero).rectTransform;
-        shell.GetComponent<Image>().type = Image.Type.Sliced;
-        header = Art("CrestAndLaurels", shell, "Header", new Vector2(316, 90), Vector2.zero).rectTransform;
-        seal = Art("Seal", shell, "Seal", new Vector2(39,13), Vector2.zero).rectTransform;
-        var heading = Label("UpgradeHeading", header, "CHOOSE AN", new Vector2(226, 38), new Vector2(0, 9), 32);
-        var secondLine = Label("UpgradeHeadingSecondLine", header, "UPGRADE", new Vector2(226, 38), new Vector2(0, -8), 32);
-        heading.color = secondLine.color = new Color32(255, 238, 202, 255);
-        var pick = Label("PickOneLabel", header, "PICK 1", new Vector2(80, 18), new Vector2(0, -29), 18);
-        pick.color = new Color32(42, 29, 40, 255);
-
-        var retry = GameUi.Rect("RetryNotice", header, new Vector2(300, 23), new Vector2(0, -29));
+        float fullHeight = 120f + cardViews.Length * (CardStep + UpgradeCardView.ExtraHeight);
+        var offerLayout = GlobalMenuSkin.Root(overlayRect, "OfferLayout", new Vector2(ModalWidth, fullHeight + 40), true);
+        shell = GameUi.Rect("Shell", offerLayout, new Vector2(ModalWidth, fullHeight), Vector2.zero);
+        var retry = GameUi.Rect("RetryNotice", shell, new Vector2(300, 24), Vector2.zero);
         var background = retry.gameObject.AddComponent<Image>();
-        background.color = new Color32(48, 34, 43, 255);
+        background.color = new Color32(28, 31, 49, 255);
         background.raycastTarget = false;
         retryMessage = Label("Message", retry, "", new Vector2(292, 22), Vector2.zero, 16);
         retry.gameObject.SetActive(false);
@@ -277,6 +279,11 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         var portrait = Art("Artwork", rect, null, new Vector2(64, 64), new Vector2(-116, 0));
         portrait.preserveAspect = true;
         var title = Label("Title", rect, "", new Vector2(216, 27), new Vector2(37, 25), 26);
+        var rarity = Label("Rarity", rect, "", new Vector2(64, 27), new Vector2(113, 25), 17);
+        rarity.alignment = TextAlignmentOptions.MidlineRight;
+        title.textWrappingMode = rarity.textWrappingMode = TextWrappingModes.NoWrap;
+        PixelTextFitter.ApplyNativeMenu(title, 26, true);
+        PixelTextFitter.ApplyNativeMenu(rarity, 17, true);
         var effect = Label("Description", rect, "", new Vector2(216, 43), new Vector2(37, -14), 19);
         effect.lineSpacing = -12;
         title.alignment = effect.alignment = TextAlignmentOptions.MidlineLeft;
@@ -284,7 +291,7 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         effect.color = new Color32(43, 32, 45, 255);
         var glint = Art("EdgeGlint", rect, "Glint", new Vector2(9, 9), new Vector2(141, 42));
         var view = rect.gameObject.AddComponent<UpgradeCardView>();
-        view.Initialize(button, title, portrait, effect, glint, index);
+        view.Initialize(button, title, portrait, effect, glint, index, rarity);
         return view;
     }
 
@@ -315,5 +322,20 @@ public sealed class UpgradeChoiceUI : MonoBehaviour
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+}
+
+// The gear stays in the normal visual stack so water can tint it. Only its
+// own hit rectangle passes through the dimmer. The board remains locked.
+internal sealed class UpgradeBackdrop : Image
+{
+    public override bool IsRaycastLocationValid(Vector2 point, Camera eventCamera)
+    {
+        var run = RunSession.Current;
+        if (run && run.TryGetComponent<RunControlsUI>(out var controls) &&
+            controls.SettingsButton is Button gear && gear && gear.isActiveAndEnabled && gear.IsInteractable() &&
+            RectTransformUtility.RectangleContainsScreenPoint((RectTransform)gear.transform,point,eventCamera))
+            return false;
+        return base.IsRaycastLocationValid(point,eventCamera);
     }
 }

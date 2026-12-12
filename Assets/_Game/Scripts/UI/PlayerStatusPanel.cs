@@ -18,6 +18,7 @@ public sealed class PlayerStatusPanel : MonoBehaviour
     private Canvas ownerCanvas;
     private readonly List<CombatStatusDisplay> displayed = new List<CombatStatusDisplay>();
     public RectTransform StatusRoot => root;
+    internal float AvailableHeight { get; set; } = float.PositiveInfinity;
 
     // Eight debuffs plus Royal Decree can coexist in the production strip.
     public float ReservedHeight
@@ -45,7 +46,10 @@ public sealed class PlayerStatusPanel : MonoBehaviour
             float stripWidth = frame && frame.name == "PlayerSection"
                 ? Mathf.Max(width, frame.rect.width - 2 * GameplayPixelLayoutController.NativeFrameThickness)
                 : width;
-            int minimum = stripWidth >= 24 * 2 + 4 ? 2 : 1;
+            // Three 24px cells with 4px gaps need 80px. Count actual
+            // clear rail space even where the old panel has large margins.
+            int minimum = frame && frame.name == "PlayerSection" && frame.rect.width >= 96
+                ? 3 : stripWidth >= 52 ? 2 : 1;
             return Mathf.Clamp(Mathf.FloorToInt((width - 8) / 28), minimum, 8);
         }
     }
@@ -136,9 +140,11 @@ public sealed class PlayerStatusPanel : MonoBehaviour
     {
         CombatStatusDisplay.Player(player, definitions, displayed);
         int columns = UnifiedColumns;
-        // Three rows can use the badges' own transparent padding on short phone viewports.
-        // Keep every 24px icon and its full button intact.
-        int rowStep = displayed.Count > 2 * columns ? 24 : 28;
+        // With a tall defender and AIR, reflow a full set into two rows.
+        // The reserved band and permanent HUD remain unchanged.
+        bool shallow = columns <= 3 && displayed.Count > 6 && AvailableHeight < 48;
+        if (shallow) columns = (displayed.Count + 1) / 2;
+        int rowStep = shallow || displayed.Count > 2 * columns ? 24 : 28;
         strip.Show(displayed, columns, Inspect, rowStep);
     }
     private static void Inspect(CombatStatusDisplay status) => RunSession.Current?.GetComponent<RunControlsUI>()?.OpenStatusDetail(status);

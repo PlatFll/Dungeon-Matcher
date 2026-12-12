@@ -59,9 +59,17 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
         // Budget for the full status strip even when it is empty. Its visible
         // row count never participates in positioning the three permanent HUD elements.
         var statuses = statusPanel != null ? statusPanel.StatusRoot : null;
+        float fixedHeight = Height(character) + Height(healthBar) + Height(affinityGem);
         float bandHeight = statusPanel != null ? statusPanel.ReservedHeight : 0;
-        float freeHeight = panel.rect.height - Height(character) - Height(healthBar) -
-            Height(affinityGem) - bandHeight;
+        // Narrow phones can have less space than a full stack of status icons.
+        // Constrain only the empty reservation. The permanent stack never
+        // shifts when a particular set of statuses is added or removed.
+        if (panel.parent is RectTransform rails && rails.name == "PlayerSection")
+        {
+            float room = rails.rect.height - GameplayPixelLayoutController.NativeFrameThickness;
+            bandHeight = Mathf.Min(bandHeight, Mathf.Max(0, room - fixedHeight - 6));
+        }
+        float freeHeight = panel.rect.height - fixedHeight - bandHeight;
         // Leave clearance for independent pixel snapping on short, inset viewports.
         float gap = Mathf.Clamp(Mathf.Floor((freeHeight - 2 * ShieldBarUI.TrackHeight) / 3), 2, StackGap);
         KeepAbove(character, healthBar, gap);
@@ -80,7 +88,7 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
             Shift(healthBar, shift);
         }
 
-        float availableStatusHeight = float.PositiveInfinity;
+        float availableStatusHeight = bandHeight;
         float upperRoom = 0;
         if (CourtAir != null && CourtAir.Root && affinityGem && character)
         {
@@ -93,25 +101,21 @@ public sealed class PlayerHudCenteringController : MonoBehaviour
             float minimumStatusHeight = Mathf.Ceil(bandHeight * .5f) + 1;
             float reserve = upperRoom >= minimumStatusHeight ? 0 : minimumStatusHeight;
             float remaining = CourtAir.Place(gemBottom, bodyTop, gap, reserve);
-            if (CourtAir.Root.gameObject.activeSelf) availableStatusHeight = remaining;
+            if (CourtAir.Root.gameObject.activeSelf) availableStatusHeight = Mathf.Min(bandHeight, remaining);
         }
+        if (statusPanel != null) statusPanel.AvailableHeight = availableStatusHeight;
         if (IsVisible(statuses))
         {
             var statusAnchor = character;
-            if (CourtAir != null)
+            if (CourtAir != null && availableStatusHeight < statuses.rect.height && upperRoom > availableStatusHeight)
             {
-                if (availableStatusHeight < statuses.rect.height)
-                {
-                    // On short HUDs the portrait can have more room above the gem.
-                    // Keep the status buttons readable without shifting the permanent stack.
-                    if (upperRoom > availableStatusHeight)
-                    {
-                        statusAnchor = affinityGem;
-                        availableStatusHeight = upperRoom;
-                    }
-                }
-                statuses.localScale = Vector3.one * Mathf.Min(1, availableStatusHeight / Mathf.Max(1, statuses.rect.height));
+                // Drowned Court can have more room above the gem than below AIR.
+                statusAnchor = affinityGem;
+                availableStatusHeight = upperRoom;
             }
+            float fit = Mathf.Min(availableStatusHeight / Mathf.Max(1, statuses.rect.height),
+                (panel.rect.width - 2) / Mathf.Max(1, statuses.rect.width));
+            statuses.localScale = Vector3.one * Mathf.Clamp(fit, .1f, 1);
             KeepAbove(statuses, statusAnchor, gap);
             GameplayPixelGrid.Snap(statuses);
         }

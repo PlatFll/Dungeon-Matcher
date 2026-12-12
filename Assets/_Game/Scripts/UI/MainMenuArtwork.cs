@@ -13,6 +13,8 @@ public sealed class MainMenuArtwork : MonoBehaviour
     private const int ArchOverlap = 32;
     private Image arch;
     private Sprite lowArch, middleArch, highArch;
+    private RectTransform[] actions;
+    private int lastExtra = -1;
     public void Initialize(GameObject home,Button play,Button mastery,TMP_Text account,Button endSaved,Button options)
     {
         var stage=GlobalMenuSkin.Root(home.transform,"NativeMenuStage",new Vector2(360,640));
@@ -58,10 +60,9 @@ public sealed class MainMenuArtwork : MonoBehaviour
             Arrange(mastery, stage, "Slate", "IconMastery"),
             Arrange(options, stage, "Slate", "Cog")
         };
-        const int firstRow = -106, spacing = 43;
-        for (int i = 0; i < destinations.Length; i++)
-            destinations[i].anchoredPosition = new Vector2(0, firstRow - i * spacing);
-        Arrange(endSaved, stage, "End", "IconEnd", firstRow - destinations.Length * spacing, 32, 24);
+        actions = new[] { (RectTransform)play.transform, destinations[0], destinations[1], destinations[2], destinations[3],
+            Arrange(endSaved, stage, "End", "IconEnd", -278, 32, 24) };
+        FitActions(layout.AvailableHeight);
         GlobalMenuSkin.Place(account.rectTransform, stage, new Vector2(330, 34), new Vector2(0, -25));
         GlobalMenuSkin.StyleText(account, 16);
         var title=home.transform.Find("Title");if(title!=null)title.gameObject.SetActive(false);
@@ -70,6 +71,23 @@ public sealed class MainMenuArtwork : MonoBehaviour
         var backdrop=home.GetComponentInParent<Canvas>().transform.Find("Backdrop");
         if(backdrop!=null&&backdrop.TryGetComponent<Image>(out var bg))bg.color=new Color32(17,12,29,255);
     }
+    internal void FitActions(float height)
+    {
+        int extra = Mathf.Clamp(Mathf.RoundToInt(height - 640),0,180);
+        if (actions == null || lastExtra == extra) return;
+        lastExtra = extra;
+        float shift = Mathf.Round(extra * .11f);
+        float growth = Mathf.Round(extra * .07f);
+        for (int i = 0; i < actions.Length; i++)
+        {
+            float y = i == 0 ? -60 : -106 - (i-1) * 43;
+            float h = i == 0 ? 44 : i == actions.Length - 1 ? 32 : 38;
+            // Leave room for End Run below Options even on a tall, inset display.
+            actions[i].anchoredPosition = Vector2.up * (y - shift - i * Mathf.Round(extra * .09f));
+            actions[i].SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,h + growth);
+        }
+    }
+
     internal void FitArch(float headroom)
     {
         // Every drawing meets the same piers. Choose the tallest complete
@@ -83,7 +101,7 @@ public sealed class MainMenuArtwork : MonoBehaviour
     }
 
     private static RectTransform Arrange(Button button, RectTransform parent, string face, string symbol,
-        int y = 0, int height = 38, int fontSize = 32)
+        int y = 0, int height = 38, int fontSize = 34)
     {
         string asset = "HomeActions/" + symbol;
         Vector2 iconSize = GlobalMenuSkin.Load(asset).rect.size;
@@ -91,7 +109,7 @@ public sealed class MainMenuArtwork : MonoBehaviour
         const int gap = 10;
         var rect = (RectTransform)button.transform;
         GlobalMenuSkin.Place(rect, parent, new Vector2(width, height), new Vector2(0, y));
-        SetHomeFace(button, face);
+        SettingsMenuArt.ApplyButton(button, face);
         var text = button.GetComponentInChildren<TMP_Text>();
         text.text = text.text.ToUpperInvariant();
         GlobalMenuSkin.Place(text.rectTransform, rect, new Vector2(width - iconSize.x - gap - 20, height - 3), Vector2.zero);
@@ -99,14 +117,6 @@ public sealed class MainMenuArtwork : MonoBehaviour
         var icon = GlobalMenuSkin.Art("ActionIcon", rect, asset, iconSize, Vector2.zero);
         button.gameObject.AddComponent<FramedActionContent>().Initialize(text, icon, new Rect(Vector2.zero, iconSize), gap);
         return rect;
-    }
-
-    private static void SetHomeFace(Button button, string face)
-    {
-        GlobalMenuSkin.Skin(button, "HomeActions/" + face);
-        var image = button.image;
-        image.type = Image.Type.Sliced;
-        image.pixelsPerUnitMultiplier = button.GetComponentInParent<Canvas>(true).referencePixelsPerUnit / image.sprite.pixelsPerUnit;
     }
 
     public void Refresh(PlayerDefinition definition,bool saved)
@@ -117,10 +127,11 @@ public sealed class MainMenuArtwork : MonoBehaviour
         }
         hasSavedRun = saved;
         if(definition==null||character==null)return;
-        // Same selected/saved identity and approved idle used by the existing character menu.
-        character.sprite=definition.BattleCharacterSprite;
-        if(animator.runtimeAnimatorController!=definition.BattleAnimatorController)
-            animator.runtimeAnimatorController=definition.BattleAnimatorController;
+        // The music box and its affinity socket belong only in combat. Use the
+        // same floor-registered idle as the roster, including the box-free Doll.
+        character.sprite = definition.ChamberSprite;
+        if (animator.runtimeAnimatorController != definition.ChamberAnimator)
+            animator.runtimeAnimatorController = definition.ChamberAnimator;
     }
     private void LateUpdate()
     {

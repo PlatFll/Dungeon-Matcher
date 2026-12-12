@@ -68,6 +68,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         selected = Array.Find(roster, e => e.definition.PlayerId == CharacterSelectionSettings.SelectedPlayerId) ??
             roster.FirstOrDefault();
         ShowPage(MenuPage.Characters);
+        RevealSelection();
         feedback.text = "";
         Refresh();
         Layout();
@@ -80,6 +81,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         CharacterSelectionSettings.SetSelectedPlayerId(entry.definition.PlayerId);
         if (changed) MenuSoundPlayer.Play(MenuCue.Socket);
         selected = entry;
+        RevealSelection();
         feedback.text = "";
         Refresh();
     }
@@ -93,7 +95,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         bool capped = level >= BalanceV1.Current.levelCap;
         int next = capped ? level : level + 1;
         int cost = BalanceV1.Current.UpgradeCost(level);
-        bool savedRun = account.ActiveRun != null;
+        bool savedRun = account.HasActiveRun;
         wallet.text = account.Gold.ToString("N0");
         SetPreview(definition);
         nameLabel.text = selected.title.ToUpperInvariant();
@@ -114,7 +116,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         costLabel.text = capped ? "MAX LEVEL" : cost.ToString("N0");
         costCoin.enabled = !capped;
         levelUp.interactable = !savedRun && !capped && account.Gold >= cost;
-        levelUp.image.sprite = levelUp.interactable ? Art("LevelUp") : ShopArt("Disabled");
+        levelUp.image.sprite = levelUp.interactable ? SettingsMenuArt.Primary : SettingsMenuArt.Muted;
         reset.interactable = !savedRun && level > 1;
         startLabel.text = savedRun ? "CONTINUE" : "PLAY";
         if (savedRun) feedback.text = "Finish your saved run to change levels.";
@@ -122,7 +124,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
             feedback.text = $"Need {(cost-account.Gold):N0} more gold to level up.";
         foreach (var entry in roster)
         {
-            entry.frame.sprite = Art(entry == selected ? "RosterSelected" : "Roster");
+            HighlightTile(entry.frame,entry == selected);
             entry.levelLabel.text = $"LV. {account.Level(entry.definition.PlayerId)}";
         }
     }

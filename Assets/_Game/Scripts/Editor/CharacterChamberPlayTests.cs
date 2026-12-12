@@ -34,6 +34,7 @@ public sealed class CharacterChamberPlayTests
         Directory.CreateDirectory(Output);
         string savePath = Path.GetFullPath(Path.Combine(Output,Guid.NewGuid()+".json"));
         var save = new AccountSave { gold = 2450 };
+        save.unlocked.Add(GemSpecialType.ShieldBomb); // Already earned on an older account.
         save.discoveredCards = new List<string>(new[] { "prototype_gem_grinder", "prototype_thicker_hide", "glass_cannon",
             "aegis_reservoir", "cascade_catalyst", "boss_hunter", "opening_volley", "chromatic_conductor",
             "chain_reaction", "emergency_plating", "longer_reign", "final_word" });
@@ -91,7 +92,7 @@ public sealed class CharacterChamberPlayTests
             Click("SortCards"); yield return null;
             if(rendered) yield return Shot(panel,"cards-720x1280");
             Click("SpecialGemsTab"); yield return null;
-            Assert.AreEqual("SPECIAL GEMS",Find<TMP_Text>(panel,"ScreenTitle").text);
+            Assert.AreEqual("GEM MASTERY",Find<TMP_Text>(panel,"ScreenTitle").text);
             foreach (string shape in new[] {"StraightFive","TShape","LShape","CrossShape"})
             {
                 // The summary diagram is decorative and shares the shape name.
@@ -168,7 +169,7 @@ public sealed class CharacterChamberPlayTests
         var inherited = new List<GemMasteryReward> { GemMasteryReward.PoisonBomb, GemMasteryReward.ColorCrystal,
             GemMasteryReward.ColorCrystal, GemMasteryReward.ColorCrystal };
         var save = new AccountSave { inheritedMastery = inherited };
-        save.characters.Add(new CharacterProgress {id="skeleton", level=7});
+        save.characters.Add(new CharacterProgress {id="skeleton", level=15});
         File.WriteAllText(path, JsonUtility.ToJson(save));
         var cards = Resources.Load<RunUpgradeCatalog>("RunUpgrades/PrototypeRunUpgradeCatalog").Upgrades.Take(3).ToArray();
         using (CharacterSelectionSettings.UseTemporarySelection("skeleton"))
@@ -226,6 +227,9 @@ public sealed class CharacterChamberPlayTests
             Assert.AreEqual(0,AccountProgression.Current.Gold);
             Click("CardsTab");
             Assert.True(Find<RectTransform>(menu,"EmptyJournal").gameObject.activeInHierarchy);
+            Assert.False(Find<Button>(menu,"SortCards").IsInteractable());
+            StringAssert.Contains(CrystalResonanceTuning.Current.milestones[0].ToString(),
+                Find<TMP_Text>(menu,"FirstDiscovery").text);
             Assert.False(menu.GetComponentsInChildren<TMP_Text>().Any(label=>label.name=="CardTitle"));
         }
         yield return new ExitPlayMode();

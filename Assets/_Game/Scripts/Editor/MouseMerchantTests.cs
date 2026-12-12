@@ -219,7 +219,12 @@ public sealed class MouseMerchantTests
             var mouse = header.Find("Shopkeeper").GetComponent<Image>();
             var speech = header.Find("SpeechBubble/MerchantComment").GetComponent<TMP_Text>();
             var shopMusic = player.GetComponents<AudioSource>().Single(source => source.clip == tracks.ShopClip);
-            Assert.That(shopMusic.loop && shopMusic.isPlaying, "Opening the shop starts its loop.");
+            // Streaming clips may not have finished loading in the exact frame of the click.
+            float audioDeadline = Time.realtimeSinceStartup + 1f;
+            while (!shopMusic.isPlaying && Time.realtimeSinceStartup < audioDeadline) yield return null;
+            Assert.That(shopMusic.loop && shopMusic.isPlaying,
+                $"Opening the shop starts its loop. Clip {shopMusic.clip.loadState}, loop {shopMusic.loop}, " +
+                $"paused {AudioListener.pause}, focused {Application.isFocused}, DSP {AudioSettings.dspTime}");
             Assert.That(shopMusic.mute, Is.EqualTo(AudioPreferences.MusicMuted));
             AudioPreferences.SetMusicMuted(true);
             Assert.That(player.GetComponents<AudioSource>().All(source => source.mute));
@@ -350,6 +355,7 @@ public sealed class MouseMerchantTests
         Size(720, 1280);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         yield return CheckEquippedSprites();
     }
 
@@ -374,7 +380,7 @@ public sealed class MouseMerchantTests
         }
 
         SceneManager.LoadScene("Game");
-        yield return Until(() => RunSession.Current?.Continuation?.CanCapture == true && RunSession.Current.Waves.IsWaveActive);
+        yield return Until(GameplayPixelLayoutTests.BattleHudReady);
         var hud = RunSession.Current.GetComponent<RunControlsUI>().GameplayCanvas;
         var buttons = hud.GetComponentsInChildren<Button>();
         foreach (var size in new[] { new Vector2Int(360, 640), new Vector2Int(720, 1280) })
@@ -403,13 +409,14 @@ public sealed class MouseMerchantTests
         Size(720,1280);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         foreach(var kind in new[]{ConsumableKind.ShieldPotion,ConsumableKind.MegaPotion})
         {
             profile?.Dispose();
             string path=Seed(new AccountSave {potionKind=kind,bombKind=ConsumableKind.ColorBomb,shieldPotions=3,megaPotions=3,colorBombs=3,equipPotions=true,equipBombs=true});
             profile=AccountProgression.UseDisposableProfile(path);
             SceneManager.LoadScene("Game");yield return null;
-            yield return Until(()=>RunSession.Current?.Continuation?.CanCapture==true&&RunSession.Current.Waves.IsWaveActive);
+            yield return Until(GameplayPixelLayoutTests.BattleHudReady);
             var run=RunSession.Current;
             Assert.AreEqual(kind,run.PotionKind); Assert.AreEqual(ConsumableKind.ColorBomb,run.BombKind);
             var button=run.GetComponent<RunControlsUI>().GameplayCanvas.GetComponentsInChildren<Button>().First(b=>b.name==kind.ToString());
@@ -441,7 +448,11 @@ public sealed class MouseMerchantTests
             Assert.AreEqual(2,run.Charges(run.BombKind));
             Assert.IsTrue(run.Continuation.SaveNow());
             string inFlight = File.ReadAllText(path);
-            yield return Until(()=>!run.Board.IsBusy);
+            yield return Until(() =>
+            {
+                if (Application.isBatchMode && Time.timeScale == 0) GameplayPixelLayoutTests.BattleHudReady();
+                return !run.Board.IsBusy;
+            });
             Assert.IsTrue(targets.All(g=>g==null || run.Board.GetGem(g.Column,g.Row)!=g));
             SceneManager.LoadScene("MainMenu");yield return null;
             if (kind == ConsumableKind.ShieldPotion)

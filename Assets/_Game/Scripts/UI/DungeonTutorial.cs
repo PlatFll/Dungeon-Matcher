@@ -31,12 +31,12 @@ public sealed class DungeonTutorial : MonoBehaviour
     private bool advance, reading, leaving, groupControls;
     private float stepStarted;
 
-    // Bottom to top. These two ordinary swaps make isolated threes. The
-    // second group is outside the three columns that fall after the first.
+    // Bottom to top. Three isolated threes. The second Ruby swap uses a
+    // piece that fell one row during the Emerald match.
     private static readonly string[] Opening =
     {
         "50550520", "50040230", "03231014", "15304305",
-        "02305040", "43121012", "05332523", "11050210"
+        "02305040", "43121012", "00332523", "11050210"
     };
 
     private void Awake()
@@ -148,10 +148,15 @@ public sealed class DungeonTutorial : MonoBehaviour
         yield return Say("The Town Marshal's a miniboss. He can call a guard AND speed up his mates!", Mood.Playful,
             (RectTransform)right.transform);
         var intent = special.GetComponent<EnemyUnifiedIntentView>();
-        yield return Say("The sword counts moves to a hit. The other clock counts down to a trick.",
+        yield return Say("The sword counts moves to a hit. Crossed swords mean two hits! The other timer is his trick.",
             Mood.Helpful, intent.ActionRoot);
-        yield return Say("Even bosses have a weakness. Tap a foe in battle to learn their tricks.", Mood.Happy,
-            (RectTransform)left.transform, (RectTransform)right.transform);
+        var weakGem = left.GetComponentInChildren<EnemyWeaknessIndicatorUI>();
+        yield return Say("Each hit fills the gem with white. It fades if you miss. Fill it to stagger him!",
+            Mood.Helpful, (RectTransform)weakGem.transform);
+        yield return Swap("Slide this Ruby up. Let's stop that builder in his tracks!",
+            (RectTransform)left.transform, 1, 5, 6);
+        yield return Say("Staggered! He can't act on your next move. Then he's immune to stagger for five moves.",
+            Mood.Playful, (RectTransform)left.transform, (RectTransform)weakGem.transform);
 
         run.Player.Statuses.Apply(Resources.Load<PlayerStatusDefinition>("PlayerStatuses/Wounded"), special);
         var poison = special.GetComponent<EnemyPoisonStatus>();
@@ -179,15 +184,15 @@ public sealed class DungeonTutorial : MonoBehaviour
             Mood.Helpful, "TAP TO CONTINUE", true, controls.SupplyRect(0), ability,
             ability.Find("AbilityEnergyBar") as RectTransform, controls.SupplyRect(1));
         groupControls = false;
-        yield return Say("One last tip. Match four or more for a special gem. Guard that crystal!", Mood.Happy, player);
+        yield return Say("One last tip. Tap a foe to learn their tricks. Come see me in the shop!", Mood.Happy, player);
         focus = Array.Empty<RectTransform>();
         yield return mouse.Farewell();
         shade.gameObject.SetActive(false);
         // If the app closes at the result panel the lesson is already complete.
         // Finish can retry a failed write before starting a regular run.
-        owner.RememberLesson(LessonId);
+        bool saved = owner.RememberLesson(LessonId);
         var end = run.Player.GetComponent<GameOverPresentationController>();
-        yield return end.ShowTutorialComplete(Finish);
+        yield return end.ShowTutorialComplete(Finish, saved);
     }
 
     private IEnumerator Say(string text, Mood mood, params RectTransform[] targets)
@@ -249,7 +254,8 @@ public sealed class DungeonTutorial : MonoBehaviour
         advance = true;
     }
 
-    private static float Scale => Mathf.Min(Screen.safeArea.width / 352f, Screen.safeArea.height / 570f);
+    private static Rect Safe => GlobalMenuPixelRoot.SafeArea;
+    private static float Scale => Mathf.Min(Safe.width / 352f, Safe.height / 570f);
     private static Rect Expanded(Rect rect, float amount) =>
         Rect.MinMaxRect(rect.xMin-amount,rect.yMin-amount,rect.xMax+amount,rect.yMax+amount);
 
@@ -286,7 +292,7 @@ public sealed class DungeonTutorial : MonoBehaviour
     {
         if (!shade || !shade.gameObject.activeSelf) return;
         float unit = Scale;
-        mouse.Tick(Screen.safeArea, unit);
+        mouse.Tick(Safe, unit);
         windows.Clear();
         foreach (var rect in focus)
             if (rect) windows.Add(Highlight(rect, unit));

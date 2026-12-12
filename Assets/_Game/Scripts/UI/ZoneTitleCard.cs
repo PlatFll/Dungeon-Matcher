@@ -53,7 +53,7 @@ public sealed class ZoneTitleCard : MonoBehaviour
         var safe = previousSafe = Screen.safeArea;
         previousScreen = new Vector2(Screen.width, Screen.height);
         float scale = previousScale = Mathf.Max(.001f, canvas.scaleFactor);
-        int zoom = Mathf.Max(1, Mathf.RoundToInt(Screen.width / 360f), Mathf.CeilToInt(Screen.width / 512f),
+        int zoom = Mathf.Max(1, BattleFloorAnchor.PhysicalPixelScale, Mathf.CeilToInt(GameplayPixelLayoutController.BattleWidth / 512f),
             Mathf.CeilToInt(Screen.height / 1024f));
         float height = 36 * zoom;
         float top = safe.yMax - 86 * zoom;

@@ -16,6 +16,8 @@ using UnityEngine.SceneManagement;
     public int seed=8201,level=1,maxVisits=2;
     public float maxSeconds=1500;
     public bool diagnosticStart;
+    // A player choosing Start game straight from the lesson has never shopped.
+    public bool freshAfterTutorial;
 }
 [Serializable] public sealed class ResonancePlaytestConfig { public ResonancePlaytestCase[] cases; public bool capture=true; }
 
@@ -83,7 +85,9 @@ public static class CrystalResonancePlaytest
     {
         Cleanup();string folder=Path.Combine(output,sample.label);Directory.CreateDirectory(folder);
         string profilePath=Path.Combine(folder,"account.json");
-        var save=new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true};
+        var save = sample.freshAfterTutorial
+            ? new AccountSave { seenLessons = new List<string> { DungeonTutorial.LessonId } }
+            : new AccountSave { potions=3, bombs=3, equipPotions=true, equipBombs=true };
         save.characters.Add(new CharacterProgress{id=sample.character,level=sample.level});
         // Natural runs enter the genuine fresh-run path (no fabricated Continue).
         // The run ID/capstone seed is recorded in the initial account and native

@@ -12,6 +12,8 @@ public sealed partial class CharacterSelectMenuController
     private RectTransform libraryScenery, viewport, entries, emptyJournal;
     private ScrollRect journalScroll;
     private Scrollbar scrollBar;
+    private Button sort;
+    private static Sprite JournalIcon => Resources.Load<Sprite>("UI/UpgradePick/Portraits/CardArt_chord-book");
     private const string JournalIntro = "Upgrades you’ve seen on your runs. Their bonuses last until the run ends.";
     private TMP_Text discovery, sortLabel, journalNote;
     private RunUpgradeDefinition inspectedCard;
@@ -32,19 +34,19 @@ public sealed partial class CharacterSelectMenuController
         }
         Picture("Lintel", libraryScenery, ShopArt("Footer"), 0, 114, 360, 5).type = Image.Type.Tiled;
         cardPage = Box("CardLibrary", page, 0, 79, 360, 506);
-        var counter = Picture("DiscoveryCounter", cardPage, ShopArt("Wallet"), 12, 0, 164, 31);
-        discovery = Text("Discovered", counter.transform, "", 6, 4, 152, 22, 21);
-        var sort = Control("SortCards", cardPage, Art("Stats"), 184, 0, 164, 31, () =>
+        var counter = Picture("DiscoveryCounter", cardPage, SettingsMenuArt.Slate, 12, 0, 164, 36);
+        discovery = Text("Discovered", counter.transform, "", 8, 6, 148, 24, 20);
+        sort = Control("SortCards", cardPage, SettingsMenuArt.Slate, 184, 0, 164, 36, () =>
         {
             alphabetical = !alphabetical;
             RefreshJournal();
         }, MenuCue.Page);
-        sortLabel = Text("Sort", sort.transform, "", 5, 4, 154, 22, 21);
-        var paper = Picture("JournalIntroduction", cardPage, Art("Parchment"), 9, 45, 342, 65);
-        Heading(paper.transform, "RUN UPGRADE CARDS", 74, -10, 194);
+        sortLabel = Text("Sort", sort.transform, "", 7, 6, 150, 24, 21);
+        var paper = Picture("JournalIntroduction", cardPage, SettingsMenuArt.Slate, 9, 50, 342, 63);
+        Heading(paper.transform, "RUN UPGRADE CARDS", 74, -8, 194);
         journalNote = Text("HowCardsWork", paper.transform, JournalIntro,
-            19, 17, 304, 40, 22, TextAlignmentOptions.Midline, true);
-        journalNote.color = Ink;
+            19, 23, 304, 34, 20, TextAlignmentOptions.Midline, true);
+        journalNote.color = Cream;
 
         viewport = Box("JournalViewport", cardPage, 9, 119, 330, 383);
         var touch = viewport.gameObject.AddComponent<Image>();
@@ -68,16 +70,22 @@ public sealed partial class CharacterSelectMenuController
         scrollBar.direction = Scrollbar.Direction.BottomToTop;
         journalScroll.verticalScrollbar = scrollBar;
 
-        emptyJournal = Picture("EmptyJournal", viewport, Art("Stats"), 14, 22, 302, 110).rectTransform;
-        Picture("CardEmblem", emptyJournal, GlobalMenuSkin.Load("Challenges"), 133, 10, 36, 32, true);
-        Text("FirstDiscovery", emptyJournal, "Reach a Resonance card choice to discover your first cards.",
-            17, 45, 268, 50, 22, TextAlignmentOptions.Midline, true);
+        // An empty journal can teach the first offer without revealing a card.
+        emptyJournal = Picture("EmptyJournal", viewport, SettingsMenuArt.Slate, 20, 38, 302, 178).rectTransform;
+        Picture("CardEmblem", emptyJournal, JournalIcon, 105, 3, 92, 82, true);
+        var diamond = Resources.Load<Sprite>("UI/Transition/DiamondClaimed");
+        Picture("LeftNotch", emptyJournal, diamond, 84, 35, 18, 18, true);
+        Picture("RightNotch", emptyJournal, diamond, 200, 35, 18, 18, true);
+        int first = CrystalResonanceTuning.Current.milestones[0];
+        Text("FirstDiscovery", emptyJournal, $"Reach {first} Resonance", 17, 77, 268, 28, 25).color = new Color32(255,215,116,255);
+        Text("FirstChoice", emptyJournal, "See three cards. Choose one. All three go in your journal.",
+            22, 106, 258, 56, 22, TextAlignmentOptions.Midline, true);
     }
 
     private void Heading(Transform parent, string caption, float x, float y, float width)
     {
-        var plaque = Picture("Heading", parent, Art("Plaque"), x, y, width, 29);
-        Text("Caption", plaque.transform, caption, 9, 6, width - 18, 19, 21);
+        var plaque = Picture("Heading", parent, SettingsMenuArt.Slate, x, y, width, 29);
+        Text("Caption", plaque.transform, caption, 9, 4, width - 18, 21, 21);
     }
 
     private void GoBack()
@@ -92,6 +100,22 @@ public sealed partial class CharacterSelectMenuController
         ShowPage(MenuPage.Gems);
     }
 
+    internal RectTransform[] ShowJournalLesson()
+    {
+        masteryBackToRoster = false;
+        ShowPage(MenuPage.Cards);
+        return new[] { discovery.transform.parent as RectTransform, journalNote.transform.parent as RectTransform,
+            emptyJournal.gameObject.activeSelf ? emptyJournal : entries.GetChild(0) as RectTransform };
+    }
+
+    internal RectTransform[] ShowMasteryLesson(bool levels)
+    {
+        if (currentPage != MenuPage.Gems) OpenMasteryFromHome();
+        return levels
+            ? new[] { (RectTransform)rewardRows[2].transform, (RectTransform)rewardRows[3].transform }
+            : new[] { shapePanel, (RectTransform)rewardRows[1].transform };
+    }
+
     private void ShowPage(MenuPage target)
     {
         currentPage = target;
@@ -103,27 +127,15 @@ public sealed partial class CharacterSelectMenuController
         libraryScenery.gameObject.SetActive(!rosterOpen);
         cardPage.gameObject.SetActive(target == MenuPage.Cards);
         masteryPage.gameObject.SetActive(target == MenuPage.Gems);
-        titleLabel.text = rosterOpen ? "CHARACTERS" : target == MenuPage.Cards ? "CARDS" : "SPECIAL GEMS";
-        titleLabel.rectTransform.sizeDelta = new Vector2(rosterOpen ? 112 : 162, 28);
-        if (target == MenuPage.Gems)
-        {
-            // The wallet and back button occupy the first line. Center the title on the line below.
-            header.sprite = Art("Plaque");
-            header.rectTransform.anchoredPosition = new Vector2(78, -46);
-            header.rectTransform.sizeDelta = new Vector2(204, 34);
-            // The raised crest leaves less space above the lettering than below it.
-            titleLabel.rectTransform.anchoredPosition = new Vector2(21, -6.5f);
-        }
-        else
-        {
-            header.sprite = rosterOpen ? Art("Plaque") : ShopArt("Title");
-            header.rectTransform.anchoredPosition = rosterOpen ? new Vector2(118,-6) : new Vector2(72,-27);
-            header.rectTransform.sizeDelta = rosterOpen ? new Vector2(124,47) : new Vector2(216,50);
-            titleLabel.rectTransform.anchoredPosition = rosterOpen ? new Vector2(6,-13) : new Vector2(27,-14);
-        }
-        cardsTab.image.sprite = Art(target == MenuPage.Cards ? "RosterSelected" : "Stats");
-        charactersTab.image.sprite = Art(rosterOpen ? "RosterSelected" : "Stats");
-        gemsTab.image.sprite = Art(target == MenuPage.Gems ? "RosterSelected" : "Stats");
+        titleLabel.text = rosterOpen ? "CHARACTERS" : target == MenuPage.Cards ? "CARDS" : "GEM MASTERY";
+        const float width = 168;
+        header.rectTransform.anchoredPosition = new Vector2((360 - width) * .5f,-16);
+        header.rectTransform.sizeDelta = new Vector2(width,38);
+        titleLabel.rectTransform.sizeDelta = new Vector2(width - 24,30);
+        titleLabel.rectTransform.anchoredPosition = new Vector2(12,-4);
+        HighlightTile(cardsTab.image, target == MenuPage.Cards);
+        HighlightTile(charactersTab.image, rosterOpen);
+        HighlightTile(gemsTab.image, target == MenuPage.Gems);
         if (target == MenuPage.Cards) RefreshJournal();
         if (target == MenuPage.Gems) RefreshMastery();
     }
@@ -143,8 +155,9 @@ public sealed partial class CharacterSelectMenuController
             seen.OrderBy(card => card.Rarity);
         int count = 0;
         foreach (var card in sorted) BuildEntry(card, count++);
-        entries.sizeDelta = new Vector2(330, Mathf.Max(0, count * 68 - 4));
+        entries.sizeDelta = new Vector2(330, Mathf.Max(0, count * 82 - 6));
         discovery.text = $"{count} / {available.Length} DISCOVERED";
+        sort.interactable = count > 1;
         sortLabel.text = alphabetical ? "SORT: NAME" : "SORT: RARITY";
         emptyJournal.gameObject.SetActive(count == 0);
         journalScroll.StopMovement();
@@ -154,7 +167,8 @@ public sealed partial class CharacterSelectMenuController
 
     private void BuildEntry(RunUpgradeDefinition card, int index)
     {
-        var row = Picture(card.UpgradeId, entries, ShopArt("Card"), 0, index * 68, 330, 64);
+        var row = Picture(card.UpgradeId, entries, SettingsMenuArt.Slate, 0, index * 82, 330, 76);
+        row.pixelsPerUnitMultiplier *= 1.3f;
         row.raycastTarget = true;
         var inspect = row.gameObject.AddComponent<Button>();
         inspect.targetGraphic = row;
@@ -163,17 +177,11 @@ public sealed partial class CharacterSelectMenuController
         inspect.onClick.AddListener(() => InspectJournalCard(card, row));
         if (inspectedCard == card)
         {
-            row.sprite = ShopArt("SelectedCard");
+            row.color = new Color32(255,229,145,255);
             inspectedRow = row;
         }
-        Color accent = card.Rarity switch
-        {
-            RunUpgradeRarity.Uncommon => new Color32(177, 232, 169, 255),
-            RunUpgradeRarity.Rare => new Color32(158, 212, 255, 255),
-            RunUpgradeRarity.Epic => new Color32(235, 175, 255, 255),
-            _ => Cream
-        };
-        var socket = Picture("Socket", row.transform, ShopArt("Socket"), 3, 2, 61, 60);
+        Color accent = UpgradeCardView.RarityColor(card.Rarity);
+        var socket = Picture("Socket", row.transform, SettingsMenuArt.Slate, 9, 8, 61, 60);
         socket.color = accent;
         if (card.Artwork == null && card.MechanicGrants.Any(grant => grant.Mechanic == RunUpgradeMechanic.CascadeCatalyst))
         {
@@ -188,20 +196,20 @@ public sealed partial class CharacterSelectMenuController
             if (card.Artwork == null && art.sprite == RewardSprite(card.RequiredSpecial))
                 FillBombSocket(art, card.RequiredSpecial);
         }
-        Text("CardTitle", row.transform, card.DisplayTitle.ToUpperInvariant(), 69, 6, 168, 23, 24, TextAlignmentOptions.MidlineLeft);
-        Text("Description", row.transform, card.JournalDescription, 70, 28, 249, 31, 19, TextAlignmentOptions.MidlineLeft, true);
-        var badge = Picture("RarityBadge", row.transform, Art("Stats"), 240, 6, 82, 22);
+        Text("CardTitle", row.transform, card.DisplayTitle.ToUpperInvariant(), 76, 8, 157, 23, 24, TextAlignmentOptions.MidlineLeft);
+        Text("Description", row.transform, card.JournalDescription, 76, 31, 241, 38, 20, TextAlignmentOptions.MidlineLeft, true);
+        var badge = Picture("RarityBadge", row.transform, SettingsMenuArt.Slate, 237, 8, 82, 22);
         badge.color = accent;
         Text("Rarity", badge.transform, card.Rarity.ToString().ToUpperInvariant(), 4, 2, 74, 18, 16).color = accent;
     }
 
     private void InspectJournalCard(RunUpgradeDefinition card, Image row)
     {
-        if (inspectedRow != null) inspectedRow.sprite = ShopArt("Card");
+        if (inspectedRow != null) inspectedRow.color = Color.white;
         bool close = inspectedCard == card;
         inspectedCard = close ? null : card;
         inspectedRow = close ? null : row;
-        if (!close) row.sprite = ShopArt("SelectedCard");
+        if (!close) row.color = new Color32(255,229,145,255);
         journalNote.text = close ? JournalIntro :
             $"{card.DisplayTitle} · {card.Theme}\n{(card.MaxStacks == 1 ? "One copy per run" : $"Stacks up to {card.MaxStacks} times per run")}";
     }
@@ -248,6 +256,7 @@ public sealed partial class CharacterSelectMenuController
     private void LayoutLibrary(float extra)
     {
         viewport.sizeDelta = new Vector2(330, 383 + extra);
+        emptyJournal.anchoredPosition = new Vector2(20, -Mathf.Round(38 + extra * .22f));
         ((RectTransform)scrollBar.transform).sizeDelta = new Vector2(10, 381 + extra);
         LayoutMastery(extra);
         UpdateRail();

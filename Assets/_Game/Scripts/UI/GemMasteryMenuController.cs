@@ -307,6 +307,7 @@ public sealed class GemMasteryMenuController : MonoBehaviour
                     GetRewardDisplayName(reward) +
                     (
                         !isImplemented ? " (Coming later)" : button.interactable ? string.Empty :
+                            reward == GemMasteryReward.HealBomb ? " (Finish tutorial)" :
                             " (Any character Lv " + BalanceV1.Current.UnlockLevel(GetSpecial(reward)) + ")"
                     );
             }

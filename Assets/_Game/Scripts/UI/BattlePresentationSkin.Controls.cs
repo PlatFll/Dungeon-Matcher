@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public static partial class BattlePresentationSkin
 {
     public static bool HasUnifiedControls => Shared("Ability") && Shared("Supply") && Shared("Settings") &&
-        Resources.Load<Sprite>("UI/BattlePresentation/Unified/WaveBody");
+        ControlSprite("WaveBody", "UI/BattlePresentation/Unified/");
 
     public static void PrepareSharedControl(RectTransform rect)
     {
@@ -53,7 +53,7 @@ public static partial class BattlePresentationSkin
             if(Shared("Wave")) { PlaceSilverWave(rect); return; }
             var image=rect.GetComponent<Image>();
             image.sprite=Resources.Load<Sprite>("UI/BattlePresentation/Stone/WaveBody") ??
-                Resources.Load<Sprite>("UI/BattlePresentation/Unified/WaveBody");
+                ControlSprite("WaveBody", "UI/BattlePresentation/Unified/");
             image.type=Image.Type.Tiled;image.pixelsPerUnitMultiplier=1;image.color=Color.white;image.raycastTarget=false;
             var pendant=rect.Find("SharedWavePendant") as RectTransform;
             if(!pendant)

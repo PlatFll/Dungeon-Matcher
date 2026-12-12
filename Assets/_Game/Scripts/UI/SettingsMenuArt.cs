@@ -11,6 +11,64 @@ public static class SettingsMenuArt
     private static Sprite Load(string name) => GlobalMenuSkin.Load(Folder + name);
     public static bool Available => Load("BodyTile") != null;
 
+    // The approved home actions are the resizable equivalents of the Options
+    // faces. Keep their corner widths independent of the destination aspect.
+    public static Sprite Slate => GlobalMenuSkin.Load("HomeActions/Slate");
+    public static Sprite Primary => GlobalMenuSkin.Load("HomeActions/Play");
+    public static Sprite Danger => GlobalMenuSkin.Load("HomeActions/End");
+    public static Sprite Muted => GlobalMenuSkin.Load("HomeActions/SlateDisabled");
+    public static Sprite Surface(bool selected) => selected ? Primary : Slate;
+
+    public static void Face(Image image, Sprite sprite)
+    {
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = image.GetComponentInParent<Canvas>(true).referencePixelsPerUnit / sprite.pixelsPerUnit;
+    }
+
+    public static void TitlePlate(Image plate)
+    {
+        Face(plate, Slate);
+        var crown = GlobalMenuSkin.Art("CrownedCrest",plate.transform,Folder+"CrownedCrest",new Vector2(42,21),Vector2.zero);
+        crown.rectTransform.anchorMin = crown.rectTransform.anchorMax = new Vector2(.5f,1);
+        crown.rectTransform.anchoredPosition = Vector2.up * 2;
+    }
+
+    public static void ApplyButton(Button button, string face = "Slate")
+    {
+        GlobalMenuSkin.Skin(button, "HomeActions/" + face);
+        Face(button.image, button.image.sprite);
+    }
+
+    public static TMP_Text Body(RectTransform panel, string name, string text, float top, float height, int em = 22)
+    {
+        var label = GlobalMenuSkin.Label(name, panel, text, new Vector2(panel.rect.width - 48,height),
+            Vector2.up * (panel.rect.height * .5f - top - height * .5f), em);
+        label.textWrappingMode = TextWrappingModes.Normal;
+        PixelTextFitter.ApplyNativeMenu(label, em);
+        return label;
+    }
+
+    public static RectTransform Notice(Transform parent, string name, int right, int top)
+    {
+        var root = GameUi.Rect(name, parent, new Vector2(20, 20), Vector2.zero);
+        root.anchorMin = root.anchorMax = Vector2.one;
+        root.anchoredPosition = new Vector2(-right, -top);
+        void Band(int w, int h, Color32 color)
+        {
+            var band = GameUi.Rect("Rim", root, new Vector2(w,h), Vector2.zero).gameObject.AddComponent<Image>();
+            band.color = color;
+            band.raycastTarget = false;
+        }
+        var edge = new Color32(26, 16, 33, 255);
+        var gold = new Color32(255, 201, 65, 255);
+        Band(20,16,edge); Band(16,20,edge);
+        Band(16,12,gold); Band(12,16,gold);
+        var symbol = GlobalMenuSkin.Label("Exclamation", root, "!", new Vector2(16,20), Vector2.zero, 20);
+        symbol.color = edge;
+        return root;
+    }
+
     // Coordinates are native top-left pixels within the panel, matching the reviewed assembly.
     private static Vector2 Position(RectTransform parent, float x, float y, float w, float h) =>
         new Vector2(x + w / 2 - parent.rect.width / 2, parent.rect.height / 2 - y - h / 2);
@@ -32,30 +90,37 @@ public static class SettingsMenuArt
     public static void Panel(RectTransform panel, bool battle)
     {
         float height = battle ? 532 : 348;
-        Frame(panel, "SETTINGS", height);
+        Frame(panel, "OPTIONS", height);
         Rows(panel);
-        if (battle) Art(panel, "Divider", 32, 272);
+        if (battle) Divider(panel,272);
     }
 
-    public static void Frame(RectTransform panel, string title, float height)
+    public static void Divider(RectTransform panel, float top)
     {
-        panel.sizeDelta = new Vector2(304, height);
+        var line = Load("Divider");
+        Art(panel, "Divider", (panel.rect.width - line.rect.width) * .5f, top);
+    }
+
+    public static TMP_Text Frame(RectTransform panel, string title, float height, float width = 304)
+    {
+        panel.sizeDelta = new Vector2(width, height);
         if (panel.TryGetComponent<NativePixelUiSurface>(out var native)) native.enabled = false;
         if (panel.TryGetComponent<Outline>(out var outline)) outline.enabled = false;
         if (panel.TryGetComponent<Image>(out var old)) { old.sprite = null; old.color = Color.clear; }
         var oldTitle = panel.Find("Title");
         if (oldTitle != null) oldTitle.gameObject.SetActive(false);
-        Art(panel, "BodyTile", 0, 0, 304, height, true);
-        Art(panel, "HeaderTile", 12, 12, 280, 48, true);
-        Art(panel, "EdgeTop", 12, 0, 280, 12, true);
-        Art(panel, "EdgeBottom", 12, height - 12, 280, 12, true);
+        Art(panel, "BodyTile", 0, 0, width, height, true);
+        Art(panel, "HeaderTile", 12, 12, width - 24, 48, true);
+        Art(panel, "EdgeTop", 12, 0, width - 24, 12, true);
+        Art(panel, "EdgeBottom", 12, height - 12, width - 24, 12, true);
         Art(panel, "EdgeLeft", 0, 12, 12, height - 24, true);
-        Art(panel, "EdgeRight", 292, 12, 12, height - 24, true);
-        Art(panel, "HeaderRule", 12, 60, 280, 8, true);
-        Art(panel, "CornerTL", 0, 0); Art(panel, "CornerTR", 278, 0);
-        Art(panel, "CornerBL", 0, height - 26); Art(panel, "CornerBR", 278, height - 26);
-        Art(panel, "CrownedCrest", 120, -18);
-        GlobalMenuSkin.Label("SettingsHeading", panel, title, new Vector2(256, 48), Position(panel, 24, 12, 256, 48), 40);
+        Art(panel, "EdgeRight", width - 12, 12, 12, height - 24, true);
+        Art(panel, "HeaderRule", 12, 60, width - 24, 8, true);
+        Art(panel, "CornerTL", 0, 0); Art(panel, "CornerTR", width - 26, 0);
+        Art(panel, "CornerBL", 0, height - 26); Art(panel, "CornerBR", width - 26, height - 26);
+        Art(panel, "CrownedCrest", width / 2 - 32, -18);
+        return GlobalMenuSkin.Label("SettingsHeading", panel, title, new Vector2(width - 48, 48),
+            Position(panel, 24, 12, width - 48, 48), 40);
     }
 
     private static void Rows(RectTransform panel)
@@ -94,16 +159,16 @@ public static class SettingsMenuArt
         });
     }
 
-    public static Button Action(RectTransform panel, string name, string text, string kind, float top, UnityAction action)
+    public static Button Action(RectTransform panel, string name, string text, string kind, float top, UnityAction action, bool? secondary = null)
     {
-        bool gray = kind == "Suspend" || kind == "Retry";
+        bool gray = secondary ?? (kind == "Suspend" || kind == "Retry");
         string family = "Button" + (gray ? "Gray" : kind == "EndRun" ? "Red" : "Green");
         var size = Load(family).rect.size;
         var button = GameUi.Button(name, panel, text, size, Position(panel, 28, top, size.x, size.y), action);
         GlobalMenuSkin.Skin(button, Folder + family);
         var label = button.GetComponentInChildren<TMP_Text>();
         GlobalMenuSkin.Place(label.rectTransform, button.transform, new Vector2(204, 36), Vector2.zero);
-        GlobalMenuSkin.StyleText(label, kind == "Retry" ? 20 : gray ? 22 : 28);
+        GlobalMenuSkin.StyleText(label, gray ? kind == "Retry" ? 20 : 22 : 28);
         var icon = GlobalMenuSkin.Art("ActionIcon", button.transform, Folder + "Icon" + kind, new Vector2(24, 24), Vector2.zero);
         // Actual opaque bounds from the approved 24x24 glyph sources (top-left coordinates).
         Rect bounds = kind == "Resume" || kind == "Back" ? new Rect(5, 3, 14, 18) :

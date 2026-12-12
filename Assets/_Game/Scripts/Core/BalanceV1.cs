@@ -9,9 +9,8 @@ public sealed class BalanceV1
     public int upgradeBase = 25;
     public int upgradeLinear = 15;
     public int upgradeQuadratic = 5;
-    public int poisonLevel = 3;
-    public int healingLevel = 5;
-    public int shieldLevel = 7;
+    public int poisonLevel = 7;
+    public int shieldLevel = 15;
     public int shieldPotionPrice = 22;
     public int megaPotionPrice = 42;
     public int colorBombPrice = 48;
@@ -56,6 +55,8 @@ public sealed class BalanceV1
         return upgradeBase + upgradeLinear * n + upgradeQuadratic * n * n;
     }
 
+    // A non-level reward is still a supported mastery type. Never display this as a level.
+    public const int TutorialReward = 0;
     public int UnlockLevel(GemSpecialType type)
     {
         switch (type)
@@ -63,7 +64,7 @@ public sealed class BalanceV1
             case GemSpecialType.RowBomb:
             case GemSpecialType.ColumnBomb: return 1;
             case GemSpecialType.PoisonBomb: return poisonLevel;
-            case GemSpecialType.HealingBomb: return healingLevel;
+            case GemSpecialType.HealingBomb: return TutorialReward;
             case GemSpecialType.ShieldBomb: return shieldLevel;
             case GemSpecialType.ColorCrystal: return 1;
             default: return int.MaxValue;

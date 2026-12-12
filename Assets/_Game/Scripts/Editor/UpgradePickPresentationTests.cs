@@ -51,6 +51,7 @@ public sealed class UpgradePickPresentationTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Time.timeScale = 1f;
         Directory.CreateDirectory(Output);
         using (CharacterSelectionSettings.UseTemporarySelection("bardley"))
         for (int z = 0; z < Zones.Length; z++)
@@ -66,8 +67,9 @@ public sealed class UpgradePickPresentationTests
             using (AccountProgression.UseDisposableProfile(profile))
             {
                 RunLaunchOptions.StartingZone = Zones[z];
-                SceneManager.LoadScene("Game");
-                yield return Until(() => RunSession.Current?.Continuation?.CanCapture == true && RunSession.Current.Waves.IsWaveActive, "encounter");
+                yield return SceneManager.LoadSceneAsync("Game");
+                yield return Until(GameplayPixelLayoutTests.BattleHudReady,
+                    $"encounter in {Zones[z]}, starting time scale {Time.timeScale}");
                 var run = RunSession.Current;
                 Assert.That(run.Zone.Definition.zoneId, Is.EqualTo(Zones[z]));
                 var ui = Object.FindFirstObjectByType<UpgradeChoiceUI>();
@@ -157,6 +159,14 @@ public sealed class UpgradePickPresentationTests
                 Click(first); first.GetComponent<Button>().onClick.Invoke();
                 Assert.That(RunUpgradeRuntime.Current.GetStackCount(offer[0]), Is.EqualTo(1));
                 Assert.That(ui.IsOpen, Is.False);
+                if (expected[0].MaxStacks > 1)
+                {
+                    Assert.IsTrue(ui.Show(expected, _ => false));
+                    yield return null; yield return null;
+                    CheckRows(expected);
+                    Assert.That(VisibleRows()[0].transform.Find("Rarity").GetComponent<TMP_Text>().text, Does.EndWith("x1 > x2"));
+                    ui.Hide();
+                }
                 run.ExitTo("MainMenu"); yield return null;
             }
         }
@@ -180,6 +190,11 @@ public sealed class UpgradePickPresentationTests
             Assert.That(row.GetComponent<Image>().sprite.name, Is.EqualTo(expected[i].Rarity + suffix));
             Assert.That(row.Find("Title").GetComponent<TMP_Text>().text, Is.EqualTo(expected[i].DisplayTitle));
             Assert.That(row.Find("Description").GetComponent<TMP_Text>().text, Is.EqualTo(expected[i].Description));
+            var tier = row.Find("Rarity").GetComponent<TMP_Text>();
+            Assert.That(tier.text, Does.StartWith(expected[i].Rarity.ToString().ToUpperInvariant()));
+            var title = row.Find("Title").GetComponent<TMP_Text>();
+            Assert.That(GameplayPixelLayoutController.ScreenRect(title.rectTransform).xMax,
+                Is.LessThan(GameplayPixelLayoutController.ScreenRect(tier.rectTransform).xMin));
             foreach (var label in row.GetComponentsInChildren<TMP_Text>())
             {
                 label.ForceMeshUpdate();
@@ -238,6 +253,18 @@ public sealed class UpgradePickPresentationTests
     private static IEnumerator Until(Func<bool> ready, string context)
     {
         float end = Time.realtimeSinceStartup + 55;
-        while (!ready()) { Assert.That(Time.realtimeSinceStartup, Is.LessThan(end), context); yield return null; }
+        while (!ready())
+        {
+            if (Time.realtimeSinceStartup >= end)
+            {
+                var run = RunSession.Current;
+                Assert.Fail($"{context}: {SceneManager.GetActiveScene().name}, scale {Time.timeScale}, " +
+                    $"wave {run?.Waves?.CurrentWave} active {run?.Waves?.IsWaveActive}, initial {run?.InitialStateReady}, " +
+                    $"busy {run?.Board?.IsBusy}, modal {Object.FindFirstObjectByType<RunControlsUI>()?.IsModalOpen}, " +
+                    $"saved {run?.Continuation?.CanCapture}, save error {run?.NeedsSaveRetry}, restoring {run?.Continuation?.IsRestoring}, " +
+                    $"tutorial {DungeonTutorial.Current != null}, focused {Application.isFocused}");
+            }
+            yield return null;
+        }
     }
 }

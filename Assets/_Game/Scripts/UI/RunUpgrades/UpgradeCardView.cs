@@ -14,7 +14,7 @@ public sealed class UpgradeCardView : MonoBehaviour
     private int slot;
     private bool tall;
     private Button button;
-    private TMP_Text titleText;
+    private TMP_Text titleText, rarityText;
     private Image artworkImage;
     private TMP_Text descriptionText;
     private RunUpgradeDefinition definition;
@@ -26,12 +26,14 @@ public sealed class UpgradeCardView : MonoBehaviour
         Image artwork,
         TMP_Text description,
         Image edgeGlint = null,
-        int rowIndex = 0)
+        int rowIndex = 0,
+        TMP_Text rarity = null)
     {
         glint = edgeGlint;
         slot = rowIndex;
         button = cardButton;
         titleText = title;
+        rarityText = rarity;
         artworkImage = artwork;
         descriptionText = description;
     }
@@ -63,6 +65,22 @@ public sealed class UpgradeCardView : MonoBehaviour
                 ? upgrade.Artwork
                 : null;
             artworkImage.enabled = upgrade != null && upgrade.Artwork != null;
+        }
+
+        if (upgrade != null && rarityText && titleText)
+        {
+            int owned = RunUpgradeRuntime.Current?.GetStackCount(upgrade) ?? 0;
+            string tier = upgrade.Rarity.ToString().ToUpperInvariant();
+            rarityText.text = owned > 0 ? $"{tier}  x{owned} > x{owned + 1}" : tier;
+            rarityText.color = RarityColor(upgrade.Rarity);
+            // Share the header between the name and its receipt. Never place
+            // text over the portrait, including on a four-line card.
+            float right = 8 + tier.Length * 7 + (owned > 0 ? 52 : 0);
+            float y = 25 + (tall ? ExtraHeight / 2 : 0);
+            rarityText.rectTransform.sizeDelta = new Vector2(right, 27);
+            rarityText.rectTransform.anchoredPosition = new Vector2(145 - right / 2, y);
+            titleText.rectTransform.sizeDelta = new Vector2(210 - right, 27);
+            titleText.rectTransform.anchoredPosition = new Vector2(34 - right / 2, y);
         }
 
         ApplyRarityTheme(upgrade);
@@ -106,6 +124,14 @@ public sealed class UpgradeCardView : MonoBehaviour
             button.interactable = interactable && definition != null;
         }
     }
+
+    public static Color32 RarityColor(RunUpgradeRarity tier) => tier switch
+    {
+        RunUpgradeRarity.Uncommon => new Color32(177, 232, 169, 255),
+        RunUpgradeRarity.Rare => new Color32(158, 212, 255, 255),
+        RunUpgradeRarity.Epic => new Color32(235, 175, 255, 255),
+        _ => new Color32(255, 239, 210, 255)
+    };
 
     private void ApplyRarityTheme(RunUpgradeDefinition upgrade)
     {

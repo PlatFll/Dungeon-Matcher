@@ -23,6 +23,26 @@ public sealed partial class ShopMenuController
     private int nextRemark;
     private bool applicationPaused, hasFocus = true;
     private bool Typing => speech.Typing;
+    private bool explainingSupplies;
+
+    internal RectTransform[] ExplainSupplies()
+    {
+        explainingSupplies = true;
+        scroll.StopMovement();
+        scroll.verticalNormalizedPosition = 1;
+        Speak("One potion. One bomb!", Art("MouseHelpful"));
+        return new[] { (RectTransform)mouse.transform.parent, rows[0].root };
+    }
+
+    internal void EndExplanation()
+    {
+        explainingSupplies = false;
+        if (!isActiveAndEnabled) return;
+        Greet();
+        Refresh();
+    }
+
+    internal void RevealExplanation() => speech.Reveal();
 
     private void PrepareMerchant(Action back)
     {
@@ -94,6 +114,7 @@ public sealed partial class ShopMenuController
         bool reduced = PresentationPreferences.ReducedMotion;
         bool wasTyping = Typing;
         speech.Tick(dt, reduced, merchantState == MerchantState.Leaving ? .025f : .052f);
+        if (explainingSupplies) return;
         if (wasTyping && !Typing) holdAfterSpeech += poseTime;
         if (merchantState == MerchantState.Leaving)
         {
@@ -106,7 +127,7 @@ public sealed partial class ShopMenuController
             return;
         }
 
-        bool canChat = account.ActiveRun == null && account.LastError == null;
+        bool canChat = !account.HasActiveRun && account.LastError == null;
         untilRemark -= dt;
         if (canChat && untilRemark <= 0)
         {

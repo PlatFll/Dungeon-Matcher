@@ -128,7 +128,8 @@ public sealed class AbilityReadinessTests
     {
         string directory = Path.GetFullPath(Path.Combine(Root, "FreshRuns", Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(directory);
-        foreach (string id in new[] { "skeleton", "dungeon_attender", "kobold_gunner", "bardley" })
+        foreach (string id in new[] { "skeleton", "dungeon_attender", "kobold_gunner", "bardley",
+            "grandma_werewolf", "haunted_marionette", "music_box_doll", "cthulhu" })
         {
             yield return Load(id, "dungeon");
             var run = RunSession.Current;

@@ -221,9 +221,13 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     private void ShowFailure()
     {
         wall.alpha=1;
-        tip.text="Couldn't open the Dungeon. Your saved run is kept.";
-        GameUi.Button("ReturnToMenu",root,"Back to menu",new Vector2(180,40)*zoom,
-            Vector2.down*(120*zoom),()=>{SceneManager.LoadScene("MainMenu");Destroy(gameObject);});
+        tip.gameObject.SetActive(false);
+        var stage = GlobalMenuSkin.Root(root,"EntryRecovery",new Vector2(360,640));
+        var panel = GameUi.Rect("Panel",stage,new Vector2(304,282),Vector2.zero);
+        SettingsMenuArt.Frame(panel,"Couldn't load",282);
+        SettingsMenuArt.Body(panel,"Message","Couldn't open the Dungeon. Your saved run is kept.",78,111,24);
+        SettingsMenuArt.Action(panel,"ReturnToMenu","Back to menu","Back",205,
+            ()=>{SceneManager.LoadScene("MainMenu");Destroy(gameObject);});
     }
     private void OnDestroy()
     {

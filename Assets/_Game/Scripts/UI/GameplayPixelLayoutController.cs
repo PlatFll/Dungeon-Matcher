@@ -33,11 +33,51 @@ public sealed class GameplayPixelLayoutController : MonoBehaviour
     public static readonly Rect SharedPlayerRegistration = new Rect(11, 28, 129, 252);
     public const float SharedTopRegistrationHeight = 298;
 
+    // On unfolded displays the usable height, not the entire panel width,
+    // determines the playfield. Keep the world backdrop full bleed. A small
+    // margin beyond 9:16 accommodates gesture bars on short phones.
+    private static Rect BattleBounds(Rect safe)
+    {
+        float width = Mathf.Min(safe.width, Mathf.Max(360f, Mathf.Floor(safe.height * .59f)));
+        safe.x += Mathf.Floor((safe.width - width) * .5f);
+        safe.width = width;
+        return safe;
+    }
+
+    public static float BattleWidth => BattleBounds(BattleSafeArea).width;
+
+    internal static Rect BattleSafeArea
+    {
+        get
+        {
+            Rect safe = Screen.safeArea;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            safe = ValidationSafeArea ?? safe;
+#endif
+            return safe;
+        }
+    }
+
     public static Geometry CalculateShared(int width, int height, Rect safe, Vector2 boardPixels)
     {
-        var result = Calculate(width, height, safe, boardPixels,
+        var bounds = BattleBounds(safe);
+        var result = Calculate(width, height, bounds, boardPixels,
             CombatMoveClock.Unified ? PreferredBattleHeight : MinimumBattleHeight, true);
-        return result.Fits ? result : CalculateCompactDungeon(width, height, safe, boardPixels);
+        if (!result.Fits)
+            result = CalculateCompactDungeon(width, height, bounds, boardPixels);
+        else if (result.Top.width > 620)
+        {
+            // A 720/1440-wide 16:9 phone can otherwise halve the HUD while its
+            // characters stay full size. Choose the closest native density only
+            // when the portrait controls fit and the board retains its footprint.
+            int scale = Mathf.Max(result.Scale + 1, Mathf.RoundToInt(bounds.width / 360f));
+            var compact = CalculateCompactDungeon(width, height, bounds, boardPixels, scale);
+            if (compact.Fits && compact.Top.width < 400 &&
+                compact.Board.width * compact.Scale >= result.Board.width * result.Scale * .87f)
+                result = compact;
+        }
+        if (result.Fits) result.Safe = safe;
+        return result;
     }
 
     public Rect SharedPlayerRect(Vector2 sectionSize)
@@ -105,7 +145,10 @@ public sealed class GameplayPixelLayoutController : MonoBehaviour
             Mathf.Floor(Mathf.Min(height, safe.yMax)));
         // Start with the largest integer fitting actual native battle content.
         // Feasibility below includes the board and all vertical requirements.
-        int scale = Mathf.Max(1, Mathf.FloorToInt(safe.width / (MinimumViewportWidth + 2 * Inset)));
+        // Shared silver buttons and the three slots fit the responsive
+        // composition from 400 units. The legacy fixed frames need all 448.
+        int minWidth = referenceComposition ? 400 : MinimumViewportWidth;
+        int scale = Mathf.Max(1, Mathf.FloorToInt(safe.width / (minWidth + 2 * Inset)));
         if (safe.width <= 0 || safe.height <= 0) return default;
         for (; scale >= 1; scale--)
         {
@@ -120,7 +163,10 @@ public sealed class GameplayPixelLayoutController : MonoBehaviour
             float fit = Mathf.Min(w * (referenceComposition ? .85f : 1f) * scale / boardPixels.x, available * scale / boardPixels.y);
             // Fill available space uniformly; whole texel steps made phone boards too small.
             float ratio = Mathf.Floor(fit * boardPixels.y / scale) * scale / boardPixels.y;
-            if (w < MinimumViewportWidth || h <= 0 || ratio <= 0) continue;
+            if (w < minWidth || h <= 0 || ratio <= 0) continue;
+            // A 1x layout can also run out of height (e.g. a 480px phone
+            // with both OS bars). Let the shared caller try the compact HUD.
+            if (referenceComposition && available < w * .74f) continue;
             Geometry result = new Geometry { Scale = scale, Safe = safe,
                 Viewport = new Rect(x, y, w * scale, h * scale),
                 BoardTexelRatio = ratio, FractionalBoardScale = Mathf.Abs(ratio - Mathf.Round(ratio)) > 0.00001f };
@@ -151,20 +197,32 @@ public sealed class GameplayPixelLayoutController : MonoBehaviour
         return default;
     }
 
-    public static Geometry CalculateCompactDungeon(int width, int height, Rect safe, Vector2 boardPixels)
+    public static Geometry CalculateCompactDungeon(int width, int height, Rect safe, Vector2 boardPixels, int scale = 1)
     {
         if (width <= 0 || height <= 0 || !Finite(safe.x) || !Finite(safe.y) ||
             !Finite(safe.width) || !Finite(safe.height) || safe.width <= 0 || safe.height <= 0 ||
             !Finite(boardPixels.x) || !Finite(boardPixels.y) || boardPixels.x <= 0 || boardPixels.y <= 0) return default;
         safe = Rect.MinMaxRect(Mathf.Ceil(Mathf.Max(0,safe.xMin)),Mathf.Ceil(Mathf.Max(0,safe.yMin)),
             Mathf.Floor(Mathf.Min(width,safe.xMax)),Mathf.Floor(Mathf.Min(height,safe.yMax)));
-        float w = Mathf.Floor((safe.width-8)/2)*2, h = Mathf.Floor((safe.height-8)/2)*2;
-        if(w<320 || h<620 || boardPixels.x<=0 || boardPixels.y<=0) return default;
-        float size=Mathf.Floor(Mathf.Min(w*.85f,h-272-80-12));
-        return new Geometry {Scale=1,Safe=safe,Viewport=new Rect(safe.xMin+4,safe.yMin+4,w,h),
-            Top=new Rect(0,h-272,w,272),Bottom=new Rect(0,0,w,80),
-            Board=new Rect(Mathf.Floor((w-size)/2),Mathf.Floor((h-272+80-size)/2),size,size),
-            BoardTexelRatio=size/boardPixels.x,FractionalBoardScale=true,Fits=true};
+        if (scale < 1) return default;
+        float x = Mathf.Ceil(safe.xMin / scale) * scale + Inset * scale;
+        float y = Mathf.Ceil(safe.yMin / scale) * scale + Inset * scale;
+        float w = Mathf.Floor((safe.xMax - Inset * scale - x) / (2 * scale)) * 2;
+        float h = Mathf.Floor((safe.yMax - Inset * scale - y) / (2 * scale)) * 2;
+        if (w < 320 || h < 560) return default;
+        const int controls = 80;
+        const int compactBoard = 264;
+        float minimum = Mathf.Clamp(h - controls - 2 * Gap - compactBoard, 236, MinimumBattleHeight);
+        float battle = Mathf.Clamp(Mathf.Floor(h - controls - 2 * Gap - w * .85f), minimum, PreferredBattleHeight);
+        float size = Mathf.Floor(Mathf.Min(w * .85f, h - battle - controls - 2 * Gap));
+        float ratio = size * scale / boardPixels.x;
+        return new Geometry
+        {
+            Scale = scale, Safe = safe, Viewport = new Rect(x, y, w * scale, h * scale),
+            Top = new Rect(0, h - battle, w, battle), Bottom = new Rect(0, 0, w, controls),
+            Board = new Rect(Mathf.Floor((w - size) / 2), Mathf.Floor((h - battle + controls - size) / 2), size, size),
+            BoardTexelRatio = ratio, FractionalBoardScale = Mathf.Abs(ratio - Mathf.Round(ratio)) > .00001f, Fits = true
+        };
     }
 
     private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
@@ -209,6 +267,14 @@ public sealed class GameplayPixelLayoutController : MonoBehaviour
         lastReferenceComposition = referenceComposition;
         lastMinimumBattleHeight = minimumBattleHeight;
         lastScreen = screen; lastSafe = safe; lastBoard = source; lastCanvasRect = canvasRect;
+        // The board follows the camera in physical pixels. Keep the same
+        // reference in every zone, including after a travel or window resize.
+        var camera = Camera.main;
+        if (camera && camera.TryGetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>(out var pixelCamera))
+        {
+            pixelCamera.refResolutionX = Mathf.Clamp(Screen.width, 1, 360);
+            pixelCamera.refResolutionY = Mathf.Clamp(Screen.height, 1, 640);
+        }
         var geometry = CalculateShared(Screen.width, Screen.height, safe, source);
         legacyBottomExtra = geometry.Fits && !referenceComposition && geometry.Bottom.height >= ReferenceBottomHeight
             ? Mathf.Max(0, BottomHeight - geometry.Bottom.height) : 0;

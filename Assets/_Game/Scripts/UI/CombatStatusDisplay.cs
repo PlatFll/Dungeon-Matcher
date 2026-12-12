@@ -63,8 +63,8 @@ public readonly struct CombatStatusDisplay
         var poison=actor.GetComponent<EnemyPoisonStatus>();
         if (poison?.IsPoisoned==true) output.Add(new CombatStatusDisplay("Poison","Poison",Duration(poison.RemainingDuration,CombatMoveClock.MoveEffects),"Poison deals damage over time until it wears off."));
         var stagger=actor.GetComponent<EnemyStagger>();
-        if (stagger?.IsStaggered==true) output.Add(new CombatStatusDisplay("Stagger","Stagger",Duration(stagger.RemainingStaggerTime,CombatMoveClock.MoveEffects),"Cannot act until these future moves finish."));
-        else if (stagger?.RemainingImmunityTime>0) output.Add(new CombatStatusDisplay("StaggerImmunity","Stagger immunity",Duration(stagger.RemainingImmunityTime,CombatMoveClock.MoveEffects),"New Stagger buildup and forced Stagger are blocked."));
+        if (stagger?.IsStaggered==true) output.Add(new CombatStatusDisplay("Stagger","Stagger",Duration(stagger.RemainingStaggerTime,CombatMoveClock.MoveEffects),"This enemy can't act. When the effect ends, it briefly resists stagger."));
+        else if (stagger?.RemainingImmunityTime>0) output.Add(new CombatStatusDisplay("StaggerImmunity","Stagger immunity",Duration(stagger.RemainingImmunityTime,CombatMoveClock.MoveEffects),"You can still hurt this enemy, but you can't fill its stagger meter yet."));
         if (actor.GetComponent<ForestCombatAbility>()?.IsEnraged==true || actor.GetComponent<KingEnemyAbility>()?.IsEnraged==true)
             output.Add(new CombatStatusDisplay("Rage","Enrage","·","Stronger, faster basics for the rest of this enemy's life."));
         var ownMarshal=actor.GetComponent<TownMarshalEnemyAbility>();

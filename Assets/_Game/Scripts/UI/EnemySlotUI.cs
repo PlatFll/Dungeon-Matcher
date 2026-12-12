@@ -557,7 +557,7 @@ public sealed class EnemySlotUI : MonoBehaviour, UnityEngine.EventSystems.IPoint
         if (enemyHealthText != null)
         {
             enemyHealthText.text =
-                ModularHealthBarUI.FormatHealth(currentHealth, maximumHealth);
+                ModularHealthBarUI.FormatHealth(currentHealth, maximumHealth, CombatBarRect);
         }
     }
 
@@ -586,8 +586,7 @@ public sealed class EnemySlotUI : MonoBehaviour, UnityEngine.EventSystems.IPoint
         if (enemyHealthText != null)
         {
             enemyHealthText.text =
-                $"{displayedCurrentHealth} / " +
-                $"{displayedMaximumHealth}";
+                ModularHealthBarUI.FormatHealth(displayedCurrentHealth, displayedMaximumHealth, CombatBarRect);
 
             enemyHealthText.enabled = true;
         }
