@@ -349,5 +349,20 @@ public sealed class DesignV2ContinuationTests
     private static IEnumerator Stable()=>Until(()=>RunSession.Current!=null && RunSession.Current.Continuation.CanCapture && RunSession.Current.Waves.IsWaveActive,"combat settles");
     private static IEnumerator Restored()=>Until(()=>RunSession.Current!=null && !RunSession.Current.Continuation.IsRestoring,"restore completes: "+RunSession.Current?.Continuation.Error);
     private static IEnumerator Until(Func<bool> condition,string label)
-    { float end=Time.realtimeSinceStartup+45; while(!condition()) { Assert.That(Time.realtimeSinceStartup,Is.LessThan(end),label); yield return null; } }
+    {
+        float end=Time.realtimeSinceStartup+45;
+        while(!condition())
+        {
+            if(Time.realtimeSinceStartup>=end)
+            {
+                var run=RunSession.Current;
+                var scenery=UnityEngine.Object.FindFirstObjectByType<DungeonPresentationArt>();
+                Assert.Fail($"{label} timed out. Scale={Time.timeScale}, modal={run?.GetComponent<RunControlsUI>()?.IsModalOpen}, " +
+                    $"busy={run?.Board?.IsBusy}, board ready={run?.Board?.CanCaptureContinuation}, " +
+                    $"initial state={run?.InitialStateReady}, scenery={scenery?.HasRenderedScenery}, " +
+                    $"wave active={run?.Waves?.IsWaveActive}, restoring={run?.Continuation?.IsRestoring}, error={run?.Continuation?.Error}");
+            }
+            yield return null;
+        }
+    }
 }

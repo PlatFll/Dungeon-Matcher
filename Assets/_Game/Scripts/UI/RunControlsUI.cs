@@ -21,6 +21,7 @@ public sealed class RunControlsUI : MonoBehaviour
     private bool paused, victoryShown;
     private bool restoringOverlay;
     private bool recoveryFailed;
+    private bool settingsAfterEntry;
     private string lesson;
     private float lessonUntil;
     private float priorTimeScale;
@@ -158,6 +159,11 @@ public sealed class RunControlsUI : MonoBehaviour
     private void Update()
     {
         if(session==null || slots[0]==null)return;
+        if (settingsAfterEntry && !DungeonEntryTransition.IsActive)
+        {
+            settingsAfterEntry = false;
+            OpenSettings();
+        }
         if (colorBombStill != null)
             icons[1].sprite = BombIdleArt.Frame(GemSpecialType.ColorCrystal, Time.timeSinceLevelLoad, colorBombStill);
         // A healthy inter-zone restore already has an opaque animated curtain.
@@ -284,6 +290,13 @@ public sealed class RunControlsUI : MonoBehaviour
         // A background pause must not open a second modal underneath the
         // tutorial's spotlights. A highlighted cell could hit Suspend on return.
         if(DungeonTutorial.Current || session==null || session.IsFinished || overlay!=null)return;
+        // Backgrounding already saved the run. Pausing the opening gem drop
+        // here would leave Resume underneath the gate waiting for that drop.
+        if (DungeonEntryTransition.IsActive)
+        {
+            settingsAfterEntry = true;
+            return;
+        }
         session.CancelTargeting();BuildOverlay("Settings");Pause();
         BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, true);
         if(SettingsMenuArt.Available)

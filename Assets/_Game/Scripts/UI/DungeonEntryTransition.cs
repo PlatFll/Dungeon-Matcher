@@ -42,6 +42,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     private int zoom, tipIndex;
     private Vector2Int screenSize;
     private Rect safe;
+    internal static bool IsActive => active;
     public static bool HoldsFirstFormation => (active && active.fresh) || ZoneTitleCard.HoldingDirectOpening;
     public static bool DeferFirstFormation(WaveController waves)
     {
