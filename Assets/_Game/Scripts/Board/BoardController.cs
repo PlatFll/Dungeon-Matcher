@@ -410,10 +410,17 @@ public partial class BoardController : MonoBehaviour
         );
     }
 
+    internal System.Func<int, int, GemType> OpeningGem { get; set; }
+    internal System.Func<int, int, GemType> RefillGem { get; set; }
+    internal System.Func<Gem, Gem, bool> AllowManualSwap { get; set; }
+    internal float GestureThreshold { get; set; } = float.PositiveInfinity;
+    private float SwipeDistance => Mathf.Min(swipeMinDistance, GestureThreshold);
+
     private GemType GetStartingGemType(
         int column,
         int row)
     {
+        if (OpeningGem != null) return OpeningGem(column, row);
         List<GemType> allowedTypes =
             new List<GemType>();
 
@@ -513,7 +520,7 @@ public partial class BoardController : MonoBehaviour
         pointerStartGem = null;
 
         if (pointerDelta.magnitude >=
-            swipeMinDistance)
+            SwipeDistance)
         {
             if (StageUnpreviewedSwipe(gem,pointerDelta)) return;
             TrySwapFromSwipe(
@@ -660,6 +667,7 @@ public partial class BoardController : MonoBehaviour
             yield break;
         }
 
+        if (AllowManualSwap != null && !AllowManualSwap(first, second)) yield break;
         if(BeforePlayerSwap!=null && !BeforePlayerSwap(first,second)) yield break;
 
         var plan = PreviewManualSwap(first,second);
@@ -1478,7 +1486,7 @@ public partial class BoardController : MonoBehaviour
                 Gem gem = CreateGem(
                     column,
                     targetRow,
-                    GetRandomGemType(),
+                    RefillGem != null ? RefillGem(column, targetRow) : GetRandomGemType(),
                     startPosition
                 );
 

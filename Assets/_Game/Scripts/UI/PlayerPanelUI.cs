@@ -46,6 +46,7 @@ public sealed class PlayerPanelUI : MonoBehaviour
     [Header("Health Bar")]
     [SerializeField]
     private GameObject playerHealthBar;
+    internal RectTransform CombatBarRect => (RectTransform)playerHealthBar.transform;
 
     [SerializeField]
     private Image playerHealthFill;

@@ -1,5 +1,11 @@
 # Dungeon Matcher Game Design Reference
 
+## First visit to the Dungeon
+
+The merchant introduces Sir Rattlebones in a standalone first-play lesson. A Farmer attacks. Players heal with an Emerald three and retaliate with a Ruby three, using either a swipe or two taps. Only the indicated swap can advance each step. A Barricade Villager and Town Marshal introduce rank, HP frames, move countdowns and abilities. Players inspect Wounded, Poison, the empowered gem and the floor hazard using the battle detail panels. The merchant distinguishes score from Resonance, explains the three card thresholds, hints at the full crystal and points out abilities and supplies.
+
+The lesson stays in the Dungeon and awards no permanent loot. Leaving the app before completion leaves the lesson available on the next Play. Play Again starts a regular run using the selected character. Back to Menu ends the lesson without starting a run. Continue and returning accounts with battle history bypass the lesson.
+
 ## Playable expansion and stored charges
 
 The permanent level cap is 20. A character at levels 1–6 can store one cast, at 7–14 two, and at 15–20 three. Capacity increases storage alone. Each charge costs the current effective price and requires its own energy. Aimed abilities spend one charge on a valid target. New runs start empty. Consecutive ability casts share their applicable refund allowance until the next accepted manual move.

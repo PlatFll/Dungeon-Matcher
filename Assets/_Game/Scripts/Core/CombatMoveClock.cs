@@ -95,6 +95,23 @@ public sealed class CombatMoveClock : MonoBehaviour, IWaveProgressionGate
         StartCoroutine(Resolve());
     }
 
+    // The tutorial starts with one enemy action before the player's first
+    // turn. Keep the normal attack guards and impact timing, but don't tick
+    // accepted moves, hazards, energy, or any other actor.
+    internal IEnumerator OpeningStrike(EnemyActor actor)
+    {
+        if (run.Waves.ScriptedFormation == null || Tick != 0 || IsBlockingWaveProgression ||
+            !Living(actor) || !run.Board.IsExternalInputBlocked) yield break;
+        IsResolving = true;
+        try
+        {
+            var attack = actor.GetComponent<EnemyAutoAttack>();
+            if (attack && attack.PerformAttackImmediately())
+                while (attack && attack.IsAttackSequenceInProgress) yield return null;
+        }
+        finally { IsResolving = false; }
+    }
+
     private IEnumerator Resolve()
     {
         try

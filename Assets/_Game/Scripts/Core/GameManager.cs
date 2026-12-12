@@ -89,7 +89,7 @@ public sealed class GameManager : MonoBehaviour
         WaveController waveController =
             FindFirstObjectByType<WaveController>();
 
-        if (DungeonEntryTransition.HoldsFirstFormation || RunSession.Current?.Continuation?.IsRestoring == true ||
+        if (DungeonTutorial.Current || DungeonEntryTransition.HoldsFirstFormation || RunSession.Current?.Continuation?.IsRestoring == true ||
             waveController == null ||
             waveController.CurrentWave != 1 ||
             waveController.IsWaveActive ||

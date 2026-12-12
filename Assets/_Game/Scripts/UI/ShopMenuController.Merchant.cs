@@ -12,22 +12,17 @@ public sealed partial class ShopMenuController
         "Just counting my coins for me, are you?",
         "I can put a price tag on the view."
     };
-    private const float LetterPulse = .13f;
+    private MerchantSpeech speech;
     private MerchantState merchantState;
     private Sprite[] humming, goodbye;
     private Sprite narrowMouth, wideMouth;
     private Image mouth;
-    private AudioSource voice;
     private CanvasGroup shopInput;
     private Action returnHome;
     private float poseTime, untilRemark, holdAfterSpeech;
     private int nextRemark;
     private bool applicationPaused, hasFocus = true;
-    private float[] appearedAt = new float[64];
-    private int visible, lineLength;
-    private float speechTime, nextLetterAt, settleUntil;
-    private bool meshSettling;
-    private bool Typing => visible < lineLength;
+    private bool Typing => speech.Typing;
 
     private void PrepareMerchant(Action back)
     {
@@ -43,20 +38,12 @@ public sealed partial class ShopMenuController
         mouth.enabled = false;
         narrowMouth = Resources.Load<Sprite>("UI/MerchantMotion/MouthNarrow");
         wideMouth = Resources.Load<Sprite>("UI/MerchantMotion/MouthWide");
-        voice = MerchantSound("MerchantLetter", .25f);
-        comment.useMaxVisibleDescender = false;
-        if (isActiveAndEnabled) comment.OnPreRenderText += AnimateSpeechLetters;
+        speech = new MerchantSpeech(comment, mouse.gameObject, frame =>
+        {
+            mouth.sprite = frame == 2 ? wideMouth : narrowMouth;
+            mouth.enabled = frame != 0 && mouth.sprite != null;
+        });
         Greet();
-    }
-
-    private AudioSource MerchantSound(string name, float volume)
-    {
-        var source = mouse.gameObject.AddComponent<AudioSource>();
-        source.playOnAwake = false;
-        source.spatialBlend = 0;
-        source.volume = volume;
-        source.clip = Resources.Load<AudioClip>("UI/MerchantMotion/" + name);
-        return source;
     }
 
     private static Sprite[] LoadPoses(string name)
@@ -80,81 +67,12 @@ public sealed partial class ShopMenuController
         poseTime = 0;
         untilRemark = 20;
         holdAfterSpeech = 2f;
-        BeginLine(line);
+        speech.Begin(line);
     }
 
     private void SpeakStatus(string line)
     {
         if (comment.text != line) Speak(line, Art("MouseHelpful"));
-    }
-
-    private void BeginLine(string line)
-    {
-        StopMerchantAudio();
-        mouth.enabled = false;
-        visible = lineLength = 0;
-        speechTime = nextLetterAt = settleUntil = 0;
-        meshSettling = false;
-        comment.text = line;
-        comment.maxVisibleCharacters = 0;
-        comment.ForceMeshUpdate(true);
-        lineLength = comment.textInfo.characterCount;
-        if (appearedAt.Length < lineLength) Array.Resize(ref appearedAt, lineLength);
-    }
-
-    private void StepSpeech(float dt, bool reduced)
-    {
-        if (!Typing && !meshSettling) return;
-        speechTime += dt;
-        if (Typing && speechTime >= nextLetterAt)
-        {
-            // Whitespace has no voice. Never stack a backlog of sounds after a long frame.
-            char glyph;
-            do
-            {
-                glyph = comment.textInfo.characterInfo[visible].character;
-                appearedAt[visible++] = speechTime;
-            } while (char.IsWhiteSpace(glyph) && Typing);
-
-            bool voiced = char.IsLetterOrDigit(glyph);
-            if (voiced && !AudioPreferences.SfxMuted && voice.clip != null)
-            {
-                voice.pitch = .98f + (glyph % 3) * .019f;
-                voice.Play();
-            }
-            mouth.sprite = (visible & 1) == 0 ? wideMouth : narrowMouth;
-            mouth.enabled = voiced && Typing && mouth.sprite != null;
-            float beat = merchantState == MerchantState.Leaving ? .025f : .052f;
-            nextLetterAt = speechTime + (voiced ? beat : beat * 2.8f);
-            comment.maxVisibleCharacters = visible;
-            settleUntil = speechTime + LetterPulse;
-            meshSettling = !reduced;
-            if (!Typing) holdAfterSpeech += poseTime;
-        }
-        if (meshSettling)
-        {
-            // TMP builds fresh geometry, including after the bubble wraps or resizes.
-            comment.ForceMeshUpdate();
-            meshSettling = !reduced && speechTime < settleUntil;
-        }
-    }
-
-    private void AnimateSpeechLetters(TMP_TextInfo info)
-    {
-        if (!meshSettling || PresentationPreferences.ReducedMotion) return;
-        for (int i = Mathf.Min(visible, info.characterCount) - 1; i >= 0; i--)
-        {
-            float t = (speechTime - appearedAt[i]) / LetterPulse;
-            if (t >= 1) break;
-            var ch = info.characterInfo[i];
-            if (!ch.isVisible) continue;
-            var vertices = info.meshInfo[ch.materialReferenceIndex].vertices;
-            int start = ch.vertexIndex;
-            var center = (vertices[start] + vertices[start + 2]) * .5f;
-            float scale = t < .45f ? Mathf.Lerp(.84f,1.10f,t/.45f) : Mathf.Lerp(1.10f,1,(t-.45f)/.55f);
-            for (int corner = start; corner < start + 4; corner++)
-                vertices[corner] = center + (vertices[corner] - center) * scale;
-        }
     }
 
     private void LeaveShop()
@@ -163,7 +81,7 @@ public sealed partial class ShopMenuController
         merchantState = MerchantState.Leaving;
         shopInput.interactable = false;
         scroll.StopMovement();
-        BeginLine("See you 'round!");
+        speech.Begin("See you 'round!");
         poseTime = 0;
         mouse.sprite = goodbye.Length > 0 ? goodbye[0] : Art("MouseHappy");
     }
@@ -174,7 +92,9 @@ public sealed partial class ShopMenuController
         float dt = Mathf.Min(Time.unscaledDeltaTime,.08f);
         poseTime += dt;
         bool reduced = PresentationPreferences.ReducedMotion;
-        StepSpeech(dt, reduced);
+        bool wasTyping = Typing;
+        speech.Tick(dt, reduced, merchantState == MerchantState.Leaving ? .025f : .052f);
+        if (wasTyping && !Typing) holdAfterSpeech += poseTime;
         if (merchantState == MerchantState.Leaving)
         {
             // Finish the farewell while the waving face is still above the counter.
@@ -210,8 +130,9 @@ public sealed partial class ShopMenuController
     }
     private void StopMerchantAudio()
     {
-        if (voice != null) voice.Stop();
+        speech?.StopAudio();
     }
+    private void OnDestroy() => speech?.Dispose();
     private void OnApplicationPause(bool paused)
     {
         applicationPaused = paused;

@@ -90,7 +90,7 @@ public partial class BoardController
         float minimumDistance =
             Mathf.Max(
                 1f,
-                swipeMinDistance
+                SwipeDistance
             );
 
         if (pointerDelta.sqrMagnitude <

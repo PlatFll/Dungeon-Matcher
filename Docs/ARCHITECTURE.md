@@ -1,5 +1,11 @@
 # Dungeon Matcher Architecture Reference
 
+## First-play scene
+
+`MainMenuController` checks the account's existing run, results and lesson history. For a new player, `DungeonEntryTransition` opens Tutorial. Its `DungeonTutorial` host temporarily scopes the selected character and account, loads Game additively and takes over first formation release after the normal reveal. Game remains the sole owner of battle objects. The lesson supplies a starting grid, refill colors, allowed swap and two formations. The normal pointer, board, attack, status, inspection and settlement paths own the results. The temporary account has no backing file. The real account receives only the lesson receipt. Scene teardown restores both scopes.
+
+`TutorialSpotlight` projects the current HUD and gem bounds into the overlay. Only the two eligible swap cells pass input to the board. `MerchantSpeech` drives the shop and lesson from the same glyph timing, mouth cues, SFX and motion preferences.
+
 ## Playable expansion integration
 
 The four playables use ordinary player definitions and ability definitions. The selection chamber loads the extra selectable entries from the production player registry. Each definition binds its own combat runtime, idle and action controller, affinity and ability engravings. The music-box gem is a HUD overlay driven by the note recorded in the performance. Its masked reel scrolls down when the required gem changes. The ability runtime times each transition and applies finale damage on arrival. The battle animator samples that progress through the passing drawings and holds the destination pose. Resuming a saved act restores its held pose directly. Timed formation slams and Waltz finales hold board settlement through their last beat, so enemy turns, wave replacement and checkpoints wait for earned hits. Damage resolves even if the HUD art is unavailable.

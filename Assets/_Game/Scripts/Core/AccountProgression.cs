@@ -113,6 +113,8 @@ public sealed class AccountProgression
     public bool HasClearedKing => state.firstKingClaimed;
     public RunRewardSummary LastReward => Clone(state.lastReward);
     public bool HasSeenLesson(string id) => state.seenLessons != null && state.seenLessons.Contains(id);
+    public bool NeedsDungeonLesson => state.run == null && state.lastReward == null && state.bestWave == 0 &&
+        !HasSeenLesson(DungeonTutorial.LessonId) && !HasSeenLesson("combat-clocks");
     public bool RememberLesson(string id) => HasSeenLesson(id) || Commit(next=>
     { next.seenLessons ??= new List<string>(); next.seenLessons.Add(id); });
     public AccountRunJournal ActiveRun => Clone(state.run);
@@ -178,7 +180,20 @@ public sealed class AccountProgression
 
     public static IDisposable UseDisposableProfile(string path) => UseDisposableProfile(new AccountProgression(path));
 
-    public static IDisposable UseDisposableProfile(AccountProgression account)
+    public static IDisposable UseDisposableProfile(AccountProgression account) => PushProfile(account);
+#endif
+
+    // A lesson can exercise the normal run journal, but has no backing file,
+    // inventory or permanent rewards. Only the original profile records completion.
+    private AccountProgression()
+    {
+        state = new AccountSave();
+        Normalize(state);
+    }
+
+    internal static IDisposable BeginDungeonLesson() => PushProfile(new AccountProgression());
+
+    private static IDisposable PushProfile(AccountProgression account)
     {
         var prior = current;
         current = account;
@@ -191,8 +206,6 @@ public sealed class AccountProgression
         public RestoreProfile(Action restore) { this.restore = restore; }
         public void Dispose() { restore?.Invoke(); restore = null; }
     }
-
-#endif
 
     public bool HasDiscoveredCard(string id) => state.discoveredCards.Contains(id);
 
@@ -518,7 +531,7 @@ public sealed class AccountProgression
         var next = Clone(state, currentJson);
         change(next);
         string protectedJson = memorySeal != null ? JsonUtility.ToJson(next) : null;
-        if (beforeReplay!=null)
+        if (beforeReplay!=null || file == null)
         {
             memorySeal?.Accept(protectedJson);
             state = next; PublishChanged(); return true;

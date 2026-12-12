@@ -60,6 +60,7 @@ public sealed class DungeonEntryTests
         using(var recorder=new EntryCapture())
         using(AccountProgression.UseDisposableProfile(Path.GetFullPath(".utmp/Entry/profile-"+Guid.NewGuid()+".json")))
         {
+            Assert.IsTrue(AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId));
             yield return OpenMenu();
             recorder.Start("menu-screens");
             yield return new WaitForSecondsRealtime(.3f);
@@ -168,6 +169,7 @@ public sealed class DungeonEntryTests
                 string id;
                 using(AccountProgression.UseDisposableProfile(path))
                 {
+                    Assert.IsTrue(AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId));
                     PresentationPreferences.SetReducedMotion(phase=="Title");
                     yield return OpenMenu();
                     Tap("MenuSettings");

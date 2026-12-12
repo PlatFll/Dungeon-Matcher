@@ -29,6 +29,7 @@ public sealed class RunControlsUI : MonoBehaviour
     public bool IsModalOpen => overlay!=null;
     public Canvas GameplayCanvas => canvas;
     public Button SettingsButton { get; private set; }
+    internal RectTransform SupplyRect(int index) => (RectTransform)slots[index].transform;
     public void RestoreTimeAfterTransition(float scale) { if(paused) priorTimeScale=scale; }
 
     private void Start()
@@ -280,7 +281,9 @@ public sealed class RunControlsUI : MonoBehaviour
     }
     public void OpenSettings()
     {
-        if(session==null||session.IsFinished||overlay!=null)return;
+        // A background pause must not open a second modal underneath the
+        // tutorial's spotlights. A highlighted cell could hit Suspend on return.
+        if(DungeonTutorial.Current || session==null || session.IsFinished || overlay!=null)return;
         session.CancelTargeting();BuildOverlay("Settings");Pause();
         BackgroundMusicPlayer.Instance?.SetOptionsOpen(this, true);
         if(SettingsMenuArt.Available)
@@ -309,11 +312,12 @@ public sealed class RunControlsUI : MonoBehaviour
     }
     private void UpdateLesson()
     {
+        if (DungeonTutorial.Current) return;
         if(session.Continuation.IsRestoring || session.IsFinished || Time.timeScale<=0) return;
         if(lesson!=null && Time.time<lessonUntil) return;
         lesson=null;
         var account=AccountProgression.Current;
-        if(!account.HasSeenLesson("combat-clocks"))
+        if(!account.HasSeenLesson("combat-clocks") && !account.HasSeenLesson(DungeonTutorial.LessonId))
         { ShowLesson("combat-clocks",CombatMoveClock.Unified ? "Attacks and abilities count moves. Thinking is safe.\nTap an enemy to inspect." : CombatMoveClock.MoveBasics ? "Legacy forest test: attacks and abilities count moves." : "Attacks count seconds; abilities count moves.\nTap an enemy to inspect while paused."); return; }
         foreach(var enemy in session.Waves.ActiveEnemies)
         {
