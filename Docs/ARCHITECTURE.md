@@ -2,7 +2,9 @@
 
 ## First-play scene
 
-`MainMenuController` checks the account's existing run, results and lesson history. For a new player, `DungeonEntryTransition` opens Tutorial. Its `DungeonTutorial` host temporarily scopes the selected character and account, loads Game additively and takes over first formation release after the normal reveal. Game remains the sole owner of battle objects. The lesson supplies a starting grid, refill colors, allowed swap and two formations. The normal pointer, board, attack, status, inspection and settlement paths own the results. The temporary account has no backing file. The real account receives only the lesson receipt. Scene teardown restores both scopes.
+`MainMenuController` checks the account's existing run, results and lesson history. For a new player, `DungeonEntryTransition` opens Tutorial. Its `DungeonTutorial` host temporarily scopes the selected character and account, loads Game additively and takes over first formation release after the normal reveal. Game remains the sole owner of battle objects. The lesson supplies a starting grid, refill colors, allowed swap and two formations. The normal pointer, board, attack, status, inspection and settlement paths own the results. The temporary account has no backing file. The real account receives only the lesson receipt. Scene teardown releases any remaining temporary scopes.
+
+Start game releases the temporary character selection before selecting Sir Rattlebones through `CharacterSelectionSettings` and opening the normal Game scene. Return to menu and interrupted lessons leave the prior selection intact. The lesson account remains isolated until scene teardown.
 
 `TutorialSpotlight` projects the current HUD and gem bounds into the overlay. Only the two eligible swap cells pass input to the board. `MerchantSpeech` drives the shop and lesson from the same glyph timing, mouth cues, SFX and motion preferences.
 

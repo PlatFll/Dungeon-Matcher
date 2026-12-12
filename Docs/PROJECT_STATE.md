@@ -1,6 +1,6 @@
 ## First visit, 2026-12-12
 
-Play on a fresh profile opens the Dungeon lesson with the shopkeeper. The player guides Sir Rattlebones through healing, a weakness hit and four inspections. The lesson borrows the battle scene and uses a separate in-memory profile. Play Again starts a regular run with the player's selected character. Back to Menu returns home. Existing runs still use Continue.
+Play on a fresh profile opens the Dungeon lesson with the shopkeeper. The player guides Sir Rattlebones through healing, a weakness hit and four inspections. The lesson borrows the battle scene and uses a separate in-memory profile. Start game selects Sir Rattlebones and starts a regular Dungeon run. Return to menu restores the player's earlier character selection without starting a run. Existing runs still use Continue.
 
 ## App icon, 2026-12-10
 

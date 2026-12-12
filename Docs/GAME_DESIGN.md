@@ -4,7 +4,7 @@
 
 The merchant introduces Sir Rattlebones in a standalone first-play lesson. A Farmer attacks. Players heal with an Emerald three and retaliate with a Ruby three, using either a swipe or two taps. Only the indicated swap can advance each step. A Barricade Villager and Town Marshal introduce rank, HP frames, move countdowns and abilities. Players inspect Wounded, Poison, the empowered gem and the floor hazard using the battle detail panels. The merchant distinguishes score from Resonance, explains the three card thresholds, hints at the full crystal and points out abilities and supplies.
 
-The lesson stays in the Dungeon and awards no permanent loot. Leaving the app before completion leaves the lesson available on the next Play. Play Again starts a regular run using the selected character. Back to Menu ends the lesson without starting a run. Continue and returning accounts with battle history bypass the lesson.
+The lesson stays in the Dungeon and awards no permanent loot. Leaving the app before completion leaves the lesson available on the next Play. At the end, **Start game** selects Sir Rattlebones and starts a fresh, regular Dungeon run, even if another character was selected before the lesson. **Return to menu** keeps the player's earlier selection and starts no run. Both options complete the lesson. Continue and returning accounts with battle history bypass the lesson.
 
 ## Playable expansion and stored charges
 

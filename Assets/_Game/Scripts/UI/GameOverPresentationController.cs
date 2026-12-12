@@ -594,9 +594,9 @@ public sealed class GameOverPresentationController : MonoBehaviour
                 new Vector2(0, 105), new Vector2(292, 54));
             CreateLabel("TutorialSummary", faceRect, "You're ready to guard the Dungeon!",
                 GameUi.TmpFont, 19, new Vector2(0, 40), new Vector2(268, 68));
-            GameplayThemeSkin.Button(GameUi.Button("PlayAgain", faceRect, "Play Again", new Vector2(244, 52),
+            GameplayThemeSkin.Button(GameUi.Button("TutorialStartGame", faceRect, "Start game", new Vector2(244, 52),
                 new Vector2(0, -32), () => tutorialFinish(true)));
-            GameplayThemeSkin.Button(GameUi.Button("BackToMenu", faceRect, "Back to Menu", new Vector2(244, 52),
+            GameplayThemeSkin.Button(GameUi.Button("TutorialReturnToMenu", faceRect, "Return to menu", new Vector2(244, 52),
                 new Vector2(0, -96), () => tutorialFinish(false)));
             gameOverPanel.anchoredPosition = Vector2.up * PanelHeight;
             return;

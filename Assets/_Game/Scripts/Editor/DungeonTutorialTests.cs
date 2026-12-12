@@ -166,8 +166,8 @@ public sealed class DungeonTutorialTests
         }
     }
 
-    [UnityTest] public IEnumerator FirstGameAndPlayAgain() => Play(true, 360, 640);
-    [UnityTest] public IEnumerator TallPhoneBackToMenu() => Play(false, 1080, 2400);
+    [UnityTest] public IEnumerator StartGameSelectsRattlebonesAfterFirstLesson() => Play(true, 360, 640);
+    [UnityTest] public IEnumerator TallPhoneReturnToMenuKeepsSelection() => Play(false, 1080, 2400);
 
     [UnityTest] public IEnumerator InterruptedLessonCanRestart()
     {
@@ -187,7 +187,7 @@ public sealed class DungeonTutorialTests
         Assert.AreEqual(RunSession.Current.Player.MaximumHealth, RunSession.Current.Player.CurrentHealth);
     }
 
-    private IEnumerator Play(bool again, int width, int height)
+    private IEnumerator Play(bool startGame, int width, int height)
     {
         yield return Open(width,height);
         var run = RunSession.Current;
@@ -235,19 +235,24 @@ public sealed class DungeonTutorialTests
         yield return Read("last tip","14-farewell");
         yield return Until(()=>!GameObject.Find("MerchantLine"),"merchant waving");
         yield return CapturePortal(false);
-        yield return Until(()=>GameObject.Find("PlayAgain"),"finish");
+        yield return Until(()=>GameObject.Find("TutorialStartGame"),"finish");
         yield return new WaitForSecondsRealtime(.6f);
+        var start = GameObject.Find("TutorialStartGame");
+        var menu = GameObject.Find("TutorialReturnToMenu");
+        Assert.AreEqual("Start game", start.GetComponentInChildren<TMP_Text>().text);
+        Assert.AreEqual("Return to menu", menu.GetComponentInChildren<TMP_Text>().text);
         yield return Capture("15-finish");
         Assert.IsTrue(new AccountProgression(path).HasSeenLesson(DungeonTutorial.LessonId));
         Assert.IsNull(account.ActiveRun);
         Assert.IsNull(account.LastReward);
         Assert.Zero(account.Gold);
-        Tap(Center(GameObject.Find(again ? "PlayAgain" : "BackToMenu").transform));
+        Tap(Center((startGame ? start : menu).transform));
         yield return Until(()=>!DungeonTutorial.Current,"tutorial released");
         Assert.AreSame(account,AccountProgression.Current);
         Assert.IsFalse(new AccountProgression(path).NeedsDungeonLesson);
-        Assert.AreEqual("bardley", CharacterSelectionSettings.SelectedPlayerId);
-        if (!again)
+        string expectedPlayer = startGame ? CharacterSelectionSettings.RattlebonesPlayerId : CharacterSelectionSettings.BardleyPlayerId;
+        Assert.AreEqual(expectedPlayer, CharacterSelectionSettings.SelectedPlayerId);
+        if (!startGame)
         {
             yield return Until(()=>GameObject.Find("PlayButton"),"returned to menu");
             Assert.IsNull(account.ActiveRun);
@@ -256,8 +261,13 @@ public sealed class DungeonTutorialTests
         }
         yield return Until(()=>RunSession.Current && RunSession.Current.Waves.IsWaveActive && account.ActiveRun!=null,"first normal run");
         Assert.AreEqual("Game",SceneManager.GetActiveScene().name);
-        Assert.AreEqual("bardley",account.ActiveRun.playerId);
+        Assert.AreEqual(expectedPlayer, account.ActiveRun.playerId);
+        Assert.AreEqual(expectedPlayer, RunSession.Current.Player.Definition.PlayerId);
+        Assert.AreEqual(1, RunSession.Current.Waves.CurrentWave);
+        Assert.Zero(RunSession.Current.Board.CompletedValidPlayerMoves);
         Assert.AreEqual("dungeon",RunSession.Current.Zone.Definition.zoneId);
         Assert.IsNull(GameObject.Find("LessonFocus"));
+        yield return new WaitForSecondsRealtime(.6f);
+        yield return Capture("16-normal-run");
     }
 }

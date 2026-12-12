@@ -318,7 +318,7 @@ public sealed class DungeonTutorial : MonoBehaviour
         shade.SetFocus(windows,outlined,unit,start,end);
     }
 
-    private void Finish(bool play)
+    private void Finish(bool startGame)
     {
         if (leaving) return;
         if (!owner.RememberLesson(LessonId))
@@ -327,8 +327,18 @@ public sealed class DungeonTutorial : MonoBehaviour
             return;
         }
         leaving = true;
-        if (play) DungeonEntryTransition.Open(true);
-        else SceneManager.LoadScene("MainMenu");
+        if (!startGame)
+        {
+            SceneManager.LoadScene("MainMenu");
+            return;
+        }
+
+        // Release the lesson override before saving the player's real choice.
+        // Otherwise the setter sees Rattlebones already selected and does nothing.
+        selection.Dispose();
+        selection = null;
+        CharacterSelectionSettings.SetSelectedPlayerId(CharacterSelectionSettings.RattlebonesPlayerId);
+        DungeonEntryTransition.Open(true);
     }
 
     private void OnApplicationPause(bool paused) { if (paused) mouse?.StopAudio(); }
