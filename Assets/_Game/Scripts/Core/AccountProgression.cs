@@ -574,7 +574,7 @@ public sealed class AccountProgression
                 }
             }
             stage = "replacement";
-            if (File.Exists(file)) ReplaceSaveFile(temporary);
+            if (File.Exists(file)) ReplaceSaveFile(temporary, ref stage);
             else File.Move(temporary, file);
             loadedFromBackup = false;
             memorySeal?.Accept(protectedJson);
@@ -591,7 +591,7 @@ public sealed class AccountProgression
         return true;
     }
 
-    private void ReplaceSaveFile(string temporary)
+    private void ReplaceSaveFile(string temporary, ref string stage)
     {
         // A Windows reader can hold the prior backup name through rotation.
         // Use the same flushed transaction for bounded retries. Commit in memory
@@ -608,13 +608,12 @@ public sealed class AccountProgression
             try
             {
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-                // A direct three-name ReplaceFile can leave the old backup
-                // delete-pending (1175 then access denied). Publish the previous
-                // contents by same-directory rename, then replace the primary
-                // without asking Windows to delete the backup as an intermediate
-                // step. A failure in either step leaves a readable generation.
+                // Rotate the two names separately. Replacing an existing file
+                // allows delete-sharing readers to finish with their old handle.
+                // A three-name replace can leave the old backup delete-pending.
                 if (!backupReady)
                 {
+                    stage = "backup copy";
                     string stagedBackup = previous + ".tmp";
                     using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
                     using (var output = new FileStream(stagedBackup, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -622,9 +621,12 @@ public sealed class AccountProgression
                         input.CopyTo(output);
                         output.Flush(true);
                     }
-                    MoveSaveFile(stagedBackup, previous);
+                    stage = "backup replacement";
+                    if (File.Exists(previous)) File.Replace(stagedBackup, previous, null);
+                    else File.Move(stagedBackup, previous);
                     backupReady = true;
                 }
+                stage = "primary replacement";
                 File.Replace(temporary, file, null);
 #else
                 File.Replace(temporary, file, previous);
@@ -636,21 +638,6 @@ public sealed class AccountProgression
             { System.Threading.Thread.Sleep(20 * (attempt + 1)); }
         }
     }
-
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "MoveFileExW",
-        CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
-    private static extern bool MoveFileEx(string source, string destination, uint flags);
-
-    private static void MoveSaveFile(string source, string destination)
-    {
-        const uint replaceExisting = 1, writeThrough = 8;
-        if (MoveFileEx(source, destination, replaceExisting | writeThrough)) return;
-        int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
-        throw new IOException(new System.ComponentModel.Win32Exception(error).Message.Trim(),
-            unchecked((int)0x80070000) | error);
-    }
-#endif
 
     private static bool IsTemporaryReplaceLock(Exception exception)
     {

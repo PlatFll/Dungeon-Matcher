@@ -317,6 +317,30 @@ public sealed class BalanceV1Tests
         Assert.AreEqual(32 * 17, changes);
     }
 
+    [Test] public void DeleteSharingReadersCanFinishReadingBothPreviousSaveGenerations()
+    {
+        if (Application.platform != RuntimePlatform.WindowsEditor)
+            Assert.Ignore("Requires Windows delete-sharing semantics.");
+        Assert.True(Account.RememberLesson("first-receipt"));
+        Assert.True(Account.RememberLesson("second-receipt"));
+        string prior = File.ReadAllText(path + ".bak");
+        string latest = File.ReadAllText(path);
+        int grants = 0;
+        Account.Unlocked += _ => grants++;
+        const FileShare readers = FileShare.Read | FileShare.Delete;
+        using (var a = new StreamReader(new FileStream(path + ".bak", FileMode.Open, FileAccess.Read, readers)))
+        using (var b = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, readers)))
+        {
+            Assert.True(Account.RememberLesson(DungeonTutorial.LessonId), Account.LastError);
+            Assert.AreEqual(prior, a.ReadToEnd());
+            Assert.AreEqual(latest, b.ReadToEnd());
+            Assert.AreEqual(latest, File.ReadAllText(path + ".bak"));
+            Assert.True(new AccountProgression(path).HasShopLesson);
+        }
+        Assert.AreEqual(1, grants);
+        Assert.True(Account.IsUnlocked(GemSpecialType.HealingBomb));
+    }
+
     [Test] public void BriefBackupReaderDoesNotDropTheSavedCheckpoint()
     {
         if (Application.platform != RuntimePlatform.WindowsEditor)
