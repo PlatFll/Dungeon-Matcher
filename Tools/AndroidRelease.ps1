@@ -22,6 +22,14 @@ $bundletool = (Get-ChildItem -LiteralPath "$AndroidTools\Tools" -Filter 'bundlet
 $inputPath = (Get-Item -LiteralPath $InputFile).FullName
 if ($VersionCode -lt 1 -or $VersionCode -gt 2100000000 -or $Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version or version code.' }
 
+function Get-ReleaseHash([string]$file) {
+    # Unity's child process may not expose the PowerShell Utility module.
+    $hash = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($file)
+    try { return [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-','') }
+    finally { $stream.Dispose(); $hash.Dispose() }
+}
+
 function Test-PlayManifest([string]$file) {
     [xml]$doc = & $java -jar $bundletool dump manifest "--bundle=$file" --module=base
     if ($LASTEXITCODE) { throw 'Could not read the bundle manifest.' }
@@ -104,8 +112,8 @@ if ($Action -eq 'TestApk') {
         Write-SignedBundle $inputPath $temp
         Test-PlaySignature $temp
         Test-PlayManifest $temp
+        $checksum = Get-ReleaseHash $temp
         [IO.File]::Move($temp,$OutputFile)
-        $inputPath = $OutputFile
     } finally {
         if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp }
     }
@@ -113,4 +121,5 @@ if ($Action -eq 'TestApk') {
     Test-PlaySignature $inputPath
     Test-PlayManifest $inputPath
 }
-Write-Output "DM_VERIFIED $Action $Version ($VersionCode) SHA256 $((Get-FileHash -LiteralPath $inputPath).Hash)"
+if ($Action -ne 'Sign') { $checksum = Get-ReleaseHash $inputPath }
+Write-Output "DM_VERIFIED $Action $Version ($VersionCode) SHA256 $checksum"
