@@ -8,6 +8,9 @@ using UnityEngine.UI;
 internal sealed class TutorialMerchant
 {
     public enum Mood { Happy, Helpful, Playful }
+    // The 8 × 8 LibreSprite sheet is read across, starting at the top left.
+    private const int Columns = 8, Speech = 16, Wave = 25, Duck = 35, Poof = 47, Lifted = 55;
+
     private readonly RectTransform panel, paper;
     private readonly RawImage portrait;
     private readonly TMP_Text line, prompt;
@@ -72,14 +75,32 @@ internal sealed class TutorialMerchant
         int pose = expression;
         if (!reduced && expression == (int)Mood.Helpful && age % 3.1f < .12f) pose = (int)Mood.Happy;
         bool lifted = !reduced && Typing && age % .68f < .27f;
-        Frame((lifted ? 35 : 8) + pose * 3 + mouth);
+        Frame((lifted ? Lifted : Speech) + pose * 3 + mouth);
     }
 
     public void Reveal() => speech.Reveal();
     public void StopAudio() => speech.StopAudio();
     public void Dispose() => speech.Dispose();
 
-    private void Frame(int index) => portrait.uvRect = new Rect(index / 44f,0,1f / 44f,1);
+    private void Frame(int index)
+    {
+        const float cell = 1f / Columns;
+        portrait.uvRect = new Rect(index % Columns * cell, (Columns - 1 - index / Columns) * cell, cell, cell);
+    }
+
+    private IEnumerator Play(int first, int end)
+    {
+        for (int i = first; i < end; i++)
+        {
+            Frame(i);
+            // Let him catch against the lip, then spring free. Wait for
+            // the feather to disappear before collapsing the empty ring.
+            float seconds = .05f;
+            if (i == 7 || i == 8 || i == Duck + 3 || i == Poof - 1) seconds = .10f;
+            else if (i >= Wave && i < Duck) seconds = .065f;
+            yield return new WaitForSecondsRealtime(seconds);
+        }
+    }
 
     public IEnumerator Appear()
     {
@@ -87,8 +108,8 @@ internal sealed class TutorialMerchant
         panel.gameObject.SetActive(true);
         paper.gameObject.SetActive(false);
         if (!PresentationPreferences.ReducedMotion)
-            for (int i=0; i<8; i++) { Frame(i); yield return new WaitForSecondsRealtime(.05f); }
-        Frame(8);
+            yield return Play(0, Speech);
+        Frame(Speech);
         acting = false;
     }
 
@@ -97,12 +118,12 @@ internal sealed class TutorialMerchant
         acting = true;
         paper.gameObject.SetActive(false);
         if (!PresentationPreferences.ReducedMotion)
+            yield return Play(Wave, Lifted);
+        else
         {
-            for (int i=17; i<27; i++) { Frame(i); yield return new WaitForSecondsRealtime(.065f); }
-            for (int i=7; i>=0; i--) { Frame(i); yield return new WaitForSecondsRealtime(.045f); }
-            for (int i=27; i<35; i++) { Frame(i); yield return new WaitForSecondsRealtime(.05f); }
+            Frame(Wave + 4);
+            yield return new WaitForSecondsRealtime(.35f);
         }
-        else { Frame(21); yield return new WaitForSecondsRealtime(.35f); }
         panel.gameObject.SetActive(false);
     }
 }

@@ -107,7 +107,7 @@ def goodbye(frame):
     return cel
 
 
-def save_clip(name, frames, milliseconds, libre):
+def save_clip(name, frames, milliseconds, libre, columns=None):
     # A native RGBA cel per exposure preserves identical holds and the transparent last cel.
     def chunk(kind, data):
         return struct.pack('<IH',6+len(data),kind)+data
@@ -125,11 +125,16 @@ def save_clip(name, frames, milliseconds, libre):
     header[34:36]=bytes((1,1))
     source=EDITABLE/(name+'.aseprite');source.write_bytes(header+body)
     target=OUT/(name+'.png')
-    subprocess.run([libre,'-b',str(source),'--sheet',str(target),'--sheet-type','horizontal'],check=True)
+    layout = ['--sheet-type','horizontal']
+    if columns:
+        layout = ['--sheet-type','rows','--sheet-width',str(W*columns)]
+    columns = columns or len(frames)
+    subprocess.run([libre,'-b',str(source),'--sheet',str(target),*layout],check=True)
     sheet=Image.open(target).convert('RGBA')
-    assert sheet.size==(W*len(frames),H), (name,sheet.size)
+    assert sheet.size==(W*columns,H*math.ceil(len(frames)/columns)), (name,sheet.size)
     for i,f in enumerate(frames):
-        assert sheet.crop((i*W,0,(i+1)*W,H)).tobytes()==f.tobytes(), (name,i)
+        x, y = (i % columns)*W, (i // columns)*H
+        assert sheet.crop((x,y,x+W,y+H)).tobytes()==f.tobytes(), (name,i)
 
 
 def write_speech():

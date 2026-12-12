@@ -70,18 +70,33 @@ public sealed class DungeonTutorialTests
         if (Screen.width != 360 || PresentationPreferences.ReducedMotion) yield break;
         string frames = Directory.CreateDirectory(Path.Combine(folder, arrival ? "enter" : "leave")).FullName;
         int frame = 0;
-        float previous = -1;
+        Rect previous = default;
+        var poses = new HashSet<int>();
         float deadline = Time.realtimeSinceStartup + 10f;
         while (GameObject.Find("MousePortal") is GameObject portal && !GameObject.Find("MerchantLine"))
         {
             Assert.Less(Time.realtimeSinceStartup, deadline, "Merchant entrance or exit stalled");
-            float cel = portal.GetComponent<RawImage>().uvRect.x;
+            var portrait = portal.GetComponent<RawImage>();
+            var cel = portrait.uvRect;
             if (cel != previous)
             {
+                Assert.AreEqual(640, portrait.texture.width);
+                Assert.AreEqual(640, portrait.texture.height);
+                Assert.AreEqual(new Vector2(.125f, .125f), cel.size);
+                poses.Add(Mathf.RoundToInt(cel.x * 8) + (7 - Mathf.RoundToInt(cel.y * 8)) * 8);
                 ScreenCapture.CaptureScreenshot(Path.Combine(frames,$"{frame++:00}.png"));
                 previous = cel;
             }
             yield return null;
+        }
+        if (arrival)
+        {
+            Assert.IsTrue(poses.Contains(8) && poses.Contains(12), "Expected folded and released ears");
+        }
+        else
+        {
+            Assert.IsTrue(poses.Contains(38) && poses.Contains(46) && poses.Contains(49),
+                "Expected a squeeze, an empty ring, then the closing burst");
         }
     }
 

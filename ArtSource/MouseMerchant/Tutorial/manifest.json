@@ -1,7 +1,7 @@
 {
   "cellWidth": 80,
   "cellHeight": 80,
-  "frames": 44,
+  "frames": 64,
   "pivot": "center",
   "sha256": {
     "Assets/_Game/Resources/UI/MerchantStall/MouseHappy.png": "5724db74ac535e04633c281eee71bb015a9d55a73851c7071169a93e10f6f9ea",
@@ -9,9 +9,13 @@
     "Assets/_Game/Resources/UI/MerchantStall/MouseHelpful.png": "ac9fcac789ec54ec0123ca4d5b59ce0068d212eb164615e9ef7702daf3bb7505",
     "Assets/_Game/Resources/UI/MerchantMotion/MouthNarrow.png": "91238aa74f127b2592f601534a3ce22e39f8461bb698c856f7a24ebeeae81f56",
     "Assets/_Game/Resources/UI/MerchantMotion/MouthWide.png": "5e2699a6fe1da85ec0084b0cc49dff51e86de6167fa76357c50aded3145338a2",
-    "Assets/_Game/Resources/UI/MerchantMotion/TutorialPortal.png": "f0e9fce7ec0d5f875c8c0df671371625a14caa7edaad65f7369ce1a46ba86eee",
+    "Assets/_Game/Resources/UI/MerchantMotion/TutorialPortal.png": "bda529d38ac2c3168994e18e0fbf3375eb8395ad8269ed559c3146d4c90b11b8",
     "ArtSource/MouseMerchant/Tutorial/Closing-1.png": "23e7c0709a65ba31cb8e912192da50bdae987c668ae52afa545cf30af155ac99",
     "ArtSource/MouseMerchant/Tutorial/Closing-2.png": "0104ea5b5f50444f4757edad20f686870cb53f250450897da3a0b567b2331e77",
-    "ArtSource/MouseMerchant/Tutorial/Portal-PixelLab.png": "9ee7c5d715fd0f59b8afef3d7ee9d9a18f531c7acc88e3e5318308a34823eb9c"
-  }
+    "ArtSource/MouseMerchant/Tutorial/Portal-PixelLab.png": "9ee7c5d715fd0f59b8afef3d7ee9d9a18f531c7acc88e3e5318308a34823eb9c",
+    "ArtSource/MouseMerchant/Tutorial/Squeeze.png": "fbbba88cc64002c1a4cdb223acd5a9812377cd16a4656f0b653274cee27b0420",
+    "ArtSource/MouseMerchant/Tutorial/TutorialPortal.aseprite": "df22be68def35235932dbedcea487266d69792ff57dc76445755bc93e77b6b26"
+  },
+  "columns": 8,
+  "rows": 8
 }

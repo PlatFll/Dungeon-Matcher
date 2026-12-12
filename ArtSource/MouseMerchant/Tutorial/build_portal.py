@@ -14,18 +14,18 @@ def ring(frame):
     # One contour, a flat yellow face and a single warm lower edge.
     cel = Image.new('RGBA', (80, 80))
     pixels = cel.load()
-    radius = (36, 33, 28)[frame]
+    radius = (24, 21, 17)[frame]
     for y in range(80):
         for x in range(80):
-            dx, dy = x - 39.5, y - 38.5
+            dx, dy = x - 39.5, y - 48.5
             d = dx*dx + dy*dy
             if d >= radius**2:
                 continue
-            if d < (radius-5)**2:
+            if d < (radius-4)**2:
                 color = (36, 23, 46, 255)
             elif d >= (radius-1)**2:
                 color = (97, 52, 26, 255)
-            elif dx*dx + (dy+1.5)**2 >= (radius-1)**2:
+            elif dx*dx + (dy+1.2)**2 >= (radius-1)**2:
                 color = (233, 154, 26, 255)
             else:
                 color = (255, 222, 70, 255)
@@ -33,37 +33,43 @@ def ring(frame):
     return cel
 
 
-def portrait(source, drop=0, fold=0):
+def portrait(source, drop=0):
     cel = ring(0)
-    # Keep the face at its original width. The two ears fold in at the lip
-    # and relax independently of the cheek, feather, and raised paw.
-    pose = source.copy()
-    for x, w in ((0, 22), (52, 11)):
-        ear = source.crop((x, 13, x+w, 38))
-        inset = min(w-1, round(fold*w/22))
-        pose.paste((0,0,0,0), (x, 13, x+w, 38))
-        pose.paste(ear.resize((w-inset,25), Image.Resampling.NEAREST), (x if x else inset,13))
-    for y in range(pose.height):
-        for x in range(pose.width):
-            px, py = x + 6, y + 8 + drop
-            color = pose.getpixel((x,y))
-            if color[3] and (px-39.5)**2+(py-38.5)**2 < 31**2:
-                cel.putpixel((px,py),color)
+    for y in range(source.height):
+        for x in range(source.width):
+            # Only the body stays inside. The ears, head, hat, feather,
+            # whiskers and both paws pass in front of the yellow rim.
+            body = (x < 23 and y >= 39) or (x < 46 and y > 44 and not (23 <= x <= 37 and y >= 49))
+            px, py = x + 5, y + 8 + drop
+            if body and (px-39.5)**2 + (py-48.5)**2 >= 20**2:
+                continue
+            color = source.getpixel((x,y))
+            if color[3]:
+                cel.putpixel((px,py), color)
     return cel
+
+
+def squeeze_poses():
+    # The cleaned key poses are registered as a single LibreSprite export.
+    sheet = Image.open(HERE / 'Squeeze.png').convert('RGBA')
+    assert sheet.size == (640, 160)
+    return [sheet.crop((x,y,x+80,y+80)) for y in (0,80) for x in range(0,640,80)]
 
 
 def sparkle(age):
     cel = Image.new('RGBA', (80,80))
     draw = ImageDraw.Draw(cel)
-    radius = [18,12,6,2,0,0][age]
+    radius = [12,8,5,2,0,0][age]
     if radius:
-        draw.ellipse((40-radius,39-radius,39+radius,38+radius), '#f6bc57', '#823641', 2)
+        draw.ellipse((40-radius,49-radius,39+radius,48+radius), '#f6bc57', '#823641', 2)
         if radius > 4:
-            draw.ellipse((43-radius,42-radius,36+radius,35+radius), '#fff3bd')
+            draw.ellipse((43-radius,52-radius,36+radius,45+radius), '#fff3bd')
+    if age == 5:
+        return cel
     for i in range(15):
         angle = i * math.tau/15
-        reach = 10 + age*4 + (i*7 % 9)
-        x, y = round(40+math.cos(angle)*reach), round(39+math.sin(angle)*reach)
+        reach = 7 + age*3 + (i*7 % 6)
+        x, y = round(40+math.cos(angle)*reach), round(49+math.sin(angle)*reach)
         size = max(0, 3 - (age+i%3)//2)
         if not size: continue
         color = ['#fff1ad','#f9a23e','#ff8fd0'][i%3]
@@ -74,8 +80,9 @@ def sparkle(age):
 
 def build(libre):
     happy = merchant.STILL
-    frames = [portrait(happy,drop,fold) for drop,fold in
-              [(62,0),(49,2),(38,6),(27,9),(16,6),(6,3),(-2,0),(0,0)]]
+    poses = squeeze_poses()
+    assert poses[0].tobytes() == ring(0).tobytes()
+    frames = poses[:15] + [portrait(happy)]
     lifted = []
     for name in ('Happy','Helpful','Playful'):
         face = Image.open(merchant.RES / ('MerchantStall/Mouse'+name+'.png')).convert('RGBA')
@@ -88,18 +95,16 @@ def build(libre):
             lifted.append(portrait(copy, -2))
     # Extend the shop wave over the lip of the hole so the mitten stays visible.
     for lift, tilt in [(2,0),(7,0),(12,-1),(16,-2),(16,0),(15,1),(16,-2),(16,0),(12,0),(6,0)]:
-        pose = merchant.raised_paw(lift, tilt)
-        cel = portrait(pose)
-        for y in range(34,56):
-            for x in range(48,63):
-                if pose.getpixel((x,y)) != happy.getpixel((x,y)) and pose.getpixel((x,y))[3]:
-                    cel.putpixel((x+6,y+8), pose.getpixel((x,y)))
-        frames.append(cel)
+        frames.append(portrait(merchant.raised_paw(lift, tilt)))
+    # Dip forward and fold the ears before the feather slips below the rim.
+    frames += [portrait(happy, -1), poses[15], poses[10], poses[9], poses[8]]
+    frames += poses[6::-1]
     frames += [ring(1),ring(2)] + [sparkle(i) for i in range(6)]
     frames += lifted
+    assert len(frames) == 64
     merchant.W = merchant.H = 80
     merchant.EDITABLE = HERE
-    merchant.save_clip('TutorialPortal', frames, 55, libre)
+    merchant.save_clip('TutorialPortal', frames, 50, libre, columns=8)
 
 
 if __name__ == '__main__':
