@@ -87,6 +87,7 @@ public static class DesignV2PlayValidation
         string path=Path.Combine(Output,filename);
         if(fresh) File.WriteAllText(path,JsonUtility.ToJson(new AccountSave { gold=200,potions=3,bombs=3,equipPotions=true,equipBombs=true,firstKingClaimed=true }));
         profile=AccountProgression.UseDisposableProfile(path);
+        if (fresh && !AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId)) throw new IOException("Could not initialize the post-tutorial profile.");
         selection=CharacterSelectionSettings.UseTemporarySelection("bardley");
     }
     private static IEnumerator WriteRestart()

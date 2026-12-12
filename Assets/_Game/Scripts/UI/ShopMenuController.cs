@@ -70,7 +70,6 @@ public sealed partial class ShopMenuController : MonoBehaviour
         AudioPreferences.Changed += ApplySoundSettings;
         if (initialized)
         {
-            comment.OnPreRenderText += AnimateSpeechLetters;
             Greet();
         }
         Refresh();
@@ -82,7 +81,6 @@ public sealed partial class ShopMenuController : MonoBehaviour
         AccountProgression.Current.Changed -= Refresh;
         AudioPreferences.Changed -= ApplySoundSettings;
         StopMerchantAudio();
-        if (comment != null) comment.OnPreRenderText -= AnimateSpeechLetters;
         ClearReceipt();
     }
 

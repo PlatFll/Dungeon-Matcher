@@ -448,7 +448,14 @@ public sealed class GameOverPresentationController : MonoBehaviour
         else Object.DestroyImmediate(generated);
     }
 
-    private void BuildOverlay()
+    internal IEnumerator ShowTutorialComplete(System.Action<bool> finish)
+    {
+        ResolveReferences();
+        BuildOverlay(finish);
+        yield return AnimateDimmerAndMenu();
+    }
+
+    private void BuildOverlay(System.Action<bool> tutorialFinish = null)
     {
         if (overlayRect != null)
         {
@@ -523,10 +530,10 @@ public sealed class GameOverPresentationController : MonoBehaviour
             0f
         );
 
-        CreateGameOverPanel();
+        CreateGameOverPanel(tutorialFinish);
     }
 
-    private void CreateGameOverPanel()
+    private void CreateGameOverPanel(System.Action<bool> tutorialFinish)
     {
         var stage = GlobalMenuSkin.Root(overlayRect, "DefeatLayout", new Vector2(PanelWidth, PanelHeight), true);
         GameObject panelObject =
@@ -578,6 +585,21 @@ public sealed class GameOverPresentationController : MonoBehaviour
             GameplayThemeSkin.Panel(panelObject.GetComponent<Image>());
             accentRect.GetComponent<Image>().enabled = false;
             faceRect.GetComponent<Image>().enabled = false;
+        }
+
+        if (tutorialFinish != null)
+        {
+            gameOverPanel.sizeDelta = new Vector2(PanelWidth, 320);
+            CreateLabel("GameOverTitle", faceRect, "TUTORIAL OVER", GameUi.TmpFont, 30,
+                new Vector2(0, 105), new Vector2(292, 54));
+            CreateLabel("TutorialSummary", faceRect, "You're ready to guard the Dungeon!",
+                GameUi.TmpFont, 19, new Vector2(0, 40), new Vector2(268, 68));
+            GameplayThemeSkin.Button(GameUi.Button("TutorialStartGame", faceRect, "Start game", new Vector2(244, 52),
+                new Vector2(0, -32), () => tutorialFinish(true)));
+            GameplayThemeSkin.Button(GameUi.Button("TutorialReturnToMenu", faceRect, "Return to menu", new Vector2(244, 52),
+                new Vector2(0, -96), () => tutorialFinish(false)));
+            gameOverPanel.anchoredPosition = Vector2.up * PanelHeight;
+            return;
         }
 
         TMP_FontAsset font =

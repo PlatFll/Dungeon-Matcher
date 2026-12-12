@@ -199,7 +199,7 @@ public sealed class MainMenuController : MonoBehaviour
         // A durable inter-zone arrival already has its own smoke and recovery UI.
         if((saved?.checkpoint?.travel?.stage ?? 0)!=0)
             SceneManager.LoadScene(GameSceneName,LoadSceneMode.Single);
-        else DungeonEntryTransition.Open(saved==null || saved.AwaitingFirstBoard);
+        else DungeonEntryTransition.Open(saved==null || saved.AwaitingFirstBoard, loadedAccount.NeedsDungeonLesson);
     }
 
     private void ConfigureHome()

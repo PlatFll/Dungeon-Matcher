@@ -21,7 +21,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
     private void OnDisable() => SceneManager.sceneLoaded -= SceneLoaded;
     private void SceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == LoadSceneMode.Single && scene.name != "Game")
+        if (mode == LoadSceneMode.Single && scene.name != "Game" && scene.name != DungeonTutorial.SceneName)
         {
             StopAllCoroutines();
             gameObject.SetActive(false);
@@ -50,7 +50,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         return true;
     }
 
-    public static void Open(bool newRun)
+    public static void Open(bool newRun, bool tutorial = false)
     {
         if (active) return;
         var host = new GameObject("DungeonEntry", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
@@ -58,7 +58,7 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         DontDestroyOnLoad(host);
         active.fresh = newRun;
         active.Build();
-        active.StartCoroutine(active.Enter());
+        active.StartCoroutine(active.Enter(tutorial));
     }
 
     private void Build()
@@ -135,15 +135,21 @@ public sealed class DungeonEntryTransition : MonoBehaviour
         tip.rectTransform.anchoredPosition=center+Vector2.up*Mathf.Round(y);
         PixelTextFitter.ApplyNativeMenu(tip,16*zoom);
     }
-    private IEnumerator Enter()
+    private IEnumerator Enter(bool tutorial)
     {
         yield return Tween(.13f,t=>wall.alpha=t);
         yield return null;
         AsyncOperation load=null;
-        try {load=SceneManager.LoadSceneAsync("Game",LoadSceneMode.Single);}
+        try {load=SceneManager.LoadSceneAsync(tutorial ? DungeonTutorial.SceneName : "Game",LoadSceneMode.Single);}
         catch(Exception e){Debug.LogException(e);}
         if(load==null){ShowFailure();yield break;}
         while(!load.isDone){TickCrystal();yield return null;}
+        if (tutorial)
+        {
+            var lesson = DungeonTutorial.Current;
+            if (!lesson || lesson.BattleLoad == null) { ShowFailure(); yield break; }
+            while (!lesson.BattleLoad.isDone) { TickCrystal(); yield return null; }
+        }
         var run=RunSession.Current;
         if(!run){ShowFailure();yield break;}
         if(fresh) boardBlock=run.Board.AcquireExternalInputBlock();
@@ -174,7 +180,8 @@ public sealed class DungeonEntryTransition : MonoBehaviour
             yield return Tween(.2f, t => titleCard.Alpha = 1-t);
             titleCard.gameObject.SetActive(false);
             fresh=false;
-            firstWave.SpawnCurrentWave();
+            if (tutorial) DungeonTutorial.Current.Begin();
+            else firstWave.SpawnCurrentWave();
         }
         Destroy(gameObject);
     }

@@ -33,6 +33,7 @@ public sealed partial class ForestFoundationPlayTests
     private static Button MainPlayButton()=> (Button)Get(UnityEngine.Object.FindFirstObjectByType<MainMenuController>(),"playButton");
     [UnityTest] public IEnumerator DungeonFirstMenuStartsImmediatelyWithoutPicker()
     {
+        Assert.IsTrue(AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId));
         yield return OpenZoneMenu();
         // Ordinary navigation discards a stale diagnostic request, even in Editor.
         RunLaunchOptions.StartingZone="drowned-court";

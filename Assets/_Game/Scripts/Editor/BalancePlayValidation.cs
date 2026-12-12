@@ -47,6 +47,7 @@ public static class BalancePlayValidation
         Directory.CreateDirectory(Path.GetDirectoryName(savePath));
         File.WriteAllText(savePath,JsonUtility.ToJson(new AccountSave{gold=500,potions=10,bombs=10}));
         profile=AccountProgression.UseDisposableProfile(savePath);
+        if (!AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId)) throw new IOException("Could not initialize the post-tutorial profile.");
         selection=CharacterSelectionSettings.UseTemporarySelection("skeleton");
         mastery=GemMasterySettings.UseTemporaryLoadout(GemMasteryLoadout.Default);
         priorMusic=AudioPreferences.MusicMuted;priorSfx=AudioPreferences.SfxMuted;

@@ -246,6 +246,8 @@ public sealed partial class WaveController :
         return order;
     }
 
+    internal Func<int, ZoneTestEncounter> ScriptedFormation { get; set; }
+
     private IEnumerator SpawnCurrentWaveRoutine()
     {
         CancelPendingWaveAdvance();
@@ -264,12 +266,12 @@ public sealed partial class WaveController :
         RunSession.Current?.Resonance?.BeginEncounter(currentWave);
         selectedRecipeMembers = null;
         selectedMilestoneLeader = null;
-        ZoneTestEncounter developmentEncounter = null;
-        if (RunSession.Current?.Resonance?.Enabled == true)
+        ZoneTestEncounter developmentEncounter = ScriptedFormation?.Invoke(currentWave);
+        if (developmentEncounter == null && RunSession.Current?.Resonance?.Enabled == true)
         {
             developmentEncounter = RunSession.Current.Zone.Encounter(currentWave, EncounterRandom);
         }
-        else
+        else if (developmentEncounter == null)
         {
         CurrentPlan =
             waveSpawnProfile.CreatePlan(currentWave, EncounterRandom);
@@ -399,8 +401,8 @@ public sealed partial class WaveController :
                 );
             }
 
-            GemType assignedGemType =
-                availableGemTypes[slotIndex];
+            GemType assignedGemType = ScriptedFormation == null
+                ? availableGemTypes[slotIndex] : (GemType)slotIndex;
 
             EnemyActor enemy =
                 CreateEnemy(

@@ -19,8 +19,9 @@ public sealed class BalanceRuntimeBootstrap : MonoBehaviour
         root.AddComponent<BalanceRuntimeBootstrap>();
         if (scene.name == "Game")
         {
-            root.AddComponent<RunSession>();
+            var run = root.AddComponent<RunSession>();
             root.AddComponent<RunControlsUI>();
+            if (DungeonTutorial.Current) DungeonTutorial.Current.Prepare(run);
         }
     }
     private void LateUpdate()

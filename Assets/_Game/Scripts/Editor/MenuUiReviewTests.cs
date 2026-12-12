@@ -31,6 +31,7 @@ public sealed class MenuUiReviewTests
         string path = Path.Combine(output, "profile-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, JsonUtility.ToJson(new AccountSave { gold=100, potions=3, bombs=3, equipPotions=true, equipBombs=true }));
         profile=AccountProgression.UseDisposableProfile(path);
+        Assert.IsTrue(AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId));
         selection=CharacterSelectionSettings.UseTemporarySelection("skeleton");
     }
     [UnityTearDown] public IEnumerator TearDown()
@@ -256,9 +257,20 @@ public sealed class MenuUiReviewTests
     {
         SceneManager.LoadScene("MainMenu");yield return new WaitForSecondsRealtime(.6f);
         var menu=Object.FindFirstObjectByType<MainMenuController>();
-        Click("CharactersButton");yield return null;Assert.That(Object.FindFirstObjectByType<CharacterSelectMenuController>(),Is.Not.Null);menu.ShowHome();yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
-        Click("ShopButton");yield return null;Assert.That(Object.FindFirstObjectByType<ShopMenuController>(),Is.Not.Null);menu.ShowHome();yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
-        menu.ShowGemMastery();yield return null;Assert.That(GameObject.Find("SpecialGemBuild"),Is.Not.Null);menu.ShowHome();yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
+        Click("CharactersButton");yield return null;Assert.That(Object.FindFirstObjectByType<CharacterSelectMenuController>(),Is.Not.Null);
+        menu.ShowHome();
+        // Immediate pages no longer create a slide shield. Let the re-enabled
+        // home canvas register its hit areas before the next pointer event.
+        yield return null;
+        yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
+        Click("ShopButton");yield return null;Assert.That(Object.FindFirstObjectByType<ShopMenuController>(),Is.Not.Null);
+        yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
+        menu.ShowHome();
+        yield return null;
+        menu.ShowGemMastery();yield return null;Assert.That(GameObject.Find("SpecialGemBuild"),Is.Not.Null);
+        menu.ShowHome();
+        yield return null;
+        yield return Until(()=>GameObject.Find("NavigationInputShield")==null);
         bool music=AudioPreferences.MusicMuted,sfx=AudioPreferences.SfxMuted,vibration=AudioPreferences.VibrationMuted,motion=PresentationPreferences.ReducedMotion;
         try
         {
