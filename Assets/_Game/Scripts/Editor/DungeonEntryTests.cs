@@ -202,6 +202,24 @@ public sealed class DungeonEntryTests
                 {
                     yield return OpenMenu();
                     Tap("PlayButton");
+                    if (phase == "Loading")
+                    {
+                        yield return Wait(() => RunSession.Current && RunSession.Current.Board.IsBusy &&
+                            RunSession.Current.GetComponent<RunControlsUI>().SettingsButton, "Continue during the opening drop");
+                        var resumed = RunSession.Current;
+                        resumed.Continuation.SendMessage("OnApplicationPause", true);
+                        yield return null;
+                        resumed.Continuation.SendMessage("OnApplicationPause", false);
+                        float deadline = Time.realtimeSinceStartup + 6f;
+                        while (GameObject.Find("DungeonEntry") && Time.realtimeSinceStartup < deadline) yield return null;
+                        Assert.IsNull(GameObject.Find("DungeonEntry"),
+                            $"Continue blocked after foregrounding. Busy={resumed.Board.IsBusy}, " +
+                            $"settings={resumed.GetComponent<RunControlsUI>().IsModalOpen}, scale={Time.timeScale}");
+                        yield return Wait(() => resumed.GetComponent<RunControlsUI>().IsModalOpen, "Options after entry");
+                        Assert.Zero(Time.timeScale);
+                        Tap("Resume");
+                        Assert.Greater(Time.timeScale, 0);
+                    }
                     yield return Wait(()=>RunSession.Current && RunSession.Current.Continuation.CanCapture,$"Resumed first formation after {phase}");
                     Assert.AreEqual(id,RunSession.Current.RunId);
                     Assert.NotNull(RunSession.Current.MoveClock);
