@@ -1,6 +1,8 @@
 # Merchant lesson window
 
-The approved shop poses, voice, mouth art and waving paw remain the identity references. The window uses PixelLab ring job `0e79e037-3f9a-4aeb-8af9-12b88cadccff` and two contracting rim frames from animation job `c51f51ee-6d20-4feb-a488-0a4905ee882d`. The ear folds, raised speaking poses and final gold and pink sparks are composed at native scale.
+The shopkeeper appears inside a plain yellow ring with a gold lower edge and a warm brown contour. All three ring sizes use the same three colors. The shop poses, voice, mouth art, waving paw, ear folds and closing sparks are unchanged.
+
+The original decorated ring from PixelLab job `0e79e037-3f9a-4aeb-8af9-12b88cadccff` and two contracting frames from job `c51f51ee-6d20-4feb-a488-0a4905ee882d` remain here for reference. The current export draws the simpler ring directly at native scale.
 
 Edit [the 44-cel source](TutorialPortal.aseprite) in LibreSprite. Export an untrimmed horizontal RGBA strip with 80 × 80 cells, center pivot, to [TutorialPortal.png](../../../Assets/_Game/Resources/UI/MerchantMotion/TutorialPortal.png). The game samples the strip with point filtering. `TutorialMerchant` chooses the following zero-based frames.
 

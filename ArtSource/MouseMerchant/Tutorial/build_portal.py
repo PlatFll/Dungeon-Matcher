@@ -1,4 +1,4 @@
-"""Compose the approved merchant with PixelLab's ring at native resolution.
+"""Compose the approved merchant with a plain yellow ring at native resolution.
 Run with Python, Pillow and the path to LibreSprite as the sole argument.
 """
 import math
@@ -10,16 +10,27 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import author_merchant as merchant
 
-# PixelLab 0e79e037-3f9a-4aeb-8af9-12b88cadccff (rim) and first contraction
-# poses of c51f51ee-6d20-4feb-a488-0a4905ee882d. Finish with hand-placed sparks.
 def ring(frame):
-    path = 'Portal-PixelLab.png' if frame == 0 else f'Closing-{frame}.png'
-    image = Image.open(HERE / path).convert('RGBA')
-    hole = Image.new('RGBA', (80, 80))
-    radius = [33, 31, 27][frame]
-    ImageDraw.Draw(hole).ellipse((40-radius,39-radius,39+radius,38+radius), '#24172e')
-    hole.alpha_composite(image)
-    return hole
+    # One contour, a flat yellow face and a single warm lower edge.
+    cel = Image.new('RGBA', (80, 80))
+    pixels = cel.load()
+    radius = (36, 33, 28)[frame]
+    for y in range(80):
+        for x in range(80):
+            dx, dy = x - 39.5, y - 38.5
+            d = dx*dx + dy*dy
+            if d >= radius**2:
+                continue
+            if d < (radius-5)**2:
+                color = (36, 23, 46, 255)
+            elif d >= (radius-1)**2:
+                color = (97, 52, 26, 255)
+            elif dx*dx + (dy+1.5)**2 >= (radius-1)**2:
+                color = (233, 154, 26, 255)
+            else:
+                color = (255, 222, 70, 255)
+            pixels[x,y] = color
+    return cel
 
 
 def portrait(source, drop=0, fold=0):
