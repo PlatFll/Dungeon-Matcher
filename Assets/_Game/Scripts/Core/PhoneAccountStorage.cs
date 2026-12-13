@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
-// A completed directory rename is the migration receipt. Only an unenrolled install reads legacy JSON.
+// A completed directory rename is the enrollment receipt for this save slot.
 internal sealed class PhoneAccountStorage
 {
     internal const int MaxFileBytes = 64 * 1024 * 1024;
@@ -29,6 +29,9 @@ internal sealed class PhoneAccountStorage
         directory = Path.Combine(root, "account-store");
         signDigest = signer;
     }
+
+    internal static PhoneAccountStorage ForCurrentSlot(string root, Func<byte[], bool, byte[]> signer) =>
+        new PhoneAccountStorage(Path.Combine(root, AccountProgression.SaveSlot), signer);
 
     internal void Enroll(string json)
     {
@@ -97,7 +100,7 @@ internal sealed class PhoneAccountStorage
             using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
             using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
             using var folder = activity.Call<AndroidJavaObject>("getNoBackupFilesDir");
-            return new PhoneAccountStorage(folder.Call<string>("getAbsolutePath"), AndroidTag);
+            return ForCurrentSlot(folder.Call<string>("getAbsolutePath"), AndroidTag);
         }
         catch (AndroidJavaException error) { throw new IOException("Private Android storage unavailable.", error); }
     }
@@ -120,7 +123,7 @@ internal sealed class PhoneAccountStorage
         string root = Path.GetFullPath(Path.Combine(Application.persistentDataPath, "..", "Library", "Application Support", "DungeonMatcherLocal"));
         Directory.CreateDirectory(root);
         UnityEngine.iOS.Device.SetNoBackupFlag(root);
-        return new PhoneAccountStorage(root, (digest, createKey) =>
+        return ForCurrentSlot(root, (digest, createKey) =>
         {
             byte[] tag = new byte[TagBytes];
             if (DMAccountTag(digest, createKey ? 1 : 0, tag) != 0) throw new IOException("iOS save key unavailable.");

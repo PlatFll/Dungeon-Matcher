@@ -10,7 +10,7 @@ public static class CharacterSelectionSettings
     public const string KoboldPlayerId = "kobold_gunner";
 
     private const string SelectedPlayerKey =
-        "DungeonMatcher.CharacterSelection.v1.SelectedPlayer";
+        "DungeonMatcher.CharacterSelection." + AccountProgression.SaveSlot + ".SelectedPlayer";
 
     public static event Action Changed;
     private static string temporarySelection;
