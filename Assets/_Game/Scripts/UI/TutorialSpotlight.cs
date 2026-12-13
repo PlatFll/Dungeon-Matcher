@@ -16,6 +16,8 @@ public sealed class TutorialSpotlight : MaskableGraphic, ICanvasRaycastFilter, I
     private int primaryStart;
     private float unit, arrowTravel;
     public Action<Vector2> Tapped;
+    // A visible window can be descriptive. Only this specific live menu control accepts touch.
+    internal RectTransform AllowedButton { get; set; }
 
     public void SetFocus(List<Rect> targets, int outlinedFrom, float scale, Rect source, Rect destination)
     {
@@ -37,7 +39,8 @@ public sealed class TutorialSpotlight : MaskableGraphic, ICanvasRaycastFilter, I
     }
 
     public bool IsRaycastLocationValid(Vector2 position, Camera eventCamera) =>
-        !passSwap || (!first.Contains(position) && !second.Contains(position));
+        (!AllowedButton || !GameplayPixelLayoutController.ScreenRect(AllowedButton).Contains(position)) &&
+        (!passSwap || (!first.Contains(position) && !second.Contains(position)));
 
     public void OnPointerClick(PointerEventData data) => Tapped?.Invoke(data.position);
 

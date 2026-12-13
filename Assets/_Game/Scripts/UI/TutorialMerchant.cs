@@ -80,7 +80,11 @@ internal sealed class TutorialMerchant
 
     public void Reveal() => speech.Reveal();
     public void StopAudio() => speech.StopAudio();
-    public void Dispose() => speech.Dispose();
+    public void Dispose()
+    {
+        speech.Dispose();
+        if (panel) panel.gameObject.SetActive(false);
+    }
 
     private void Frame(int index)
     {

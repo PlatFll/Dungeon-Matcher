@@ -100,11 +100,15 @@ public sealed partial class CharacterSelectMenuController
         ShowPage(MenuPage.Gems);
     }
 
+    internal RectTransform UpgradeButton => levelUp.image.rectTransform;
+
     internal RectTransform[] ShowLevelLesson(out string lesson)
     {
         ShowPage(MenuPage.Characters);
         int level = account.Level(selected.definition.PlayerId);
-        if (account.HasActiveRun)
+        if (account.FirstVisit == FirstVisitStep.LevelUp)
+            lesson = $"See those green numbers? Tap Level Up to spend {BalanceV1.Current.UpgradeCost(level):N0} gold. You'll keep the extra HP and gem damage!";
+        else if (account.HasActiveRun)
             lesson = "Finish your run first. Then spend gold here to level up for more HP and stronger gem hits!";
         else if (level >= BalanceV1.Current.levelCap)
             lesson = "Max level! Spend gold on your other defenders to raise their HP and gem damage for good.";
@@ -114,8 +118,17 @@ public sealed partial class CharacterSelectMenuController
             string action = account.Gold < price ? "Save" : "Spend";
             lesson = $"{action} {price:N0} gold to level up. See the green numbers on the right? More HP and stronger gem hits!";
         }
-        return new[] { (RectTransform)wallet.transform.parent, (RectTransform)currents[0].transform.parent,
-            (RectTransform)progress.transform.parent, levelUp.image.rectTransform };
+        return new[] { (RectTransform)wallet.transform.parent, (RectTransform)nameLabel.transform.parent,
+            hero.rectTransform, (RectTransform)currents[0].transform.parent,
+            (RectTransform)progress.transform.parent, UpgradeButton };
+    }
+
+    internal RectTransform[] ShowTrainedStats(out string lesson)
+    {
+        int level = account.Level(selected.definition.PlayerId);
+        lesson = $"Level {level}! Now you've got {currents[1].text} HP and {currents[2].text} gem damage. Earn gold on runs to train any defender.";
+        return new[] { (RectTransform)wallet.transform.parent, (RectTransform)nameLabel.transform.parent,
+            hero.rectTransform, (RectTransform)currents[0].transform.parent };
     }
 
     internal RectTransform[] ShowJournalLesson()

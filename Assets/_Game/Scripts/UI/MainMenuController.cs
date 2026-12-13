@@ -45,7 +45,14 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void OpenRequestedBuild()
     {
-        if (loadedAccount != null && RunLaunchOptions.ChangeBuild) { RunLaunchOptions.ChangeBuild = false; ShowCharacterSelect(); }
+        if (loadedAccount == null || merchantTour) return;
+        if (loadedAccount.FirstVisit != FirstVisitStep.None)
+        {
+            RunLaunchOptions.ChangeBuild = false;
+            CharacterSelectionSettings.SetSelectedPlayerId(CharacterSelectionSettings.RattlebonesPlayerId);
+            merchantTour = MerchantTour.BeginFirstVisit(loadedAccount, this, menuArtwork);
+        }
+        else if (RunLaunchOptions.ChangeBuild) { RunLaunchOptions.ChangeBuild = false; ShowCharacterSelect(); }
     }
 
     private void Awake()
@@ -172,7 +179,7 @@ public sealed class MainMenuController : MonoBehaviour
 
     public void PlayGame()
     {
-        if (isLoadingGame)
+        if (isLoadingGame || merchantTour)
         {
             return;
         }
@@ -261,7 +268,7 @@ public sealed class MainMenuController : MonoBehaviour
     private void RefreshAccount()
     {
         if(accountLabel==null)return;
-        shopNotice.gameObject.SetActive(loadedAccount.HasShopLesson);
+        shopNotice.gameObject.SetActive(loadedAccount.HasShopLesson && loadedAccount.FirstVisit == FirstVisitStep.None);
         var run=AccountProgression.Current.ActiveRun;
         string id=run?.playerId ?? CharacterSelectionSettings.SelectedPlayerId;
         PlayerDefinitionRegistry.TryGetDefinition(id,out var definition);
@@ -274,11 +281,11 @@ public sealed class MainMenuController : MonoBehaviour
         if(endSavedRun!=null) endSavedRun.gameObject.SetActive(run!=null);
         if(menuArtwork!=null)
         {
-            accountLabel.text=$"{(definition!=null?definition.DisplayName:id)}  ·  LV {run?.level??AccountProgression.Current.Level(id)}  ·  GOLD {AccountProgression.Current.Gold}";
+            accountLabel.text=$"{(definition!=null?definition.DisplayName:id)}  ·  LV {run?.level??loadedAccount.Level(id)}";
             if(run!=null)accountLabel.text += "\n" + savedProgress;
             var label=playButton.GetComponentInChildren<TMP_Text>();
             label.text=run==null?"PLAY":"CONTINUE";
-            menuArtwork.Refresh(definition,run!=null);
+            menuArtwork.Refresh(definition,run!=null,loadedAccount.Gold);
         }
     }
     private void ConfirmEndSavedRun()
@@ -301,11 +308,17 @@ public sealed class MainMenuController : MonoBehaviour
         }
         gemMasteryScreen.SetActive(false);
         EnterPage((RectTransform)shopScreen.transform, slideFromHome: true);
-        if (loadedAccount.HasShopLesson && !merchantTour)
+        if (loadedAccount.HasShopLesson && loadedAccount.FirstVisit == FirstVisitStep.None && !merchantTour)
             merchantTour = MerchantTour.Begin(loadedAccount, shopScreen, OpenTourCharacters);
     }
 
-    private CharacterSelectMenuController OpenTourCharacters()
+    internal ShopMenuController OpenTourShop()
+    {
+        ShowShop();
+        return shopScreen;
+    }
+
+    internal CharacterSelectMenuController OpenTourCharacters()
     {
         ShowCharacterSelect();
         return characterSelectScreen;

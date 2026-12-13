@@ -4,6 +4,8 @@ using System.IO;
 using UnityEngine;
 
 public enum ConsumableKind { HealthPotion = 0, Bomb = 1, ShieldPotion = 2, MegaPotion = 3, ColorBomb = 4 }
+public enum FirstVisitStep { None, LevelUp, Collection, BuyPotion, Farewell }
+
 [Serializable]
 public sealed class CharacterProgress
 {
@@ -124,19 +126,69 @@ public sealed class AccountProgression
     public bool ShowHealingNotice => HasSeenLesson(DungeonTutorial.LessonId) &&
         IsUnlocked(GemSpecialType.HealingBomb) && !HasSeenLesson(HealingEquipped);
 
-    public bool RememberLesson(string id)
+    // Only actual first-game completion starts the funded visit. Older lesson
+    // receipts and profiles used to preview menus never imply a new reward.
+    private const string FirstVisitStarted = "first-defender-v1";
+    private const string PotionOffered = "first-potion-offered-v1";
+    private const string PotionBought = "first-potion-bought-v1";
+    internal bool BoughtFirstPotion => HasSeenLesson(PotionBought);
+    public FirstVisitStep FirstVisit
+    {
+        get
+        {
+            if (HasActiveRun || !HasShopLesson || !HasSeenLesson(FirstVisitStarted)) return FirstVisitStep.None;
+            if (HasSeenLesson(PotionOffered))
+                return BoughtFirstPotion || state.potions >= 9999 ? FirstVisitStep.Farewell : FirstVisitStep.BuyPotion;
+            return Level(CharacterSelectionSettings.RattlebonesPlayerId) == 1
+                ? FirstVisitStep.LevelUp : FirstVisitStep.Collection;
+        }
+    }
+
+    // Presentation only. A cold start shows the saved balance without replaying the count.
+    public int FirstUpgradeGift { get; private set; }
+
+    public bool CompleteDungeonLesson()
+    {
+        if (HasSeenLesson(DungeonTutorial.LessonId)) return true;
+        if (!NeedsDungeonLesson) return false;
+        return RecordLesson(DungeonTutorial.LessonId, !HasSeenLesson(ShopLessonId));
+    }
+
+    public bool RememberLesson(string id) => RecordLesson(id, false);
+
+    private bool RecordLesson(string id, bool startVisit)
     {
         if (HasSeenLesson(id)) return true;
         bool award = id == DungeonTutorial.LessonId && !IsUnlocked(GemSpecialType.HealingBomb);
+        int gift = startVisit && Level(CharacterSelectionSettings.RattlebonesPlayerId) == 1
+            ? Math.Max(0, BalanceV1.Current.UpgradeCost(1) - Gold) : 0;
         if (!Commit(next =>
         {
             next.seenLessons ??= new List<string>();
             next.seenLessons.Add(id);
             if (award) next.unlocked.Add(GemSpecialType.HealingBomb);
+            if (startVisit)
+            {
+                next.seenLessons.Add(FirstVisitStarted);
+                next.gold += gift;
+            }
         })) return false;
+        if (startVisit) FirstUpgradeGift = gift;
         if (award) Unlocked?.Invoke(GemSpecialType.HealingBomb);
         return true;
     }
+
+    public bool OfferFirstPotion()
+    {
+        if (FirstVisit != FirstVisitStep.Collection) return false;
+        int price = SupplyCatalog.Price(ConsumableKind.HealthPotion);
+        return Commit(next =>
+        {
+            next.seenLessons.Add(PotionOffered);
+            if (next.potions < 9999) next.gold = Math.Max(next.gold, price);
+        });
+    }
+
     // The journal is a defensive deep copy. UI availability checks, including
     // the merchant’s per-frame chatter gate, only need its presence.
     public bool HasActiveRun => state.run != null;
@@ -316,6 +368,8 @@ public sealed class AccountProgression
         if (!CharacterSelectionSettings.IsKnownCharacter(id) || state.run != null) return false;
         int level = Level(id), price = BalanceV1.Current.UpgradeCost(level);
         if (level >= BalanceV1.Current.levelCap || Gold < price) return false;
+        if (FirstVisit != FirstVisitStep.None &&
+            (FirstVisit != FirstVisitStep.LevelUp || id != CharacterSelectionSettings.RattlebonesPlayerId)) return false;
         var previous = new HashSet<GemSpecialType>(state.unlocked);
         if (!Commit(next =>
         {
@@ -332,6 +386,7 @@ public sealed class AccountProgression
     public bool TryResetLevel(string id)
     {
         if (!CharacterSelectionSettings.IsKnownCharacter(id) || state.run != null || Level(id) <= 1) return false;
+        if (FirstVisit != FirstVisitStep.None) return false;
         // Earned account unlocks and paid upgrade costs are retained. A saved
         // run keeps its original level snapshot until explicitly finished.
         return Commit(next => next.characters.Find(p => p.id == id).level = 1);
@@ -342,7 +397,21 @@ public sealed class AccountProgression
         if (!Enum.IsDefined(typeof(ConsumableKind), kind)) return false;
         int price = SupplyCatalog.Price(kind);
         if (state.run != null || price < 1 || Gold < price || Owned(kind) >= 9999) return false;
-        return Commit(next => { next.gold -= price; Stock(next, kind)++; });
+        var visit = FirstVisit;
+        if (visit != FirstVisitStep.None && (visit != FirstVisitStep.BuyPotion || kind != ConsumableKind.HealthPotion))
+            return false;
+        return Commit(next =>
+        {
+            next.gold -= price;
+            Stock(next, kind)++;
+            if (visit != FirstVisitStep.BuyPotion) return;
+            next.seenLessons.Add(PotionBought);
+            if (!next.equipPotions)
+            {
+                next.potionKind = kind;
+                next.equipPotions = true;
+            }
+        });
     }
 
     public bool SetEquipped(ConsumableKind kind, bool equipped)

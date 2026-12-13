@@ -25,19 +25,50 @@ public sealed partial class ShopMenuController
     private bool Typing => speech.Typing;
     private bool explainingSupplies;
 
+    private Row LessonPotion => rows.Find(row => row.kind == ConsumableKind.HealthPotion);
+    internal RectTransform PotionButton => LessonPotion.buy.image.rectTransform;
+
     internal RectTransform[] ExplainSupplies()
     {
         explainingSupplies = true;
         scroll.StopMovement();
         scroll.verticalNormalizedPosition = 1;
-        Speak("One potion. One bomb!", Art("MouseHelpful"));
-        return new[] { (RectTransform)mouse.transform.parent, rows[0].root };
+        scroll.enabled = false;
+        bool shortfall = account.FirstVisit == FirstVisitStep.Collection &&
+            account.Owned(ConsumableKind.HealthPotion) < 9999 && account.Gold < SupplyCatalog.Price(ConsumableKind.HealthPotion);
+        Speak(shortfall ? "Out of gold already?" : "One potion. One bomb!", Art("MouseHelpful"));
+        return new[] { (RectTransform)mouse.transform.parent, LessonPotion.root };
     }
 
-    internal void EndExplanation()
+    internal void OfferPotion(int gift)
+    {
+        if (gift > 0)
+        {
+            spendReceipt.text = $"+{gift:N0} GOLD";
+            MenuSoundPlayer.Play(MenuCue.Coin);
+        }
+        Speak(gift > 0 ? $"Here, take {gift:N0} gold!" : "Try a Health Potion!", Art("MouseHappy"));
+    }
+
+    internal void WishGoodLuck()
+    {
+        // Keep the receipt legible until the player leaves the lesson. The regular
+        // shop restores its prices and actions on the next OnEnable.
+        if (account.BoughtFirstPotion)
+        {
+            var potion = LessonPotion;
+            potion.buyCaption.text = "Bought";
+            if (account.Equipped(ConsumableKind.HealthPotion)) potion.equipCaption.text = "Equipped";
+        }
+        Speak("Have fun defending the artifact!", Art("MouseHappy"));
+    }
+
+    internal void EndExplanation(bool leave)
     {
         explainingSupplies = false;
+        scroll.enabled = true;
         if (!isActiveAndEnabled) return;
+        if (leave) { LeaveShop(); return; }
         Greet();
         Refresh();
     }

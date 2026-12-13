@@ -97,6 +97,8 @@ Gideon's initial tuning uses 100 energy and five accepted manual moves per Chron
 
 Upgrade from level L costs `25 + 15*(L-1) + 5*(L-1)^2` shared gold. No XP. Stats are recomputed from immutable definitions, a run-start permanent level snapshot, then temporary card modifiers. No multiplication of already modified values.
 
+For new players, tutorial completion supplies `max(0, UpgradeCost(1) - gold)` once if Sir Rattlebones is still level 1. After training, the first shop lesson supplies `max(0, Health Potion price - gold)` once if there is stock space. The two real purchases consume 25 and 18 gold on an empty account and leave level 2 Sir Rattlebones, one potion and zero gold. These grants are independent of run rewards. A level reset never restores eligibility.
+
 Straight fours create Row and Column bombs from level 1. On a fresh account Color Bomb is the only selectable reward for five-gem shapes. The Dungeon lesson grants Healing Bomb on completion. Poison Bomb unlocks at permanent level 7 and Shield Bomb at 15. Each threshold uses the highest individual character level. Levels do not add together. Unlocks are shared permanently, and each character saves separate shape assignments. Existing unlocks, including valid legacy choices, are retained. Accounts that already bypass first play through combat history receive Healing too.
 
 Characters offers a confirmed **Reset to Lv 1** action for the selected character between runs. It resets only that character's permanent level; gold, inventory, equipment, records, mastery selections and earned account unlocks stay. Upgrade gold is not refunded. Reset is unavailable at level 1 and while a run is saved, preserving the run's level snapshot.

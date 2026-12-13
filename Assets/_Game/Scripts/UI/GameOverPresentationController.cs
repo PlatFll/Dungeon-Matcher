@@ -428,21 +428,24 @@ public sealed class GameOverPresentationController : MonoBehaviour
         else Object.DestroyImmediate(generated);
     }
 
-    internal IEnumerator ShowTutorialComplete(System.Action<bool> finish, bool saved)
+    internal IEnumerator ShowTutorialComplete(System.Action finish, bool saved, int gift)
     {
         ResolveReferences();
         BuildOverlay(finish);
+        var reward = SettingsMenuArt.Body(gameOverPanel,"TutorialGold", gift > 0 ? $"+{gift:N0} gold" : "Meet me at home!",174,42,32);
+        reward.color = new Color32(255,211,98,255);
         if (!saved)
         {
             gameOverPanel.Find("HealingReward").gameObject.SetActive(false);
+            reward.gameObject.SetActive(false);
             var summary = gameOverPanel.Find("TutorialSummary").GetComponent<TMP_Text>();
-            summary.rectTransform.anchoredPosition = Vector2.up * 36;
-            summary.text = "Couldn't save. Tap either choice to retry.";
+            summary.rectTransform.anchoredPosition = Vector2.up * 5;
+            summary.text = "Couldn't save. Tap Continue to retry.";
         }
         yield return AnimateDimmerAndMenu();
     }
 
-    private void BuildOverlay(System.Action<bool> tutorialFinish = null)
+    private void BuildOverlay(System.Action tutorialFinish = null)
     {
         if (overlayRect != null)
         {
@@ -520,10 +523,10 @@ public sealed class GameOverPresentationController : MonoBehaviour
         CreateGameOverPanel(tutorialFinish);
     }
 
-    private void CreateGameOverPanel(System.Action<bool> tutorialFinish)
+    private void CreateGameOverPanel(System.Action tutorialFinish)
     {
         bool tutorial = tutorialFinish != null;
-        float height = tutorial ? 344 : 556;
+        float height = tutorial ? 304 : 556;
         var stage = GlobalMenuSkin.Root(overlayRect, "DefeatLayout", new Vector2(360,640));
         gameOverPanel = GameUi.Rect("GameOverPanel",stage,new Vector2(304,height),Vector2.zero);
         SettingsMenuArt.Frame(gameOverPanel,tutorial ? "Tutorial over" : "Game over",height).name = "GameOverTitle";
@@ -532,7 +535,7 @@ public sealed class GameOverPresentationController : MonoBehaviour
         if (tutorial)
         {
             var board = RunSession.Current.Board;
-            var image = GameUi.Rect("HealingReward", gameOverPanel, Vector2.one * 58, Vector2.up * 67).gameObject.AddComponent<Image>();
+            var image = GameUi.Rect("HealingReward", gameOverPanel, Vector2.one * 58, Vector2.up * 51).gameObject.AddComponent<Image>();
             image.sprite = board.HealingBombSprite;
             image.preserveAspect = true;
             image.raycastTarget = false;
@@ -543,9 +546,8 @@ public sealed class GameOverPresentationController : MonoBehaviour
                 stone.raycastTarget = false;
                 CharacterSelectMenuController.RegisterSocket(image,stone,GemSpecialType.HealingBomb);
             }
-            SettingsMenuArt.Body(gameOverPanel,"TutorialSummary","Healing Bomb unlocked!\nMeet me in the Shop.",136,60,25);
-            SettingsMenuArt.Action(gameOverPanel,"TutorialStartGame","Start game","Resume",212,()=>tutorialFinish(true));
-            SettingsMenuArt.Action(gameOverPanel,"TutorialReturnToMenu","Return to menu","Back",270,()=>tutorialFinish(false),true);
+            SettingsMenuArt.Body(gameOverPanel,"TutorialSummary","Healing Bomb unlocked!",136,40,24);
+            SettingsMenuArt.Action(gameOverPanel,"TutorialContinue","Continue","Resume",230,()=>tutorialFinish());
         }
         else BuildDefeat();
 
