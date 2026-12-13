@@ -16,6 +16,10 @@ using UnityEngine.SceneManagement;
     public int seed=8201,level=1,maxVisits=2;
     public float maxSeconds=1500;
     public bool diagnosticStart;
+    // A player choosing Start game straight from the lesson has never shopped.
+    public bool freshAfterTutorial;
+    // Optional first build after the Shop tour, using the normal account setter.
+    public bool healingOnL;
 }
 [Serializable] public sealed class ResonancePlaytestConfig { public ResonancePlaytestCase[] cases; public bool capture=true; }
 
@@ -83,7 +87,9 @@ public static class CrystalResonancePlaytest
     {
         Cleanup();string folder=Path.Combine(output,sample.label);Directory.CreateDirectory(folder);
         string profilePath=Path.Combine(folder,"account.json");
-        var save=new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true};
+        var save = sample.freshAfterTutorial
+            ? new AccountSave { seenLessons = new List<string> { DungeonTutorial.LessonId } }
+            : new AccountSave { potions=3, bombs=3, equipPotions=true, equipBombs=true };
         save.characters.Add(new CharacterProgress{id=sample.character,level=sample.level});
         // Natural runs enter the genuine fresh-run path (no fabricated Continue).
         // The run ID/capstone seed is recorded in the initial account and native
@@ -93,7 +99,15 @@ public static class CrystalResonancePlaytest
         RunLaunchOptions.ClearDevelopmentLaunch();
         if(sample.diagnosticStart)RunLaunchOptions.StartingZone=sample.zone;
         File.WriteAllText(profilePath,JsonUtility.ToJson(save));profile=AccountProgression.UseDisposableProfile(profilePath);
-        selection=CharacterSelectionSettings.UseTemporarySelection(sample.character);mastery=GemMasterySettings.UseTemporaryLoadout(GemMasteryLoadout.Default);
+        selection = CharacterSelectionSettings.UseTemporarySelection(sample.character);
+        if (sample.healingOnL)
+        {
+            if (!sample.freshAfterTutorial ||
+                !AccountProgression.Current.RememberLesson(AccountProgression.ShopLessonId) ||
+                !GemMasterySettings.SetReward(GemMasteryShape.LShape, GemMasteryReward.HealBomb))
+                throw new InvalidOperationException("Could not equip the tutorial reward on the disposable profile.");
+        }
+        else mastery = GemMasterySettings.UseTemporaryLoadout(GemMasteryLoadout.Default);
         UnityEngine.Random.InitState(sample.seed);Time.timeScale=1;Application.runInBackground=true;
         // Seed each initial gameplay stream before Start creates any board or encounter.
         // This is initial fixture configuration, never a mid-run rewrite or peek at future RNG.
@@ -111,6 +125,9 @@ public static class CrystalResonancePlaytest
         SceneManager.LoadScene("Game");float loadDeadline=Time.realtimeSinceStartup+60;
         while(RunSession.Current==null || !RunSession.Current.InitialStateReady || RunSession.Current.Continuation.IsRestoring)
         { if(Time.realtimeSinceStartup>loadDeadline)throw new Exception("Initial Game load did not settle");yield return null; }
+        if (sample.healingOnL && AccountProgression.Current.ActiveRun?.mastery?.ElementAtOrDefault((int)GemMasteryShape.LShape)
+            != GemMasteryReward.HealBomb)
+            throw new InvalidOperationException("The actual run did not inherit the Healing L.");
         File.Copy(profilePath,Path.Combine(folder,"initial-account.json"),true);
         events=new StreamWriter(Path.Combine(folder,"events.jsonl")){AutoFlush=true};
         var actions=new StreamWriter(Path.Combine(folder,"actions.jsonl")){AutoFlush=true};

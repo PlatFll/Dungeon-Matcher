@@ -34,11 +34,22 @@ public static partial class BattlePresentationSkin
     {
         "dungeon" => "Dungeon", "magical-forest" => "Forest", "drowned-court" => "Court", _ => null
     };
+    // All combatants check the same control art when snapping to the battle grid.
+    // Keep the seven zone-independent sprites hot. A missing asset still uses the existing fallback.
+    private static readonly System.Collections.Generic.Dictionary<string, Sprite> controlSprites = new();
+    private static Sprite ControlSprite(string name, string folder)
+    {
+        if (controlSprites.TryGetValue(name, out var sprite) && sprite) return sprite;
+        sprite = Resources.Load<Sprite>(folder + name);
+        if (sprite) controlSprites[name] = sprite;
+        return sprite;
+    }
+
     public static Sprite Shared(string name)
     {
         string silver = name switch { "Ability"=>"AbilityButtonSilver", "Settings"=>"SettingsButtonSilver",
             "Supply"=>"PowerUpTileSilver", "Wave"=>"ScoreFrameSlim", "Energy"=>"EnergyFrameSilver", "EnergyTrack"=>"EnergyTrackSilver", _=>null };
-        if(silver!=null && Resources.Load<Sprite>("UI/BattlePresentation/Silver/"+silver) is Sprite approved)return approved;
+        if (silver != null && ControlSprite(silver, "UI/BattlePresentation/Silver/") is Sprite approved) return approved;
         string stone = name switch { "Ability"=>"AbilityPlate", "Settings"=>"Settings", "Supply"=>"Supply", _=>null };
         if(stone!=null && Resources.Load<Sprite>("UI/BattlePresentation/Stone/"+stone) is Sprite plate)return plate;
         string reference = name switch {"Guide"=>"SharedGuide", "Settings"=>"SharedSettings", "Supply"=>"SharedPotionHolder",

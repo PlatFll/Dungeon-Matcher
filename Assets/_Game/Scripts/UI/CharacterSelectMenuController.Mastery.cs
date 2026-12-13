@@ -8,8 +8,9 @@ public sealed partial class CharacterSelectMenuController
     [SerializeField] private Sprite colorCrystalSprite, poisonBombSprite, healingBombSprite, shieldBombSprite;
     [SerializeField] private Sprite sourceAmethyst;
     private RectTransform masteryPage, shapePanel, resultPanel, summaryPanel;
+    private RectTransform healingNotice;
     private Image setupReward, setupStone;
-    private TMP_Text buildOwner, setupShapeName, setupName;
+    private TMP_Text buildOwner, shapeInstructions, setupShapeName, setupName;
     private GemMasteryShape shape;
     private static readonly GemMasteryShape[] Shapes =
         { GemMasteryShape.StraightFive, GemMasteryShape.TShape, GemMasteryShape.LShape, GemMasteryShape.CrossShape };
@@ -20,10 +21,10 @@ public sealed partial class CharacterSelectMenuController
         new[] { "01000", "01000", "01110" }, new[] { "00100", "01110", "00100" }
     };
     private static readonly GemMasteryReward[] Rewards =
-        { GemMasteryReward.ColorCrystal, GemMasteryReward.PoisonBomb, GemMasteryReward.HealBomb, GemMasteryReward.ShieldBomb };
-    private static readonly string[] RewardNames = { "Color Crystal", "Poison Bomb", "Healing Bomb", "Shield Bomb" };
+        { GemMasteryReward.ColorCrystal, GemMasteryReward.HealBomb, GemMasteryReward.PoisonBomb, GemMasteryReward.ShieldBomb };
+    private static readonly string[] RewardNames = { "Color Bomb", "Healing Bomb", "Poison Bomb", "Shield Bomb" };
     private static readonly string[] RewardEffects =
-        { "Clears gems of one color.", "Poisons enemies.", "Restores health.", "Grants shield." };
+        { "Clears one color.", "Restores health.", "Poisons enemies.", "Grants shield." };
     private readonly Button[] shapeTiles = new Button[4], rewardRows = new Button[4];
     private readonly Image[] rewardBadges = new Image[4];
     private readonly TMP_Text[] rewardActions = new TMP_Text[4];
@@ -48,18 +49,21 @@ public sealed partial class CharacterSelectMenuController
         if (hasSocket)
         {
             if (stone == null) stone = Picture("SourceAmethyst", shell.transform, sourceAmethyst, 0, 0, 0, 0, true);
-            var bounds = shell.sprite.bounds.size;
-            var box = shell.rectTransform.rect.size;
-            float units = Mathf.Min(box.x / bounds.x, box.y / bounds.y);
-            var offset = (Vector2)BombIdleArt.SocketOffset(type) * units;
-            var size = (Vector2)sourceAmethyst.bounds.size * units;
-            var rect = stone.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
-            rect.anchoredPosition = offset;
-            rect.sizeDelta = size;
+            RegisterSocket(shell, stone, type);
         }
         if (stone != null) stone.gameObject.SetActive(hasSocket);
         return stone;
+    }
+
+    internal static void RegisterSocket(Image shell, Image stone, GemSpecialType type)
+    {
+        var bounds = shell.sprite.bounds.size;
+        var box = shell.rectTransform.rect.size;
+        float units = Mathf.Min(box.x / bounds.x, box.y / bounds.y);
+        var rect = stone.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+        rect.anchoredPosition = (Vector2)BombIdleArt.SocketOffset(type) * units;
+        rect.sizeDelta = (Vector2)stone.sprite.bounds.size * units;
     }
 
     private void BuildMastery()
@@ -68,8 +72,9 @@ public sealed partial class CharacterSelectMenuController
         var paper = Picture("Instructions", masteryPage, Art("Parchment"), 10, 0, 340, 51);
         buildOwner = Text("BuildOwner", paper.transform, "", 16, 6, 308, 20, 23);
         buildOwner.color = Ink;
-        Text("ShapeInstructions", paper.transform, "Pick a five-gem shape and its reward.",
-            16, 26, 308, 18, 19).color = Ink;
+        shapeInstructions = Text("ShapeInstructions", paper.transform, "",
+            16, 26, 308, 18, 19);
+        shapeInstructions.color = Ink;
 
         shapePanel = Picture("Shapes", masteryPage, Art("Stats"), 8, 72, 344, 96).rectTransform;
         MasteryHeading(shapePanel, "1. SELECT MATCH SHAPE", 218);
@@ -108,11 +113,13 @@ public sealed partial class CharacterSelectMenuController
             var shell = Picture("RewardIcon", row.transform, RewardSprite(Rewards[i]), 15, 5, 34, 34, true);
             GemMasteryRuntimeResolver.TryGetSpecialType(Rewards[i], out var type);
             FillBombSocket(shell, type);
-            Text("RewardName", row.transform, RewardNames[i].ToUpperInvariant(), 58, 5, 156, 17, 21);
-            Text("Effect", row.transform, RewardEffects[i], 58, 24, 156, 15, 17);
+            Text("RewardName", row.transform, RewardNames[i].ToUpperInvariant(), 58, 5, 141, 17, 21);
+            Text("Effect", row.transform, RewardEffects[i], 58, 23, 141, 17, 17);
             var badge = Picture("Selection", row.transform, ShopArt("Wallet"), 226, 7, 86, 30);
             rewardBadges[i] = badge;
             rewardActions[i] = Text("Action", badge.transform, "", 8, 5, 70, 20, 17);
+            if (Rewards[i] == GemMasteryReward.HealBomb)
+                healingNotice = SettingsMenuArt.Notice(row.transform, "HealingNotice", 113, 22);
         }
 
         summaryPanel = Picture("CurrentSetup", masteryPage, Art("Stats"), 8, 434, 344, 66).rectTransform;
@@ -163,6 +170,8 @@ public sealed partial class CharacterSelectMenuController
     private void RefreshMastery()
     {
         buildOwner.text = selected.title.ToUpperInvariant() + "’S BUILD";
+        shapeInstructions.text = account.HasActiveRun
+            ? "Changes apply to your next run." : "Pick a five-gem shape, then a bomb.";
         var equipped = GemMasterySettings.GetReward(shape);
         int shapeIndex = System.Array.IndexOf(Shapes, shape);
         for (int i = 0; i < Shapes.Length; i++)
@@ -181,8 +190,10 @@ public sealed partial class CharacterSelectMenuController
             GemMasteryRuntimeResolver.TryGetSpecialType(reward, out var type);
             rewardBadges[i].sprite = active ? ShopArt("Buy") : unlocked ? ShopArt("Wallet") : ShopArt("Disabled");
             rewardActions[i].color = active ? Ink : Cream;
-            rewardActions[i].text = active ? "EQUIPPED" : unlocked ? "SELECT" : $"ANY LV. {BalanceV1.Current.UnlockLevel(type)}";
+            rewardActions[i].text = active ? "EQUIPPED" : unlocked ? "SELECT" :
+                reward == GemMasteryReward.HealBomb ? "TUTORIAL" : $"LV. {BalanceV1.Current.UnlockLevel(type)}";
         }
+        healingNotice.gameObject.SetActive(account.ShowHealingNotice);
         setupReward.sprite = RewardSprite(equipped);
         GemMasteryRuntimeResolver.TryGetSpecialType(equipped, out var equippedType);
         setupStone = FillBombSocket(setupReward, equippedType, setupStone);

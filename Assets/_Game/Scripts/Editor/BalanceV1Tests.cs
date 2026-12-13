@@ -76,26 +76,29 @@ public sealed class BalanceV1Tests
         Assert.That(Account.IsUnlocked(GemSpecialType.RowBomb),Is.True);
         Assert.That(Account.TryLevelUp("skeleton"),Is.True);
         Assert.That(Account.IsUnlocked(GemSpecialType.PoisonBomb),Is.False,"levels must not sum");
-        for(int level=2;level<7;level++)Assert.That(Account.TryLevelUp("bardley"),Is.True);
+        Assert.True(Account.RememberLesson(DungeonTutorial.LessonId));
+        for(int level=2;level<15;level++)Assert.That(Account.TryLevelUp("bardley"),Is.True);
         foreach(var type in new[]{GemSpecialType.PoisonBomb,GemSpecialType.HealingBomb,GemSpecialType.ShieldBomb})Assert.That(Account.IsUnlocked(type),Is.True);
         var loaded=new AccountProgression(path);
-        Assert.That(loaded.Level("bardley"),Is.EqualTo(7)); Assert.That(loaded.Level("skeleton"),Is.EqualTo(2));
+        Assert.That(loaded.Level("bardley"),Is.EqualTo(15)); Assert.That(loaded.Level("skeleton"),Is.EqualTo(2));
         Assert.That(loaded.IsUnlocked(GemSpecialType.ShieldBomb),Is.True);
         Assert.That(loaded.Gold,Is.EqualTo(Account.Gold));
     }
     [TestCase("bardley", "skeleton")]
     [TestCase("skeleton", "bardley")]
-    public void EitherCharacterUnlocksMasteryForTheOtherAtThreeFiveAndSeven(string upgraded,string other)
+    public void TutorialAndEitherCharacterUnlockMasteryForTheOtherAtSevenAndFifteen(string upgraded,string other)
     {
         Seed();
         var notifications=new List<GemSpecialType>();Account.Unlocked+=notifications.Add;
         using(CharacterSelectionSettings.UseTemporarySelection(other))
         {
-            for(int level=1;level<=7;level++)
+            Assert.True(Account.RememberLesson(DungeonTutorial.LessonId));
+            Assert.True(Account.RememberLesson(DungeonTutorial.LessonId), "idempotent");
+            for(int level=1;level<=15;level++)
             {
                 if(level>1)Assert.That(Account.TryLevelUp(upgraded),Is.True);
                 Assert.That(Account.Level(other),Is.EqualTo(1));
-                foreach(var pair in new[]{(GemMasteryReward.PoisonBomb,3),(GemMasteryReward.HealBomb,5),(GemMasteryReward.ShieldBomb,7)})
+                foreach(var pair in new[]{(GemMasteryReward.PoisonBomb,7),(GemMasteryReward.HealBomb,1),(GemMasteryReward.ShieldBomb,15)})
                 {
                     Assert.That(Account.IsUnlocked(pair.Item1),Is.EqualTo(level>=pair.Item2),$"{pair.Item1} at level {level}");
                     GemMasterySettings.SetReward(GemMasteryShape.LShape,GemMasteryReward.ColorCrystal);
@@ -103,18 +106,54 @@ public sealed class BalanceV1Tests
                 }
             }
         }
-        CollectionAssert.AreEqual(new[]{GemSpecialType.PoisonBomb,GemSpecialType.HealingBomb,GemSpecialType.ShieldBomb},notifications);
+        CollectionAssert.AreEqual(new[]{GemSpecialType.HealingBomb,GemSpecialType.PoisonBomb,GemSpecialType.ShieldBomb},notifications);
+    }
+    [Test] public void LessonAndHealingUnlockCommitOnceEvenAfterFailedWrite()
+    {
+        Seed();
+        int unlocks=0;
+        Account.Unlocked+=type=>unlocks++;
+        using(var locked=new FileStream(path+".tmp",FileMode.Create,FileAccess.ReadWrite,FileShare.None))
+        {
+            LogAssert.Expect(LogType.Error,new System.Text.RegularExpressions.Regex("Could not save account"));
+            Assert.False(Account.RememberLesson(DungeonTutorial.LessonId));
+        }
+        Assert.True(Account.NeedsDungeonLesson);
+        Assert.False(Account.HasShopLesson);
+        Assert.False(Account.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.Zero(unlocks);
+        Assert.True(Account.RememberLesson(DungeonTutorial.LessonId));
+        Assert.True(Account.RememberLesson(DungeonTutorial.LessonId));
+        Assert.AreEqual(1,unlocks);
+        var loaded = new AccountProgression(path);
+        Assert.True(loaded.HasShopLesson && loaded.ShowHealingNotice);
+        Assert.True(loaded.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.False(loaded.IsUnlocked(GemSpecialType.PoisonBomb));
+    }
+
+    [Test] public void OlderAccountsThatBypassFirstPlayCanStillUseHealing()
+    {
+        Seed();
+        var old = JsonUtility.FromJson<AccountSave>(File.ReadAllText(path));
+        old.bestWave=1;
+        File.WriteAllText(path,JsonUtility.ToJson(old));
+        var loaded=new AccountProgression(path);
+        Assert.False(loaded.NeedsDungeonLesson);
+        Assert.False(loaded.HasShopLesson);
+        Assert.True(loaded.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.False(loaded.IsUnlocked(GemSpecialType.PoisonBomb));
     }
     [TestCase("bardley", "skeleton")]
     [TestCase("skeleton", "bardley")]
     public void ResetPersistsOnlySelectedLevelAndKeepsEarnedUnlocksAndInventory(string reset,string other)
     {
-        Seed(bardley:7,skeleton:7,potions:4,bombs:6);
+        Seed(bardley:15,skeleton:15,potions:4,bombs:6);
+        Assert.True(Account.RememberLesson(DungeonTutorial.LessonId));
         Assert.That(Account.SetEquipped(ConsumableKind.Bomb,true),Is.True);
         GemMasterySettings.SetReward(GemMasteryShape.CrossShape,GemMasteryReward.ShieldBomb);
         int notifications=0;Account.Unlocked+=_=>notifications++;
         Assert.That(Account.TryResetLevel(reset),Is.True);
-        Assert.That(Account.Level(reset),Is.EqualTo(1));Assert.That(Account.Level(other),Is.EqualTo(7));
+        Assert.That(Account.Level(reset),Is.EqualTo(1));Assert.That(Account.Level(other),Is.EqualTo(15));
         Assert.That(Account.TryResetLevel(other),Is.True);
         var loaded=new AccountProgression(path);
         Assert.That(loaded.HighestLevel,Is.EqualTo(1));Assert.That(loaded.Gold,Is.EqualTo(10000),"no refund or fee");
@@ -123,7 +162,7 @@ public sealed class BalanceV1Tests
         foreach(var type in new[]{GemSpecialType.PoisonBomb,GemSpecialType.HealingBomb,GemSpecialType.ShieldBomb})Assert.That(loaded.IsUnlocked(type),Is.True);
         Assert.That(GemMasterySettings.GetReward(GemMasteryShape.CrossShape),Is.EqualTo(GemMasteryReward.ShieldBomb));
         Assert.That(Player(reset).MaximumHealth,Is.EqualTo(reset=="bardley"?80:100));
-        for(int level=1;level<7;level++)Assert.That(Account.TryLevelUp(reset),Is.True);
+        for(int level=1;level<15;level++)Assert.That(Account.TryLevelUp(reset),Is.True);
         Assert.That(notifications,Is.Zero,"reset/relevel must not issue already earned unlocks again");
     }
     [Test] public void ResetRejectsInvalidCharactersLevelOneAndActiveRuns()
@@ -252,6 +291,103 @@ public sealed class BalanceV1Tests
         Assert.That(new AccountProgression(path).Gold,Is.EqualTo(reward));
     }
 
+    [Test, Explicit("Write-through stress test for the desktop editor save path.")]
+    public void RepeatedReplaySavesKeepLatestAndPreviousFrames()
+    {
+        var id = Account.BeginRun("skeleton");
+        var checkpoint = new RunCombatSnapshot { plan = new string('x', 100000) };
+        int changes = 0;
+        Account.Changed += () => changes++;
+        for (int turn = 0; turn < 32; turn++)
+        {
+            var tape = new RunReplayTape();
+            checkpoint.sequence++;
+            Assert.True(Account.StoreCheckpoint(id, checkpoint), Account.LastError);
+            for (int i = 0; i < 16; i++)
+            {
+                for (int f = 0; f < 12; f++) tape.frames.Add(new RunReplayFrame { delta = 1f / 60f });
+                Assert.True(Account.StoreReplayTape(id, tape), $"Turn {turn}, save {i}, {Account.LastError}");
+            }
+            var latest = JsonUtility.FromJson<AccountSave>(File.ReadAllText(path)).run;
+            var previous = JsonUtility.FromJson<AccountSave>(File.ReadAllText(path + ".bak")).run;
+            Assert.AreEqual(tape.frames.Count, latest.tape.frames.Count);
+            Assert.AreEqual(tape.frames.Count - 12, previous.tape.frames.Count);
+            Assert.AreEqual(turn + 1, previous.checkpoint.sequence);
+        }
+        Assert.AreEqual(32 * 17, changes);
+    }
+
+    [Test] public void DeleteSharingReadersCanFinishReadingBothPreviousSaveGenerations()
+    {
+        if (Application.platform != RuntimePlatform.WindowsEditor)
+            Assert.Ignore("Requires Windows delete-sharing semantics.");
+        Assert.True(Account.RememberLesson("first-receipt"));
+        Assert.True(Account.RememberLesson("second-receipt"));
+        string prior = File.ReadAllText(path + ".bak");
+        string latest = File.ReadAllText(path);
+        int grants = 0;
+        Account.Unlocked += _ => grants++;
+        const FileShare readers = FileShare.Read | FileShare.Delete;
+        using (var a = new StreamReader(new FileStream(path + ".bak", FileMode.Open, FileAccess.Read, readers)))
+        using (var b = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, readers)))
+        {
+            Assert.True(Account.RememberLesson(DungeonTutorial.LessonId), Account.LastError);
+            Assert.AreEqual(prior, a.ReadToEnd());
+            Assert.AreEqual(latest, b.ReadToEnd());
+            Assert.AreEqual(latest, File.ReadAllText(path + ".bak"));
+            Assert.True(new AccountProgression(path).HasShopLesson);
+        }
+        Assert.AreEqual(1, grants);
+        Assert.True(Account.IsUnlocked(GemSpecialType.HealingBomb));
+    }
+
+    [Test] public void BriefBackupReaderDoesNotDropTheSavedCheckpoint()
+    {
+        if (Application.platform != RuntimePlatform.WindowsEditor)
+            Assert.Ignore("Requires Windows delete-sharing semantics.");
+        string run = Account.BeginRun("skeleton");
+        Assert.True(Account.RecordWave(run, 1, false, false));
+        string before = File.ReadAllText(path);
+        int changes = 0;
+        Account.Changed += () => changes++;
+        using (var reader = new FileStream(path + ".bak", FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            var release = new System.Threading.Thread(() => { System.Threading.Thread.Sleep(65); reader.Dispose(); }) { IsBackground = true };
+            release.Start();
+            try { Assert.True(Account.RecordWave(run, 2, false, false), Account.LastError); }
+            finally { release.Join(); }
+        }
+        Assert.AreEqual(1, changes);
+        Assert.AreEqual(2, new AccountProgression(path).ActiveRun.completedWaves);
+        Assert.AreEqual(before, File.ReadAllText(path + ".bak"));
+    }
+
+    [Test] public void PersistentBackupLockProtectsBothGenerationsAndDoesNotPublishAnUnlock()
+    {
+        if (Application.platform != RuntimePlatform.WindowsEditor)
+            Assert.Ignore("Requires Windows delete-sharing semantics.");
+        Assert.True(Account.RememberLesson("seen-one"));
+        Assert.True(Account.RememberLesson("seen-two"));
+        string primary = File.ReadAllText(path);
+        string prior = File.ReadAllText(path + ".bak");
+        int announcements = 0;
+        Account.Unlocked += _ => announcements++;
+        using (var reader = new FileStream(path + ".bak", FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Could not save account"));
+            Assert.False(Account.RememberLesson(DungeonTutorial.LessonId));
+            Assert.IsFalse(Account.IsUnlocked(GemSpecialType.HealingBomb));
+            Assert.IsFalse(Account.HasShopLesson);
+            Assert.AreEqual(0, announcements);
+            Assert.AreEqual(primary, File.ReadAllText(path));
+            Assert.AreEqual(prior, File.ReadAllText(path + ".bak"));
+        }
+        Assert.True(Account.RememberLesson(DungeonTutorial.LessonId), Account.LastError);
+        Assert.AreEqual(1, announcements);
+        Assert.True(new AccountProgression(path).HasShopLesson);
+        Assert.AreEqual(primary, File.ReadAllText(path + ".bak"));
+    }
+
     [Test] public void PersistentSaveReplacementLockPreservesWalletAndJournal()
     {
         if(Application.platform!=RuntimePlatform.WindowsEditor && Application.platform!=RuntimePlatform.WindowsPlayer)
@@ -275,7 +411,7 @@ public sealed class BalanceV1Tests
 
     [Test] public void ShieldGateAndAegisCapDeliverUsefulValueAndReset()
     {
-        Seed(bardley:5,skeleton:7);GemMasterySettings.SetReward(GemMasteryShape.CrossShape,GemMasteryReward.ShieldBomb);
+        Seed(bardley:5,skeleton:15);Assert.True(GemMasterySettings.SetReward(GemMasteryShape.CrossShape,GemMasteryReward.ShieldBomb));
         var player=Player("bardley");var runtime=Runtime(player);
         Assert.That(runtime.TryApply(Card("RunUpgrade_AegisReservoir"),5),Is.True);
         Assert.That(player.MaximumShield,Is.EqualTo(70));
@@ -287,9 +423,9 @@ public sealed class BalanceV1Tests
     }
     [Test] public void CardTradeoffsStackCapsAndEligibilityRespectActualMechanics()
     {
-        Seed(bardley:5);var player=Player("bardley");var runtime=Runtime(player);
+        Seed(bardley:5,skeleton:7);var player=Player("bardley");var runtime=Runtime(player);
         Assert.That(runtime.IsEligible(Card("RunUpgrade_CorrosiveFormula"),player,5),Is.False,"unlocked but unequipped");
-        GemMasterySettings.SetReward(GemMasteryShape.LShape,GemMasteryReward.PoisonBomb);
+        Assert.True(GemMasterySettings.SetReward(GemMasteryShape.LShape,GemMasteryReward.PoisonBomb));
         Assert.That(runtime.IsEligible(Card("RunUpgrade_CorrosiveFormula"),player,5),Is.True);
         Assert.That(runtime.IsEligible(Card("Prototype_ManaSpark"),player,5),Is.True,"production cost supports energy builds");
         var glass=Card("RunUpgrade_GlassCannon");

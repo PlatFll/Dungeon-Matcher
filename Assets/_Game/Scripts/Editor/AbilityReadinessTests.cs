@@ -26,6 +26,7 @@ public sealed class AbilityReadinessTests
     [UnitySetUp] public IEnumerator Setup()
     {
         Size(720,1280);EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);yield return new EnterPlayMode();
+        Application.runInBackground = true;
         oldCapture=Time.captureFramerate;hadMotion=PlayerPrefs.HasKey(PresentationPreferences.ReducedMotionKey);oldMotion=PlayerPrefs.GetInt(PresentationPreferences.ReducedMotionKey);prefsCaptured=true;
         PlayerPrefs.SetInt(PresentationPreferences.ReducedMotionKey,0);
     }
@@ -128,7 +129,8 @@ public sealed class AbilityReadinessTests
     {
         string directory = Path.GetFullPath(Path.Combine(Root, "FreshRuns", Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(directory);
-        foreach (string id in new[] { "skeleton", "dungeon_attender", "kobold_gunner", "bardley" })
+        foreach (string id in new[] { "skeleton", "dungeon_attender", "kobold_gunner", "bardley",
+            "grandma_werewolf", "haunted_marionette", "music_box_doll", "cthulhu" })
         {
             yield return Load(id, "dungeon");
             var run = RunSession.Current;
@@ -224,6 +226,11 @@ public sealed class AbilityReadinessTests
         run.Board.StartCoroutine(action);
         yield return Until(()=>run.Board.CompletedValidPlayerMoves>moves&&run.Continuation.CanCapture);
         yield return Wait(.8f);Assert.That(energy.CurrentEnergy,Is.GreaterThan(0),"Production matching grants energy");
+        // A batch Editor can lose focus after the swap and open Options. Resume
+        // through the actual button before sampling visible energy pixels.
+        yield return Until(GameplayPixelLayoutTests.BattleHudReady);
+        Assert.IsFalse(run.GetComponent<RunControlsUI>().IsModalOpen);
+        Assert.Greater(Time.timeScale, 0f);
         var view=Object.FindFirstObjectByType<StoneAbilityButtonView>();
         float charge=run.Player.GetComponent<PlayerAbilityController>().ChargeNormalized;
         Assert.That(Mask(view).rect.width,Is.EqualTo(Mathf.Round(charge*117)));

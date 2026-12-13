@@ -57,10 +57,12 @@ public sealed class DungeonEntryTests
         GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(360,640));
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         using(var recorder=new EntryCapture())
         using(AccountProgression.UseDisposableProfile(Path.GetFullPath(".utmp/Entry/profile-"+Guid.NewGuid()+".json")))
         {
             Assert.IsTrue(AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId));
+            Assert.IsTrue(AccountProgression.Current.RememberLesson(AccountProgression.ShopLessonId));
             yield return OpenMenu();
             recorder.Start("menu-screens");
             yield return new WaitForSecondsRealtime(.3f);
@@ -134,7 +136,7 @@ public sealed class DungeonEntryTests
                 yield return null;
             }
             Assert.IsTrue(sawBanner,"Expected the empty Dungeon and its title before formation one");
-            yield return Wait(()=>run.Waves.IsWaveActive && run.Continuation.CanCapture,"First formation did not settle");
+            yield return Wait(GameplayPixelLayoutTests.BattleHudReady,"First formation did not settle");
             Assert.AreEqual(1,run.Waves.CurrentWave);
             Assert.IsFalse(run.Board.IsExternalInputBlocked);
             yield return new WaitForSecondsRealtime(.55f);

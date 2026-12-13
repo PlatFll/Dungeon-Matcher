@@ -34,7 +34,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private Row purchasedRow;
     private float receiptUntil;
     private RectTransform walletCoin;
-    private ConsumableKind featured = ConsumableKind.ShieldPotion;
+    private ConsumableKind? featured;
 
     private bool initialized;
     private Vector2 lastSize;
@@ -45,11 +45,15 @@ public sealed partial class ShopMenuController : MonoBehaviour
         if (initialized) return;
         account = AccountProgression.Current;
         var background = gameObject.AddComponent<Image>();
-        background.color = new Color32(29, 22, 36, 255);
+        background.sprite = Resources.Load<Sprite>("UI/CharacterChamber/Masonry");
+        background.type = Image.Type.Tiled;
+        background.color = new Color32(170,174,208,255);
         safe = Box("ShopSafeArea", transform, 0, 0, 0, 0);
         Stretch(safe);
         if (transform.GetComponentInParent<SafeAreaFitter>() == null) safe.gameObject.AddComponent<SafeAreaFitter>();
         page = Box("ShopPage", safe, 0, 0, Width, 854);
+        page.anchorMin = page.anchorMax = page.pivot = new Vector2(.5f,1);
+        page.anchoredPosition = Vector2.zero;
         // The page is measured in one common portrait width; only the list changes height.
         BuildList();
         BuildHeader();
@@ -138,6 +142,8 @@ public sealed partial class ShopMenuController : MonoBehaviour
         float top = window.yMax + slide;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(page, new Vector2(window.xMin, top), camera, out var left);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(page, new Vector2(window.xMax, top), camera, out var right);
+        left.x += page.rect.width * .5f;
+        right.x += page.rect.width * .5f;
         bool exposed = left.y > .01f || left.x < -.01f || right.x > Width + .01f;
         alcoveSurround.enabled = exposed;
         if (!exposed) return;
@@ -215,6 +221,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
         row.equip = Control("Equip", parent, "Equip", 312, 78, 114, 29, () => Equip(row), MenuCue.None);
         row.equipCaption = ButtonLabel(row.equip, "Equip", 14);
         row.equipCaption.color = Ink;
+        row.buy.image.raycastPadding = row.equip.image.raycastPadding = new Vector4(0,-2,0,-2);
     }
 
     private TMP_Text MakeAmount(RectTransform region, string name, float iconSize, float fontSize, out RectTransform coin)
@@ -250,7 +257,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
     {
         lastSize = safe.rect.size;
         if (lastSize.x <= 0 || lastSize.y <= 0) return;
-        float scale = lastSize.x / Width;
+        float scale = Mathf.Min(lastSize.x / Width,lastSize.y / 808f);
         float height = lastSize.y / scale;
         page.localScale = new Vector3(scale, scale, 1);
         page.sizeDelta = new Vector2(Width, height);
@@ -318,7 +325,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
     {
         if (!initialized) return;
         CenterAmount(walletCoin, wallet, account.Gold.ToString("N0"));
-        bool locked = account.ActiveRun != null;
+        bool locked = account.HasActiveRun;
         if (merchantState == MerchantState.Leaving) return;
         if (locked) SpeakStatus("Finish your run to change supplies.");
         else if (account.LastError != null) SpeakStatus("Couldn't save. Try again?");
@@ -332,9 +339,12 @@ public sealed partial class ShopMenuController : MonoBehaviour
             int shortfall = SupplyCatalog.Price(row.kind) - account.Gold;
             row.buyCaption.text = locked ? "Run active" : count >= 9999 ? "Full" : shortfall > 0 ? $"Need {shortfall:N0}" : "Buy";
             row.equip.interactable = !locked && (count > 0 || equipped);
-            row.equipCaption.text = equipped ? "Unequip" : "Equip";
+            row.equipCaption.text = locked ? (equipped ? "Equipped" : "Locked")
+                : equipped ? "Unequip" : count > 0 ? "Equip" : "Empty";
             row.buy.image.sprite = Art(row.buy.interactable ? "Buy" : "Disabled");
             row.equip.image.sprite = Art(row.equip.interactable ? "Equip" : "Disabled");
+            row.buyCaption.color = row.buy.interactable ? Ink : Cream;
+            row.equipCaption.color = row.equip.interactable ? Ink : Cream;
         }
     }
 
@@ -364,7 +374,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private Image Picture(string name, Transform parent, string sprite, float x, float y, float w, float h, bool sliced = false, bool preserve = false)
     {
         var image = Box(name,parent,x,y,w,h).gameObject.AddComponent<Image>();
-        image.sprite = Art(sprite);
+        image.sprite = sprite == null ? null : Art(sprite);
         image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
         if (sliced) image.pixelsPerUnitMultiplier = .7f;
         image.preserveAspect = preserve;
@@ -403,7 +413,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
         label.color = Cream; label.alignment = alignment;
         label.textWrappingMode = TextWrappingModes.Normal;
         // Thaleah has a seven-pixel cap height in its native 16-point em.
-        label.enableAutoSizing = true; label.fontSizeMin = size; label.fontSizeMax = size * (bold ? 1.65f : 1.5f);
+        label.enableAutoSizing = true; label.fontSizeMin = Mathf.Min(14,size); label.fontSizeMax = size * (bold ? 1.65f : 1.5f);
         label.raycastTarget = false;
         return label;
     }

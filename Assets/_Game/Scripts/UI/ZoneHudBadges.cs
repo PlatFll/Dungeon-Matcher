@@ -6,6 +6,7 @@ public sealed class ZoneHudBadges : MonoBehaviour
 {
     private RectTransform row, plaque;
     private float lastScale;
+    private Vector2 lastPlaqueSize, lastPlaquePosition;
     private (RectTransform rect, Vector2 size, Vector2 offset)[] parts;
 
     public void Initialize(ZoneRuntimeContext zone, RunControlsUI controls)
@@ -64,9 +65,12 @@ public sealed class ZoneHudBadges : MonoBehaviour
     private void LateUpdate()
     {
         if (!row) return;
-        float scale = Mathf.Max(1, Mathf.Round(UnityEngine.Device.Screen.width / 360f)) /
+        float scale = BattleFloorAnchor.PhysicalPixelScale /
             Mathf.Max(.001f, plaque.lossyScale.x);
-        if (Mathf.Approximately(lastScale, scale)) return;
+        if (Mathf.Approximately(lastScale, scale) && lastPlaqueSize == plaque.rect.size &&
+            lastPlaquePosition == (Vector2)plaque.position) return;
+        lastPlaqueSize = plaque.rect.size;
+        lastPlaquePosition = plaque.position;
         lastScale = scale;
         foreach (var part in parts)
         {

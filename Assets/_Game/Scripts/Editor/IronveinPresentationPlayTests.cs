@@ -65,12 +65,23 @@ public sealed partial class ForestFoundationPlayTests
     }
 
     [UnityTest] public IEnumerator IronveinSmallDrillPresentationUsesActualStopAndPauses()
-    { yield return MineSmallDrillPresentation(); }
-    private IEnumerator MineSmallDrillPresentation()
+    { yield return MineSmallDrillPresentation(false); }
+
+    [UnityTest] public IEnumerator IronveinDrillAtFirstCellStillShowsCrackedObsidian()
+    { yield return MineSmallDrillPresentation(true); }
+
+    private IEnumerator MineSmallDrillPresentation(bool firstCell)
     {
         yield return LaunchMineKit("bore_engineer","stonewright");QuietKitFixture();var board=Run.Board;
-        var owner=Enemy("bore_engineer");board.TryQueuePlaceMineStones(owner,4,6,MineStoneStage.Obsidian);yield return Stable();
+        // Seed just the placement in this disposable fixture. A blocker at the
+        // entrance gets hit without a preceding gem clear to hide the flash.
+        if (firstCell)
+            typeof(RunContinuation).GetProperty(nameof(RunContinuation.Random)).SetValue(Run.Continuation, new SavedRandom(1));
+        var owner=Enemy("bore_engineer");
+        Assert.IsTrue(board.TryQueuePlaceMineStones(owner,4,6,MineStoneStage.Obsidian));
+        yield return Stable();
         var target=board.MineStoneTargets().OrderBy(s=>s.Cell.x).First();int endpoint=-1;bool stopped=false;
+        if (firstCell) Assert.Zero(target.Cell.x);
         board.SmallMineDrillPresented+=(row,lane,end,hit)=>{endpoint=end;stopped=hit;};
         Assert.That(board.TryQueueSmallMineDrill(owner,true,target.Cell.y,_=>{}),Is.True);
         yield return Until(()=>board.transform.Find("BoreDrillProjectile")!=null,"native small drill starts");
@@ -78,14 +89,26 @@ public sealed partial class ForestFoundationPlayTests
         yield return new WaitForSecondsRealtime(.12f);Assert.That(projectile.localPosition,Is.EqualTo(at));Time.timeScale=1;
         yield return Stable();Assert.That(stopped,Is.True);Assert.That(endpoint,Is.EqualTo(target.Cell.x));
         Assert.That(board.FindMineStone(target.State.id).Value.Durability,Is.EqualTo(2));
-        yield return new WaitForSeconds(.5f);
-        Assert.That(board.GetComponentsInChildren<SpriteRenderer>().Any(r=>r.sprite==Run.Zone.Definition.theme.mineObsidianDamaged[0]),Is.True,
-            "damaged Obsidian keeps its material and selects its damage art");
+        // EditMode's host can advance past WaitForSeconds on the next frame.
+        // Keep the original half-second budget, measured on the play clock.
+        float revealBy = Time.time + .5f;
+        yield return Until(() => Time.time >= revealBy, "Obsidian damage reveal");
+        var damaged = board.transform.Find($"Barricade_{target.Cell.x}_{target.Cell.y}")?.GetComponent<SpriteRenderer>();
+        var expected = Run.Zone.Definition.theme.mineObsidianDamaged[0];
+        Assert.NotNull(expected);
+        Assert.That(damaged && damaged.enabled && damaged.gameObject.activeInHierarchy, Is.True, $"Stone at {target.Cell}");
+        Assert.AreSame(expected,damaged.sprite,
+            $"The drill should expose the first Obsidian crack at {target.Cell}. Found {damaged.sprite?.name}, " +
+            $"expected {expected.name}, stage {target.State.stage}, core {target.State.isCore}.");
         Assert.That(board.transform.Find("BoreDrillProjectile"),Is.Null);
         var view=board.GetComponent<MineEnvironmentView>();view.enabled=false;
         int before=board.FindMineStone(target.State.id).Value.Durability;
         board.TryQueueSmallMineDrill(owner,true,target.Cell.y,_=>{});yield return Stable();
         Assert.That(board.FindMineStone(target.State.id).Value.Durability,Is.EqualTo(before-1),"missing VFX cannot block actual damage");
+        revealBy = Time.time + .5f;
+        yield return Until(() => Time.time >= revealBy, "Second Obsidian damage reveal");
+        Assert.NotNull(Run.Zone.Definition.theme.mineObsidianDamaged[1]);
+        Assert.AreSame(Run.Zone.Definition.theme.mineObsidianDamaged[1], damaged.sprite);
     }
 }
 

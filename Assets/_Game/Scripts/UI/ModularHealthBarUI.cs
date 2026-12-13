@@ -30,10 +30,13 @@ public sealed class ModularHealthBarUI : MonoBehaviour
     private RectTransform endRect;
     private RectTransform badgeRect;
     private EnemySlotUI enemySlot;
-    private static bool CompactLayout => UnityEngine.Device.Screen.width < 448;
+    // The three lanes each give the bar seven units of padding per side.
+    // Physical width alone can select a 104-unit frame in a 62-unit lane.
+    private static bool NeedsCompactFrame(RectTransform bar) => bar && bar.rect.width + 14 < 104;
+    private bool CompactLayout => NeedsCompactFrame(rootRect);
 
-    public static string FormatHealth(int current, int maximum) =>
-        CompactLayout ? $"{current}/{maximum}" : $"{current} / {maximum}";
+    public static string FormatHealth(int current, int maximum, RectTransform bar) =>
+        NeedsCompactFrame(bar) ? $"{current}/{maximum}" : $"{current} / {maximum}";
 
     public Vector2 ContentInsets => style != null ? new Vector2(style.FillInsetLeft, style.FillInsetRight) : new Vector2(4, 4);
     private static readonly System.Collections.Generic.Dictionary<string, ModularHealthBarStyle> RankStyles =
@@ -358,7 +361,10 @@ public sealed class ModularHealthBarUI : MonoBehaviour
             // Native caps and badge retain their pixels. Only the repeatable
             // center span contracts on the shared compact viewport.
             bool compact = CompactLayout;
-            rootWidth = Mathf.Max(rootWidth, compact ? (enemySlot ? 60 : 80) : 104);
+            if (compact && enemySlot)
+                rootWidth = Mathf.Clamp(rootWidth + 14, 52, 100);
+            else
+                rootWidth = Mathf.Max(rootWidth, compact ? 80 : 104);
 
             generatedRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, rootWidth);
             rootHeight = style.StartPiece.rect.height * Mathf.Max(1, Mathf.FloorToInt(rootHeight / style.StartPiece.rect.height));
@@ -369,17 +375,14 @@ public sealed class ModularHealthBarUI : MonoBehaviour
             if (label != null)
             {
                 label.rectTransform.anchoredPosition = new Vector2((style.FillInsetLeft - style.FillInsetRight) * .5f, label.rectTransform.anchoredPosition.y);
-                if(DungeonPixelLabBattleArt.Controls)
-                {
-                    label.textWrappingMode=TMPro.TextWrappingModes.NoWrap;
-                    string value = label.text.Replace(" ", "");
-                    label.text = compact ? value : value.Replace("/", " / ");
-                    label.alignment = TMPro.TextAlignmentOptions.Center;
-                    label.characterSpacing = compact ? -4 : 0;
-                    label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
-                        Mathf.Max(1, rootWidth - style.FillInsetLeft - style.FillInsetRight - 2));
-                    PixelTextFitter.ApplyNativeMenu(label, 16, fitSingleLineWidth: true);
-                }
+                label.textWrappingMode=TMPro.TextWrappingModes.NoWrap;
+                string value = label.text.Replace(" ", "");
+                label.text = compact ? value : value.Replace("/", " / ");
+                label.alignment = TMPro.TextAlignmentOptions.Center;
+                label.characterSpacing = compact ? -4 : 0;
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                    Mathf.Max(1, rootWidth - style.FillInsetLeft - style.FillInsetRight - 2));
+                PixelTextFitter.ApplyNativeMenu(label, 16, fitSingleLineWidth: true);
             }
         }
 

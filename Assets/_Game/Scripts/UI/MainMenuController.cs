@@ -36,9 +36,14 @@ public sealed class MainMenuController : MonoBehaviour
     private MainMenuArtwork menuArtwork;
     private AccountProgression loadedAccount;
     private RectTransform saveNotice;
+    private TMP_Text readWarning;
     private RectTransform openPage;
+    private RectTransform shopNotice;
+    private MerchantTour merchantTour;
 
-    private void Start()
+    private void Start() => OpenRequestedBuild();
+
+    private void OpenRequestedBuild()
     {
         if (loadedAccount != null && RunLaunchOptions.ChangeBuild) { RunLaunchOptions.ChangeBuild = false; ShowCharacterSelect(); }
     }
@@ -55,20 +60,31 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void OpenAccount()
     {
+        if (loadedAccount != null) return;
         try { loadedAccount = AccountProgression.Current; }
         catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException)
         {
             Debug.LogWarning("Local account unavailable: " + e.Message);
-            if (saveNotice != null) return;
+            if (saveNotice != null)
+            {
+                readWarning.text = "Still unavailable.\nCheck storage, then retry.";
+                return;
+            }
             homeScreen.SetActive(false);
-            gemMasteryScreen.SetActive(false);
-            saveNotice = GameUi.Panel("SaveUnavailable", homeScreen.transform.parent, new Vector2(440, 300));
-            saveNotice.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(saveNotice.sizeDelta, true);
-            GameUi.Label("Message", saveNotice, "Your save could not be opened.\nYour progress files have been kept.\nUnlock your phone and try again.", new Vector2(390, 150), new Vector2(0, 32), 20);
-            GameUi.Button("Retry", saveNotice, "Try again", new Vector2(230, 52), new Vector2(0, -85), OpenAccount);
+            saveNotice = GlobalMenuSkin.Root(homeScreen.transform.parent,"SaveUnavailable",new Vector2(360,640));
+            MainMenuArtwork.AddMasonry(saveNotice);
+            var panel = GameUi.Rect("Panel",saveNotice,new Vector2(304,302),Vector2.zero);
+            SettingsMenuArt.Frame(panel,"Save unavailable",302);
+            readWarning = SettingsMenuArt.Body(panel,"Message","Check that your phone\nis unlocked, then retry.",78,122,24);
+            SettingsMenuArt.Action(panel,"Retry","Try again","Retry",226,OpenAccount,false);
             return;
         }
-        if (saveNotice != null) Destroy(saveNotice.gameObject);
+        bool recovered = saveNotice != null;
+        if (recovered)
+        {
+            saveNotice.gameObject.SetActive(false);
+            Destroy(saveNotice.gameObject);
+        }
         MenuButtonFeedback.Attach(playButton);
         MenuButtonFeedback.Attach(gemMasteryButton);
         playButton.onClick.AddListener(
@@ -81,6 +97,7 @@ public sealed class MainMenuController : MonoBehaviour
 
         ConfigureHome();
         ShowHome();
+        if (recovered) OpenRequestedBuild();
     }
 
     private void OnDestroy()
@@ -221,7 +238,7 @@ public sealed class MainMenuController : MonoBehaviour
         masteryRect.SetParent(homeScreen.transform,false);
         masteryRect.anchorMin=masteryRect.anchorMax=new Vector2(0.5f,0.5f);masteryRect.anchoredPosition=new Vector2(0,-170);masteryRect.sizeDelta=new Vector2(300,56);
         GameUi.Button("CharactersButton",homeScreen.transform,"Characters",new Vector2(300,56),new Vector2(0,-30),ShowCharacterSelect);
-        GameUi.Button("ShopButton",homeScreen.transform,"Shop",new Vector2(300,56),new Vector2(0,-100),ShowShop);
+        var shop = GameUi.Button("ShopButton",homeScreen.transform,"Shop",new Vector2(300,56),new Vector2(0,-100),ShowShop);
         var artwork = homeScreen.AddComponent<MainMenuArtwork>();
         var options = GameUi.Button("MenuSettings",homeScreen.transform,"Options",new Vector2(300,56),new Vector2(0,-240),artwork.OpenSettings);
         endSavedRun=GameUi.Button("EndSavedRun",homeScreen.transform,"End saved run",new Vector2(300,44),new Vector2(0,-302),ConfirmEndSavedRun);
@@ -237,12 +254,14 @@ public sealed class MainMenuController : MonoBehaviour
             FinalizedUiSkin.Button(playButton);
             FinalizedUiSkin.Button(gemMasteryButton);
         }
+        shopNotice = SettingsMenuArt.Notice(shop.transform, "ShopNotice", 21, 19);
         loadedAccount.Changed += RefreshAccount;
         CharacterSelectionSettings.Changed += RefreshAccount;
     }
     private void RefreshAccount()
     {
         if(accountLabel==null)return;
+        shopNotice.gameObject.SetActive(loadedAccount.HasShopLesson);
         var run=AccountProgression.Current.ActiveRun;
         string id=run?.playerId ?? CharacterSelectionSettings.SelectedPlayerId;
         PlayerDefinitionRegistry.TryGetDefinition(id,out var definition);
@@ -273,12 +292,23 @@ public sealed class MainMenuController : MonoBehaviour
     {
         if(shopScreen==null)
         {
-            var rect=GameUi.Rect("ShopScreen",homeScreen.transform.parent,Vector2.zero,Vector2.zero);
+            // Tile the wall to the physical edges, including the gesture
+            // inset. ShopSafeArea keeps the counter and controls inset.
+            var canvas = homeScreen.GetComponentInParent<Canvas>().rootCanvas;
+            var rect=GameUi.Rect("ShopScreen",canvas.transform,Vector2.zero,Vector2.zero);
             rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
             shopScreen=rect.gameObject.AddComponent<ShopMenuController>();shopScreen.Initialize(ShowHome);
         }
         gemMasteryScreen.SetActive(false);
         EnterPage((RectTransform)shopScreen.transform, slideFromHome: true);
+        if (loadedAccount.HasShopLesson && !merchantTour)
+            merchantTour = MerchantTour.Begin(loadedAccount, shopScreen, OpenTourCharacters);
+    }
+
+    private CharacterSelectMenuController OpenTourCharacters()
+    {
+        ShowCharacterSelect();
+        return characterSelectScreen;
     }
 
     private bool EnsureCharacterSelectScreen()

@@ -137,6 +137,7 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
     private RectTransform rect;
     private bool fitModal;
     public static Rect? ValidationSafeArea;
+    public static Rect SafeArea => ValidationSafeArea ?? UnityEngine.Device.Screen.safeArea;
     public bool AlignTop { get; set; }
     public RectTransform FullBleedBackground { private get; set; }
     internal MainMenuArtwork HomeArtwork { private get; set; }
@@ -153,14 +154,18 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
     {
         if(rect==null)return;
         var canvas=GetComponentInParent<Canvas>().rootCanvas;
-        Rect safe=ValidationSafeArea??UnityEngine.Device.Screen.safeArea;
+        Rect safe=SafeArea;
         // Decorative hall pixels can extend beneath phone cutouts; interactive
         // home content fits the 600px minimum, with edge labels clamped below.
         float minimumHeight=nativeSize.y==640?600:nativeSize.y;
         float fit = fitModal
             ? Mathf.Min(safe.width / (nativeSize.x + 16), safe.height / (nativeSize.y + 16))
             : Mathf.Min(safe.width / nativeSize.x, safe.height / minimumHeight);
-        float zoom = fitModal && fit < 1 ? Mathf.Max(.01f, fit) : Mathf.Max(1, Mathf.FloorToInt(fit));
+        // Use whole source pixels near a native multiple. In between, a uniform
+        // fit avoids losing a third of the usable screen at 1079 versus 1080.
+        if (fit <= 0 || float.IsInfinity(fit) || float.IsNaN(fit)) return;
+        int whole = Mathf.FloorToInt(fit + .0001f);
+        float zoom = whole > 0 && whole >= fit * .96f ? whole : fit;
         AvailableHeight=safe.height/zoom;
         float parentScale=Mathf.Max(.001f,canvas.scaleFactor);
         rect.localScale=Vector3.one*(zoom/parentScale);
@@ -178,7 +183,11 @@ public sealed class GlobalMenuPixelRoot : MonoBehaviour
             Vector2 offset = (window.center - center) / zoom;
             if (FullBleedBackground.sizeDelta != size) FullBleedBackground.sizeDelta = size;
             if (FullBleedBackground.anchoredPosition != offset) FullBleedBackground.anchoredPosition = offset;
-            if (HomeArtwork) HomeArtwork.FitArch((window.yMax - center.y) / zoom - nativeSize.y * .5f);
+            if (HomeArtwork)
+            {
+                HomeArtwork.FitArch((window.yMax - center.y) / zoom - nativeSize.y * .5f);
+                HomeArtwork.FitActions(AvailableHeight);
+            }
         }
     }
 }

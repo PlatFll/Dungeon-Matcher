@@ -1,6 +1,8 @@
 ## First visit, 2026-12-12
 
-Play on a fresh profile opens the Dungeon lesson with the shopkeeper. The player guides Sir Rattlebones through healing, a weakness hit and four inspections. The lesson borrows the battle scene and uses a separate in-memory profile. Start game selects Sir Rattlebones and starts a regular Dungeon run. Return to menu restores the player's earlier character selection without starting a run. Existing runs still use Continue.
+Play on a fresh profile opens the Dungeon lesson with the shopkeeper. The player guides Sir Rattlebones through healing, a weakness hit, a stagger on the builder and four inspections. The lesson borrows the battle scene and uses a separate in-memory profile. Start game selects Sir Rattlebones and starts a regular Dungeon run. Return to menu restores the player's earlier character selection without starting a run. Existing runs still use Continue.
+
+The mouse explains how gold from runs pays for permanent character upgrades. The first lesson unlocks Healing Bomb. The marked Shop leads into a skippable tour of Characters, Cards and Gem Mastery. It previews the selected defender's next stats and upgrade cost without spending gold. Shop, Characters, Cards and Gem Mastery keep their original illustrated frames. Combat info, results, reward selection, Home controls and confirmation dialogs use the Options treatment. The battle layout reserves a portrait playfield on wide screens. See [mobile polish review](Validation/MOBILE_POLISH.md) for captures, checks and physical-device follow-up.
 
 ## App icon, 2026-12-10
 
@@ -1369,19 +1371,18 @@ Detailed ownership rules: `Docs/ARCHITECTURE.md`.
 
 # 10. Gem Mastery and special-gem progression
 
-Gem Mastery is an account-wide progression layer, not a per-character grind.
+Gem Mastery unlocks are shared across the account. Saved shape choices belong to the selected defender.
 
 Fresh-profile state:
 
 - Color Crystal is available from the start. Its board and equipment art shows the free-standing merchant rainbow gem with a diagonal white glint.
 - It has no separate levels.
 
-Current Balance v1 first-time account unlocks use the **highest individual character level** (levels are never summed):
+Color Bomb is the only initial five-gem reward. Four-gem matches still create Row and Column bombs from level 1. Further rewards unlock as follows.
 
-- Level 1: Row and Column bombs are always available, with no progression gate
-- Level 3: Poison Bomb
-- Level 5: Healing Bomb
-- Level 7: Shield Bomb
+- Complete the Dungeon tutorial to earn Healing Bomb.
+- Reach level 7 with any defender to earn Poison Bomb.
+- Reach level 15 with any defender to earn Shield Bomb.
 
 Reaching the threshold on **any one character** unlocks it account-wide and makes it selectable in Gem Mastery for every character. Earned unlocks remain available after a level reset; previously earned access is preserved when thresholds change.
 
@@ -1669,7 +1670,7 @@ Music, SFX and vibration preferences persist independently.
 
 ## Death/end-of-run
 
-Death UI shows ending wave, last actual damage, earned gold, supply replacement value, remaining owned stock, scrollable build and Retry / Change Build. Reward settlement remains exactly-once.
+Death UI shows ending wave, last actual damage, earned gold, supply replacement value, remaining owned stock, scrollable build and Retry, Change Build and Return to Menu. Reward settlement remains exactly-once.
 
 ---
 

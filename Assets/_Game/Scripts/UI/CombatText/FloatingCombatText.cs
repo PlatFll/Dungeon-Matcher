@@ -15,6 +15,8 @@ public sealed class FloatingCombatText :
         releaseAction;
 
     private Vector2 startingPosition;
+    private RectTransform laneBar;
+    private Vector2 laneOffset;
     private Vector2 travelDistance;
 
     private Color baseColor;
@@ -109,6 +111,7 @@ public sealed class FloatingCombatText :
         releaseAction =
             onFinished;
 
+        laneBar = null;
         elapsedTime = 0f;
         isPlaying = true;
 
@@ -140,14 +143,16 @@ public sealed class FloatingCombatText :
         startingPosition =
             localPosition;
 
-        float horizontalJitter =
+        // The new stagger label should not consume a random roll or cross a neighbouring lane.
+        float horizontalJitter = style.Kind == CombatTextKind.Stagger ? 0 :
             UnityEngine.Random.Range(
                 -style.HorizontalJitter,
                 style.HorizontalJitter
             );
 
         travelDistance =
-            style.TravelDistance +
+            (style.Kind == CombatTextKind.Stagger || style.Kind == CombatTextKind.Block
+                ? Vector2.up * 7f : style.TravelDistance) +
             additionalTravelDistance +
             Vector2.right *
             horizontalJitter;
@@ -240,7 +245,8 @@ public sealed class FloatingCombatText :
         textLabel.color =
             baseColor;
 
-        PixelTextFitter.Apply(textLabel, style.FontSize);
+        bool callout = style.Kind == CombatTextKind.Stagger || style.Kind == CombatTextKind.Block;
+        PixelTextFitter.Apply(textLabel, callout ? 13f : style.FontSize);
         textLabel.alpha = 1f;
 
         if (textLabel.canvasRenderer != null)
@@ -286,6 +292,39 @@ public sealed class FloatingCombatText :
         {
             Finish();
         }
+    }
+
+    internal void PinToLane(RectTransform bar, Vector2 offset)
+    {
+        laneBar = bar;
+        laneOffset = offset;
+        FitLane();
+    }
+
+    private void FitLane()
+    {
+        // Include the scale pop in the width budget. Two enemies can stagger
+        // in the same resolve, including just before the viewport changes.
+        var slot = (RectTransform)laneBar.parent;
+        float width = Mathf.Clamp(slot.rect.width / Mathf.Max(1, peakScale), 52, 110);
+        var size = new Vector2(Mathf.Floor(width), 32);
+        if (rectTransform.sizeDelta != size) rectTransform.sizeDelta = size;
+        rectTransform.position = laneBar.TransformPoint(laneBar.rect.center.x,laneBar.rect.yMax,0);
+        rectTransform.anchoredPosition += laneOffset + travelDistance * EaseOutCubic(Mathf.Clamp01(elapsedTime / lifetime));
+    }
+
+    private void LateUpdate()
+    {
+        // A paused number keeps its original local coordinates through a
+        // rotation, resize or switch of display density. Keep it on screen.
+        if (!isPlaying || textLabel == null || !textLabel.canvas) return;
+        if (laneBar) FitLane();
+        var area = GameplayPixelLayoutController.BattleSafeArea;
+        var bounds = GameplayPixelLayoutController.ScreenRect(rectTransform);
+        float x = Mathf.Clamp(bounds.xMin, area.xMin, area.xMax - bounds.width) - bounds.xMin;
+        float y = Mathf.Clamp(bounds.yMin, area.yMin, area.yMax - bounds.height) - bounds.yMin;
+        if (Mathf.Abs(x) + Mathf.Abs(y) > .001f)
+            rectTransform.anchoredPosition += new Vector2(x, y) / textLabel.canvas.rootCanvas.scaleFactor;
     }
 
     private void UpdatePosition(
@@ -406,6 +445,7 @@ public sealed class FloatingCombatText :
                 releaseAction;
 
         releaseAction = null;
+        laneBar = null;
 
         callback?.Invoke(this);
     }

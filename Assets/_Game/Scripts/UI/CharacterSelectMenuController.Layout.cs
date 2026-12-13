@@ -8,6 +8,7 @@ public sealed partial class CharacterSelectMenuController
     private static readonly Color Cream = new Color32(255, 239, 210, 255);
     private static readonly Color Growth = new Color32(180, 232, 134, 255);
     private static readonly Color Ink = new Color32(55, 34, 51, 255);
+    private ScrollRect rosterScroll;
     private RectTransform safe, page, chamber, figures, details, collection, footer, modal, cardPage;
     private Image hero, affinity, abilityIcon, costCoin;
     private RectTransform footAnchor, contactShadow;
@@ -117,8 +118,8 @@ public sealed partial class CharacterSelectMenuController
         page = Box("CharacterPage",safe,0,0,360,640);
         page.anchorMin = page.anchorMax = new Vector2(.5f,1);
         page.pivot = new Vector2(.5f,1);
-        chamber = Picture("TorchlitChamber",page,Art("Chamber"),0,0,360,288).rectTransform;
-        // The walkable top of the dais spans rows 162–179 of the 240 × 192 source.
+        chamber = Picture("TorchlitChamber",page,Art("Chamber"),0,0,360,288,true).rectTransform;
+        // The walkable top of the dais spans rows 162-179 of the 240 x 192 source.
         // Attach the feet to a point inside it so phone layout changes move the art and actor together.
         footAnchor = Box("DaisFootAnchor",chamber,0,0,0,0);
         footAnchor.anchorMin = footAnchor.anchorMax = new Vector2(48f/240f, 1f-173f/192f);
@@ -176,7 +177,7 @@ public sealed partial class CharacterSelectMenuController
         var rosterWindow = Box("RosterWindow",collection,10,9,340,94);
         rosterWindow.gameObject.AddComponent<RectMask2D>();
         var strip=Box("Characters",rosterWindow,0,0,roster.Length*(cardWidth+4)-4,94);
-        var scroll=rosterWindow.gameObject.AddComponent<ScrollRect>();
+        var scroll = rosterScroll = rosterWindow.gameObject.AddComponent<ScrollRect>();
         scroll.viewport=rosterWindow; scroll.content=strip; scroll.vertical=false;
         scroll.horizontal=roster.Length>visible; scroll.movementType=ScrollRect.MovementType.Clamped;
         for (int i=0;i<roster.Length;i++)
@@ -190,18 +191,32 @@ public sealed partial class CharacterSelectMenuController
             entry.levelLabel = Text("Level",button.transform,"",4,73,cardWidth-8,14,18);
             entry.levelLabel.color = new Color32(240,204,137,255);
         }
+        if (scroll.horizontal)
+        {
+            // Four portraits fit exactly. Show the second group without cropping
+            // a face or taking drag input away from the portrait row.
+            var track = Picture("RosterTrack",collection,null,12,103,336,2);
+            track.color = new Color32(78,60,81,255);
+            float span = track.rectTransform.rect.width;
+            float length = Mathf.Round(span * visible / roster.Length);
+            var thumb = Picture("RosterThumb",track.transform,null,0,0,length,2);
+            thumb.color = new Color32(245,211,137,255);
+            scroll.onValueChanged.AddListener(value => thumb.rectTransform.anchoredPosition =
+                Vector2.right * Mathf.Round((span - length) * Mathf.Clamp01(value.x)));
+        }
         reset = Control("ResetLevel",collection,ShopArt("Wallet"),11,108,64,27,OpenReset);
         Text("ResetLabel",reset.transform,"RESET",4,2,56,22,17);
         feedback = Text("UnlockFeedback",collection,"",81,103,192,36,17,TextAlignmentOptions.Midline,true);
         var play = Control("StartButton",collection,Art("Stats"),278,108,71,27,() => startRequested?.Invoke());
         startLabel = Text("PlayLabel",play.transform,"PLAY",3,2,65,22,19);
+        reset.image.raycastPadding = play.image.raycastPadding = new Vector4(-3,-4,-3,-4);
 
         BuildLibrary();
         BuildMastery();
         footer = Box("Navigation",page,0,593,360,46);
-        cardsTab = Tab("Cards","CARDS",6,104,GlobalMenuSkin.Load("Challenges"),() => ShowPage(MenuPage.Cards));
+        cardsTab = Tab("Cards","CARDS",6,104,JournalIcon,() => ShowPage(MenuPage.Cards));
         charactersTab = Tab("Characters","CHARACTERS",113,126,GlobalMenuSkin.Load("Characters"),() => ShowPage(MenuPage.Characters));
-        gemsTab = Tab("SpecialGems","SPECIAL GEMS",242,112,GlobalMenuSkin.Load("Mastery"),() => { masteryBackToRoster = true; ShowPage(MenuPage.Gems); });
+        gemsTab = Tab("SpecialGems","GEM MASTERY",242,112,GlobalMenuSkin.Load("Mastery"),() => { masteryBackToRoster = true; ShowPage(MenuPage.Gems); });
 
         var back = Control("BackButton",page,ShopArt("Wallet"),7,11,41,34,GoBack);
         Picture("Arrow",back.transform,ShopArt("Arrow"),11,8,19,17,true);
@@ -210,6 +225,7 @@ public sealed partial class CharacterSelectMenuController
         var purse = Picture("Wallet",page,ShopArt("Wallet"),249,12,103,31);
         Picture("Coin",purse.transform,ShopArt("Coin"),8,6,18,18,true);
         wallet = Text("Gold",purse.transform,"",30,2,63,26,23,TextAlignmentOptions.MidlineRight);
+        back.image.raycastPadding = new Vector4(-3,-5,-3,-5);
         BuildConfirmation();
     }
 
@@ -223,16 +239,17 @@ public sealed partial class CharacterSelectMenuController
 
     private void BuildConfirmation()
     {
-        modal = Box("ResetLevelConfirmation",page,0,0,360,640);
-        var shade = modal.gameObject.AddComponent<Image>();
-        shade.color = new Color(0,0,0,.85f);
-        var panel = Picture("ConfirmPanel",modal,Art("Stats"),30,217,300,198);
-        Text("Title",panel.transform,"RESET LEVEL",15,13,270,30,32);
-        resetMessage = Text("Message",panel.transform,"",18,52,264,82,22,TextAlignmentOptions.Midline,true);
-        var cancel = Control("CancelResetLevel",panel.transform,Art("Plaque"),17,145,128,36,CloseReset);
-        Text("Label",cancel.transform,"CANCEL",6,5,116,25,23);
-        var confirm = Control("ConfirmResetLevel",panel.transform,Art("Plaque"),155,145,128,36,ConfirmReset,MenuCue.None);
-        Text("Label",confirm.transform,"RESET LEVEL",6,5,116,25,23);
+        modal = Box("ResetLevelConfirmation",transform,0,0,0,0);
+        modal.anchorMin = Vector2.zero;
+        modal.anchorMax = Vector2.one;
+        modal.offsetMin = modal.offsetMax = Vector2.zero;
+        modal.gameObject.AddComponent<Image>().color = new Color(0,0,0,.7f);
+        var stage = GlobalMenuSkin.Root(modal,"ResetStage",new Vector2(360,640));
+        var panel = GameUi.Rect("ConfirmPanel",stage,new Vector2(304,360),Vector2.zero);
+        SettingsMenuArt.Frame(panel,"Reset level",360);
+        resetMessage = SettingsMenuArt.Body(panel,"Message","",78,135,22);
+        SettingsMenuArt.Action(panel,"CancelResetLevel","Cancel","Back",226,CloseReset,true);
+        SettingsMenuArt.Action(panel,"ConfirmResetLevel","Reset level","EndRun",282,ConfirmReset);
         modal.gameObject.SetActive(false);
     }
 
@@ -250,13 +267,24 @@ public sealed partial class CharacterSelectMenuController
         float extra = height-640;
         page.localScale = new Vector3(scale,scale,1);
         page.sizeDelta = new Vector2(360,height);
-        chamber.sizeDelta = new Vector2(360,288+extra*.42f);
+        // Keep the stones, ground contact and actor at the same aspect on every phone.
+        chamber.anchoredPosition = new Vector2(0,-extra*.34f);
         figures.anchoredPosition = new Vector2(0,-extra*.34f);
         details.anchoredPosition = new Vector2(0,-278-extra*.45f);
         collection.anchoredPosition = new Vector2(0,-442-extra*.74f);
         footer.anchoredPosition = new Vector2(0,-593-extra);
         LayoutLibrary(extra);
-        modal.sizeDelta = new Vector2(360,height);
-        modal.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(30,-217-extra*.5f);
+    }
+
+    private void RevealSelection()
+    {
+        if (!rosterScroll || !rosterScroll.horizontal || selected?.frame == null) return;
+        var strip = rosterScroll.content;
+        var item = selected.frame.rectTransform;
+        float left = item.anchoredPosition.x;
+        float limit = Mathf.Max(0,strip.rect.width - rosterScroll.viewport.rect.width);
+        float start = Mathf.Clamp(-strip.anchoredPosition.x,left + item.rect.width - rosterScroll.viewport.rect.width,left);
+        rosterScroll.StopMovement();
+        strip.anchoredPosition = Vector2.left * Mathf.Clamp(start,0,limit);
     }
 }

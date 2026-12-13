@@ -31,7 +31,7 @@ public sealed class BalanceFreshShapesPlayTests
             var characters=UnityEngine.Object.FindFirstObjectByType<CharacterSelectMenuController>();
             Assert.That(Button(characters,"ResetLevel").interactable,Is.False,"already level 1");
             yield return CaptureMenu("01-level-one");
-            for(int level=1;level<=7;level++)
+            for(int level=1;level<=15;level++)
             {
                 menu.ShowHome();menu.ShowCharacterSelect();
                 if(level>1)Button(characters,"LevelUp").onClick.Invoke();
@@ -41,11 +41,15 @@ public sealed class BalanceFreshShapesPlayTests
                 var rewards = new[] { "AssignColorCrystal", "AssignPoisonBomb", "AssignShieldBomb", "AssignHealBomb" }
                     .Select(name => Button(characters,name)).ToArray();
                 Assert.That(rewards[0].interactable,Is.True);
-                Assert.That(rewards[1].interactable,Is.EqualTo(level>=3));
-                Assert.That(rewards[2].interactable,Is.EqualTo(level>=7));
-                Assert.That(rewards[3].interactable,Is.EqualTo(level>=5));
-                if(level==1)yield return CaptureMenu("02-mastery-locked");
-                if(level==7)
+                Assert.That(rewards[1].interactable,Is.EqualTo(level>=7));
+                Assert.That(rewards[2].interactable,Is.EqualTo(level>=15));
+                Assert.That(rewards[3].interactable,Is.EqualTo(level>1));
+                if(level==1)
+                {
+                    yield return CaptureMenu("02-mastery-locked");
+                    Assert.True(AccountProgression.Current.RememberLesson(DungeonTutorial.LessonId));
+                }
+                if(level==15)
                 {
                     rewards[2].onClick.Invoke();
                     Assert.That(GemMasterySettings.GetReward(GemMasteryShape.StraightFive),Is.EqualTo(GemMasteryReward.ShieldBomb));
@@ -56,7 +60,7 @@ public sealed class BalanceFreshShapesPlayTests
             Button(characters,"ResetLevel").onClick.Invoke();
             yield return CaptureMenu("04-confirm-reset");
             Button(characters,"CancelResetLevel").onClick.Invoke();
-            Assert.That(AccountProgression.Current.Level("skeleton"),Is.EqualTo(7));
+            Assert.That(AccountProgression.Current.Level("skeleton"),Is.EqualTo(15));
             Button(characters,"ResetLevel").onClick.Invoke();
             Button(characters,"ConfirmResetLevel").onClick.Invoke();
             Assert.That(AccountProgression.Current.Level("skeleton"),Is.EqualTo(1));
@@ -85,6 +89,7 @@ public sealed class BalanceFreshShapesPlayTests
     }
     [UnityTest] public IEnumerator FreshRowColumnAndCrystalShapesResolveThroughRealSwaps()
     {
+        GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(720,1280));
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);yield return new EnterPlayMode();
         for(int scenario=0;scenario<4;scenario++)
         {
@@ -92,13 +97,16 @@ public sealed class BalanceFreshShapesPlayTests
             int length=scenario==1 || individual ? 5 : 4;
             bool column=scenario==2;
             string path=Path.GetFullPath(".utmp/ShapeProfiles/"+Guid.NewGuid().ToString("N")+".json");Directory.CreateDirectory(Path.GetDirectoryName(path));
-            var save=new AccountSave();save.characters.Add(new CharacterProgress{id="skeleton",level=individual ? 3 : 1});File.WriteAllText(path,JsonUtility.ToJson(save));
+            var save=new AccountSave();save.characters.Add(new CharacterProgress{id="skeleton",level=individual ? 7 : 1});File.WriteAllText(path,JsonUtility.ToJson(save));
             using(AccountProgression.UseDisposableProfile(path))
             using(CharacterSelectionSettings.UseTemporarySelection("skeleton"))
             {
                 if (individual) Assert.True(GemMasterySettings.SetReward(GemMasteryShape.StraightFive, GemMasteryReward.PoisonBomb));
                 SceneManager.LoadScene("Game");yield return Until(()=>RunSession.Current!=null&&RunSession.Current.Waves.IsWaveActive,"scene starts");
-                var board=RunSession.Current.Board;yield return Until(()=>!board.IsBusy&&!board.HasPendingBoardMutation,"initial board settles");
+            var board=RunSession.Current.Board;
+            yield return Until(()=>RunSession.Current.InitialStateReady && !board.IsBusy && !board.HasPendingBoardMutation &&
+                RunSession.Current.Continuation.CanCapture && !board.IsExternalInputBlocked && Time.timeScale>0,
+                "board has finished its entrance and accepts input");
                 var grid=(Gem[,])typeof(BoardController).GetField("gems",Flags).GetValue(board);
                 var sprites=(Sprite[])typeof(BoardController).GetField("gemSprites",Flags).GetValue(board);
                 for(int x=0;x<board.Width;x++)for(int y=0;y<board.Height;y++)
@@ -110,14 +118,16 @@ public sealed class BalanceFreshShapesPlayTests
                 int moves=board.CompletedValidPlayerMoves;
                 var expected=individual ? GemSpecialType.PoisonBomb : scenario==1?GemSpecialType.ColorCrystal:column?GemSpecialType.ColumnBomb:GemSpecialType.RowBomb;
                 bool created=false;
+            Assert.That(board.PreviewManualSwap(from,to)?.IsLegal, Is.True, "fixture swap is legal for " + expected);
                 board.StartCoroutine((IEnumerator)typeof(BoardController).GetMethod("TrySwap",Flags).Invoke(board,new object[]{from,to}));
+            Assert.That(board.IsBusy, Is.True, "fixture accepted for " + expected + ", " + RunSession.Current.Continuation.Error);
                 yield return Until(()=>
                 {
                     // A later refill cascade may legitimately activate the new
                     // bomb. Observe its creation while the real action resolves.
                     foreach(var gem in grid) if(gem!=null&&gem.SpecialType==expected) created=true;
                     return board.CompletedValidPlayerMoves==moves+1&&!board.IsBusy&&!board.HasPendingBoardMutation;
-                },"accepted fixture swap settles");
+            },"accepted fixture swap settles: "+expected);
                 Assert.That(created,Is.True,"level 1 shape creates its special: "+expected);
                 Assert.That(rewarded,Is.GreaterThanOrEqualTo(length-1),"cleared gems still reward normally");
                 Assert.That(RunSession.Current.ExitTo("MainMenu"),Is.True);yield return null;

@@ -115,6 +115,14 @@ public sealed class PlayerAreaThreeSliceFrameController : MonoBehaviour
         var owner = GetComponentInParent<GameplayPixelLayoutController>();
         if (owner == null) return;
         GameplayPixelLayoutController.SetRect(playerSection, owner.SharedPlayerRect(generatedLayout.rect.size));
+        // Preserve a three-column status strip between the actual rails.
+        // The old 19-unit gutters on both sides left only 59 units on a phone.
+        if (playerSection.Find("PlayerPanel") is RectTransform panel)
+        {
+            float margin = Mathf.Clamp(Mathf.Floor((playerSection.rect.width - 86) * .5f), 5, 19);
+            panel.offsetMin = new Vector2(margin, panel.offsetMin.y);
+            panel.offsetMax = new Vector2(-margin, panel.offsetMax.y);
+        }
         float x = generatedLayout.rect.width / 470f;
         GameplayPixelLayoutController.SetRect(enemySection, new Rect(Mathf.Round(140 * x), 6,
             Mathf.Round(330 * x) - 6, lastLayoutHeight - 12));

@@ -9,7 +9,7 @@ public sealed class EnemyCastAnnouncement : MonoBehaviour
     private sealed class Entry { public TMP_Text text; public float age; }
     private readonly List<Entry> entries=new List<Entry>();
     private EnemyActor actor;
-    private RectTransform visual;
+    private RectTransform visual, header;
     public int VisibleCount => entries.Count;
     public void Show(string displayName)
     {
@@ -20,6 +20,7 @@ public sealed class EnemyCastAnnouncement : MonoBehaviour
         // instead of stacking into the wave plaque on compact screens.
         if (CombatMoveClock.Unified) Clear();
         visual=transform.Find("VisualRoot") as RectTransform;
+        header=GetComponentInParent<GameplayPixelLayoutController>()?.TopHud?.Find("WaveTracker") as RectTransform;
         var label=GameUi.Label("CastAnnouncement",slot.transform,displayName,new Vector2(136,28),Vector2.zero,12);
         label.color=new Color32(235,234,221,255);label.raycastTarget=false;
         label.textWrappingMode=TextWrappingModes.Normal;label.enableAutoSizing=true;
@@ -49,7 +50,17 @@ public sealed class EnemyCastAnnouncement : MonoBehaviour
                 anchor=top.TransformPoint(new Vector3(top.rect.center.x,top.rect.yMax,0));
             }
             e.text.rectTransform.position=anchor;e.text.rectTransform.anchoredPosition+=Vector2.up*((intent!=null?18:36)+10*Mathf.Clamp01(e.age/1.25f)+i*14);
-            GameplayPixelGrid.Snap(e.text.rectTransform);
+            // The animated name can rise into the score on a compact phone,
+            // especially with a full status row over the enemy.
+            var rect = e.text.rectTransform;
+            if (header)
+            {
+                float ceiling = rect.parent.InverseTransformPoint(header.TransformPoint(0,header.rect.yMin,0)).y;
+                var pos = rect.localPosition;
+                pos.y = Mathf.Min(pos.y,ceiling - rect.rect.yMax - 2);
+                rect.localPosition = pos;
+            }
+            GameplayPixelGrid.Snap(rect);
         }
     }
     private void Clear() {foreach(var e in entries) if(e.text!=null) Destroy(e.text.gameObject);entries.Clear();}

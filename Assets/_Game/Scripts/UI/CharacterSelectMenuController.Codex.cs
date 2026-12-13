@@ -12,6 +12,8 @@ public sealed partial class CharacterSelectMenuController
     private RectTransform libraryScenery, viewport, entries, emptyJournal;
     private ScrollRect journalScroll;
     private Scrollbar scrollBar;
+    private Button sort;
+    private static Sprite JournalIcon => Resources.Load<Sprite>("UI/UpgradePick/Portraits/CardArt_chord-book");
     private const string JournalIntro = "Upgrades you’ve seen on your runs. Their bonuses last until the run ends.";
     private TMP_Text discovery, sortLabel, journalNote;
     private RunUpgradeDefinition inspectedCard;
@@ -34,7 +36,7 @@ public sealed partial class CharacterSelectMenuController
         cardPage = Box("CardLibrary", page, 0, 79, 360, 506);
         var counter = Picture("DiscoveryCounter", cardPage, ShopArt("Wallet"), 12, 0, 164, 31);
         discovery = Text("Discovered", counter.transform, "", 6, 4, 152, 22, 21);
-        var sort = Control("SortCards", cardPage, Art("Stats"), 184, 0, 164, 31, () =>
+        sort = Control("SortCards", cardPage, Art("Stats"), 184, 0, 164, 31, () =>
         {
             alphabetical = !alphabetical;
             RefreshJournal();
@@ -68,10 +70,16 @@ public sealed partial class CharacterSelectMenuController
         scrollBar.direction = Scrollbar.Direction.BottomToTop;
         journalScroll.verticalScrollbar = scrollBar;
 
-        emptyJournal = Picture("EmptyJournal", viewport, Art("Stats"), 14, 22, 302, 110).rectTransform;
-        Picture("CardEmblem", emptyJournal, GlobalMenuSkin.Load("Challenges"), 133, 10, 36, 32, true);
-        Text("FirstDiscovery", emptyJournal, "Reach a Resonance card choice to discover your first cards.",
-            17, 45, 268, 50, 22, TextAlignmentOptions.Midline, true);
+        // An empty journal can teach the first offer without revealing a card.
+        emptyJournal = Picture("EmptyJournal", viewport, Art("Stats"), 20, 28, 302, 148).rectTransform;
+        Picture("CardEmblem", emptyJournal, JournalIcon, 119, 9, 64, 53, true);
+        var diamond = Resources.Load<Sprite>("UI/Transition/DiamondClaimed");
+        Picture("LeftNotch", emptyJournal, diamond, 84, 27, 18, 18, true);
+        Picture("RightNotch", emptyJournal, diamond, 200, 27, 18, 18, true);
+        int first = CrystalResonanceTuning.Current.milestones[0];
+        Text("FirstDiscovery", emptyJournal, $"Reach {first} Resonance", 17, 61, 268, 28, 25).color = new Color32(255,215,116,255);
+        Text("FirstChoice", emptyJournal, "See three cards. Choose one. All three go in your journal.",
+            22, 88, 258, 48, 22, TextAlignmentOptions.Midline, true);
     }
 
     private void Heading(Transform parent, string caption, float x, float y, float width)
@@ -92,6 +100,43 @@ public sealed partial class CharacterSelectMenuController
         ShowPage(MenuPage.Gems);
     }
 
+    internal RectTransform[] ShowLevelLesson(out string lesson)
+    {
+        ShowPage(MenuPage.Characters);
+        int level = account.Level(selected.definition.PlayerId);
+        if (account.HasActiveRun)
+            lesson = "Finish your run first. Then spend gold here to level up for more HP and stronger gem hits!";
+        else if (level >= BalanceV1.Current.levelCap)
+            lesson = "Max level! Spend gold on your other defenders to raise their HP and gem damage for good.";
+        else
+        {
+            int price = BalanceV1.Current.UpgradeCost(level);
+            string action = account.Gold < price ? "Save" : "Spend";
+            lesson = $"{action} {price:N0} gold to level up. See the green numbers on the right? More HP and stronger gem hits!";
+        }
+        return new[] { (RectTransform)wallet.transform.parent, (RectTransform)currents[0].transform.parent,
+            (RectTransform)progress.transform.parent, levelUp.image.rectTransform };
+    }
+
+    internal RectTransform[] ShowJournalLesson()
+    {
+        masteryBackToRoster = false;
+        ShowPage(MenuPage.Cards);
+        // The previous rows stay parented until Unity finishes the frame.
+        // Follow the newly built card instead of the row queued for destruction.
+        var first = entries.Cast<RectTransform>().FirstOrDefault(row => row.gameObject.activeSelf);
+        return new[] { discovery.transform.parent as RectTransform, journalNote.transform.parent as RectTransform,
+            first ?? emptyJournal };
+    }
+
+    internal RectTransform[] ShowMasteryLesson(bool levels)
+    {
+        if (currentPage != MenuPage.Gems) OpenMasteryFromHome();
+        return levels
+            ? new[] { (RectTransform)rewardRows[2].transform, (RectTransform)rewardRows[3].transform }
+            : new[] { shapePanel, (RectTransform)rewardRows[1].transform };
+    }
+
     private void ShowPage(MenuPage target)
     {
         currentPage = target;
@@ -103,7 +148,7 @@ public sealed partial class CharacterSelectMenuController
         libraryScenery.gameObject.SetActive(!rosterOpen);
         cardPage.gameObject.SetActive(target == MenuPage.Cards);
         masteryPage.gameObject.SetActive(target == MenuPage.Gems);
-        titleLabel.text = rosterOpen ? "CHARACTERS" : target == MenuPage.Cards ? "CARDS" : "SPECIAL GEMS";
+        titleLabel.text = rosterOpen ? "CHARACTERS" : target == MenuPage.Cards ? "CARDS" : "GEM MASTERY";
         titleLabel.rectTransform.sizeDelta = new Vector2(rosterOpen ? 112 : 162, 28);
         if (target == MenuPage.Gems)
         {
@@ -145,6 +190,7 @@ public sealed partial class CharacterSelectMenuController
         foreach (var card in sorted) BuildEntry(card, count++);
         entries.sizeDelta = new Vector2(330, Mathf.Max(0, count * 68 - 4));
         discovery.text = $"{count} / {available.Length} DISCOVERED";
+        sort.interactable = count > 1;
         sortLabel.text = alphabetical ? "SORT: NAME" : "SORT: RARITY";
         emptyJournal.gameObject.SetActive(count == 0);
         journalScroll.StopMovement();
@@ -248,6 +294,7 @@ public sealed partial class CharacterSelectMenuController
     private void LayoutLibrary(float extra)
     {
         viewport.sizeDelta = new Vector2(330, 383 + extra);
+        emptyJournal.anchoredPosition = new Vector2(20, -Mathf.Round(38 + extra * .22f));
         ((RectTransform)scrollBar.transform).sizeDelta = new Vector2(10, 381 + extra);
         LayoutMastery(extra);
         UpdateRail();

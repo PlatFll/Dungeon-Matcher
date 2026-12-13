@@ -45,7 +45,9 @@ public sealed class SilverRoyalRelicProductionTests
     [UnityTest] public IEnumerator ProductionControlsAcrossZonesAndCharacters()
     {
         Size(720,1280);EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        yield return new EnterPlayMode();Directory.CreateDirectory(Root+"/Preview");Directory.CreateDirectory(Root+"/QA");
+        yield return new EnterPlayMode();
+        Application.runInBackground = true;
+        Directory.CreateDirectory(Root+"/Preview");Directory.CreateDirectory(Root+"/QA");
         string[] zones={"dungeon","magical-forest","drowned-court","ironvein-excavation","frostwake-peaks","drowned-court","drowned-court","drowned-court"};
         string[] ids={"skeleton","skeleton","skeleton","skeleton","skeleton","dungeon_attender","kobold_gunner","bardley"};
         for(int c=0;c<zones.Length;c++)
@@ -67,6 +69,9 @@ public sealed class SilverRoyalRelicProductionTests
                 GameplayPixelLayoutController.ValidationSafeArea=size.z==1?new Rect(24,96,size.x-48,size.y-216):(Rect?)null;
                 yield return Wait(.45f);Canvas.ForceUpdateCanvases();
                 var errors=GameplayPixelLayoutValidator.Validate(layout,out var report);Assert.That(errors,Is.Empty,report);
+                var camera = Camera.main.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                Assert.That(camera.refResolutionX, Is.EqualTo(360), zones[c]);
+                Assert.That(camera.refResolutionY, Is.EqualTo(640), zones[c]);
                 ValidateControls(layout,controls,ids[c]);
                 string key=zones[c]+"-"+ids[c]+"-"+size.x+"x"+size.y+(size.z==1?"-safe":"");
                 File.WriteAllText(Root+"/QA/"+key+".txt",report+"\nApproved shared controls, pixel scale, centered separate icon, margins and live wave label pass.\n");
@@ -102,6 +107,10 @@ public sealed class SilverRoyalRelicProductionTests
             float settleDeadline=Time.realtimeSinceStartup+90;
             while (!run.Continuation.CanCapture)
             {
+                // Editor resizing can pause the Game view after an accepted cast.
+                // Use the real Resume event, without releasing any board locks.
+                if (Application.isBatchMode && Time.timeScale == 0 && controls.IsModalOpen)
+                    GameplayPixelLayoutTests.BattleHudReady();
                 if (Time.realtimeSinceStartup >= settleDeadline)
                     Assert.Fail($"{ids[c]} in {zones[c]} after cast. Board ready={run.Board.CanCaptureContinuation}, " +
                         $"busy={run.Board.IsBusy}, waves ready={run.Waves.CanCaptureContinuation}, " +
@@ -130,13 +139,17 @@ public sealed class SilverRoyalRelicProductionTests
                 File.ReadAllBytes(AssetDatabase.GetAssetPath(holder.sprite)), "Both supplies use the hand-edited gold-diamond holder");
         Assert.That(controls.SettingsButton.image.sprite.rect.size,Is.EqualTo(new Vector2(84,84)));
         foreach(var im in supply)Assert.That(im.sprite.rect.size,Is.EqualTo(new Vector2(105,105)));
+        // At HD the 2x compact grid gives a 140px holder. Choosing the
+        // 1x large version by physical width alone gave only 105px here.
+        bool compact = Screen.width <= 720;
+        if (Screen.width == 720) Assert.AreEqual(2, layout.Current.Scale);
         foreach(var im in supply.Concat(new[]{plate,controls.SettingsButton.image,view.Engraving}))
         {
             Assert.That(im.sprite.texture.filterMode,Is.EqualTo(FilterMode.Point));
             // The new source canvases already contain the approved enlargement.
             // Assert their actual display density independently of layout helpers.
             float requested = supply.Contains(im) || im==controls.SettingsButton.image ?
-                (Screen.width>=720 ? 1 : 2f/3f) : 1;
+                (compact ? 2f/3f : 1) : 1;
             Assert.That(Bounds(im).width/im.sprite.rect.width,Is.EqualTo(layout.Current.Scale*requested).Within(.001));
             Assert.That(Bounds(im).height/im.sprite.rect.height,Is.EqualTo(layout.Current.Scale*requested).Within(.001));
             Assert.That(Bounds(im).xMin,Is.EqualTo(Mathf.Round(Bounds(im).xMin)).Within(.001));
@@ -194,7 +207,7 @@ public sealed class SilverRoyalRelicProductionTests
         Assert.That(wave.transform.Find("ResonanceTrack"),Is.Not.Null);
         // Requested large-phone sizes, fixed compact fallback, and precise rail
         // joins are independent of the production helper's implementation.
-        float expected = Screen.width>=720 ? 1.5f : 1;
+        float expected = compact ? 1 : 1.5f;
         Assert.That(Bounds(controls.SettingsButton.image).size,Is.EqualTo(Vector2.one*56*expected*layout.Current.Scale));
         foreach(var im in supply)
         {

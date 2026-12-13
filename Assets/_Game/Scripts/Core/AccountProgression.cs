@@ -99,6 +99,9 @@ public sealed class AccountProgression
 
     private static AccountProgression OpenCurrent()
     {
+#if UNITY_EDITOR
+        if (reviewProfile != null) return new AccountProgression(reviewProfile);
+#endif
         string legacy = Path.Combine(Application.persistentDataPath, "account-v1.json");
 #if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
         var storage = PhoneAccountStorage.ForDevice();
@@ -115,8 +118,28 @@ public sealed class AccountProgression
     public bool HasSeenLesson(string id) => state.seenLessons != null && state.seenLessons.Contains(id);
     public bool NeedsDungeonLesson => state.run == null && state.lastReward == null && state.bestWave == 0 &&
         !HasSeenLesson(DungeonTutorial.LessonId) && !HasSeenLesson("combat-clocks");
-    public bool RememberLesson(string id) => HasSeenLesson(id) || Commit(next=>
-    { next.seenLessons ??= new List<string>(); next.seenLessons.Add(id); });
+    public const string ShopLessonId = "merchant-counter-v1";
+    private const string HealingEquipped = "healing-bomb-equipped-v1";
+    public bool HasShopLesson => HasSeenLesson(DungeonTutorial.LessonId) && !HasSeenLesson(ShopLessonId);
+    public bool ShowHealingNotice => HasSeenLesson(DungeonTutorial.LessonId) &&
+        IsUnlocked(GemSpecialType.HealingBomb) && !HasSeenLesson(HealingEquipped);
+
+    public bool RememberLesson(string id)
+    {
+        if (HasSeenLesson(id)) return true;
+        bool award = id == DungeonTutorial.LessonId && !IsUnlocked(GemSpecialType.HealingBomb);
+        if (!Commit(next =>
+        {
+            next.seenLessons ??= new List<string>();
+            next.seenLessons.Add(id);
+            if (award) next.unlocked.Add(GemSpecialType.HealingBomb);
+        })) return false;
+        if (award) Unlocked?.Invoke(GemSpecialType.HealingBomb);
+        return true;
+    }
+    // The journal is a defensive deep copy. UI availability checks, including
+    // the merchant’s per-frame chatter gate, only need its presence.
+    public bool HasActiveRun => state.run != null;
     public AccountRunJournal ActiveRun => Clone(state.run);
     public int HighestLevel
     {
@@ -176,6 +199,17 @@ public sealed class AccountProgression
     {
         var storage = new PhoneAccountStorage(root, sign);
         return new AccountProgression(storage.Primary, false, storage, legacy);
+    }
+
+    // Exercise the real first read and a later retry without touching player data.
+    private static string reviewProfile;
+    public static IDisposable OpenDisposableProfileOnDemand(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException(nameof(path));
+        var prior = reviewProfile;
+        var restore = PushProfile(null);
+        reviewProfile = path;
+        return new RestoreProfile(() => { reviewProfile = prior; restore.Dispose(); });
     }
 
     public static IDisposable UseDisposableProfile(string path) => UseDisposableProfile(new AccountProgression(path));
@@ -239,6 +273,8 @@ public sealed class AccountProgression
             var entry = next.characters.Find(character => character.id == id);
             if (entry == null) { entry = new CharacterProgress { id = id }; next.characters.Add(entry); }
             entry.mastery = new List<GemMasteryReward> { build.StraightFive, build.LShape, build.TShape, build.CrossShape };
+            if (entry.mastery.Contains(GemMasteryReward.HealBomb) && !next.seenLessons.Contains(HealingEquipped))
+                next.seenLessons.Add(HealingEquipped);
         });
     }
 
@@ -536,6 +572,7 @@ public sealed class AccountProgression
             memorySeal?.Accept(protectedJson);
             state = next; PublishChanged(); return true;
         }
+        string stage = "staging";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
@@ -550,7 +587,8 @@ public sealed class AccountProgression
                     writer.Write(JsonUtility.ToJson(next, true)); writer.Flush(); stream.Flush(true);
                 }
             }
-            if (File.Exists(file)) ReplaceSaveFile(temporary);
+            stage = "replacement";
+            if (File.Exists(file)) ReplaceSaveFile(temporary, ref stage);
             else File.Move(temporary, file);
             loadedFromBackup = false;
             memorySeal?.Accept(protectedJson);
@@ -560,74 +598,76 @@ public sealed class AccountProgression
         catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
         {
             LastError = "Could not save account. No account changes were committed.";
-            Debug.LogError(LastError + " " + exception.Message + " (0x" + exception.HResult.ToString("X8") + ")");
+            Debug.LogError($"{LastError} [{stage} {exception.GetType().Name} 0x{exception.HResult:X8}] {exception.Message}");
             return false;
         }
         PublishChanged();
         return true;
     }
 
-    private void ReplaceSaveFile(string temporary)
+    private void ReplaceSaveFile(string temporary, ref string stage)
     {
-        // Windows readers can briefly deny delete/replace sharing. Retry only
-        // errors that leave both original filenames intact, using the same
-        // flushed transaction. Never publish wallet state before replacement.
+        // A Windows reader can hold the prior backup name through rotation.
+        // Use the same flushed transaction for bounded retries. Commit in memory
+        // only once the primary has been replaced.
         // A recovered wallet must not rotate its damaged primary over its last good backup.
         string previous = loadedFromBackup
             ? file + ".unreadable-" + Guid.NewGuid().ToString("N")
             : file + ".bak";
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        string stagedBackup = previous + ".tmp";
+        bool copyFlushed = false, backupReady = false;
+#endif
         for (int attempt = 0; ; attempt++)
         {
             try
             {
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-                try { File.Replace(temporary, file, previous); }
-                catch (IOException ex) when ((ex.HResult & 0xffff) == 1175)
+                // Rotate the two names separately. Replacing an existing file
+                // allows delete-sharing readers to finish with their old handle.
+                // A three-name replace can leave the old backup delete-pending.
+                if (!backupReady)
                 {
-                    // ReplaceFileW may fail to rotate its backup while both original
-                    // names still exist. Publish a copy of the prior generation first,
-                    // then atomically rename the already-flushed transaction over it.
-                    string stagedBackup = previous + ".tmp";
-                    using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
-                    using (var output = new FileStream(stagedBackup, FileMode.Create, FileAccess.Write, FileShare.None))
+                    if (!copyFlushed)
                     {
-                        input.CopyTo(output);
-                        output.Flush(true);
+                        stage = "backup copy";
+                        using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                        using (var output = new FileStream(stagedBackup, FileMode.Create, FileAccess.Write, FileShare.None))
+                        {
+                            input.CopyTo(output);
+                            output.Flush(true);
+                        }
+                        // A reader can briefly delay the rename. Retry just that
+                        // operation without opening and rewriting the staged copy.
+                        copyFlushed = true;
                     }
-                    MoveSaveFile(stagedBackup, previous);
-                    MoveSaveFile(temporary, file);
+                    stage = "backup replacement";
+                    if (File.Exists(previous)) File.Replace(stagedBackup, previous, null);
+                    else File.Move(stagedBackup, previous);
+                    backupReady = true;
                 }
+                stage = "primary replacement";
+                File.Replace(temporary, file, null);
 #else
                 File.Replace(temporary, file, previous);
 #endif
                 return;
             }
-            catch (IOException exception) when (attempt < 3 && IsTemporaryReplaceLock(exception))
+            catch (Exception exception) when (attempt < 3 && IsTemporaryReplaceLock(exception)
+                && File.Exists(temporary) && File.Exists(file))
             { System.Threading.Thread.Sleep(20 * (attempt + 1)); }
         }
     }
 
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "MoveFileExW",
-        CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
-    private static extern bool MoveFileEx(string source, string destination, uint flags);
-
-    private static void MoveSaveFile(string source, string destination)
+    private static bool IsTemporaryReplaceLock(Exception exception)
     {
-        const uint replaceExisting = 1, writeThrough = 8;
-        if (MoveFileEx(source, destination, replaceExisting | writeThrough)) return;
-        int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
-        throw new IOException(new System.ComponentModel.Win32Exception(error).Message,
-            unchecked((int)0x80070000) | error);
-    }
-#endif
-
-    private static bool IsTemporaryReplaceLock(IOException exception)
-    {
+        if (!(exception is IOException || exception is UnauthorizedAccessException)) return false;
         if (Application.platform != RuntimePlatform.WindowsEditor &&
             Application.platform != RuntimePlatform.WindowsPlayer) return false;
         int code = exception.HResult & 0xffff;
-        return code == 32 || code == 33 || code == 1175;
+        // A transient rename conflict can report access denied (5).
+        // A persistent lock or an ambiguous outcome must still fail closed.
+        return code == 5 || code == 32 || code == 33 || code == 1175;
     }
 
     private void PublishChanged()
@@ -702,6 +742,7 @@ public sealed class AccountProgression
                         save.discoveredCards.Add(owned.id);
         }
         save.characters ??= new List<CharacterProgress>();
+        save.seenLessons ??= new List<string>();
         save.unlocked ??= new List<GemSpecialType>();
         save.gold = Math.Max(0, save.gold);
         save.potions = Mathf.Clamp(save.potions, 0, 9999);
@@ -733,6 +774,16 @@ public sealed class AccountProgression
             save.run.initialBombCharges = Mathf.Clamp(save.run.initialBombCharges, save.run.bombCharges, 3);
         }
         foreach (var p in save.characters) p.level = Mathf.Clamp(p.level, 1, BalanceV1.Current.levelCap);
+        // First-play was added after existing players had already begun runs.
+        // Those players bypass the Dungeon lesson, so they must not be locked out forever.
+        if ((save.seenLessons.Contains(DungeonTutorial.LessonId) || save.seenLessons.Contains("combat-clocks") ||
+            save.lastReward != null || save.run != null || save.bestWave > 0) &&
+            !save.unlocked.Contains(GemSpecialType.HealingBomb))
+            save.unlocked.Add(GemSpecialType.HealingBomb);
+        if (!save.seenLessons.Contains(HealingEquipped) &&
+            (save.inheritedMastery?.Contains(GemMasteryReward.HealBomb) == true ||
+             save.characters.Exists(p => p.mastery?.Contains(GemMasteryReward.HealBomb) == true)))
+            save.seenLessons.Add(HealingEquipped);
         UnlockMilestones(save);
     }
     private static void UnlockMilestones(AccountSave save)
@@ -740,7 +791,11 @@ public sealed class AccountProgression
         int highest = 1;
         foreach (var p in save.characters) highest = Math.Max(highest, p.level);
         foreach (GemSpecialType type in Enum.GetValues(typeof(GemSpecialType)))
-            if (BalanceV1.Current.UnlockLevel(type) <= highest && !save.unlocked.Contains(type)) save.unlocked.Add(type);
+        {
+            int required = BalanceV1.Current.UnlockLevel(type);
+            if (required != BalanceV1.TutorialReward && required <= highest && !save.unlocked.Contains(type))
+                save.unlocked.Add(type);
+        }
     }
     private static void MigrateLegacySelections(AccountSave save,Func<string,bool> hasKey,Func<string,int> readValue)
     {

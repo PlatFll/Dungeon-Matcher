@@ -7,13 +7,25 @@ public sealed class RunControlsUI : MonoBehaviour
 {
     private RunSession session;
     private Canvas canvas;
+    private GameplayPixelLayoutController layout;
+    private RectTransform TopHud
+    {
+        get
+        {
+            if (!layout) layout = FindFirstObjectByType<GameplayPixelLayoutController>();
+            return layout ? layout.TopHud : null;
+        }
+    }
     private Canvas settingsCanvas;
     private RectTransform safeRoot, overlay, panel;
     private readonly Button[] slots = new Button[2];
     private readonly Image[] icons = new Image[2], cooldownFills = new Image[2];
     private readonly TMP_Text[] charges = new TMP_Text[2];
     private TMP_Text hint, music, sfx, saveError;
+    private RectTransform hintBacking;
     private TMP_Text motion, vibration;
+    private WaveTrackerUI plaque;
+    private CrystalResonanceHud scoreHud;
     private Button confirmBomb;
     private RectTransform abilityRect;
     private readonly System.Collections.Generic.Dictionary<Button, EnemySlotUI> enemyInspectButtons = new System.Collections.Generic.Dictionary<Button, EnemySlotUI>();
@@ -23,6 +35,7 @@ public sealed class RunControlsUI : MonoBehaviour
     private bool recoveryFailed;
     private bool settingsAfterEntry;
     private string lesson;
+    private long lessonEnemyId;
     private float lessonUntil;
     private float priorTimeScale;
     private static Sprite cooldownSprite;
@@ -91,8 +104,14 @@ public sealed class RunControlsUI : MonoBehaviour
             countBacking.GetComponent<Image>().raycastTarget=false;
             charges[i]=GameUi.Label("Charges",countBacking,"",new Vector2(22,16),Vector2.zero,12);
         }
-        hint=GameUi.Label("ConsumableHint",ability.transform.parent,"",new Vector2(400,28),Vector2.zero,16);
-        var plaque = FindFirstObjectByType<WaveTrackerUI>();
+        hintBacking = GameUi.Rect("HintBacking", ability.transform.parent, Vector2.zero, Vector2.zero);
+        var shadeBehindText = hintBacking.gameObject.AddComponent<Image>();
+        shadeBehindText.color = new Color32(20, 21, 34, 215);
+        shadeBehindText.raycastTarget = false;
+        hintBacking.gameObject.SetActive(false);
+        hint=GameUi.Label("ConsumableHint",ability.transform.parent,"",new Vector2(400,28),Vector2.zero,12);
+        if (BattlePresentationSkin.HasUnifiedControls) hint.textWrappingMode = TextWrappingModes.NoWrap;
+        plaque = FindFirstObjectByType<WaveTrackerUI>();
         if (plaque && session.Zone?.Definition)
             plaque.gameObject.AddComponent<ZoneHudBadges>().Initialize(session.Zone, this);
         confirmBomb=GameUi.Button("ConfirmBomb",safeRoot,"Use Bomb",new Vector2(150,40),new Vector2(0,-100),()=>session.ConfirmBomb());
@@ -112,22 +131,22 @@ public sealed class RunControlsUI : MonoBehaviour
         settingsRect.anchoredPosition=new Vector2(-20,BattlePresentationSkin.Folder!=null?-24:-18);
         // Enemy inspection remains available by tapping an enemy. There is no
         // separate Guide control in any zone, including legacy art fallbacks.
-        GameplayThemeSkin.Button(confirmBomb);
+        SettingsMenuArt.ApplyButton(confirmBomb,"Play");
         if(BattlePresentationSkin.HasUnifiedControls)
         {
-            var top=FindFirstObjectByType<GameplayPixelLayoutController>().TopHud;
+            var top = TopHud;
             BattlePresentationSkin.Button(settings,"Settings");
             BattlePresentationSkin.PlaceTopControl(settingsRect,"Settings",top);
         }
         else if(DungeonPixelLabBattleArt.Controls is DungeonPixelLabBattleArt nativeArt)
         {
-            var top=FindFirstObjectByType<GameplayPixelLayoutController>().TopHud;
+            var top = TopHud;
             settings.transform.SetParent(top,false);
             nativeArt.SkinControl(settingsRect,"Settings",top);
         }
         else if(BattlePresentationSkin.UsesReferenceKit)
         {
-            var top=FindFirstObjectByType<GameplayPixelLayoutController>().TopHud;
+            var top = TopHud;
             settingsRect.SetParent(top,false);
             if(settings.TryGetComponent<NativePixelUiSurface>(out var native))native.enabled=false;
             settings.gameObject.AddComponent<ReferenceKitSurface>().Initialize(new Rect(414,30,45,40),new Vector2(470,BattlePresentationSkin.ReferenceTopHeight));
@@ -145,7 +164,7 @@ public sealed class RunControlsUI : MonoBehaviour
             enemyInspectButtons.Add(inspect,slot);
         }
         var saveRetry=GameUi.Button("RetrySave",safeRoot,"Retry save",new Vector2(180,40),new Vector2(0,280),()=>session.RetrySave());
-        GameplayThemeSkin.Button(saveRetry);
+        SettingsMenuArt.ApplyButton(saveRetry);
         saveError=saveRetry.GetComponentInChildren<TMP_Text>();
         saveRetry.gameObject.SetActive(false);
     }
@@ -225,8 +244,12 @@ public sealed class RunControlsUI : MonoBehaviour
                     ((RectTransform)slotRect.parent).rect.height <= 80 ? -8 : -17);
             }
             slots[i].interactable=session.CanUse(kind)||(i==1&&session.Board.IsSelectingTarget);
-            icons[i].color=count>0?Color.white:new Color(0.3f,0.3f,0.3f,0.6f);
-            cooldownFills[i].fillAmount=count==0?1:cooldown/(CombatMoveClock.MoveEffects ? 2 : BalanceV1.Current.consumableCooldown);
+            // An empty slot is already muted by its disabled silver frame. A
+            // second dark cooldown curtain made both icons almost disappear.
+            icons[i].color = count > 0 ? Color.white : new Color(.76f,.76f,.82f,.63f);
+            cooldownFills[i].fillAmount = count > 0
+                ? cooldown / (CombatMoveClock.MoveEffects ? 2 : BalanceV1.Current.consumableCooldown) : 0;
+            if (count == 0) cooldown = 0; // Nothing will become usable when the timer expires.
             charges[i].text=cooldown>0?$"{count} | {Mathf.CeilToInt(cooldown)}{(CombatMoveClock.MoveEffects ? "m" : "s")}":count.ToString();
             Vector2 countSize=new Vector2(cooldown>0?60:22,16);
             charges[i].rectTransform.sizeDelta=countSize;
@@ -235,13 +258,23 @@ public sealed class RunControlsUI : MonoBehaviour
             ((RectTransform)charges[i].transform.parent).anchoredPosition=new Vector2(cooldown>0?0:23,-24)*holderScale;
         }
         hint.rectTransform.anchoredPosition=new Vector2(0,-((RectTransform)hint.transform.parent).rect.height*.5f+31);
-        UpdateLesson();
-        hint.rectTransform.sizeDelta=new Vector2(Mathf.Min(430,((RectTransform)hint.transform.parent).rect.width-12),28);
-        hint.fontSize=9;
+        hint.rectTransform.sizeDelta=new Vector2(Mathf.Min(430,((RectTransform)hint.transform.parent).rect.width-12),session.Board.IsSelectingTarget ? 36 : 28);
+        if (!BattlePresentationSkin.HasUnifiedControls) hint.fontSize = session.Board.IsSelectingTarget ? 16 : 9;
         // The compact strip has room for native controls and their energy bar,
         // but not the optional lesson caption over the buttons. Enemy inspection stays available.
         hint.gameObject.SetActive(BattlePresentationSkin.HasUnifiedControls ? ((RectTransform)hint.transform.parent).rect.height>110 : DungeonPixelLabBattleArt.Controls != null || ((RectTransform)hint.transform.parent).rect.height > 80);
-        hint.text=session.Board.IsSelectingTarget?(session.BombKind == ConsumableKind.ColorBomb ? "Choose a color, then confirm. Tap the bomb to cancel." : "Preview, then confirm. Tap Bomb to cancel.\nBarricades take 1 hit; specials can extend the blast."):lesson ?? "";
+        var aim = session.Player.GetComponent<PlayerAbilityController>();
+        bool choosingAbility = aim && (aim.IsChoosingEnemy || aim.IsChoosingCell);
+        bool compactIronvein = !BattlePresentationSkin.HasUnifiedControls && IronveinBattleAssembly.Current &&
+            UnityEngine.Device.Screen.width < 448 && DungeonPixelLabBattleArt.Controls != null;
+        if (hint.isActiveAndEnabled && !compactIronvein && !session.Board.IsSelectingTarget && !choosingAbility)
+            UpdateLesson();
+        hint.text = !session.Board.IsSelectingTarget ? lesson ?? ""
+            : session.HasBombPreview ? (session.BombKind == ConsumableKind.ColorBomb
+                ? "Clear color? Tap bomb to cancel."
+                : "Bombs chain. Tap bomb to cancel.")
+            : session.BombKind == ConsumableKind.ColorBomb ? "Pick a color. Tap bomb to cancel."
+            : "Tap a gem. Tap bomb to cancel.";
         confirmBomb.gameObject.SetActive(session.HasBombPreview && session.Board.IsSelectingTarget);
         if (confirmBomb.gameObject.activeSelf)
         {
@@ -250,19 +283,19 @@ public sealed class RunControlsUI : MonoBehaviour
         }
         if(BattlePresentationSkin.HasUnifiedControls)
         {
-            var top=FindFirstObjectByType<GameplayPixelLayoutController>().TopHud;
+            var top = TopHud;
             BattlePresentationSkin.PlaceTopControl((RectTransform)SettingsButton.transform,"Settings",top);
             foreach(var c in charges)GameplayPixelGrid.Snap((RectTransform)c.transform.parent);
         }
         else if(DungeonPixelLabBattleArt.Controls is DungeonPixelLabBattleArt controlArt)
         {
-            var top=FindFirstObjectByType<GameplayPixelLayoutController>().TopHud;
+            var top = TopHud;
             controlArt.PlaceControl((RectTransform)SettingsButton.transform,"Settings",top);
             float u=DungeonPixelLabBattleArt.Unit(canvas);
             hint.rectTransform.sizeDelta=new Vector2(Mathf.Min(430,((RectTransform)hint.transform.parent).rect.width-12),28);
             foreach(var c in charges) {var r=(RectTransform)c.transform.parent;r.anchoredPosition=new Vector2(15,-16)*u;GameplayPixelGrid.Snap(r);r.SetAsLastSibling();}
             var hud=(RectTransform)hint.transform.parent;
-            if(IronveinBattleAssembly.Current && UnityEngine.Device.Screen.width<448)
+            if(compactIronvein)
             {
                 // Keep the compact caption below the native controls, not across their icons.
                 hint.text=session.Board.IsSelectingTarget?"PREVIEW, THEN CONFIRM.":"THINKING IS SAFE. TAP AN ENEMY TO INSPECT.";
@@ -277,14 +310,42 @@ public sealed class RunControlsUI : MonoBehaviour
                 hint.rectTransform.anchoredPosition=new Vector2(0,-hud.rect.height*.5f+8);
             }
         }
-        var aim = session.Player.GetComponent<PlayerAbilityController>();
-        if (aim != null && (aim.IsChoosingEnemy || aim.IsChoosingCell))
+        if (choosingAbility)
         {
-            hint.text = aim.IsChoosingEnemy ? "TAP AN ENEMY TO TARGET" : "TAP A GEM TO OPEN PORTALS";
+            if (!BattlePresentationSkin.HasUnifiedControls) hint.fontSize = 16;
+            hint.text = aim.IsChoosingEnemy ? "Tap a foe. Tap skill to cancel." : "Tap a gem. Tap skill to cancel.";
+        }
+        FitHintBacking();
+        bool aiming = choosingAbility || session.Board.IsSelectingTarget;
+        if (aiming && !scoreHud && plaque) scoreHud = plaque.GetComponent<CrystalResonanceHud>();
+        if (scoreHud)
+        {
+            string prompt = null;
+            if (aiming && !hint.isActiveAndEnabled)
+                prompt = choosingAbility ? (aim.IsChoosingEnemy ? "TAP A FOE" : "TAP A GEM")
+                    : session.HasBombPreview ? "USE BOMB?"
+                    : session.BombKind == ConsumableKind.ColorBomb ? "PICK COLOR" : "AIM BOMB";
+            scoreHud.SetAimPrompt(prompt);
         }
         if(saveError!=null)saveError.transform.parent.gameObject.SetActive(session.NeedsSaveRetry);
         if(session.IsVictory&&!session.Board.IsBusy&&!victoryShown){victoryShown=true;OpenVictory();}
     }
+    // Bright scenery (especially snow) can erase the ends of a white caption.
+    // Fit just the visible line, including the first frame after a target change.
+    private void FitHintBacking()
+    {
+        bool visible = hint.isActiveAndEnabled && !string.IsNullOrWhiteSpace(hint.text);
+        hintBacking.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        PixelTextFitter.Apply(hint);
+        var rect = hint.rectTransform;
+        hintBacking.anchoredPosition = rect.anchoredPosition;
+        hintBacking.sizeDelta = new Vector2(
+            Mathf.Min(rect.rect.width + 6, Mathf.Ceil(hint.preferredWidth) + 12),
+            Mathf.Min(rect.rect.height, Mathf.Ceil(hint.preferredHeight) + 2));
+    }
+
     public void OpenSettings()
     {
         // A background pause must not open a second modal underneath the
@@ -327,22 +388,34 @@ public sealed class RunControlsUI : MonoBehaviour
     {
         if (DungeonTutorial.Current) return;
         if(session.Continuation.IsRestoring || session.IsFinished || Time.timeScale<=0) return;
-        if(lesson!=null && Time.time<lessonUntil) return;
+        if (Time.time < lessonUntil)
+        {
+            // The target may leave before the eight-second caption ends.
+            // Keep the original spacing even when the player reads it early.
+            if (lessonEnemyId == 0) return;
+            foreach (var actor in session.Waves.ActiveEnemies)
+                if (actor && !actor.IsDefeated && actor.PersistentId == lessonEnemyId) return;
+            lesson = null;
+            lessonEnemyId = 0;
+            return;
+        }
         lesson=null;
         var account=AccountProgression.Current;
         if(!account.HasSeenLesson("combat-clocks") && !account.HasSeenLesson(DungeonTutorial.LessonId))
-        { ShowLesson("combat-clocks",CombatMoveClock.Unified ? "Attacks and abilities count moves. Thinking is safe.\nTap an enemy to inspect." : CombatMoveClock.MoveBasics ? "Legacy forest test: attacks and abilities count moves." : "Attacks count seconds; abilities count moves.\nTap an enemy to inspect while paused."); return; }
+        { ShowLesson("combat-clocks",CombatMoveClock.MoveBasics
+            ? "Hits count moves. Tap a foe for info."
+            : "Hits count seconds. Tricks count moves."); return; }
         foreach(var enemy in session.Waves.ActiveEnemies)
         {
-            if(!enemy.HasSpecialAbility) continue;
+            if(!enemy || enemy.IsDefeated || !enemy.HasSpecialAbility) continue;
             string key="mechanic-"+enemy.Definition.SpecialAbilityKind;
             if(!account.HasSeenLesson(key))
-            { ShowLesson(key,$"New threat: {enemy.Definition.DisplayName}.\nTap its portrait to learn the counter."); return; }
+            { ShowLesson(key,$"Tap {enemy.Definition.DisplayName} for info",enemy.PersistentId); return; }
         }
     }
-    private void ShowLesson(string key,string text)
+    private void ShowLesson(string key,string text, long enemyId = 0)
     {
-        if(AccountProgression.Current.RememberLesson(key)) { lesson=text; lessonUntil=Time.time+8; }
+        if(AccountProgression.Current.RememberLesson(key)) { lesson=text; lessonEnemyId=enemyId; lessonUntil=Time.time+8; }
     }
     private void InspectOrTarget(EnemyActor enemy)
     {
@@ -355,6 +428,7 @@ public sealed class RunControlsUI : MonoBehaviour
     public void OpenEnemyDetail(EnemyActor enemy)
     {
         if (enemy == null || enemy.IsDefeated || !BeginDetail()) return;
+        if (lessonEnemyId == enemy.PersistentId && lessonEnemyId != 0) { lesson = null; lessonEnemyId = 0; }
         var puppet = session.Player.GetComponent<MarionetteRuntime>();
         bool canCut = enemy.GetComponent<PuppetTether>()?.Moves > 0 && puppet?.CanCut == true;
         BuildDetail(enemy.Definition.DisplayName, CombatGuide.Enemy(enemy), enemy.Definition.FallbackVisualSprite,
@@ -390,7 +464,10 @@ public sealed class RunControlsUI : MonoBehaviour
     {
         const float width = 304;
         const float bodyWidth = 250;
-        float bodyTop = sprite ? 146 : 84;
+        // Full-body sprites include animation margins. Leave them more space
+        // than a status glyph without enlarging icons or shrinking long descriptions.
+        float iconSize = sprite ? Mathf.Clamp(Mathf.Max(sprite.rect.width, sprite.rect.height),56,92) : 0;
+        float bodyTop = sprite ? 90 + iconSize : 84;
         overlay.GetComponent<Image>().color = new Color(0, 0, 0, .65f);
         var stage = GlobalMenuSkin.Root(overlay, "InspectionStage", new Vector2(328, 584), true);
         panel = GameUi.Rect("Panel", stage, new Vector2(width, 300), Vector2.zero);
@@ -398,11 +475,13 @@ public sealed class RunControlsUI : MonoBehaviour
         body.textWrappingMode = TextWrappingModes.Normal;
         PixelTextFitter.ApplyNativeMenu(body, 24);
         float textHeight = Mathf.Ceil(body.GetPreferredValues(description, bodyWidth, Mathf.Infinity).y) + 8;
-        float height = bodyTop + textHeight + (extra != null ? 120 : 72);
+        const float backInset = 72;
+        const float actionGap = 52;
+        float height = bodyTop + textHeight + 12 + backInset + (extra != null ? actionGap : 0);
         SettingsMenuArt.Frame(panel, title, height);
         if (sprite)
         {
-            var icon = GameUi.Rect("DetailIcon", panel, Vector2.one * 56, Vector2.up * (height / 2 - 106)).gameObject.AddComponent<Image>();
+            var icon = GameUi.Rect("DetailIcon", panel, Vector2.one * iconSize, Vector2.up * (height / 2 - 78 - iconSize * .5f)).gameObject.AddComponent<Image>();
             icon.sprite = sprite;
             icon.preserveAspect = true;
             icon.raycastTarget = false;
@@ -410,8 +489,8 @@ public sealed class RunControlsUI : MonoBehaviour
         body.transform.SetAsLastSibling();
         body.rectTransform.sizeDelta = new Vector2(bodyWidth, textHeight);
         body.rectTransform.anchoredPosition = Vector2.up * (height / 2 - bodyTop - textHeight / 2);
-        if (extra != null) SettingsMenuArt.Action(panel, "CutStrings", "CUT THE STRINGS", "EndRun", height - 108, extra);
-        SettingsMenuArt.Action(panel, backName, backLabel, "Back", height - 58, back ?? Close);
+        if (extra != null) SettingsMenuArt.Action(panel, "CutStrings", "CUT THE STRINGS", "EndRun", height - backInset - actionGap, extra);
+        SettingsMenuArt.Action(panel, backName, backLabel, "Back", height - backInset, back ?? Close);
     }
 
     private void BuildOverlay(string title)
@@ -448,18 +527,23 @@ public sealed class RunControlsUI : MonoBehaviour
     }
     private void OpenVictory()
     {
-        Close();BuildOverlay("Artifact defended!");Pause();
-        panel.gameObject.AddComponent<GlobalMenuPixelRoot>().Initialize(panel.sizeDelta, true);
-        GameUi.Label("Reward",panel,(session.RewardFinalized?AccountProgression.Current.LastReward:AccountProgression.Current.PreviewReward("Victory"))?.ToString()??"Saving reward...",new Vector2(330,150),new Vector2(0,25),21);
-        GameUi.Button("Retry",panel,"Retry",new Vector2(280,44),new Vector2(0,-85),()=>Exit("Game"));
-        GameUi.Button("Menu",panel,"Quit to Menu",new Vector2(280,44),new Vector2(0,-140),()=>Exit("MainMenu"));
+        Close();
+        CreateOverlay();
+        Pause();
+        var stage = GlobalMenuSkin.Root(overlay,"VictoryStage",new Vector2(360,640));
+        panel = GameUi.Rect("Panel",stage,new Vector2(304,388),Vector2.zero);
+        SettingsMenuArt.Frame(panel,"Artifact defended!",388);
+        var reward = session.RewardFinalized ? AccountProgression.Current.LastReward : AccountProgression.Current.PreviewReward("Victory");
+        SettingsMenuArt.Body(panel,"Reward",reward?.ToString() ?? "Saving reward...",88,130);
+        SettingsMenuArt.Action(panel,"Retry","Retry","Retry",244,()=>Exit("Game"),false);
+        SettingsMenuArt.Action(panel,"Menu","Quit to menu","Back",302,()=>Exit("MainMenu"),true);
     }
     private void Exit(string scene)
     {
         RestorePause();
         if(session.ExitTo(scene))return;
         Pause();
-        if(panel!=null)GameUi.Label("SaveFailed",panel,"Save failed. Check storage, then retry.",new Vector2(350,36),new Vector2(0,115),17);
+        SaveFailed();
     }
     private void Suspend()
     {
@@ -467,12 +551,13 @@ public sealed class RunControlsUI : MonoBehaviour
         bool success=session.SuspendToMenu();
         if(success) return;
         Pause();
-        if(panel!=null && panel.Find("SaveFailed")==null)
-        {
-            if(panel.GetComponentInParent<GlobalMenuPixelRoot>()!=null)
-                GlobalMenuSkin.Label("SaveFailed",panel,"COULD NOT SAVE. CHECK STORAGE AND TRY AGAIN.",new Vector2(304,32),new Vector2(0,-290),16);
-            else GameUi.Label("SaveFailed",panel,"Could not save. Check storage and try again.",new Vector2(380,35),new Vector2(0,-290),16);
-        }
+        SaveFailed();
+    }
+    private void SaveFailed()
+    {
+        if (!panel || panel.Find("SaveFailed")) return;
+        var error = SettingsMenuArt.Body(panel,"SaveFailed","Save failed. Check storage and retry.",panel.rect.height + 4,28,17);
+        error.color = new Color32(255,205,115,255);
     }
     public void Close()
     {

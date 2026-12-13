@@ -68,6 +68,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         selected = Array.Find(roster, e => e.definition.PlayerId == CharacterSelectionSettings.SelectedPlayerId) ??
             roster.FirstOrDefault();
         ShowPage(MenuPage.Characters);
+        RevealSelection();
         feedback.text = "";
         Refresh();
         Layout();
@@ -80,6 +81,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         CharacterSelectionSettings.SetSelectedPlayerId(entry.definition.PlayerId);
         if (changed) MenuSoundPlayer.Play(MenuCue.Socket);
         selected = entry;
+        RevealSelection();
         feedback.text = "";
         Refresh();
     }
@@ -93,7 +95,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         bool capped = level >= BalanceV1.Current.levelCap;
         int next = capped ? level : level + 1;
         int cost = BalanceV1.Current.UpgradeCost(level);
-        bool savedRun = account.ActiveRun != null;
+        bool savedRun = account.HasActiveRun;
         wallet.text = account.Gold.ToString("N0");
         SetPreview(definition);
         nameLabel.text = selected.title.ToUpperInvariant();

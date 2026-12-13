@@ -379,7 +379,7 @@ public sealed class PlayerPanelUI : MonoBehaviour
         if (playerHealthText != null)
         {
             playerHealthText.text =
-                ModularHealthBarUI.FormatHealth(currentHealth, maximumHealth);
+                ModularHealthBarUI.FormatHealth(currentHealth, maximumHealth, CombatBarRect);
 
             playerHealthText.enabled =
                 true;
@@ -444,7 +444,7 @@ public sealed class PlayerPanelUI : MonoBehaviour
         }
 
         playerHealthText.enableAutoSizing = true;
-        if(DungeonPixelLabBattleArt.Controls) playerHealthText.textWrappingMode = TextWrappingModes.NoWrap;
+        playerHealthText.textWrappingMode = TextWrappingModes.NoWrap;
         playerHealthText.fontSize = HealthTextMaximumFontSize;
         playerHealthText.fontSizeMin = HealthTextMinimumFontSize;
         playerHealthText.fontSizeMax = HealthTextMaximumFontSize;

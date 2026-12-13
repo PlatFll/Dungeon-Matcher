@@ -31,6 +31,22 @@ public sealed class DungeonTutorialTests
         }
     }
 
+    private static IEnumerator WaitForButton(string name)
+    {
+        // Unity can report the new Game view size before the raycaster changes
+        // projection. Wait for the actual control to own its hit, not a timer.
+        var hits = new List<RaycastResult>();
+        yield return Until(() =>
+        {
+            var control = GameObject.Find(name);
+            if (!control || !EventSystem.current) return false;
+            hits.Clear();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current)
+                { position = Center(control.transform), pointerId = -1 }, hits);
+            return hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() == control.GetComponent<Button>();
+        }, "raycast for " + name);
+    }
+
     private static void Tap(Vector2 point, string expected = null, Vector2? end = null)
     {
         var pointer = new PointerEventData(EventSystem.current) { position = point, pointerId = -1, pressPosition = point };
@@ -135,6 +151,7 @@ public sealed class DungeonTutorialTests
         Assert.IsTrue(account.NeedsDungeonLesson);
         yield return SceneManager.LoadSceneAsync("MainMenu");
         yield return new WaitForSecondsRealtime(.4f);
+        yield return WaitForButton("PlayButton");
         Tap(Center(GameObject.Find("PlayButton").transform));
         yield return Until(()=>GameObject.Find("MousePortal"), "merchant appeared");
         yield return CapturePortal(true);
@@ -168,6 +185,246 @@ public sealed class DungeonTutorialTests
 
     [UnityTest] public IEnumerator StartGameSelectsRattlebonesAfterFirstLesson() => Play(true, 360, 640);
     [UnityTest] public IEnumerator TallPhoneReturnToMenuKeepsSelection() => Play(false, 1080, 2400);
+    [UnityTest] public IEnumerator FirstShopTourEquipsHealingBeforeAnyGoldIsEarned() => Play(false, 1080, 2400, visitShop: true);
+
+    private static IEnumerator Click(string control)
+    {
+        yield return WaitForButton(control);
+        Tap(Center(GameObject.Find(control).transform));
+        yield return null;
+    }
+
+    [UnityTest] public IEnumerator CrossCharacterUnlocksReflectOnTheActualMasteryPage()
+    {
+        GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(1080, 2400));
+        folder = Directory.CreateDirectory(Path.GetFullPath(".utmp/MasteryUnlocks/" + Guid.NewGuid().ToString("N"))).FullName;
+        path = Path.Combine(folder, "profile.json");
+        File.WriteAllText(path, JsonUtility.ToJson(new AccountSave { gold = 7000 }));
+        profile = AccountProgression.UseDisposableProfile(path);
+        selection = CharacterSelectionSettings.UseTemporarySelection("bardley");
+        account = AccountProgression.Current;
+        yield return SceneManager.LoadSceneAsync("MainMenu");
+        yield return WaitForButton("CharactersButton");
+        Assert.IsNull(GameObject.Find("ShopNotice"));
+        yield return Click("CharactersButton");
+        yield return Click("SpecialGemsTab");
+        bool Unlocked(string action) => GameObject.Find(action).GetComponent<Button>().interactable;
+        Assert.IsTrue(Unlocked("AssignColorCrystal"));
+        Assert.IsFalse(Unlocked("AssignHealBomb"));
+        Assert.IsFalse(Unlocked("AssignPoisonBomb"));
+        Assert.IsFalse(Unlocked("AssignShieldBomb"));
+        Assert.IsNull(GameObject.Find("HealingNotice"));
+        yield return new WaitForSecondsRealtime(.3f);
+        yield return Capture("before-tutorial");
+        Assert.True(account.RememberLesson(DungeonTutorial.LessonId));
+        yield return Click("CharactersTab");
+        foreach (int milestone in new[] { 7, 15 })
+        {
+            yield return Click("BardleyButton");
+            for (int target = account.Level("bardley") + 1; target <= milestone; target++)
+            {
+                yield return Click("LevelUp");
+                Assert.That(account.Level("bardley"), Is.EqualTo(target));
+                yield return new WaitForSecondsRealtime(.18f);
+            }
+            yield return Capture("bardley-level-" + milestone);
+            yield return Click("RattlebonesButton");
+            yield return Click("SpecialGemsTab");
+            Assert.AreEqual(1, account.Level("skeleton"));
+            Assert.IsTrue(Unlocked("AssignHealBomb"));
+            Assert.IsTrue(Unlocked("AssignPoisonBomb"));
+            Assert.AreEqual(milestone == 15, Unlocked("AssignShieldBomb"));
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("rattlebones-after-" + milestone);
+            yield return Click("CharactersTab");
+        }
+    }
+
+    [UnityTest] public IEnumerator GuidedShopVisitsRealPagesAndAssignsOnlyAfterConsent() => VisitShop(false);
+    [UnityTest] public IEnumerator CompactShopGuideKeepsLevelPreviewClearOfTheMouse() => VisitShop(false, compact: true);
+    [UnityTest] public IEnumerator SkippingShopGuideKeepsTheNewBombAndDoesNotResetTheShop() => VisitShop(true);
+
+    [UnityTest] public IEnumerator MaxedDefenderHasNoPriceInTheGuide() => ReadLockedUpgrade(true);
+    [UnityTest] public IEnumerator SavedRunDefersTheUpgradeUntilAfterCombat() => ReadLockedUpgrade(false);
+
+    private IEnumerator ReadLockedUpgrade(bool capped)
+    {
+        GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(360,640));
+        var save = new AccountSave { gold = 500 };
+        int level = capped ? BalanceV1.Current.levelCap : 1;
+        save.characters.Add(new CharacterProgress { id = "bardley", level = level });
+        folder = Directory.CreateDirectory(Path.GetFullPath(".utmp/Tour/"+Guid.NewGuid().ToString("N"))).FullName;
+        path = Path.Combine(folder,"profile.json");
+        File.WriteAllText(path, JsonUtility.ToJson(save));
+        profile = AccountProgression.UseDisposableProfile(path);
+        selection = CharacterSelectionSettings.UseTemporarySelection("bardley");
+        account = AccountProgression.Current;
+        Assert.IsTrue(account.RememberLesson(DungeonTutorial.LessonId));
+        yield return SceneManager.LoadSceneAsync("MainMenu");
+        yield return WaitForButton("ShopButton");
+        if (!capped) Assert.IsNotEmpty(account.BeginRun("bardley"));
+        yield return Click("ShopButton");
+        yield return WaitForButton("NextTour");
+        yield return new WaitForSecondsRealtime(.35f);
+        yield return Click("NextTour");
+        yield return Until(()=>GameObject.Find("MerchantLine"),"level lesson");
+        Tap(TextCenter,"TourFocus");
+        yield return null;
+        var line = GameObject.Find("MerchantLine").GetComponent<TMP_Text>();
+        StringAssert.StartsWith(capped ? "Max level!" : "Finish your run first.", line.text);
+        Assert.IsFalse(line.isTextOverflowing, line.text);
+        Assert.IsFalse(GameObject.Find("LevelUp").GetComponent<Button>().interactable);
+        if (capped) Assert.AreEqual("MAX LEVEL", GameObject.Find("GoldCost").GetComponent<TMP_Text>().text);
+        yield return Capture(capped ? "level-cap" : "level-locked");
+        yield return Click("SkipTour");
+        yield return Until(()=>!GameObject.Find("TourFocus"),"guide dismissed");
+        Assert.AreEqual(500,account.Gold);
+        Assert.AreEqual(level,account.Level("bardley"));
+        Assert.AreEqual(!capped,account.HasActiveRun);
+        Assert.IsFalse(account.HasShopLesson);
+    }
+
+    private IEnumerator VisitShop(bool skip, bool compact = false)
+    {
+        PresentationPreferences.SetReducedMotion(skip || compact);
+        GameplayPixelLayoutTests.SetGameViewSize(skip || compact ? new Vector2Int(360,640) : new Vector2Int(1080,2400));
+        folder = Directory.CreateDirectory(Path.GetFullPath(".utmp/Tour/"+Guid.NewGuid().ToString("N"))).FullName;
+        path = Path.Combine(folder,"profile.json");
+        var save = new AccountSave { gold = 500 };
+        if (compact) save.discoveredCards = new List<string> { "prototype_gem_grinder" };
+        File.WriteAllText(path,JsonUtility.ToJson(save));
+        profile = AccountProgression.UseDisposableProfile(path);
+        selection = CharacterSelectionSettings.UseTemporarySelection("bardley");
+        account = AccountProgression.Current;
+        Assert.IsTrue(account.RememberLesson(DungeonTutorial.LessonId));
+        yield return SceneManager.LoadSceneAsync("MainMenu");
+        if (compact)
+        {
+            // A player can browse the journal before visiting the marked Shop.
+            yield return Click("CharactersButton");
+            yield return Click("CardsTab");
+            Assert.IsNotNull(GameObject.Find("prototype_gem_grinder"));
+            yield return Click("BackButton");
+        }
+        yield return WalkCounter(skip, 500);
+        var menu = Object.FindFirstObjectByType<MainMenuController>();
+        menu.ShowHome();
+        Assert.IsNull(GameObject.Find("ShopNotice"));
+        yield return Click("ShopButton");
+        yield return new WaitForSecondsRealtime(.5f);
+        Assert.IsNull(GameObject.Find("TourFocus"));
+    }
+
+    private IEnumerator WalkCounter(bool skip, int expectedGold)
+    {
+        yield return WaitForButton("ShopButton");
+        Assert.IsNotNull(GameObject.Find("ShopNotice"));
+        yield return Capture("01-shop-alert");
+        yield return Click("ShopButton");
+        yield return WaitForButton("NextTour");
+        yield return new WaitForSecondsRealtime(.5f);
+        Tap(Center(GameObject.Find("Shopkeeper").transform),"TourFocus");
+        yield return null;
+        yield return Capture("02-supplies");
+        Assert.IsFalse(GameObject.Find("PackingTip").GetComponent<TMP_Text>().isTextOverflowing);
+        if (expectedGold == 0)
+        {
+            var shop = Object.FindFirstObjectByType<ShopMenuController>();
+            int purchases = 0;
+            foreach (var action in shop.GetComponentsInChildren<Button>())
+            {
+                if (action.name != "Buy") continue;
+                purchases++;
+                Assert.IsFalse(action.interactable);
+                StringAssert.Contains("Need",action.GetComponentInChildren<TMP_Text>().text);
+            }
+            Assert.AreEqual(Enum.GetValues(typeof(ConsumableKind)).Length,purchases);
+        }
+        if (skip)
+        {
+            yield return Click("SkipTour");
+            Assert.IsNotNull(GameObject.Find("Shopkeeper"));
+        }
+        else
+        {
+            foreach (var page in new[] { "02a-characters","03-cards","04-healing","05-levels" })
+            {
+                yield return Click("NextTour");
+                yield return new WaitForSecondsRealtime(.32f);
+                Tap(TextCenter,"TourFocus");
+                yield return null;
+                var text = GameObject.Find("MerchantLine").GetComponent<TMP_Text>();
+                Assert.IsFalse(text.isTextOverflowing, text.text);
+                if (page == "02a-characters")
+                {
+                    int level = account.Level("bardley");
+                    int cost = BalanceV1.Current.UpgradeCost(level);
+                    string verb = expectedGold < cost ? "Save" : "Spend";
+                    StringAssert.Contains($"{verb} {cost:N0} gold to level up", text.text);
+                    var upgrade = GameObject.Find("LevelUp").GetComponent<Button>();
+                    Assert.AreEqual(expectedGold >= cost, upgrade.interactable);
+                    var guide = GameplayPixelLayoutController.ScreenRect((RectTransform)GameObject.Find("MerchantGuide").transform);
+                    Assert.Less(guide.yMax, GameplayPixelLayoutController.ScreenRect(upgrade.image.rectTransform).yMin);
+                    foreach (int stat in new[] { 1, 2 })
+                    {
+                        var current = GameObject.Find("Current" + stat).GetComponent<TMP_Text>();
+                        var preview = GameObject.Find("Next" + stat).GetComponent<TMP_Text>();
+                        Assert.AreNotEqual(current.text, preview.text);
+                        Assert.Greater(preview.color.g, preview.color.r);
+                    }
+                    // Even an affordable Level Up must be a read-only example during the tour.
+                    Tap(Center(upgrade.transform),"TourFocus");
+                    yield return null;
+                    Assert.AreEqual(expectedGold,account.Gold);
+                    Assert.AreEqual(level,account.Level("bardley"));
+                    yield return Capture(page);
+                    continue;
+                }
+                Assert.IsNotNull(GameObject.Find(page == "03-cards" ? "CardLibrary" : "HealingNotice"));
+                if (page == "05-levels")
+                {
+                    Assert.IsFalse(GameObject.Find("AssignPoisonBomb").GetComponent<Button>().interactable);
+                    Assert.IsFalse(GameObject.Find("AssignShieldBomb").GetComponent<Button>().interactable);
+                    Assert.That(text.text, Does.Contain("7").And.Contain("15"));
+                    Tap(Center(GameObject.Find("AssignHealBomb").transform),"TourFocus");
+                }
+                yield return Capture(page);
+                if (page == "03-cards")
+                {
+                    var first = GameObject.Find("EmptyJournal") ?? GameObject.Find("prototype_gem_grinder");
+                    Assert.IsNotNull(first);
+                    var shade = GameObject.Find("TourFocus").GetComponent<TutorialSpotlight>();
+                    var openings = (List<Rect>)typeof(TutorialSpotlight).GetField("holes",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(shade);
+                    Assert.IsTrue(openings.Exists(hole => hole.Contains(Center(first.transform))),
+                        "The guide must light the visible card or the first-discovery panel after the journal rebuilds.");
+                }
+            }
+            yield return Click("NextTour");
+        }
+        yield return Until(()=>!GameObject.Find("TourFocus"),"tour finished");
+        Assert.AreEqual(expectedGold,account.Gold);
+        Assert.IsTrue(account.ShowHealingNotice);
+        Assert.IsFalse(new AccountProgression(path).HasShopLesson);
+        foreach (GemMasteryShape s in Enum.GetValues(typeof(GemMasteryShape)))
+            Assert.AreEqual(GemMasteryReward.ColorCrystal,GemMasterySettings.GetReward(s));
+        if (!skip)
+        {
+            yield return Click("TShape");
+            yield return Click("AssignHealBomb");
+            Assert.IsFalse(GameObject.Find("HealingNotice"));
+            Assert.IsFalse(new AccountProgression(path).ShowHealingNotice);
+            Assert.AreEqual(GemMasteryReward.HealBomb,GemMasterySettings.GetReward(GemMasteryShape.TShape));
+            Assert.AreEqual(GemMasteryReward.ColorCrystal,GemMasterySettings.GetReward(GemMasteryShape.CrossShape));
+            using (CharacterSelectionSettings.UseTemporarySelection("skeleton"))
+                Assert.AreEqual(GemMasteryReward.ColorCrystal,GemMasterySettings.GetReward(GemMasteryShape.TShape));
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("06-equipped");
+        }
+        Assert.AreEqual(expectedGold,account.Gold);
+        foreach (ConsumableKind kind in Enum.GetValues(typeof(ConsumableKind)))
+            Assert.Zero(account.Owned(kind));
+    }
 
     [UnityTest] public IEnumerator InterruptedLessonCanRestart()
     {
@@ -182,12 +439,13 @@ public sealed class DungeonTutorialTests
         Assert.IsNull(account.ActiveRun);
         Assert.AreSame(account, AccountProgression.Current);
         Assert.AreEqual("bardley", CharacterSelectionSettings.SelectedPlayerId);
+        yield return WaitForButton("PlayButton");
         Tap(Center(GameObject.Find("PlayButton").transform));
         yield return Read("skeleton", null, false);
         Assert.AreEqual(RunSession.Current.Player.MaximumHealth, RunSession.Current.Player.CurrentHealth);
     }
 
-    private IEnumerator Play(bool startGame, int width, int height)
+    private IEnumerator Play(bool startGame, int width, int height, bool visitShop = false)
     {
         yield return Open(width,height);
         var run = RunSession.Current;
@@ -221,7 +479,23 @@ public sealed class DungeonTutorialTests
         yield return Read("barricades");
         yield return Read("miniboss","08-marshal");
         yield return Read("sword","09-clock");
-        yield return Read("bosses");
+        yield return Read("fills the gem","09a-stagger-meter");
+        yield return Read("Slide this Ruby","09b-stagger-swap",false);
+        var builder = run.Waves.ContinuationEnemy(0);
+        Assert.IsFalse(builder.GetComponent<EnemyStagger>().IsStaggered);
+        Tap(Cell(1,5),null,Cell(1,6));
+        yield return Until(() => builder.GetComponent<EnemyStagger>().IsStaggered, "stagger applied");
+        int cues = 0;
+        foreach (var number in Object.FindObjectsByType<FloatingCombatText>(FindObjectsSortMode.None))
+            if (number.GetComponentInChildren<TMP_Text>()?.text == "STAGGER") cues++;
+        Assert.AreEqual(1, cues, "One cue per stagger, even after binding a new wave");
+        yield return Capture("09b-stagger-hit");
+        yield return Read("Staggered!","09c-staggered",false);
+        Assert.AreEqual(3,run.Board.CompletedValidPlayerMoves);
+        Assert.IsTrue(builder && !builder.IsDefeated);
+        Assert.IsTrue(builder.GetComponent<EnemyStagger>().IsStaggered);
+        Assert.AreEqual(1,builder.GetComponent<EnemyStagger>().RemainingStaggerTime);
+        Tap(TextCenter,"LessonFocus");
         yield return Until(()=>run.Player.Statuses.Has(PlayerStatusKind.Wounded),"wounded");
         yield return null;
         yield return Inspect("Buffs",Object.FindFirstObjectByType<PlayerStatusPanel>().StatusRoot.GetComponentInChildren<Button>(),"healing");
@@ -232,6 +506,7 @@ public sealed class DungeonTutorialTests
         yield return Inspect("arrow",GameObject.Find("EmpoweredGem").GetComponent<Button>(),"empowered");
         yield return Inspect("hazard",GameObject.Find("ZoneEffect").GetComponent<Button>(),"shaking");
         yield return Read("charge your ability","13-ability");
+        yield return Read("level up","13a-levels");
         yield return Read("last tip","14-farewell");
         yield return Until(()=>!GameObject.Find("MerchantLine"),"merchant waving");
         yield return CapturePortal(false);
@@ -243,6 +518,9 @@ public sealed class DungeonTutorialTests
         Assert.AreEqual("Return to menu", menu.GetComponentInChildren<TMP_Text>().text);
         yield return Capture("15-finish");
         Assert.IsTrue(new AccountProgression(path).HasSeenLesson(DungeonTutorial.LessonId));
+        Assert.IsTrue(new AccountProgression(path).IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.IsTrue(account.HasShopLesson);
+        Assert.IsTrue(account.ShowHealingNotice);
         Assert.IsNull(account.ActiveRun);
         Assert.IsNull(account.LastReward);
         Assert.Zero(account.Gold);
@@ -255,9 +533,16 @@ public sealed class DungeonTutorialTests
         if (!startGame)
         {
             yield return Until(()=>GameObject.Find("PlayButton"),"returned to menu");
+            Assert.NotNull(GameObject.Find("ShopNotice"));
             Assert.IsNull(account.ActiveRun);
-            yield return null;
-            Tap(Center(GameObject.Find("PlayButton").transform));
+            if (visitShop)
+            {
+                yield return WalkCounter(false, 0);
+                yield return Click("BackButton");
+                yield return WaitForButton("PlayButton");
+                Assert.IsNull(GameObject.Find("ShopNotice"));
+            }
+            yield return Click("PlayButton");
         }
         yield return Until(()=>RunSession.Current && RunSession.Current.Waves.IsWaveActive && account.ActiveRun!=null,"first normal run");
         Assert.AreEqual("Game",SceneManager.GetActiveScene().name);
@@ -267,6 +552,14 @@ public sealed class DungeonTutorialTests
         Assert.Zero(RunSession.Current.Board.CompletedValidPlayerMoves);
         Assert.AreEqual("dungeon",RunSession.Current.Zone.Definition.zoneId);
         Assert.IsNull(GameObject.Find("LessonFocus"));
+        if (visitShop)
+        {
+            var mastery = account.ActiveRun.mastery;
+            Assert.AreEqual(4, mastery.Count);
+            foreach (GemMasteryShape shape in Enum.GetValues(typeof(GemMasteryShape)))
+                Assert.AreEqual(shape == GemMasteryShape.TShape ? GemMasteryReward.HealBomb : GemMasteryReward.ColorCrystal,
+                    mastery[(int)shape], shape.ToString());
+        }
         yield return new WaitForSecondsRealtime(.6f);
         yield return Capture("16-normal-run");
     }

@@ -30,8 +30,6 @@ public sealed class GameOverPresentationController : MonoBehaviour
     private const float MenuDropDuration = 0.48f;
     private const float DimTargetAlpha = 0.72f;
 
-    private const float PanelWidth = 336f;
-    private const float PanelHeight = 560f;
     private const float PanelTopClearance = 24f;
 
     private const float ParticleMinimumSpeed = 72f;
@@ -39,24 +37,6 @@ public sealed class GameOverPresentationController : MonoBehaviour
     private const float ParticleGravity = 170f;
     private const float ParticleMinimumLifetime = 0.34f;
     private const float ParticleMaximumLifetime = 0.54f;
-
-    private static readonly Color32 PanelOuterColor =
-        new Color32(39, 19, 49, 255);
-
-    private static readonly Color32 PanelAccentColor =
-        new Color32(139, 65, 148, 255);
-
-    private static readonly Color32 PanelFaceColor =
-        new Color32(25, 20, 32, 255);
-
-    private static readonly Color32 ButtonColor =
-        new Color32(91, 40, 105, 255);
-
-    private static readonly Color32 ButtonHighlightColor =
-        new Color32(121, 55, 137, 255);
-
-    private static readonly Color32 ButtonPressedColor =
-        new Color32(68, 31, 78, 255);
 
     private sealed class BurstParticle
     {
@@ -448,10 +428,17 @@ public sealed class GameOverPresentationController : MonoBehaviour
         else Object.DestroyImmediate(generated);
     }
 
-    internal IEnumerator ShowTutorialComplete(System.Action<bool> finish)
+    internal IEnumerator ShowTutorialComplete(System.Action<bool> finish, bool saved)
     {
         ResolveReferences();
         BuildOverlay(finish);
+        if (!saved)
+        {
+            gameOverPanel.Find("HealingReward").gameObject.SetActive(false);
+            var summary = gameOverPanel.Find("TutorialSummary").GetComponent<TMP_Text>();
+            summary.rectTransform.anchoredPosition = Vector2.up * 36;
+            summary.text = "Couldn't save. Tap either choice to retry.";
+        }
         yield return AnimateDimmerAndMenu();
     }
 
@@ -535,138 +522,100 @@ public sealed class GameOverPresentationController : MonoBehaviour
 
     private void CreateGameOverPanel(System.Action<bool> tutorialFinish)
     {
-        var stage = GlobalMenuSkin.Root(overlayRect, "DefeatLayout", new Vector2(PanelWidth, PanelHeight), true);
-        GameObject panelObject =
-            CreateUiObject(
-                "GameOverPanel",
-                stage,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image)
-            );
+        bool tutorial = tutorialFinish != null;
+        float height = tutorial ? 344 : 556;
+        var stage = GlobalMenuSkin.Root(overlayRect, "DefeatLayout", new Vector2(360,640));
+        gameOverPanel = GameUi.Rect("GameOverPanel",stage,new Vector2(304,height),Vector2.zero);
+        SettingsMenuArt.Frame(gameOverPanel,tutorial ? "Tutorial over" : "Game over",height).name = "GameOverTitle";
+        gameOverPanel.gameObject.AddComponent<CanvasGroup>().interactable = false;
 
-        gameOverPanel =
-            panelObject.GetComponent<RectTransform>();
-
-        gameOverPanel.anchorMin =
-            new Vector2(0.5f, 0.5f);
-        gameOverPanel.anchorMax =
-            new Vector2(0.5f, 0.5f);
-        gameOverPanel.pivot =
-            new Vector2(0.5f, 0.5f);
-        gameOverPanel.sizeDelta =
-            new Vector2(
-                PanelWidth,
-                PanelHeight
-            );
-
-        panelObject.GetComponent<Image>().color =
-            PanelOuterColor;
-
-        RectTransform accentRect =
-            CreateInsetPanel(
-                "AccentBorder",
-                gameOverPanel,
-                PanelAccentColor,
-                4f
-            );
-
-        RectTransform faceRect =
-            CreateInsetPanel(
-                "PanelFace",
-                accentRect,
-                PanelFaceColor,
-                4f
-            );
-
-        if (FinalizedUiSkin.Load("PanelTall") != null)
+        if (tutorial)
         {
-            FinalizedUiSkin.Panel(panelObject.GetComponent<Image>(), true);
-            GameplayThemeSkin.Panel(panelObject.GetComponent<Image>());
-            accentRect.GetComponent<Image>().enabled = false;
-            faceRect.GetComponent<Image>().enabled = false;
+            var board = RunSession.Current.Board;
+            var image = GameUi.Rect("HealingReward", gameOverPanel, Vector2.one * 58, Vector2.up * 67).gameObject.AddComponent<Image>();
+            image.sprite = board.HealingBombSprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            if (image.sprite && board.GetSpecialBombSourceIcon(GemType.Amethyst) is Sprite gem)
+            {
+                var stone = GameUi.Rect("SourceAmethyst",image.transform,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
+                stone.sprite = gem;
+                stone.raycastTarget = false;
+                CharacterSelectMenuController.RegisterSocket(image,stone,GemSpecialType.HealingBomb);
+            }
+            SettingsMenuArt.Body(gameOverPanel,"TutorialSummary","Healing Bomb unlocked!\nMeet me in the Shop.",136,60,25);
+            SettingsMenuArt.Action(gameOverPanel,"TutorialStartGame","Start game","Resume",212,()=>tutorialFinish(true));
+            SettingsMenuArt.Action(gameOverPanel,"TutorialReturnToMenu","Return to menu","Back",270,()=>tutorialFinish(false),true);
         }
+        else BuildDefeat();
 
-        if (tutorialFinish != null)
-        {
-            gameOverPanel.sizeDelta = new Vector2(PanelWidth, 320);
-            CreateLabel("GameOverTitle", faceRect, "TUTORIAL OVER", GameUi.TmpFont, 30,
-                new Vector2(0, 105), new Vector2(292, 54));
-            CreateLabel("TutorialSummary", faceRect, "You're ready to guard the Dungeon!",
-                GameUi.TmpFont, 19, new Vector2(0, 40), new Vector2(268, 68));
-            GameplayThemeSkin.Button(GameUi.Button("TutorialStartGame", faceRect, "Start game", new Vector2(244, 52),
-                new Vector2(0, -32), () => tutorialFinish(true)));
-            GameplayThemeSkin.Button(GameUi.Button("TutorialReturnToMenu", faceRect, "Return to menu", new Vector2(244, 52),
-                new Vector2(0, -96), () => tutorialFinish(false)));
-            gameOverPanel.anchoredPosition = Vector2.up * PanelHeight;
-            return;
-        }
+        float canvasHeight = overlayRect.rect.height / Mathf.Max(.01f,stage.localScale.y);
+        gameOverPanel.anchoredPosition = Vector2.up * Mathf.Ceil(canvasHeight * .5f + height * .5f + PanelTopClearance);
+    }
 
-        TMP_FontAsset font =
-            GameUi.TmpFont;
+    private void BuildDefeat()
+    {
+        var account = AccountProgression.Current;
+        var reward = account.PreviewReward("Defeat");
+        var run = RunSession.Current;
+        var income = SettingsMenuArt.Body(gameOverPanel,"EarnedGold",run != null && !run.RewardFinalized ? "Save pending" : reward == null ? "No reward" :
+            $"{reward.Total:N0} gold",72,36,32);
+        income.color = new Color32(255,211,98,255);
+        var score = run?.Resonance?.RunScore ?? 0;
+        SettingsMenuArt.Body(gameOverPanel,"RunScore",$"Score {score:N0}    Wave {run?.Waves.CurrentWave}",106,25,23);
+        SettingsMenuArt.Body(gameOverPanel,"FailureCause",playerActor.LastDamageSummary,132,44,20);
+        SettingsMenuArt.Divider(gameOverPanel,179);
+        var detail = reward == null ? "No completed waves" :
+            $"Waves +{reward.progressGold}   Milestones +{reward.milestoneGold}\nNew best +{reward.bestGold}   First clear +{reward.firstClearGold}";
+        SettingsMenuArt.Body(gameOverPanel,"RunReward",detail,190,48,20);
+        string stock = $"{account.Owned(account.SelectedPotion)} {SupplyCatalog.Name(account.SelectedPotion)}  /  " +
+                       $"{account.Owned(account.SelectedBomb)} {SupplyCatalog.Name(account.SelectedBomb)}";
+        string replacement = reward?.supplyValue > 0
+            ? $"Restocking would cost {reward.supplyValue} gold.\nNo charge taken."
+            : "No supplies used";
+        SettingsMenuArt.Body(gameOverPanel,"SupplyRecap",replacement+"\nIn stock  "+stock,240,64,20);
+        SettingsMenuArt.Divider(gameOverPanel,307);
 
-        CreateLabel(
-            "GameOverTitle",
-            faceRect,
-            "GAME OVER",
-            font,
-            34f,
-            new Vector2(0f, 232f),
-            new Vector2(250f, 54f)
-        );
-
-        retryButton =
-            CreateRetryButton(
-                faceRect,
-                font
-            );
-
-        retryButton.interactable = false;
-        ((RectTransform)retryButton.transform).anchoredPosition=new Vector2(0,-164);
-        var reward=AccountProgression.Current.PreviewReward("Defeat");
-        CreateLabel("RunReward",faceRect,reward != null ? reward.ToString() : "No completed-wave reward",GameUi.TmpFont,18,
-            new Vector2(0,77),new Vector2(296,96));
-        CreateLabel("FailureCause",faceRect,$"Ended at wave {RunSession.Current?.Waves.CurrentWave}\n{playerActor.LastDamageSummary}",GameUi.TmpFont,19,new Vector2(0,166),new Vector2(296,70));
-        var account=AccountProgression.Current;
-        CreateLabel("SupplyRecap",faceRect,(reward?.SupplyComparison??"")+$"\nStill owned: {account.Owned(account.SelectedPotion)} {SupplyCatalog.Name(account.SelectedPotion)} / {account.Owned(account.SelectedBomb)} {SupplyCatalog.Name(account.SelectedBomb)}",GameUi.TmpFont,16,new Vector2(0,-14),new Vector2(296,72));
-        var viewport=GameUi.Rect("BuildViewport",faceRect,new Vector2(296,68),new Vector2(0,-93));
-        viewport.gameObject.AddComponent<Image>().color=Color.clear;
+        var viewport = GameUi.Rect("BuildViewport",gameOverPanel,new Vector2(260,60),Vector2.down*69);
+        viewport.gameObject.AddComponent<Image>().color = Color.clear;
         viewport.gameObject.AddComponent<RectMask2D>();
-        var recap=GameUi.Label("BuildRecap",viewport,"Your build: "+BuildNames(),new Vector2(284,68),Vector2.zero,17);
-        recap.alignment=TextAlignmentOptions.TopLeft;
-        recap.rectTransform.anchorMin=recap.rectTransform.anchorMax=recap.rectTransform.pivot=new Vector2(.5f,1);
-        recap.rectTransform.anchoredPosition=Vector2.zero;
-        recap.rectTransform.sizeDelta=new Vector2(284,Mathf.Max(68,recap.preferredHeight));
-        var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=recap.rectTransform;scroll.horizontal=false;
-        var changeBuild=GameUi.Button("QuitToMenu",faceRect,"Change build",new Vector2(218,46),new Vector2(0,-226),()=>
+        var recap = GameUi.Label("BuildRecap",viewport,"Your build\n"+BuildNames(),new Vector2(252,60),Vector2.zero);
+        recap.alignment = TextAlignmentOptions.Top;
+        recap.rectTransform.anchorMin = recap.rectTransform.anchorMax = recap.rectTransform.pivot = new Vector2(.5f,1);
+        recap.rectTransform.anchoredPosition = Vector2.zero;
+        PixelTextFitter.ApplyNativeMenu(recap,20);
+        var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = recap.rectTransform;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+
+        retryButton = SettingsMenuArt.Action(gameOverPanel,"RetryButton","Retry","Retry",382,RetryCurrentGame,false);
+        retryButton.interactable = false;
+        var build = SettingsMenuArt.Action(gameOverPanel,"ChangeBuild","Change build","Back",434,()=>LeaveDefeat(true),true);
+        if (GlobalMenuSkin.Load("HomeActions/IconCharacters") is Sprite helmet)
+            build.GetComponent<FramedActionContent>().SetTrimmedIcon(helmet);
+        SettingsMenuArt.Action(gameOverPanel,"QuitToMenu","Return to menu","Back",486,()=>LeaveDefeat(false),true);
+    }
+
+    private void LeaveDefeat(bool changeBuild)
+    {
+        if (!IsRetryAvailable()) return;
+        RunLaunchOptions.ChangeBuild = changeBuild;
+        RestoreGameplayTime();
+        if (RunSession.Current == null) SceneManager.LoadScene("MainMenu");
+        else if (!RunSession.Current.ExitTo("MainMenu"))
         {
-            if (!IsRetryAvailable()) return;
-            RunLaunchOptions.ChangeBuild=true;
-            RestoreGameplayTime();
-            if(RunSession.Current!=null) { if(!RunSession.Current.ExitTo("MainMenu")) FreezeGameplay(); }
-            else SceneManager.LoadScene("MainMenu");
-        });
-        retryButton.onClick.AddListener(
-            RetryCurrentGame
-        );
-        GameplayThemeSkin.Button(changeBuild);
+            RunLaunchOptions.ChangeBuild = false;
+            ShowSaveFailure();
+            FreezeGameplay();
+        }
+    }
 
-        float canvasHeight =
-            overlayRect.rect.height / Mathf.Max(.01f, stage.localScale.y);
-
-        float startY =
-            Mathf.Max(
-                PanelHeight,
-                canvasHeight * 0.5f +
-                PanelHeight * 0.5f +
-                PanelTopClearance
-            );
-
-        gameOverPanel.anchoredPosition =
-            new Vector2(
-                0f,
-                Mathf.Round(startY)
-            );
+    private void ShowSaveFailure()
+    {
+        var label = gameOverPanel.Find("EarnedGold").GetComponent<TMP_Text>();
+        label.text = "Save failed. Try again.";
     }
 
     private string BuildNames()
@@ -675,190 +624,12 @@ public sealed class GameOverPresentationController : MonoBehaviour
         var runtime=RunUpgradeRuntime.Current;
         if(runtime!=null && runtime.Catalog!=null)
             foreach(var card in runtime.Catalog.Upgrades)
-                if(runtime.GetStackCount(card)>0) names.Add(card.DisplayTitle);
+                {
+                    int count = runtime.GetStackCount(card);
+                    if (count > 0) names.Add(count == 1 ? card.DisplayTitle : $"{card.DisplayTitle} x{count}");
+                }
         return names.Count>0 ? string.Join(", ",names) : "No cards selected";
     }
-
-    private RectTransform CreateInsetPanel(
-        string objectName,
-        RectTransform parent,
-        Color color,
-        float inset)
-    {
-        GameObject panelObject =
-            CreateUiObject(
-                objectName,
-                parent,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image)
-            );
-
-        RectTransform rect =
-            panelObject.GetComponent<RectTransform>();
-
-        StretchToParent(
-            rect,
-            inset
-        );
-
-        Image image =
-            panelObject.GetComponent<Image>();
-
-        image.color = color;
-        image.raycastTarget = false;
-
-        return rect;
-    }
-
-    private Button CreateRetryButton(
-        RectTransform parent,
-        TMP_FontAsset font)
-    {
-        GameObject buttonObject =
-            CreateUiObject(
-                "RetryButton",
-                parent,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image),
-                typeof(Button)
-            );
-
-        RectTransform buttonRect =
-            buttonObject.GetComponent<RectTransform>();
-
-        buttonRect.anchorMin =
-            new Vector2(0.5f, 0.5f);
-        buttonRect.anchorMax =
-            new Vector2(0.5f, 0.5f);
-        buttonRect.pivot =
-            new Vector2(0.5f, 0.5f);
-        buttonRect.sizeDelta =
-            new Vector2(158f, 50f);
-        buttonRect.anchoredPosition =
-            new Vector2(0f, -43f);
-
-        Image buttonImage =
-            buttonObject.GetComponent<Image>();
-
-        buttonImage.color =
-            ButtonColor;
-
-        Button button =
-            buttonObject.GetComponent<Button>();
-
-        button.targetGraphic =
-            buttonImage;
-
-        ColorBlock colors =
-            button.colors;
-
-        colors.normalColor =
-            ButtonColor;
-        colors.highlightedColor =
-            ButtonHighlightColor;
-        colors.selectedColor =
-            ButtonHighlightColor;
-        colors.pressedColor =
-            ButtonPressedColor;
-        colors.disabledColor =
-            new Color32(58, 42, 62, 255);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.05f;
-
-        button.colors = colors;
-
-        Navigation navigation =
-            button.navigation;
-
-        navigation.mode =
-            Navigation.Mode.None;
-
-        button.navigation = navigation;
-
-        RectTransform innerFace =
-            CreateInsetPanel(
-                "RetryFace",
-                buttonRect,
-                PanelFaceColor,
-                4f
-            );
-
-        CreateLabel(
-            "RetryLabel",
-            innerFace,
-            "RETRY",
-            font,
-            20f,
-            Vector2.zero,
-            new Vector2(140f, 38f)
-        );
-
-        if (FinalizedUiSkin.Load("ButtonSmallNormal") != null)
-        {
-            innerFace.GetComponent<Image>().enabled = false;
-            FinalizedUiSkin.Button(button, true);
-            GameplayThemeSkin.Button(button);
-        }
-
-        return button;
-    }
-
-    private TMP_Text CreateLabel(
-        string objectName,
-        RectTransform parent,
-        string text,
-        TMP_FontAsset font,
-        float fontSize,
-        Vector2 anchoredPosition,
-        Vector2 size)
-    {
-        GameObject labelObject =
-            CreateUiObject(
-                objectName,
-                parent,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(TextMeshProUGUI)
-            );
-
-        RectTransform labelRect =
-            labelObject.GetComponent<RectTransform>();
-
-        labelRect.anchorMin =
-            new Vector2(0.5f, 0.5f);
-        labelRect.anchorMax =
-            new Vector2(0.5f, 0.5f);
-        labelRect.pivot =
-            new Vector2(0.5f, 0.5f);
-        labelRect.anchoredPosition =
-            anchoredPosition;
-        labelRect.sizeDelta =
-            size;
-
-        TextMeshProUGUI label =
-            labelObject.GetComponent<TextMeshProUGUI>();
-
-        label.text = text;
-        label.fontSize = fontSize;
-        label.fontStyle = FontStyles.Bold;
-        label.alignment =
-            TextAlignmentOptions.Center;
-        label.color = Color.white;
-        label.raycastTarget = false;
-        label.overflowMode =
-            TextOverflowModes.Overflow;
-
-        if (font != null)
-        {
-            label.font = font;
-        }
-
-        return label;
-    }
-
-
 
     private Rect GetPlayerBoundsInOverlay(
         Image playerImage)
@@ -1204,6 +975,7 @@ public sealed class GameOverPresentationController : MonoBehaviour
 
         gameOverPanel.anchoredPosition =
             Vector2.zero;
+        gameOverPanel.GetComponent<CanvasGroup>().interactable = true;
     }
 
     private void HidePlayerAffinityGem()
@@ -1263,6 +1035,7 @@ public sealed class GameOverPresentationController : MonoBehaviour
                     retryRequested=false;
                     FreezeGameplay();
                     retryButton.interactable=true;
+                    ShowSaveFailure();
                 }
             }
             else SceneManager.LoadScene(activeScene.name, LoadSceneMode.Single);

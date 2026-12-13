@@ -199,7 +199,9 @@ public static class GameplayPixelLayoutValidator
             float xRatio = bounds.width / source.x, yRatio = bounds.height / source.y;
             report += $"UI art {Path(image.transform)} bounds={bounds}, source={source}, ratios=({xRatio},{yRatio})\n";
             bool silverTop = image.name == "Settings" && image.sprite == BattlePresentationSkin.Shared("Settings");
-            bool silverSupply = (image.name == "HealthPotion" || image.name == "Bomb") &&
+            // The equipped item supplies the button name. All five variants
+            // use the same enlarged holder and must meet the same pixel checks.
+            bool silverSupply = image.transform.parent == owner.BottomHud && image.TryGetComponent<Button>(out _) &&
                 image.sprite == BattlePresentationSkin.Shared("Supply");
             if(silverTop || silverSupply)
             {

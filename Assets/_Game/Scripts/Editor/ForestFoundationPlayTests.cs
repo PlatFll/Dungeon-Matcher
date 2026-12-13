@@ -54,7 +54,9 @@ public sealed partial class ForestFoundationPlayTests
     private IEnumerator Stable()
     {
         yield return null;
-        yield return Until(()=>Run!=null && Run.Continuation!=null && Run.Continuation.CanCapture && Run.Waves.IsWaveActive,"forest settles");
+        // The batch editor can lose focus during a Game-view resize.
+        // Resume only that pause and still require the same live capture gate.
+        yield return Until(GameplayPixelLayoutTests.BattleHudReady,"forest settles");
     }
     private static IEnumerator Until(Func<bool> ready,string why)
     {float end=Time.realtimeSinceStartup+40;while(!ready()){Assert.That(Time.realtimeSinceStartup,Is.LessThan(end),why);yield return null;}}

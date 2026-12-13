@@ -23,9 +23,37 @@ public sealed class MouseMerchantTests
         while (!ready()) { Assert.Less(Time.realtimeSinceStartup,deadline); yield return null; }
     }
 
-    // Capture the scene object after EnterPlayMode has reloaded the editor domain.
-    private static IEnumerator WaitForShopToClose(ShopMenuController shop) =>
-        Until(() => !shop.gameObject.activeInHierarchy);
+    // A background batch Editor can deliver another focus loss after a resize,
+    // even after a test simulated returning to the foreground. Send a real
+    // focus event only for a lost focus during a foreground step. Never clear
+    // applicationPaused here, or advance speech or the farewell ourselves.
+    private static readonly FieldInfo MerchantFocus = typeof(ShopMenuController)
+        .GetField("hasFocus", BindingFlags.NonPublic | BindingFlags.Instance);
+
+    internal static void MaintainForeground(ShopMenuController shop)
+    {
+        if (Application.isBatchMode && !Application.isFocused && shop && shop.isActiveAndEnabled &&
+            MerchantFocus.GetValue(shop) is false)
+            shop.SendMessage("OnApplicationFocus", true);
+    }
+
+    internal static IEnumerator WaitForShopToClose(ShopMenuController shop)
+    {
+        float deadline = Time.realtimeSinceStartup + 5;
+        while (shop.gameObject.activeInHierarchy)
+        {
+            MaintainForeground(shop);
+            if (Time.realtimeSinceStartup >= deadline)
+            {
+                var state = typeof(ShopMenuController).GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
+                    .Where(f => f.FieldType.IsPrimitive || f.FieldType.IsEnum)
+                    .Select(f => $"{f.Name}={f.GetValue(shop)}");
+                Assert.Fail($"Farewell did not return Home. Focus {Application.isFocused}, " +
+                    $"timeScale {Time.timeScale}, {string.Join(", ",state)}");
+            }
+            yield return null;
+        }
+    }
 
     private static IEnumerator Capture(string path)
     {
@@ -98,6 +126,7 @@ public sealed class MouseMerchantTests
         Size(720,1280);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         profile=AccountProgression.UseDisposableProfile(Seed(new AccountSave {gold=2480,potions=12,bombs=3,shieldPotions=4,megaPotions=1}));
         SceneManager.LoadScene("MainMenu");
         yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu" && Object.FindFirstObjectByType<MainMenuController>() != null);
@@ -107,6 +136,8 @@ public sealed class MouseMerchantTests
         yield return Until(() => Object.FindFirstObjectByType<ShopMenuController>() != null);
         var shop=Object.FindFirstObjectByType<ShopMenuController>();
         Assert.IsNotNull(shop);
+        yield return new WaitForSecondsRealtime(.42f);
+        Assert.AreEqual(0f, MenuScreenSlide.ScreenOffset(shop.transform));
         var scroll=shop.GetComponentInChildren<ScrollRect>();
         Assert.IsNotNull(scroll, "Shop list should be available after opening the shop.");
         var merchant=(RectTransform)scroll.transform.parent.Find("Merchant");
@@ -178,6 +209,29 @@ public sealed class MouseMerchantTests
         Assert.IsTrue(AccountProgression.Current.Equipped(ConsumableKind.ColorBomb));
         Assert.AreEqual("MouseHelpful",merchant.Find("Shopkeeper").GetComponent<Image>().sprite.name);
         merchant.Find("Back").GetComponent<Button>().onClick.Invoke();
+        // A phone app switch midway through the goodbye must pause the farewell.
+        shop.SendMessage("OnApplicationFocus", false);
+        shop.SendMessage("OnApplicationPause", true);
+        var farewell = merchant.Find("SpeechBubble/MerchantComment").GetComponent<TMP_Text>();
+        int visible = farewell.maxVisibleCharacters;
+        yield return new WaitForSecondsRealtime(1.25f);
+        Assert.IsTrue(shop.gameObject.activeInHierarchy);
+        Assert.AreEqual(visible, farewell.maxVisibleCharacters);
+        shop.SendMessage("OnApplicationPause", false);
+        shop.SendMessage("OnApplicationFocus", true);
+        float resumeDeadline = Time.realtimeSinceStartup + 2;
+        while (farewell.maxVisibleCharacters <= visible && Time.realtimeSinceStartup < resumeDeadline)
+        {
+            MaintainForeground(shop);
+            yield return null;
+        }
+        Assert.Greater(farewell.maxVisibleCharacters, visible, "The farewell resumes from the interrupted line.");
+        shop.SendMessage("OnApplicationFocus", false);
+        visible = farewell.maxVisibleCharacters;
+        yield return new WaitForSecondsRealtime(.15f);
+        Assert.IsTrue(shop.gameObject.activeInHierarchy);
+        Assert.AreEqual(visible, farewell.maxVisibleCharacters, "A second interruption stops speech even without a pause callback.");
+        shop.SendMessage("OnApplicationFocus", true);
         yield return WaitForShopToClose(shop);
         Assert.IsFalse(shop.gameObject.activeInHierarchy);
     }
@@ -187,6 +241,7 @@ public sealed class MouseMerchantTests
         Size(720,1280);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         string motionKey = PresentationPreferences.ReducedMotionKey;
         bool hadMotion = PlayerPrefs.HasKey(motionKey);
         int previousMotion = PlayerPrefs.GetInt(motionKey);
@@ -219,8 +274,17 @@ public sealed class MouseMerchantTests
             var mouse = header.Find("Shopkeeper").GetComponent<Image>();
             var speech = header.Find("SpeechBubble/MerchantComment").GetComponent<TMP_Text>();
             var shopMusic = player.GetComponents<AudioSource>().Single(source => source.clip == tracks.ShopClip);
-            Assert.That(shopMusic.loop && shopMusic.isPlaying, "Opening the shop starts its loop.");
+            // Streaming clips may not have finished loading in the exact frame of the click.
+            float audioDeadline = Time.realtimeSinceStartup + 1f;
+            while (!shopMusic.isPlaying && Time.realtimeSinceStartup < audioDeadline) yield return null;
+            Assert.That(shopMusic.loop && shopMusic.isPlaying,
+                $"Opening the shop starts its loop. Clip {shopMusic.clip.loadState}, loop {shopMusic.loop}, " +
+                $"paused {AudioListener.pause}, focused {Application.isFocused}, DSP {AudioSettings.dspTime}");
             Assert.That(shopMusic.mute, Is.EqualTo(AudioPreferences.MusicMuted));
+            player.SendMessage("OnApplicationPause", true);
+            Assert.IsFalse(shopMusic.isPlaying, "Backgrounding pauses the shop track.");
+            player.SendMessage("OnApplicationPause", false);
+            Assert.IsTrue(shopMusic.isPlaying, "The same shop track resumes after a phone interruption.");
             AudioPreferences.SetMusicMuted(true);
             Assert.That(player.GetComponents<AudioSource>().All(source => source.mute));
             AudioPreferences.SetMusicMuted(false);
@@ -350,6 +414,7 @@ public sealed class MouseMerchantTests
         Size(720, 1280);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         yield return CheckEquippedSprites();
     }
 
@@ -374,7 +439,7 @@ public sealed class MouseMerchantTests
         }
 
         SceneManager.LoadScene("Game");
-        yield return Until(() => RunSession.Current?.Continuation?.CanCapture == true && RunSession.Current.Waves.IsWaveActive);
+        yield return Until(GameplayPixelLayoutTests.BattleHudReady);
         var hud = RunSession.Current.GetComponent<RunControlsUI>().GameplayCanvas;
         var buttons = hud.GetComponentsInChildren<Button>();
         foreach (var size in new[] { new Vector2Int(360, 640), new Vector2Int(720, 1280) })
@@ -403,13 +468,14 @@ public sealed class MouseMerchantTests
         Size(720,1280);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         foreach(var kind in new[]{ConsumableKind.ShieldPotion,ConsumableKind.MegaPotion})
         {
             profile?.Dispose();
             string path=Seed(new AccountSave {potionKind=kind,bombKind=ConsumableKind.ColorBomb,shieldPotions=3,megaPotions=3,colorBombs=3,equipPotions=true,equipBombs=true});
             profile=AccountProgression.UseDisposableProfile(path);
             SceneManager.LoadScene("Game");yield return null;
-            yield return Until(()=>RunSession.Current?.Continuation?.CanCapture==true&&RunSession.Current.Waves.IsWaveActive);
+            yield return Until(GameplayPixelLayoutTests.BattleHudReady);
             var run=RunSession.Current;
             Assert.AreEqual(kind,run.PotionKind); Assert.AreEqual(ConsumableKind.ColorBomb,run.BombKind);
             var button=run.GetComponent<RunControlsUI>().GameplayCanvas.GetComponentsInChildren<Button>().First(b=>b.name==kind.ToString());
@@ -441,7 +507,11 @@ public sealed class MouseMerchantTests
             Assert.AreEqual(2,run.Charges(run.BombKind));
             Assert.IsTrue(run.Continuation.SaveNow());
             string inFlight = File.ReadAllText(path);
-            yield return Until(()=>!run.Board.IsBusy);
+            yield return Until(() =>
+            {
+                if (Application.isBatchMode && Time.timeScale == 0) GameplayPixelLayoutTests.BattleHudReady();
+                return !run.Board.IsBusy;
+            });
             Assert.IsTrue(targets.All(g=>g==null || run.Board.GetGem(g.Column,g.Row)!=g));
             SceneManager.LoadScene("MainMenu");yield return null;
             if (kind == ConsumableKind.ShieldPotion)

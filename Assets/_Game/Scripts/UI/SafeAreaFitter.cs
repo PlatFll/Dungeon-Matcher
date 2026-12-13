@@ -30,7 +30,7 @@ public sealed class SafeAreaFitter : MonoBehaviour
     {
         if (Screen.width != lastScreenWidth ||
             Screen.height != lastScreenHeight ||
-            Screen.safeArea != lastSafeArea)
+            GlobalMenuPixelRoot.SafeArea != lastSafeArea)
         {
             ApplySafeArea();
         }
@@ -45,7 +45,7 @@ public sealed class SafeAreaFitter : MonoBehaviour
             return;
         }
 
-        Rect safeArea = Screen.safeArea;
+        Rect safeArea = GlobalMenuPixelRoot.SafeArea;
 
         Vector2 anchorMin = safeArea.position;
         Vector2 anchorMax =

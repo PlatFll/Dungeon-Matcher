@@ -9,6 +9,7 @@ public sealed class CrystalResonanceHud : MonoBehaviour
     private CrystalResonanceRuntime resonance;
     private RectTransform root, track;
     private TMP_Text score;
+    private string aimPrompt;
     private Image committed, pending, crystal;
     private Image[] notches;
     private readonly UIPixelParticle[] motes = new UIPixelParticle[28];
@@ -112,8 +113,23 @@ public sealed class CrystalResonanceHud : MonoBehaviour
         }
         DrawFill();
     }
+    // On a compact control strip the normal targeting caption cannot fit.
+    // Borrow only the score text until aim ends. Leave the bar and crystal live.
+    internal void SetAimPrompt(string prompt)
+    {
+        if (aimPrompt == prompt) return;
+        aimPrompt = prompt;
+        if (score && resonance != null) RefreshScore();
+    }
+
     private void RefreshScore()
     {
+        if (aimPrompt != null)
+        {
+            score.text = aimPrompt;
+            PixelTextFitter.ApplyNativeMenu(score, 20 * pixel, true);
+            return;
+        }
         float scale=score.canvas!=null?Mathf.Max(.01f,score.canvas.rootCanvas.scaleFactor):1;
         string em=(Mathf.Max(1,Mathf.FloorToInt(pixel*scale*.80f))*16/scale).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture);
         string value = resonance.RunScore.ToString("N0");
