@@ -395,6 +395,43 @@ public sealed class MenuUiReviewTests
             ValidateNativeStage();yield return Shot("hero-"+id);
         }
     }
+    [UnityTest] public IEnumerator FirstThreatPromptUsesOneLegibleLineAndFollowsItsTarget()
+    {
+        SceneManager.LoadScene("Game");
+        yield return Until(GameplayPixelLayoutTests.BattleHudReady);
+        var run = RunSession.Current;
+        var controls = run.GetComponent<RunControlsUI>();
+        int before = run.MoveClock.Tick;
+        // A legal first formation can already include a Miner. Spawning a second
+        // copy would exercise a different actor from the one the prompt tracks.
+        var threat = run.Waves.ActiveEnemies.FirstOrDefault(e => e && !e.IsDefeated && e.HasSpecialAbility);
+        if (!threat)
+        {
+            var miner = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/Enemy_Miner.asset");
+            Assert.IsTrue(run.Waves.TrySummonEnemy(miner, out threat));
+        }
+        string foeName = threat.Definition.DisplayName;
+        yield return Until(() => !threat.GetComponent<EnemyLifecycleVFX>().IsSpawning);
+        yield return new WaitForSecondsRealtime(.5f);
+        var label = GameObject.Find("ConsumableHint").GetComponent<TMP_Text>();
+        label.ForceMeshUpdate();
+        StringAssert.Contains(foeName, label.text);
+        yield return Shot("first-threat");
+        Assert.AreEqual(1, label.textInfo.lineCount);
+        Assert.IsFalse(label.isTextOverflowing);
+        Assert.GreaterOrEqual(label.fontSize * label.canvas.rootCanvas.scaleFactor, 32f,
+            "The first tip must be at least two native pixels per texel at Full HD.");
+        Assert.AreEqual(before, run.MoveClock.Tick);
+        threat.ResolveDamageWithoutFeedback(threat.MaxHealth * 2);
+        Assert.IsTrue(threat.IsDefeated, $"Expected lethal damage for {threat.PersistentId}.");
+        yield return null;
+        yield return null;
+        StringAssert.DoesNotContain(foeName, label.text,
+            $"Never invite a tap on a defeated actor. ID {threat.PersistentId}, clock {Time.timeScale}, " +
+            $"modal {controls.IsModalOpen}, active {run.Waves.ActiveEnemies.Count}.");
+        Assert.AreEqual(before, run.MoveClock.Tick);
+    }
+
     [UnityTest] public IEnumerator FollowUpAndNextMoveAreVisibleWithoutAdvancingTheClock()
     {
         SceneManager.LoadScene("Game");

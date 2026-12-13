@@ -264,6 +264,21 @@ public sealed class MobilePolishReviewTests
         }
         var layout = Object.FindFirstObjectByType<GameplayPixelLayoutController>();
         var g = layout ? layout.Current : default;
+        if ((view == "Aim" || view == "Preview") && GameObject.Find("ConsumableHint") is GameObject strip)
+        {
+            var prompt = strip.GetComponent<TMP_Text>();
+            prompt.ForceMeshUpdate();
+            Assert.AreEqual(1, prompt.textInfo.lineCount, id);
+            Assert.IsFalse(prompt.isTextOverflowing, id + " " + prompt.text);
+            StringAssert.Contains("cancel", prompt.text);
+            Assert.GreaterOrEqual(prompt.fontSize * prompt.canvas.rootCanvas.scaleFactor, 16f * g.Scale - .1f, id);
+            Rect bounds = GameplayPixelLayoutController.ScreenRect(prompt.rectTransform);
+            Assert.That(bounds.yMin, Is.GreaterThanOrEqualTo(safe.yMin - 1), id);
+            foreach (string button in new[] { "HealthPotion", "Bomb", "ConfirmBomb" })
+                if (GameObject.Find(button) is GameObject item)
+                    Assert.IsFalse(bounds.Overlaps(GameplayPixelLayoutController.ScreenRect(
+                        (RectTransform)item.transform)), id + " caption covers " + button);
+        }
         if (view == "Game" && (!g.Fits || Mathf.Abs(g.Board.width - g.Board.height) > 1))
             errors.Add($"{id} board {g.Board} fits {g.Fits}");
         // A square can fit and still be far too small to use on a wide screen.

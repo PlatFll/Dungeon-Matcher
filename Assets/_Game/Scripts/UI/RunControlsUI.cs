@@ -34,6 +34,7 @@ public sealed class RunControlsUI : MonoBehaviour
     private bool recoveryFailed;
     private bool settingsAfterEntry;
     private string lesson;
+    private long lessonEnemyId;
     private float lessonUntil;
     private float priorTimeScale;
     private static Sprite cooldownSprite;
@@ -102,7 +103,8 @@ public sealed class RunControlsUI : MonoBehaviour
             countBacking.GetComponent<Image>().raycastTarget=false;
             charges[i]=GameUi.Label("Charges",countBacking,"",new Vector2(22,16),Vector2.zero,12);
         }
-        hint=GameUi.Label("ConsumableHint",ability.transform.parent,"",new Vector2(400,28),Vector2.zero,16);
+        hint=GameUi.Label("ConsumableHint",ability.transform.parent,"",new Vector2(400,28),Vector2.zero,12);
+        if (BattlePresentationSkin.HasUnifiedControls) hint.textWrappingMode = TextWrappingModes.NoWrap;
         plaque = FindFirstObjectByType<WaveTrackerUI>();
         if (plaque && session.Zone?.Definition)
             plaque.gameObject.AddComponent<ZoneHudBadges>().Initialize(session.Zone, this);
@@ -251,7 +253,7 @@ public sealed class RunControlsUI : MonoBehaviour
         }
         hint.rectTransform.anchoredPosition=new Vector2(0,-((RectTransform)hint.transform.parent).rect.height*.5f+31);
         hint.rectTransform.sizeDelta=new Vector2(Mathf.Min(430,((RectTransform)hint.transform.parent).rect.width-12),session.Board.IsSelectingTarget ? 36 : 28);
-        hint.fontSize = session.Board.IsSelectingTarget ? 16 : 9;
+        if (!BattlePresentationSkin.HasUnifiedControls) hint.fontSize = session.Board.IsSelectingTarget ? 16 : 9;
         // The compact strip has room for native controls and their energy bar,
         // but not the optional lesson caption over the buttons. Enemy inspection stays available.
         hint.gameObject.SetActive(BattlePresentationSkin.HasUnifiedControls ? ((RectTransform)hint.transform.parent).rect.height>110 : DungeonPixelLabBattleArt.Controls != null || ((RectTransform)hint.transform.parent).rect.height > 80);
@@ -263,10 +265,10 @@ public sealed class RunControlsUI : MonoBehaviour
             UpdateLesson();
         hint.text = !session.Board.IsSelectingTarget ? lesson ?? ""
             : session.HasBombPreview ? (session.BombKind == ConsumableKind.ColorBomb
-                ? "Clear this color? Tap the bomb to cancel."
-                : "Tap Use Bomb or tap the bomb to cancel.\nBarricades take one hit. Bombs can chain.")
-            : session.BombKind == ConsumableKind.ColorBomb ? "Pick a color. Tap the bomb to cancel."
-            : "Tap a gem. Tap the bomb to cancel.";
+                ? "Clear color? Tap bomb to cancel."
+                : "Bombs chain. Tap bomb to cancel.")
+            : session.BombKind == ConsumableKind.ColorBomb ? "Pick a color. Tap bomb to cancel."
+            : "Tap a gem. Tap bomb to cancel.";
         confirmBomb.gameObject.SetActive(session.HasBombPreview && session.Board.IsSelectingTarget);
         if (confirmBomb.gameObject.activeSelf)
         {
@@ -304,8 +306,8 @@ public sealed class RunControlsUI : MonoBehaviour
         }
         if (choosingAbility)
         {
-            hint.fontSize = 16;
-            hint.text = aim.IsChoosingEnemy ? "Tap a foe. Tap your skill to cancel." : "Tap a gem. Tap your skill to cancel.";
+            if (!BattlePresentationSkin.HasUnifiedControls) hint.fontSize = 16;
+            hint.text = aim.IsChoosingEnemy ? "Tap a foe. Tap skill to cancel." : "Tap a gem. Tap skill to cancel.";
         }
         bool aiming = choosingAbility || session.Board.IsSelectingTarget;
         if (aiming && !scoreHud && plaque) scoreHud = plaque.GetComponent<CrystalResonanceHud>();
@@ -363,22 +365,34 @@ public sealed class RunControlsUI : MonoBehaviour
     {
         if (DungeonTutorial.Current) return;
         if(session.Continuation.IsRestoring || session.IsFinished || Time.timeScale<=0) return;
-        if(lesson!=null && Time.time<lessonUntil) return;
+        if (Time.time < lessonUntil)
+        {
+            // The target may leave before the eight-second caption ends.
+            // Keep the original spacing even when the player reads it early.
+            if (lessonEnemyId == 0) return;
+            foreach (var actor in session.Waves.ActiveEnemies)
+                if (actor && !actor.IsDefeated && actor.PersistentId == lessonEnemyId) return;
+            lesson = null;
+            lessonEnemyId = 0;
+            return;
+        }
         lesson=null;
         var account=AccountProgression.Current;
         if(!account.HasSeenLesson("combat-clocks") && !account.HasSeenLesson(DungeonTutorial.LessonId))
-        { ShowLesson("combat-clocks",CombatMoveClock.Unified ? "Attacks and abilities count moves. Thinking is safe.\nTap an enemy to inspect." : CombatMoveClock.MoveBasics ? "Legacy forest test: attacks and abilities count moves." : "Attacks count seconds; abilities count moves.\nTap an enemy to inspect while paused."); return; }
+        { ShowLesson("combat-clocks",CombatMoveClock.MoveBasics
+            ? "Hits count moves. Tap a foe for info."
+            : "Hits count seconds. Tricks count moves."); return; }
         foreach(var enemy in session.Waves.ActiveEnemies)
         {
-            if(!enemy.HasSpecialAbility) continue;
+            if(!enemy || enemy.IsDefeated || !enemy.HasSpecialAbility) continue;
             string key="mechanic-"+enemy.Definition.SpecialAbilityKind;
             if(!account.HasSeenLesson(key))
-            { ShowLesson(key,$"New threat: {enemy.Definition.DisplayName}.\nTap its portrait to learn the counter."); return; }
+            { ShowLesson(key,$"Tap {enemy.Definition.DisplayName} for info",enemy.PersistentId); return; }
         }
     }
-    private void ShowLesson(string key,string text)
+    private void ShowLesson(string key,string text, long enemyId = 0)
     {
-        if(AccountProgression.Current.RememberLesson(key)) { lesson=text; lessonUntil=Time.time+8; }
+        if(AccountProgression.Current.RememberLesson(key)) { lesson=text; lessonEnemyId=enemyId; lessonUntil=Time.time+8; }
     }
     private void InspectOrTarget(EnemyActor enemy)
     {
@@ -391,6 +405,7 @@ public sealed class RunControlsUI : MonoBehaviour
     public void OpenEnemyDetail(EnemyActor enemy)
     {
         if (enemy == null || enemy.IsDefeated || !BeginDetail()) return;
+        if (lessonEnemyId == enemy.PersistentId && lessonEnemyId != 0) { lesson = null; lessonEnemyId = 0; }
         var puppet = session.Player.GetComponent<MarionetteRuntime>();
         bool canCut = enemy.GetComponent<PuppetTether>()?.Moves > 0 && puppet?.CanCut == true;
         BuildDetail(enemy.Definition.DisplayName, CombatGuide.Enemy(enemy), enemy.Definition.FallbackVisualSprite,
