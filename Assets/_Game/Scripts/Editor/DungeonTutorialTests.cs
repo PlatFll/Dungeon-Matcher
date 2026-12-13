@@ -241,20 +241,71 @@ public sealed class DungeonTutorialTests
     }
 
     [UnityTest] public IEnumerator GuidedShopVisitsRealPagesAndAssignsOnlyAfterConsent() => VisitShop(false);
+    [UnityTest] public IEnumerator CompactShopGuideKeepsLevelPreviewClearOfTheMouse() => VisitShop(false, compact: true);
     [UnityTest] public IEnumerator SkippingShopGuideKeepsTheNewBombAndDoesNotResetTheShop() => VisitShop(true);
 
-    private IEnumerator VisitShop(bool skip)
+    [UnityTest] public IEnumerator MaxedDefenderHasNoPriceInTheGuide() => ReadLockedUpgrade(true);
+    [UnityTest] public IEnumerator SavedRunDefersTheUpgradeUntilAfterCombat() => ReadLockedUpgrade(false);
+
+    private IEnumerator ReadLockedUpgrade(bool capped)
     {
-        PresentationPreferences.SetReducedMotion(skip);
-        GameplayPixelLayoutTests.SetGameViewSize(skip ? new Vector2Int(360,640) : new Vector2Int(1080,2400));
+        GameplayPixelLayoutTests.SetGameViewSize(new Vector2Int(360,640));
+        var save = new AccountSave { gold = 500 };
+        int level = capped ? BalanceV1.Current.levelCap : 1;
+        save.characters.Add(new CharacterProgress { id = "bardley", level = level });
         folder = Directory.CreateDirectory(Path.GetFullPath(".utmp/Tour/"+Guid.NewGuid().ToString("N"))).FullName;
         path = Path.Combine(folder,"profile.json");
-        File.WriteAllText(path,JsonUtility.ToJson(new AccountSave { gold = 500 }));
+        File.WriteAllText(path, JsonUtility.ToJson(save));
         profile = AccountProgression.UseDisposableProfile(path);
         selection = CharacterSelectionSettings.UseTemporarySelection("bardley");
         account = AccountProgression.Current;
         Assert.IsTrue(account.RememberLesson(DungeonTutorial.LessonId));
         yield return SceneManager.LoadSceneAsync("MainMenu");
+        yield return WaitForButton("ShopButton");
+        if (!capped) Assert.IsNotEmpty(account.BeginRun("bardley"));
+        yield return Click("ShopButton");
+        yield return WaitForButton("NextTour");
+        yield return new WaitForSecondsRealtime(.35f);
+        yield return Click("NextTour");
+        yield return Until(()=>GameObject.Find("MerchantLine"),"level lesson");
+        Tap(TextCenter,"TourFocus");
+        yield return null;
+        var line = GameObject.Find("MerchantLine").GetComponent<TMP_Text>();
+        StringAssert.StartsWith(capped ? "Max level!" : "Finish your run first.", line.text);
+        Assert.IsFalse(line.isTextOverflowing, line.text);
+        Assert.IsFalse(GameObject.Find("LevelUp").GetComponent<Button>().interactable);
+        if (capped) Assert.AreEqual("MAX LEVEL", GameObject.Find("GoldCost").GetComponent<TMP_Text>().text);
+        yield return Capture(capped ? "level-cap" : "level-locked");
+        yield return Click("SkipTour");
+        yield return Until(()=>!GameObject.Find("TourFocus"),"guide dismissed");
+        Assert.AreEqual(500,account.Gold);
+        Assert.AreEqual(level,account.Level("bardley"));
+        Assert.AreEqual(!capped,account.HasActiveRun);
+        Assert.IsFalse(account.HasShopLesson);
+    }
+
+    private IEnumerator VisitShop(bool skip, bool compact = false)
+    {
+        PresentationPreferences.SetReducedMotion(skip || compact);
+        GameplayPixelLayoutTests.SetGameViewSize(skip || compact ? new Vector2Int(360,640) : new Vector2Int(1080,2400));
+        folder = Directory.CreateDirectory(Path.GetFullPath(".utmp/Tour/"+Guid.NewGuid().ToString("N"))).FullName;
+        path = Path.Combine(folder,"profile.json");
+        var save = new AccountSave { gold = 500 };
+        if (compact) save.discoveredCards = new List<string> { "prototype_gem_grinder" };
+        File.WriteAllText(path,JsonUtility.ToJson(save));
+        profile = AccountProgression.UseDisposableProfile(path);
+        selection = CharacterSelectionSettings.UseTemporarySelection("bardley");
+        account = AccountProgression.Current;
+        Assert.IsTrue(account.RememberLesson(DungeonTutorial.LessonId));
+        yield return SceneManager.LoadSceneAsync("MainMenu");
+        if (compact)
+        {
+            // A player can browse the journal before visiting the marked Shop.
+            yield return Click("CharactersButton");
+            yield return Click("CardsTab");
+            Assert.IsNotNull(GameObject.Find("prototype_gem_grinder"));
+            yield return Click("BackButton");
+        }
         yield return WalkCounter(skip, 500);
         var menu = Object.FindFirstObjectByType<MainMenuController>();
         menu.ShowHome();
@@ -296,7 +347,7 @@ public sealed class DungeonTutorialTests
         }
         else
         {
-            foreach (var page in new[] { "03-cards","04-healing","05-levels" })
+            foreach (var page in new[] { "02a-characters","03-cards","04-healing","05-levels" })
             {
                 yield return Click("NextTour");
                 yield return new WaitForSecondsRealtime(.32f);
@@ -304,6 +355,31 @@ public sealed class DungeonTutorialTests
                 yield return null;
                 var text = GameObject.Find("MerchantLine").GetComponent<TMP_Text>();
                 Assert.IsFalse(text.isTextOverflowing, text.text);
+                if (page == "02a-characters")
+                {
+                    int level = account.Level("bardley");
+                    int cost = BalanceV1.Current.UpgradeCost(level);
+                    string verb = expectedGold < cost ? "Save" : "Spend";
+                    StringAssert.Contains($"{verb} {cost:N0} gold to level up", text.text);
+                    var upgrade = GameObject.Find("LevelUp").GetComponent<Button>();
+                    Assert.AreEqual(expectedGold >= cost, upgrade.interactable);
+                    var guide = GameplayPixelLayoutController.ScreenRect((RectTransform)GameObject.Find("MerchantGuide").transform);
+                    Assert.Less(guide.yMax, GameplayPixelLayoutController.ScreenRect(upgrade.image.rectTransform).yMin);
+                    foreach (int stat in new[] { 1, 2 })
+                    {
+                        var current = GameObject.Find("Current" + stat).GetComponent<TMP_Text>();
+                        var preview = GameObject.Find("Next" + stat).GetComponent<TMP_Text>();
+                        Assert.AreNotEqual(current.text, preview.text);
+                        Assert.Greater(preview.color.g, preview.color.r);
+                    }
+                    // Even an affordable Level Up must be a read-only example during the tour.
+                    Tap(Center(upgrade.transform),"TourFocus");
+                    yield return null;
+                    Assert.AreEqual(expectedGold,account.Gold);
+                    Assert.AreEqual(level,account.Level("bardley"));
+                    yield return Capture(page);
+                    continue;
+                }
                 Assert.IsNotNull(GameObject.Find(page == "03-cards" ? "CardLibrary" : "HealingNotice"));
                 if (page == "05-levels")
                 {
@@ -313,6 +389,16 @@ public sealed class DungeonTutorialTests
                     Tap(Center(GameObject.Find("AssignHealBomb").transform),"TourFocus");
                 }
                 yield return Capture(page);
+                if (page == "03-cards")
+                {
+                    var first = GameObject.Find("EmptyJournal") ?? GameObject.Find("prototype_gem_grinder");
+                    Assert.IsNotNull(first);
+                    var shade = GameObject.Find("TourFocus").GetComponent<TutorialSpotlight>();
+                    var openings = (List<Rect>)typeof(TutorialSpotlight).GetField("holes",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(shade);
+                    Assert.IsTrue(openings.Exists(hole => hole.Contains(Center(first.transform))),
+                        "The guide must light the visible card or the first-discovery panel after the journal rebuilds.");
+                }
             }
             yield return Click("NextTour");
         }
@@ -420,6 +506,7 @@ public sealed class DungeonTutorialTests
         yield return Inspect("arrow",GameObject.Find("EmpoweredGem").GetComponent<Button>(),"empowered");
         yield return Inspect("hazard",GameObject.Find("ZoneEffect").GetComponent<Button>(),"shaking");
         yield return Read("charge your ability","13-ability");
+        yield return Read("level up","13a-levels");
         yield return Read("last tip","14-farewell");
         yield return Until(()=>!GameObject.Find("MerchantLine"),"merchant waving");
         yield return CapturePortal(false);

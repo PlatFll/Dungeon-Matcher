@@ -2,7 +2,7 @@
 
 Play on a fresh profile opens the Dungeon lesson with the shopkeeper. The player guides Sir Rattlebones through healing, a weakness hit, a stagger on the builder and four inspections. The lesson borrows the battle scene and uses a separate in-memory profile. Start game selects Sir Rattlebones and starts a regular Dungeon run. Return to menu restores the player's earlier character selection without starting a run. Existing runs still use Continue.
 
-The first lesson unlocks Healing Bomb. The marked Shop leads into the merchant's optional Cards and Gem Mastery tour. Combat info, results, reward selection, account panels and menu controls share the Options treatment. The battle layout reserves a portrait playfield on wide screens. See [mobile polish review](Validation/MOBILE_POLISH.md) for captures, checks and physical-device follow-up.
+The mouse explains how gold from runs pays for permanent character upgrades. The first lesson unlocks Healing Bomb. The marked Shop leads into a skippable tour of Characters, Cards and Gem Mastery. It previews the selected defender's next stats and upgrade cost without spending gold. Shop, Characters, Cards and Gem Mastery keep their original illustrated frames. Combat info, results, reward selection, Home controls and confirmation dialogs use the Options treatment. The battle layout reserves a portrait playfield on wide screens. See [mobile polish review](Validation/MOBILE_POLISH.md) for captures, checks and physical-device follow-up.
 
 ## App icon, 2026-12-10
 

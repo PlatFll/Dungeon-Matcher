@@ -7,6 +7,7 @@ public sealed partial class CharacterSelectMenuController
 {
     private static readonly Color Cream = new Color32(255, 239, 210, 255);
     private static readonly Color Growth = new Color32(180, 232, 134, 255);
+    private static readonly Color Ink = new Color32(55, 34, 51, 255);
     private ScrollRect rosterScroll;
     private RectTransform safe, page, chamber, figures, details, collection, footer, modal, cardPage;
     private Image hero, affinity, abilityIcon, costCoin;
@@ -37,11 +38,7 @@ public sealed partial class CharacterSelectMenuController
         img.sprite = sprite;
         img.raycastTarget = false;
         img.preserveAspect = fit;
-        if (sprite != null && sprite.border != Vector4.zero && !fit)
-        {
-            SettingsMenuArt.Face(img, sprite);
-            if (h < 60 || w < 110) img.pixelsPerUnitMultiplier *= 1.6f;
-        }
+        if (sprite != null && sprite.border != Vector4.zero && !fit) img.type = Image.Type.Sliced;
         return img;
     }
 
@@ -92,14 +89,6 @@ public sealed partial class CharacterSelectMenuController
         return label;
     }
 
-    // The primary button's steel end caps are twice the width of the slate
-    // caps. On a portrait or shape tile keep the same clear interior either way.
-    private static void HighlightTile(Image frame, bool selected)
-    {
-        SettingsMenuArt.Face(frame, SettingsMenuArt.Surface(selected));
-        frame.pixelsPerUnitMultiplier *= selected ? 2.8f : 1.6f;
-    }
-
     private static Button Control(string name, Transform parent, Sprite sprite, float x, float y, float w, float h, Action action, MenuCue sound = MenuCue.Press)
     {
         var img = Picture(name,parent,sprite,x,y,w,h);
@@ -140,9 +129,9 @@ public sealed partial class CharacterSelectMenuController
         heroIdle = hero.gameObject.AddComponent<Animator>();
         heroIdle.updateMode = AnimatorUpdateMode.UnscaledTime;
         figures = Box("CharacterAndStats",page,0,0,360,286);
-        var nameplate = Picture("NamePlaque",figures,SettingsMenuArt.Slate,133,63,222,45);
-        nameLabel = Text("CharacterName",nameplate.transform,"",11,6,200,33,25);
-        var panel = Picture("StatsPanel",figures,SettingsMenuArt.Slate,136,109,216,151);
+        var nameplate = Picture("NamePlaque",figures,Art("Plaque"),133,63,222,45);
+        nameLabel = Text("CharacterName",nameplate.transform,"",8,11,206,29,29);
+        var panel = Picture("StatsPanel",figures,Art("Stats"),136,109,216,151);
         string[] stats = {"Level","HP","Gem Damage","Ability Damage","Energy Cost","Shield Cap"};
         Sprite[] icons = {Art("LevelStar"),Art("Heart"),null,null,Art("Energy"),Art("Shield")};
         for (int i=0; i<stats.Length; i++)
@@ -150,7 +139,7 @@ public sealed partial class CharacterSelectMenuController
             int y = 8 + i*23;
             if (i>0) {
                 var rule = Picture("Rule",panel.transform,null,8,y-1,200,1);
-                rule.color = new Color32(57,65,91,255);
+                rule.color = new Color32(78,60,81,255);
             }
             statIcons[i] = Picture("Icon"+i,panel.transform,icons[i],10,y+3,15,15,true);
             Text("StatLabel"+i,panel.transform,stats[i],30,y,80,21,17,TextAlignmentOptions.MidlineLeft);
@@ -161,18 +150,18 @@ public sealed partial class CharacterSelectMenuController
         }
         affinity = statIcons[2];
         details = Box("AbilityAndUpgrade",page,0,278,360,161);
-        var parchment = Picture("AbilityParchment",details,SettingsMenuArt.Slate,9,0,342,94);
-        var badge = Picture("AbilityHeading",parchment.transform,SettingsMenuArt.Slate,100,-14,142,34);
-        Text("Caption",badge.transform,"ACTIVE ABILITY",8,6,126,22,21);
-        var socket = Picture("AbilitySocket",parchment.transform,SettingsMenuArt.Slate,13,24,51,52);
+        var parchment = Picture("AbilityParchment",details,Art("Parchment"),9,0,342,94);
+        var badge = Picture("AbilityHeading",parchment.transform,Art("Plaque"),100,-14,142,34);
+        Text("Caption",badge.transform,"ACTIVE ABILITY",5,8,132,21,22);
+        var socket = Picture("AbilitySocket",parchment.transform,Art("Roster"),12,24,51,52);
         abilityIcon = Picture("AbilityIcon",socket.transform,null,9,9,33,34,true);
-        abilityName = Text("AbilityName",parchment.transform,"",73,19,253,22,25,TextAlignmentOptions.MidlineLeft);
+        abilityName = Text("AbilityName",parchment.transform,"",73,17,253,23,28,TextAlignmentOptions.MidlineLeft);
         abilityBody = Text("AbilityDescription",parchment.transform,"",73,38,250,48,19,TextAlignmentOptions.MidlineLeft,true);
-        abilityName.color = new Color32(255,217,130,255);
-        var levelPlate = Picture("Progression",details,SettingsMenuArt.Slate,10,106,196,45);
+        abilityBody.color = abilityName.color = Ink;
+        var levelPlate = Picture("Progression",details,Art("Stats"),10,106,196,45);
         progress = Text("LevelProgress",levelPlate.transform,"",7,4,182,37,25);
-        levelUp = Control("LevelUp",details,SettingsMenuArt.Primary,211,102,138,53,LevelUp, MenuCue.None);
-        Text("Action",levelUp.transform,"LEVEL UP",14,4,110,24,24);
+        levelUp = Control("LevelUp",details,Art("LevelUp"),211,102,138,53,LevelUp, MenuCue.None);
+        Text("Action",levelUp.transform,"LEVEL UP",8,4,122,24,29);
         var price = Box("UpgradePrice", levelUp.transform, 8, 25, 122, 23);
         costCoin = Picture("GoldCoin", price, ShopArt("Coin"), 0, 0, 13, 13, true);
         costLabel = Text("GoldCost", price, "", 0, 0, 100, 23, 20);
@@ -194,11 +183,11 @@ public sealed partial class CharacterSelectMenuController
         for (int i=0;i<roster.Length;i++)
         {
             var entry = roster[i];
-            var button = Control(entry.cardName+"Button",strip,SettingsMenuArt.Slate,i*(cardWidth+4),1,cardWidth,92,() => Select(entry), MenuCue.None);
+            var button = Control(entry.cardName+"Button",strip,Art("Roster"),i*(cardWidth+4),1,cardWidth,92,() => Select(entry), MenuCue.None);
             entry.frame = button.image;
             var portrait = Picture("Portrait",button.transform,null,0,0,0,0,true);
             Ground(portrait,entry.definition.ChamberSprite,cardWidth / 2,55,.74f);
-            Text("Name",button.transform,entry.cardName,10,56,cardWidth-20,17,17);
+            Text("Name",button.transform,entry.cardName,7,56,cardWidth-14,17,17);
             entry.levelLabel = Text("Level",button.transform,"",4,73,cardWidth-8,14,18);
             entry.levelLabel.color = new Color32(240,204,137,255);
         }
@@ -207,7 +196,7 @@ public sealed partial class CharacterSelectMenuController
             // Four portraits fit exactly. Show the second group without cropping
             // a face or taking drag input away from the portrait row.
             var track = Picture("RosterTrack",collection,null,12,103,336,2);
-            track.color = new Color32(55,61,88,255);
+            track.color = new Color32(78,60,81,255);
             float span = track.rectTransform.rect.width;
             float length = Mathf.Round(span * visible / roster.Length);
             var thumb = Picture("RosterThumb",track.transform,null,0,0,length,2);
@@ -215,11 +204,12 @@ public sealed partial class CharacterSelectMenuController
             scroll.onValueChanged.AddListener(value => thumb.rectTransform.anchoredPosition =
                 Vector2.right * Mathf.Round((span - length) * Mathf.Clamp01(value.x)));
         }
-        reset = Control("ResetLevel",collection,SettingsMenuArt.Slate,10,108,73,35,OpenReset);
-        Text("ResetLabel",reset.transform,"RESET",6,4,61,27,18);
-        feedback = Text("UnlockFeedback",collection,"",86,106,185,38,18,TextAlignmentOptions.Midline,true);
-        var play = Control("StartButton",collection,SettingsMenuArt.Primary,274,108,77,35,() => startRequested?.Invoke());
-        startLabel = Text("PlayLabel",play.transform,"PLAY",10,4,57,27,18);
+        reset = Control("ResetLevel",collection,ShopArt("Wallet"),11,108,64,27,OpenReset);
+        Text("ResetLabel",reset.transform,"RESET",4,2,56,22,17);
+        feedback = Text("UnlockFeedback",collection,"",81,103,192,36,17,TextAlignmentOptions.Midline,true);
+        var play = Control("StartButton",collection,Art("Stats"),278,108,71,27,() => startRequested?.Invoke());
+        startLabel = Text("PlayLabel",play.transform,"PLAY",3,2,65,22,19);
+        reset.image.raycastPadding = play.image.raycastPadding = new Vector4(-3,-4,-3,-4);
 
         BuildLibrary();
         BuildMastery();
@@ -228,22 +218,22 @@ public sealed partial class CharacterSelectMenuController
         charactersTab = Tab("Characters","CHARACTERS",113,126,GlobalMenuSkin.Load("Characters"),() => ShowPage(MenuPage.Characters));
         gemsTab = Tab("SpecialGems","GEM MASTERY",242,112,GlobalMenuSkin.Load("Mastery"),() => { masteryBackToRoster = true; ShowPage(MenuPage.Gems); });
 
-        var back = Control("BackButton",page,SettingsMenuArt.Slate,7,10,48,44,GoBack);
-        Picture("Arrow",back.transform,ShopArt("Arrow"),14,13,20,18,true);
-        header = Picture("TitlePlaque",page,SettingsMenuArt.Slate,96,16,168,38);
-        SettingsMenuArt.TitlePlate(header);
-        titleLabel = Text("ScreenTitle",header.transform,"CHARACTERS",12,4,144,30,25);
-        var purse = Picture("Wallet",page,SettingsMenuArt.Slate,268,14,86,36);
-        Picture("Coin",purse.transform,ShopArt("Coin"),8,9,18,18,true);
-        wallet = Text("Gold",purse.transform,"",27,4,49,28,21,TextAlignmentOptions.MidlineRight);
+        var back = Control("BackButton",page,ShopArt("Wallet"),7,11,41,34,GoBack);
+        Picture("Arrow",back.transform,ShopArt("Arrow"),11,8,19,17,true);
+        header = Picture("TitlePlaque",page,Art("Plaque"),118,6,124,47);
+        titleLabel = Text("ScreenTitle",header.transform,"CHARACTERS",6,13,112,28,31);
+        var purse = Picture("Wallet",page,ShopArt("Wallet"),249,12,103,31);
+        Picture("Coin",purse.transform,ShopArt("Coin"),8,6,18,18,true);
+        wallet = Text("Gold",purse.transform,"",30,2,63,26,23,TextAlignmentOptions.MidlineRight);
+        back.image.raycastPadding = new Vector4(-3,-5,-3,-5);
         BuildConfirmation();
     }
 
     private Button Tab(string name,string label,int x,int width,Sprite icon,Action action)
     {
-        var button = Control(name+"Tab",footer,SettingsMenuArt.Slate,x,0,width,42,action,MenuCue.Page);
-        Picture("Symbol",button.transform,icon,(width-20)/2f,2,20,20,true);
-        Text("Title",button.transform,label,12,21,width-24,16,18);
+        var button = Control(name+"Tab",footer,Art("Stats"),x,0,width,42,action,MenuCue.Page);
+        Picture("Symbol",button.transform,icon,(width-14)/2f,5,14,14,true);
+        Text("Title",button.transform,label,8,21,width-16,15,18);
         return button;
     }
 

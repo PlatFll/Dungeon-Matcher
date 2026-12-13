@@ -116,7 +116,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
         costLabel.text = capped ? "MAX LEVEL" : cost.ToString("N0");
         costCoin.enabled = !capped;
         levelUp.interactable = !savedRun && !capped && account.Gold >= cost;
-        levelUp.image.sprite = levelUp.interactable ? SettingsMenuArt.Primary : SettingsMenuArt.Muted;
+        levelUp.image.sprite = levelUp.interactable ? Art("LevelUp") : ShopArt("Disabled");
         reset.interactable = !savedRun && level > 1;
         startLabel.text = savedRun ? "CONTINUE" : "PLAY";
         if (savedRun) feedback.text = "Finish your saved run to change levels.";
@@ -124,7 +124,7 @@ public sealed partial class CharacterSelectMenuController : MonoBehaviour
             feedback.text = $"Need {(cost-account.Gold):N0} more gold to level up.";
         foreach (var entry in roster)
         {
-            HighlightTile(entry.frame,entry == selected);
+            entry.frame.sprite = Art(entry == selected ? "RosterSelected" : "Roster");
             entry.levelLabel.text = $"LV. {account.Level(entry.definition.PlayerId)}";
         }
     }

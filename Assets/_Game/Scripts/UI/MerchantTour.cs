@@ -4,27 +4,27 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// A single input shield over the real pages. Shop, journal and mastery still
-// own their own layouts and data. The tour never buys or assigns anything.
+// A single input shield over the real pages. Actions beneath each spotlight
+// stay read-only, even when the player can afford the upgrade being shown.
 public sealed class MerchantTour : MonoBehaviour
 {
-    private enum Step { Supplies, Cards, Healing, Levels }
+    private enum Step { Supplies, Training, Cards, Healing, Levels }
     private Step step;
     private AccountProgression account;
     private ShopMenuController shop;
-    private Func<CharacterSelectMenuController> openJournal;
+    private Func<CharacterSelectMenuController> openCharacters;
     private CharacterSelectMenuController library;
     private TutorialSpotlight shade;
     private TutorialMerchant merchant;
     private RectTransform actions, tip;
     private TMP_Text next, skip, warning;
-    private readonly List<Rect> windows = new List<Rect>(3);
+    private readonly List<Rect> windows = new List<Rect>(4);
     private RectTransform[] targets;
     private float entered;
     private bool failed;
 
     internal static MerchantTour Begin(AccountProgression owner, ShopMenuController counter,
-        Func<CharacterSelectMenuController> showCards)
+        Func<CharacterSelectMenuController> showCharacters)
     {
         var layer = new GameObject("MerchantTour", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
         var canvas = layer.GetComponent<Canvas>();
@@ -33,7 +33,7 @@ public sealed class MerchantTour : MonoBehaviour
         var tour = layer.AddComponent<MerchantTour>();
         tour.account = owner;
         tour.shop = counter;
-        tour.openJournal = showCards;
+        tour.openCharacters = showCharacters;
         tour.Prepare();
         return tour;
     }
@@ -62,7 +62,7 @@ public sealed class MerchantTour : MonoBehaviour
         skip = Control(actions,"SkipTour","Slate",100,-108,Skip);
         skip.text = "Skip";
         next = Control(actions,"NextTour","Play",206,55,Advance);
-        next.text = "Show cards";
+        next.text = "Characters";
         warning = GlobalMenuSkin.Label("TourWarning",actions,"Couldn't save. Retry or leave.",new Vector2(320,22),new Vector2(0,38),18);
         warning.gameObject.SetActive(false);
 
@@ -86,14 +86,20 @@ public sealed class MerchantTour : MonoBehaviour
         switch (step)
         {
             case Step.Supplies:
-                library = openJournal();
+                library = openCharacters();
                 if (!library) { Close(); return; }
-                step = Step.Cards;
+                step = Step.Training;
                 tip.gameObject.SetActive(false);
-                targets = library.ShowJournalLesson();
+                targets = library.ShowLevelLesson(out string lesson);
                 merchant = new TutorialMerchant(shade.transform);
+                merchant.Say(lesson,TutorialMerchant.Mood.Helpful,"1 / 4",false);
+                next.text = "Show cards";
+                break;
+            case Step.Training:
+                step = Step.Cards;
+                targets = library.ShowJournalLesson();
                 merchant.Say("Cards you see on a run go in this book. Pick one at each diamond. Its boost lasts that run!",
-                    TutorialMerchant.Mood.Helpful,"1 / 3",false);
+                    TutorialMerchant.Mood.Helpful,"2 / 4",false);
                 next.text = "Gem Mastery";
                 break;
             case Step.Cards:
@@ -102,7 +108,7 @@ public sealed class MerchantTour : MonoBehaviour
                 merchant.Say(account.ShowHealingNotice
                     ? "You earned the Healing Bomb! Pick any five-gem shape, then tap Healing Bomb to equip it."
                     : "Pick any five-gem shape, then tap a bomb to equip it. Each defender has a build!",
-                    TutorialMerchant.Mood.Happy,"2 / 3",true);
+                    TutorialMerchant.Mood.Happy,"3 / 4",true);
                 next.text = "Unlocks";
                 break;
             case Step.Healing:
@@ -111,7 +117,7 @@ public sealed class MerchantTour : MonoBehaviour
                 int poison = BalanceV1.Current.UnlockLevel(GemSpecialType.PoisonBomb);
                 int shield = BalanceV1.Current.UnlockLevel(GemSpecialType.ShieldBomb);
                 merchant.Say($"Get any defender to level {poison} for Poison and {shield} for Shield. Shared unlocks, separate builds!",
-                    TutorialMerchant.Mood.Playful,"3 / 3",true);
+                    TutorialMerchant.Mood.Playful,"4 / 4",true);
                 next.text = "Pick a shape";
                 break;
         }
@@ -160,7 +166,7 @@ public sealed class MerchantTour : MonoBehaviour
             if (!target || !target.gameObject.activeInHierarchy) continue;
             windows.Add(GameplayPixelLayoutController.ScreenRect(target));
         }
-        shade.SetFocus(windows,step == Step.Supplies ? 1 : 0,unit,default,default);
+        shade.SetFocus(windows,step == Step.Supplies || step == Step.Training ? 1 : 0,unit,default,default);
     }
 
     private void OnApplicationPause(bool paused) { if (paused) merchant?.StopAudio(); }

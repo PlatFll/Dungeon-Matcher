@@ -184,6 +184,7 @@ public sealed class DungeonTutorial : MonoBehaviour
             Mood.Helpful, "TAP TO CONTINUE", true, controls.SupplyRect(0), ability,
             ability.Find("AbilityEnergyBar") as RectTransform, controls.SupplyRect(1));
         groupControls = false;
+        yield return Say("Earn gold on runs, pal! Use it to level up in Characters. The extra HP and gem damage stay with you every run!", Mood.Helpful, player);
         yield return Say("One last tip. Tap a foe to learn their tricks. Come see me in the shop!", Mood.Happy, player);
         focus = Array.Empty<RectTransform>();
         yield return mouse.Farewell();

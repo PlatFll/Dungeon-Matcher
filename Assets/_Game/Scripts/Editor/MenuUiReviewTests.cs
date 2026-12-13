@@ -807,13 +807,21 @@ public sealed class MenuUiReviewTests
                 typeof(GameplayPixelLayoutTests).GetMethod("SetGameViewSize",BindingFlags.Static|BindingFlags.NonPublic)
                     .Invoke(null,new object[]{new Vector2Int(1080,height)});
                 yield return Until(()=>Screen.width==1080&&Screen.height==height);
-                SceneManager.LoadScene("MainMenu");yield return new WaitForSecondsRealtime(.7f);
+                yield return SceneManager.LoadSceneAsync("MainMenu");
+                yield return Until(() => GameObject.Find("PlayButton") && GameObject.Find("NativeMenuStage"));
+                yield return new WaitForSecondsRealtime(.7f);
                 var stage=GameObject.Find("NativeMenuStage").transform;
+                Assert.IsNotNull(stage.Find("MenuDungeonArtwork"), "Hall on the native stage");
                 var hall=stage.Find("MenuDungeonArtwork").GetComponent<Image>();
+                Assert.IsNotNull(hall, "Hall image");
                 var production=hall.sprite;
                 Assert.That(AssetDatabase.GetAssetPath(production),Is.EqualTo("Assets/_Game/Resources/UI/GlobalMenu/HallTall.png"));
+                Assert.IsNotNull(stage.Find("MenuCharacter"), "Actor on the native stage");
                 var actor=stage.Find("MenuCharacter").GetComponent<Image>();
-                actor.GetComponent<Animator>().enabled=false;
+                Assert.IsNotNull(actor, "Actor image");
+                var idle=actor.GetComponent<Animator>();
+                Assert.IsNotNull(idle, "Actor idle");
+                idle.enabled=false;
                 actor.sprite=AssetDatabase.LoadAllAssetsAtPath("Assets/_Game/Art/CombatIdles/Rattlebones_Idle.png")
                     .OfType<Sprite>().Single(s=>s.name=="Rattlebones_Idle_00");
                 yield return null;
@@ -840,6 +848,13 @@ public sealed class MenuUiReviewTests
         return string.Join("\n",stage.GetComponentsInChildren<RectTransform>(true).Select(t=>
             t.name+"|"+t.anchoredPosition+"|"+t.sizeDelta+"|"+t.localScale+"|"+t.pivot));
     }
+    private static void AssertPageArt(string node, string resource)
+    {
+        var sprite = Resources.Load<Sprite>("UI/" + resource);
+        Assert.IsNotNull(sprite, resource);
+        Assert.AreSame(sprite, GameObject.Find(node).GetComponent<Image>().sprite, node);
+    }
+
     [UnityTest] public IEnumerator InspectProductionMenuAndCombatSurfaces()
     {
         string directory = Path.GetFullPath(".utmp/GameUiAlignment/" + Guid.NewGuid().ToString("N"));
@@ -869,14 +884,23 @@ public sealed class MenuUiReviewTests
             greeting.textInfo.characterCount > 0 && greeting.maxVisibleCharacters >= greeting.textInfo.characterCount);
         AssertOnScreen((RectTransform)GameObject.Find("Back").transform, Screen.safeArea);
         yield return Capture("Shop");
+        AssertPageArt("TitlePlaque","MerchantStall/Title");
+        AssertPageArt("ItemSocket","MerchantStall/Socket");
         menu.ShowHome();
         menu.ShowCharacterSelect(); yield return Capture("Characters");
+        AssertPageArt("AbilityParchment","CharacterChamber/Parchment");
+        AssertPageArt("StatsPanel","CharacterChamber/Stats");
         var title = GameObject.Find("ScreenTitle").GetComponent<TMP_Text>();
         title.ForceMeshUpdate();
         float inkCenter = title.rectTransform.TransformPoint(title.textBounds.center).x;
         Assert.That(inkCenter, Is.EqualTo(Screen.width * .5f).Within(1), "Character title centered on the phone");
         Click("CardsTab"); yield return Capture("Cards");
-        menu.ShowGemMastery(); yield return Capture("Gems"); menu.ShowHome();
+        AssertPageArt("JournalIntroduction","CharacterChamber/Parchment");
+        AssertPageArt("SortCards","CharacterChamber/Stats");
+        menu.ShowGemMastery(); yield return Capture("Gems");
+        AssertPageArt("Instructions","CharacterChamber/Parchment");
+        AssertPageArt("Results","CharacterChamber/Stats");
+        menu.ShowHome();
         menu.PlayGame();
         yield return Until(() => RunSession.Current?.Continuation?.CanCapture == true && RunSession.Current.Waves.IsWaveActive);
         yield return new WaitForSecondsRealtime(.8f);

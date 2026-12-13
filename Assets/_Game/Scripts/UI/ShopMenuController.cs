@@ -105,17 +105,15 @@ public sealed partial class ShopMenuController : MonoBehaviour
         Picture("StoneAlcove", header, "Alcove", 0, 0, Width, 219);
         mouse = Picture("Shopkeeper", header, "MouseHappy", 101, 88, 143, 137, preserve: true);
         Picture("CounterEdge", header, "Counter", 0, 219, Width, 27);
-        var title = Picture("TitlePlaque", header, null, 144, 20, 192, 55);
-        SettingsMenuArt.TitlePlate(title);
-        Label("Title", title.transform, "SHOP", 14, 4, 164, 47, 33, TextAlignmentOptions.Midline, true);
-        var exit = Control("Back", header, null, 10, 17, 68, 60, LeaveShop);
-        SettingsMenuArt.ApplyButton(exit);
-        Picture("Arrow", exit.transform, "Arrow", 19.5f, 17.5f, 29, 25, preserve: true);
-        var purse = Picture("CurrencyPlaque", header, null, 345, 23, 126, 49);
-        SettingsMenuArt.Face(purse, SettingsMenuArt.Slate);
-        wallet = MakeAmount(purse.rectTransform, "Gold", 22, 21, out walletCoin);
+        var title = Picture("TitlePlaque", header, "Title", 134, 1, 212, 90, preserve: true);
+        // The crest rises above the lettering face. Center SHOP between the two laurels.
+        Label("Title", title.transform, "SHOP", 36, 27, 140, 44, 32, TextAlignmentOptions.Midline, true);
+        var exit = Control("Back", header, "Wallet", 8, 19, 61, 50, LeaveShop);
+        Picture("Arrow", exit.transform, "Arrow", 16, 12.5f, 29, 25, preserve: true);
+        var purse = Picture("CurrencyPlaque", header, "Wallet", 352, 21, 118, 43, sliced: true);
+        wallet = MakeAmount(purse.rectTransform, "Gold", 24, 21, out walletCoin);
         wallet.fontSizeMin = 10;
-        spendReceipt = Label("GoldSpent", header, "", 344, 72, 126, 23, 16, TextAlignmentOptions.Midline, true);
+        spendReceipt = Label("GoldSpent", header, "", 344, 65, 126, 23, 16, TextAlignmentOptions.Midline, true);
         spendReceipt.color = new Color32(255, 222, 136, 255);
         var bubble = Picture("SpeechBubble", header, "Speech", 244, 98, 172, 75, sliced: true);
         // The tail sits below the speech face.
@@ -191,35 +189,39 @@ public sealed partial class ShopMenuController : MonoBehaviour
 
     private void MakeRow(ConsumableKind kind)
     {
-        var card = Picture(kind.ToString(), content, null, 0, 0, 449, 178);
-        SettingsMenuArt.Face(card,SettingsMenuArt.Slate);
+        var card = Picture(kind.ToString(), content, "Card", 0, 0, 449, 120, sliced: true);
         var row = new Row {kind = kind, card = card, root = card.rectTransform};
         rows.Add(row);
-        var parent = row.body = Box("Contents",row.root,0,0,449,178);
-        var well = Picture("ItemSocket",parent,null,15,41,96,96);
-        SettingsMenuArt.Face(well,SettingsMenuArt.Slate);
-        well.pixelsPerUnitMultiplier *= 1.5f;
+        var parent = row.body = Box("Contents", row.root, 0, 0, 449, 116);
+        var well = Picture("ItemSocket", parent, "Socket", 12, 14, 83, 88, sliced: true);
         var icon = Picture("ItemIcon", well.transform, kind.ToString(), 0, 0, 0, 0, preserve: true);
         Stretch(icon.rectTransform);
-        icon.rectTransform.offsetMin = new Vector2(21,21);
+        // The nine-sliced stone rim uses part of the inset. Leave empty face around the silhouette.
+        const float itemInset = 22;
+        icon.rectTransform.offsetMin = new Vector2(itemInset, itemInset);
         icon.rectTransform.offsetMax = -icon.rectTransform.offsetMin;
 
-        var details = Box("Details",parent,119,18,168,142);
-        Label("ItemName",details,SupplyCatalog.Name(kind),0,0,168,44,21,TextAlignmentOptions.MidlineLeft,true);
-        Label("Description",details,SupplyCatalog.Description(kind),0,47,168,58,17,TextAlignmentOptions.MidlineLeft);
-        row.owned = Label("Owned",details,"",0,111,168,28,17,TextAlignmentOptions.MidlineLeft);
-        row.owned.color = new Color32(233,208,143,255);
+        var details = Box("Details", parent, 106, 8, 191, 100);
+        var stack = details.gameObject.AddComponent<VerticalLayoutGroup>();
+        stack.childAlignment = TextAnchor.MiddleLeft;
+        stack.spacing = 4;
+        stack.childForceExpandHeight = false;
+        stack.childForceExpandWidth = true;
+        stack.childControlWidth = stack.childControlHeight = true;
+        Label("ItemName", details, SupplyCatalog.Name(kind), 0, 0, 191, 32, 22, TextAlignmentOptions.MidlineLeft, true);
+        Label("Description", details, SupplyCatalog.Description(kind), 0, 0, 191, 42, 16, TextAlignmentOptions.Left);
+        row.owned = Label("Owned", details, "", 0, 0, 191, 24, 14, TextAlignmentOptions.MidlineLeft);
 
-        var priceArea = Box("PriceGroup",parent,294,8,140,32);
-        var price = MakeAmount(priceArea,"Price",26,22,out var coin);
-        CenterAmount(coin,price,SupplyCatalog.Price(kind).ToString("N0"));
-        row.buy = Control("Buy",parent,null,294,43,140,58,()=>Purchase(row),MenuCue.None);
-        row.equip = Control("Equip",parent,null,294,107,140,58,()=>Equip(row),MenuCue.None);
-        SettingsMenuArt.ApplyButton(row.buy,"Play");
-        SettingsMenuArt.ApplyButton(row.equip);
-        row.buy.image.raycastPadding = row.equip.image.raycastPadding = new Vector4(0,-3,0,-3);
-        row.buyCaption = ButtonLabel(row.buy,"Buy",21);
-        row.equipCaption = ButtonLabel(row.equip,"Equip",19);
+        var priceArea = Box("PriceGroup", parent, 306, 7, 126, 26);
+        var price = MakeAmount(priceArea, "Price", 20, 19, out var coin);
+        CenterAmount(coin, price, SupplyCatalog.Price(kind).ToString("N0"));
+        row.buy = Control("Buy", parent, "Buy", 306, 35, 126, 39, () => Purchase(row), MenuCue.None);
+        row.buyCaption = ButtonLabel(row.buy, "Buy", 19);
+        row.buyCaption.color = Ink;
+        row.equip = Control("Equip", parent, "Equip", 312, 78, 114, 29, () => Equip(row), MenuCue.None);
+        row.equipCaption = ButtonLabel(row.equip, "Equip", 14);
+        row.equipCaption.color = Ink;
+        row.buy.image.raycastPadding = row.equip.image.raycastPadding = new Vector4(0,-2,0,-2);
     }
 
     private TMP_Text MakeAmount(RectTransform region, string name, float iconSize, float fontSize, out RectTransform coin)
@@ -237,7 +239,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
         var region = (RectTransform)coin.parent;
         const float gap = 5;
         float iconSize = coin.rect.width;
-        float textWidth = Mathf.Min(Mathf.Ceil(label.GetPreferredValues(value).x) + 2, region.rect.width - iconSize - gap - 22);
+        float textWidth = Mathf.Min(Mathf.Ceil(label.GetPreferredValues(value).x) + 2, region.rect.width - iconSize - gap - 12);
         float left = (region.rect.width - iconSize - gap - textWidth) / 2;
         coin.anchoredPosition = new Vector2(left + iconSize / 2, -region.rect.height / 2);
         label.rectTransform.sizeDelta = new Vector2(textWidth, region.rect.height);
@@ -247,7 +249,7 @@ public sealed partial class ShopMenuController : MonoBehaviour
     private TMP_Text ButtonLabel(Button button, string caption, float size)
     {
         var rect = (RectTransform)button.transform;
-        return Label("Label", rect, caption, 19, 5, rect.rect.width - 38, rect.rect.height - 10,
+        return Label("Label", rect, caption, 5, 2, rect.rect.width - 10, rect.rect.height - 6,
             size, TextAlignmentOptions.Midline, true);
     }
 
@@ -263,12 +265,12 @@ public sealed partial class ShopMenuController : MonoBehaviour
         viewport.sizeDelta = new Vector2(449, viewHeight);
         rail.sizeDelta = new Vector2(11, Mathf.Max(12, viewHeight - 14));
         footer.anchoredPosition = new Vector2(0, -(height - FooterHeight));
-        float pitch = Mathf.Clamp(Mathf.Floor(viewHeight / 4.25f),186,198);
+        float pitch = Mathf.Max(122, Mathf.Floor(viewHeight / 4.25f));
         for (int i = 0; i < rows.Count; i++)
         {
             rows[i].root.anchoredPosition = new Vector2(0, -(i * pitch + 3));
-            rows[i].root.sizeDelta = new Vector2(449, pitch - 8);
-            rows[i].body.anchoredPosition = new Vector2(0, -Mathf.Floor((pitch - 186) / 2));
+            rows[i].root.sizeDelta = new Vector2(449, pitch - 4);
+            rows[i].body.anchoredPosition = new Vector2(0, -Mathf.Floor((pitch - 120) / 2));
         }
         content.sizeDelta = new Vector2(449, rows.Count * pitch + 6);
         rail.gameObject.SetActive(content.sizeDelta.y > viewHeight);
@@ -332,15 +334,17 @@ public sealed partial class ShopMenuController : MonoBehaviour
             int count = account.Owned(row.kind);
             bool equipped = account.Equipped(row.kind);
             row.owned.text = $"Owned: {count:N0}";
-            row.card.color = row.kind == featured ? new Color32(255,231,157,255) : Color.white;
+            row.card.sprite = Art(row.kind == featured ? "SelectedCard" : "Card");
             row.buy.interactable = !locked && count < 9999 && account.Gold >= SupplyCatalog.Price(row.kind);
             int shortfall = SupplyCatalog.Price(row.kind) - account.Gold;
             row.buyCaption.text = locked ? "Run active" : count >= 9999 ? "Full" : shortfall > 0 ? $"Need {shortfall:N0}" : "Buy";
             row.equip.interactable = !locked && (count > 0 || equipped);
             row.equipCaption.text = locked ? (equipped ? "Equipped" : "Locked")
                 : equipped ? "Unequip" : count > 0 ? "Equip" : "Empty";
-            row.equipCaption.color = equipped ? new Color32(181,244,155,255)
-                : row.equip.interactable ? Cream : new Color32(194,194,211,255);
+            row.buy.image.sprite = Art(row.buy.interactable ? "Buy" : "Disabled");
+            row.equip.image.sprite = Art(row.equip.interactable ? "Equip" : "Disabled");
+            row.buyCaption.color = row.buy.interactable ? Ink : Cream;
+            row.equipCaption.color = row.equip.interactable ? Ink : Cream;
         }
     }
 

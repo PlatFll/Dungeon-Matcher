@@ -302,10 +302,10 @@ public sealed class MainMenuController : MonoBehaviour
         gemMasteryScreen.SetActive(false);
         EnterPage((RectTransform)shopScreen.transform, slideFromHome: true);
         if (loadedAccount.HasShopLesson && !merchantTour)
-            merchantTour = MerchantTour.Begin(loadedAccount, shopScreen, OpenCardJournal);
+            merchantTour = MerchantTour.Begin(loadedAccount, shopScreen, OpenTourCharacters);
     }
 
-    private CharacterSelectMenuController OpenCardJournal()
+    private CharacterSelectMenuController OpenTourCharacters()
     {
         ShowCharacterSelect();
         return characterSelectScreen;
