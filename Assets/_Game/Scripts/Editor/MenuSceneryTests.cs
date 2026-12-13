@@ -190,10 +190,7 @@ public sealed class MenuSceneryTests
             menu.ShowShop();
             yield return new WaitForSecondsRealtime(.5f);
             var shop = Object.FindFirstObjectByType<ShopMenuController>();
-            // This fixture measures an open, foreground shop. A batch Editor
-            // can report focus loss when the Game view is resized.
-            if (Application.isBatchMode && !Application.isFocused)
-                shop.SendMessage("OnApplicationFocus", true);
+            MouseMerchantTests.MaintainForeground(shop);
             Assert.IsFalse(masonry.isActiveAndEnabled);
             var merchant = shop.GetComponentsInChildren<RectTransform>().First(r => r.name == "Merchant");
             var back = merchant.Find("Back").GetComponent<Button>();
@@ -218,7 +215,11 @@ public sealed class MenuSceneryTests
                 Assert.That(merchant.Find("CurrencyPlaque").gameObject.activeInHierarchy, Is.True);
             }
             var speech = merchant.Find("SpeechBubble/MerchantComment").GetComponent<TMPro.TMP_Text>();
-            yield return Until(() => speech.maxVisibleCharacters >= speech.textInfo.characterCount);
+            yield return Until(() =>
+            {
+                MouseMerchantTests.MaintainForeground(shop);
+                return speech.maxVisibleCharacters >= speech.textInfo.characterCount;
+            });
             yield return Capture("Shop-" + tag);
             if (i == 3)
             {
@@ -238,7 +239,7 @@ public sealed class MenuSceneryTests
                 Assert.That(window.xMin, Is.EqualTo(0).Within(1));
             }
             back.onClick.Invoke();
-            yield return Until(() => !shop.gameObject.activeInHierarchy);
+            yield return MouseMerchantTests.WaitForShopToClose(shop);
             if (i == 3)
             {
                 var returned = GameplayPixelLayoutController.ScreenRect(safe);

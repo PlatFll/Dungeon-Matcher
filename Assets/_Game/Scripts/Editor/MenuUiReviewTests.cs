@@ -377,10 +377,7 @@ public sealed class MenuUiReviewTests
         yield return Until(() => GameObject.Find("NavigationInputShield")==null && GameObject.Find("Back"));
         yield return new WaitForSecondsRealtime(.45f);
         var shop = Object.FindFirstObjectByType<ShopMenuController>();
-        // The Editor can lose focus after resizing the saved-run preview.
-        // Exercise the merchant's real foreground speech and farewell here.
-        if (Application.isBatchMode && !Application.isFocused)
-            shop.SendMessage("OnApplicationFocus", true);
+        MouseMerchantTests.MaintainForeground(shop);
         var actions = shop.GetComponentsInChildren<Button>().Where(b=>b.name=="Buy" || b.name=="Equip").ToArray();
         Assert.AreEqual(10, actions.Length);
         Assert.IsTrue(actions.All(button => !button.interactable), "Saved supplies remain locked while browsing.");
@@ -388,9 +385,14 @@ public sealed class MenuUiReviewTests
             Assert.That(slot.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Locked").Or.EqualTo("Equipped"));
         var speech = shop.GetComponentsInChildren<TMP_Text>().Single(t => t.name == "MerchantComment");
         Assert.That(speech.text, Does.Contain("Finish your run"));
-        yield return Until(() => speech.maxVisibleCharacters >= speech.text.Length);
+        yield return Until(() =>
+        {
+            MouseMerchantTests.MaintainForeground(shop);
+            return speech.maxVisibleCharacters >= speech.text.Length;
+        });
         yield return Shot("shop-run-active");
         Click("Back");
+        yield return MouseMerchantTests.WaitForShopToClose(shop);
         yield return Until(() => GameObject.Find("PlayButton") && GameObject.Find("NavigationInputShield")==null);
         yield return null;
         Assert.AreEqual(beforeBrowsing, AccountProgression.Current.Gold);

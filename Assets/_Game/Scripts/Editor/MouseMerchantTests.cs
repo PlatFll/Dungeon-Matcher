@@ -23,12 +23,26 @@ public sealed class MouseMerchantTests
         while (!ready()) { Assert.Less(Time.realtimeSinceStartup,deadline); yield return null; }
     }
 
-    // Capture the scene object after EnterPlayMode has reloaded the editor domain.
-    private static IEnumerator WaitForShopToClose(ShopMenuController shop)
+    // A background batch Editor can deliver another focus loss after a resize,
+    // even after a test simulated returning to the foreground. Send a real
+    // focus event only for a lost focus during a foreground step. Never clear
+    // applicationPaused here, or advance speech or the farewell ourselves.
+    private static readonly FieldInfo MerchantFocus = typeof(ShopMenuController)
+        .GetField("hasFocus", BindingFlags.NonPublic | BindingFlags.Instance);
+
+    internal static void MaintainForeground(ShopMenuController shop)
+    {
+        if (Application.isBatchMode && !Application.isFocused && shop && shop.isActiveAndEnabled &&
+            MerchantFocus.GetValue(shop) is false)
+            shop.SendMessage("OnApplicationFocus", true);
+    }
+
+    internal static IEnumerator WaitForShopToClose(ShopMenuController shop)
     {
         float deadline = Time.realtimeSinceStartup + 5;
         while (shop.gameObject.activeInHierarchy)
         {
+            MaintainForeground(shop);
             if (Time.realtimeSinceStartup >= deadline)
             {
                 var state = typeof(ShopMenuController).GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
@@ -204,6 +218,19 @@ public sealed class MouseMerchantTests
         Assert.IsTrue(shop.gameObject.activeInHierarchy);
         Assert.AreEqual(visible, farewell.maxVisibleCharacters);
         shop.SendMessage("OnApplicationPause", false);
+        shop.SendMessage("OnApplicationFocus", true);
+        float resumeDeadline = Time.realtimeSinceStartup + 2;
+        while (farewell.maxVisibleCharacters <= visible && Time.realtimeSinceStartup < resumeDeadline)
+        {
+            MaintainForeground(shop);
+            yield return null;
+        }
+        Assert.Greater(farewell.maxVisibleCharacters, visible, "The farewell resumes from the interrupted line.");
+        shop.SendMessage("OnApplicationFocus", false);
+        visible = farewell.maxVisibleCharacters;
+        yield return new WaitForSecondsRealtime(.15f);
+        Assert.IsTrue(shop.gameObject.activeInHierarchy);
+        Assert.AreEqual(visible, farewell.maxVisibleCharacters, "A second interruption stops speech even without a pause callback.");
         shop.SendMessage("OnApplicationFocus", true);
         yield return WaitForShopToClose(shop);
         Assert.IsFalse(shop.gameObject.activeInHierarchy);
