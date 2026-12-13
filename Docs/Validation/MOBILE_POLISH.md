@@ -8,6 +8,7 @@ Two things need human feedback. Can a thumb reliably pick the intended icon when
 
 ## Start here
 
+* [Restored Shop, Characters, Cards and Gem Mastery](MobilePolish/Restored.png) · [Level-up lesson](MobilePolish/Level-up.png)
 * [First trip to the Shop](MobilePolish/Shop-tour.png) · [Stagger lesson and reward](MobilePolish/Stagger.png)
 * [Front end, pause, upgrades and defeat](MobilePolish/Menus.png) · [Before and after](MobilePolish/Before-after.png)
 * [Options and upgrade offers across all five zones](MobilePolish/Five-zones.png)
@@ -16,7 +17,7 @@ Two things need human feedback. Can a thumb reliably pick the intended icon when
 ### Five minutes with a fresh player
 
 1. On a clean test profile, play the three guided swaps. Watch which gem fills white. Ask which enemy action the player prevented.
-2. Return to Home. Without coaching the player, watch where they tap next. The Shop introduction works at zero gold. Follow the mouse to the journal and Gem Mastery.
+2. Return to Home. Watch where the player taps next. The Shop guide works at zero gold. On Characters, ask which stats will grow, what the level costs and whether the player has spent anything. Follow the mouse to Cards and Gem Mastery.
 3. Put Healing on T. Change defender and check the same T. The unlock should remain available while the other defender keeps their own choice. Start a normal run with the first defender.
 4. If you use **Start game** straight from the tutorial instead, Sir Rattlebones should enter the Dungeon immediately. Come back to the marked Shop later.
 
@@ -28,7 +29,7 @@ Use a separate test profile for the first-play sequence. Existing profiles with 
 |---|---|---|
 | Before the lesson | Color Bomb on all four shapes | The existing Color Crystal effect. Straight fours still create directional bombs. |
 | Complete the Dungeon tutorial | Healing Bomb | The account saves the reward and the lesson receipt together. Both exits work. The Shop gets a gold exclamation mark. |
-| First marked Shop visit | No additional grant | The mouse introduces stock and equipment, then opens Cards and Gem Mastery. Finish or Skip clears the Shop mark. Healing keeps its own mark until a real assignment saves. |
+| First marked Shop visit | No additional grant | The mouse introduces stock and equipment, shows the next permanent upgrade in Characters, then opens Cards and Gem Mastery. Finish or Skip clears the Shop mark. Healing keeps its own mark until a real assignment saves. |
 | Any one defender reaches level 7 | Poison Bomb | All defenders gain the option. Leveling two defenders to 3 and 4 is insufficient. |
 | Any one defender reaches level 15 | Shield Bomb | All defenders keep it through level resets. Other defenders’ shape choices stay as they were. |
 
@@ -42,9 +43,9 @@ Continue uses the run’s saved loadout. Editing a build during a suspended run 
 |---|---|---|---|
 | First play | Knowing how to deal damage left the white fill unexplained. | Three guided swaps teach healing, attacking and staggering. The mouse points to the exact weakness and a real stagger lands. It protects the next move, followed by five moves of immunity. | Let a new player face an unprompted second Builder. Ask what a missed hit does. |
 | End of tutorial | The old purple result panel disconnected the lesson from the permanent game. | Options frame, actual Healing Bomb and a short invitation. Start game uses Sir Rattlebones. Return to menu leaves the prior selection alone. | Count how many people spot the Shop mark on their own. |
-| Home and Shop | The first supply visit had no order. An unavailable equip action could still read “Unequip”. | Shared frames, a contextual Shop mark, accurate locked and empty labels, a visible receipt only after acceptance and a skippable guide. Active inventories remain protected. The mouse keeps the store's native voice and gestures. | Check speech at low volume. Listen for fatigue during repeat purchases. |
+| Home and Shop | The first supply visit had no order. An unavailable equip action could still read “Unequip”. | The illustrated counter and item sockets, a contextual Shop mark, accurate locked and empty labels, a visible receipt only after acceptance and a skippable guide. Active inventories remain protected. The mouse keeps the store's native voice and gestures. | Check speech at low volume. Listen for fatigue during repeat purchases. |
 | A save cannot be opened | Two retry buttons could compete for input. A return from Change build could lead to the wrong page. | Show a single Options-style message. Another failed attempt updates it in place. Once the file is available, restore the intended page and the existing account. | Retest wake, phone unlock and storage recovery on Android. |
-| Characters | The horizontal roster could look like it ended at the fourth defender. | A moving rail shows the scrollable extent. Keep live character art and next-level numbers, with the same visual language for reset, level-up and tabs. | Check thumb access to Reset and Play on a small phone. |
+| Characters | The horizontal roster could look like it ended at the fourth defender. The guide skipped permanent progression. | Keep the original chamber, portraits, parchment and gold borders. The rail and automatic scroll show the current defender. The mouse points to the live price and next stats and explains when leveling is unavailable. | Check thumb access to Reset and Play on a small phone. Ask whether a card or level lasts into the next run. |
 | Cards and the first run offer | An empty book did not tell you how to get a card. A rarity sort with zero or one result cannot do useful work. | Read the first diamond from the live configuration. Explain that all three offers enter the book and only the chosen one applies this run. Disable sorting until two entries exist. Use the Options frame with a rarity accent on each offer. | Observe a first pick and a long description. Keep rarity in words as well as color. |
 | Gem Mastery | Starting with several unexplained rewards encouraged trial and error. | One initial result. The mouse explains the new option and points out both future gates. The setup preview updates the selected defender only. Locked rows explain the requirement. | Ask people to equip Healing on a second shape, switch defender, then return. |
 | Touch and targeting | On short displays the instruction strip has no room. The upgrade sheet could obscure the active Options button. | Borrow the score text while aiming on compact displays. Restore it after commit or cancel. Keep Options reachable during an offer, then restore that same offer. Preserve the preview, cancellation and cooldown owners. | Try an edge tile and an attempted drag off a confirmation button. |
@@ -216,13 +217,44 @@ Two more Typical level 1 openings ran at normal speed on `f536fba1f71729e87e6852
 
 For the first seed, the first card still arrived at 0:43. The earlier default visit took 5:40. This time it took 5:17, with a different escort. For the second seed, Healing first appeared on move 12 at 85 HP, as in the earlier Healing run. Five Healing Bombs were visible across the new visit. That run took 5:21 compared with the earlier 5:00. A change of seconds here does not establish an effect from the captions. The useful checks were legal play, the intended five-gem result, saved actions, offer order and travel. The runner reported two completions and exited 0. These two visits are separate from the 17-visit tables above.
 
-## Validation record
+## Verification after restoring the illustrated screens
 
-The last tested source was `a6ea347d72aea061143026b25ed54cbd6bbbd41a`, based on main `3faecd098ddc6245c1986ae0571abd0d3f6070e0`. The Android release branch is separate. Runtime checks used Unity 6000.3.19f1 and D3D11 in an isolated project. The tests used the production MainMenu, Tutorial and Game scenes with temporary saves. I compared the changed scripts and balance data with the worktree by SHA-256. I excluded pre-existing local changes to three supply imports and TimeManager.
+The four illustrated destinations use the same artwork as main at `3faecd098ddc`. The Shop highlights a row after an interaction. Empty and locked inventory labels, roster scrolling, the card discovery hint, the Healing notification and the new unlock rules remain. Options-style controls stay on Home, the tutorial results, guides, confirmations and combat dialogs.
+
+### Merchant lesson and visual regression
+
+I tested commit `498ac87d839f85ffe2a86368962e6192adf1c4aa` in an isolated copy of Unity 6000.3.19f1 with temporary profiles. All 64 changed files under `Assets` matched the branch by Git blob ID. The [original and restored pages](MobilePolish/Before-after.png) use the same 360 × 640 viewport. The [populated journal](MobilePolish/Restored.png) and the other three pages show one level 7 profile with twelve discoveries.
+
+* **During the Dungeon lesson** the merchant explains where gold comes from and that HP and gem damage increases last across runs. This message precedes the choice between starting a run and returning home.
+* **On the marked Shop visit** the mouse opens the actual Characters page. He shows the wallet, stat changes, current level and upgrade control. The price and green preview come from the selected defender. He explains saving when funds are short, spending when affordable, finishing an active run and what to do at the cap. Taps on the highlighted upgrade during the guide left both the balance and level unchanged.
+* **When returning to Cards** a prior visit could leave the first card dim. Unity retained the prior row until the end of the frame. The guide now follows the newly built active row or the first-discovery panel. The compact reproduction failed before the fix and passed afterward.
+
+**Final regression** · `FinalMenuRegression.xml` recorded 80 distinct passing tests, zero failures and zero skips. The runner exited 0. These are separate from the historical totals below.
+
+| Suite | Passed | Coverage |
+|---|---:|---|
+| DungeonTutorialTests | 10 | Both exits, interruption, unlocked rewards, upgrades, guide, dismissal and input blocking |
+| CharacterChamberPlayTests | 4 | Selection, upgrades, cards, saved builds, menu art and animation |
+| MouseMerchantTests | 6 | Buying, equipment, shop art, speech, interruptions and use in battle |
+| MenuUiReviewTests | 17 | Restored artwork, navigation, saved profiles, input, feedback and battle dialogs |
+| MobilePolishReviewTests | 2 | Scale changes and 150 captures across 15 Game view configurations |
+| MenuSceneryTests | 1 | Menu scenery checks |
+| BalanceFreshShapesPlayTests | 2 | Actual menu changes, mastery, resets and board swaps |
+| BalanceV1Tests | 38 | Progression and economy regressions |
+
+The first scenery comparison lacked `ArtSource/MenuUI/RenderingCleanupV2/before/HallTall.png` in the temporary project. I restored the tracked reference and verified its hash. A repeat then failed during menu setup. The comparison now waits for MainMenu and the live controls and checks its component references before rendering. The original texture and layout assertions remain in force. The focused repeat and the integrated run both passed.
+
+**Repository gate** · `powershell -ExecutionPolicy Bypass -File Tools/Validate-Unity.ps1` exited 0. Log `DungeonMatcher-UnityValidation-3e8adb52-aa09-4663-bb73-ef4d1543864c.log`. The gallery loaded all 174 image placements offline. Every resolution label matched its captured dimensions. The display insets are simulated. Physical-device input and cutouts remain to be checked.
+
+**Android development build** · `CrystalResonanceBuild.Android` completed on the same source with zero errors and eight reported warnings. The log includes obsolete APIs, a hidden inherited member and unused declarations. I verified the 89,406,839-byte APK with `apksigner`, confirmed the ARM64 IL2CPP library and all four enabled scenes, and checked the manifest for `com.blank.dungeonmatcher` and target API 36. SHA-256 `8E9747EBD7D9FE8FA4807F53ECD70F5FDAEDFA6EB02A6E4E6FE5FB9459255893`. This was an isolated local check with the debug certificate. No release credentials, device installation or distribution were involved.
+
+## Earlier polish validation
+
+The source for the earlier polish pass was `a6ea347d72aea061143026b25ed54cbd6bbbd41a`, based on main `3faecd098ddc6245c1986ae0571abd0d3f6070e0`. The Android release branch is separate. Runtime checks used Unity 6000.3.19f1 and D3D11 in an isolated project. The tests used the production MainMenu, Tutorial and Game scenes with temporary saves. I compared the changed scripts and balance data with the worktree by SHA-256. I excluded pre-existing local changes to three supply imports and TimeManager.
 
 **Repository gate.** `powershell -ExecutionPolicy Bypass -File Tools/Validate-Unity.ps1` exited 0, log `DungeonMatcher-UnityValidation-d4a8f452-9088-4098-a0ec-d921a38f45c7.log`.
 
-**Android.** The isolated `CrystalResonanceBuild.Android` development check exited 0. Unity reported success, zero errors, eight warnings and 424.5 seconds of build time. The APK file is 89,401,203 bytes. I checked the four packaged scene files, the ARM64 IL2CPP library, manifest and signature. `aapt2` reports API 25 minimum and 36 target. `apksigner verify` passed with one signer and a v2 signature. The build log includes existing unused members and obsolete APIs, deprecated legacy and round icon slots and toolchain diagnostics for large TextMeshPro methods. The APK uses main’s debug identity `com.blank.dungeonmatcher`. The separate SmallHold release configuration is outside this check. I did not install the APK, publish it or use release credentials.
+**Earlier Android build.** The isolated `CrystalResonanceBuild.Android` development check exited 0. Unity reported success, zero errors, eight warnings and 424.5 seconds of build time. The APK file is 89,401,203 bytes. I checked the four packaged scene files, the ARM64 IL2CPP library, manifest and signature. `aapt2` reports API 25 minimum and 36 target. `apksigner verify` passed with one signer and a v2 signature. The build log includes existing unused members and obsolete APIs, deprecated legacy and round icon slots and toolchain diagnostics for large TextMeshPro methods. The APK uses main’s debug identity `com.blank.dungeonmatcher`. The separate SmallHold release configuration is outside this check. I did not install the APK, publish it or use release credentials.
 
 APK SHA-256 `F410D05E1CF12008784632BFEA67D3DD835762ED197FA7C6A7144E6FC49B164A`.
 
@@ -264,7 +296,7 @@ I also checked the last recorded result for each case in all 94 XML files in thi
 
 The old compact Shop capture ran while the screen was still sliding. The new test waits for the Home button and transition shield to leave, the merchant’s line to finish, and the Back button to fit inside the screen. The comparison now shows the complete Shop.
 
-The local review gallery links 238 screenshot files in 239 placements, including shared views. It covers the matrix, guided first game, Shop tour, eight defenders, pause and upgrade panels across the zones and before-and-after comparisons. I checked all six sections and display selectors, zoom, image decoding, keyboard navigation and the viewer at 360 CSS pixels wide. The links at the top of this document are smaller comparison sheets.
+The original local review gallery for the earlier build linked 238 screenshot files in 239 placements, including shared views. It covered the matrix, guided first game, Shop tour, eight defenders, pause and upgrade panels across the zones and before-and-after comparisons. I checked all six sections and display selectors, zoom, image decoding, keyboard navigation and the viewer at 360 CSS pixels wide. Use the latest linked sheets above for the approved menu designs and leveling lesson.
 
 ## What to test with people next
 
