@@ -24,8 +24,22 @@ public sealed class MouseMerchantTests
     }
 
     // Capture the scene object after EnterPlayMode has reloaded the editor domain.
-    private static IEnumerator WaitForShopToClose(ShopMenuController shop) =>
-        Until(() => !shop.gameObject.activeInHierarchy);
+    private static IEnumerator WaitForShopToClose(ShopMenuController shop)
+    {
+        float deadline = Time.realtimeSinceStartup + 5;
+        while (shop.gameObject.activeInHierarchy)
+        {
+            if (Time.realtimeSinceStartup >= deadline)
+            {
+                var state = typeof(ShopMenuController).GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
+                    .Where(f => f.FieldType.IsPrimitive || f.FieldType.IsEnum)
+                    .Select(f => $"{f.Name}={f.GetValue(shop)}");
+                Assert.Fail($"Farewell did not return Home. Focus {Application.isFocused}, " +
+                    $"timeScale {Time.timeScale}, {string.Join(", ",state)}");
+            }
+            yield return null;
+        }
+    }
 
     private static IEnumerator Capture(string path)
     {

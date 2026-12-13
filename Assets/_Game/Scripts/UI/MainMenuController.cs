@@ -75,7 +75,7 @@ public sealed class MainMenuController : MonoBehaviour
             MainMenuArtwork.AddMasonry(saveNotice);
             var panel = GameUi.Rect("Panel",saveNotice,new Vector2(304,302),Vector2.zero);
             SettingsMenuArt.Frame(panel,"Save unavailable",302);
-            readWarning = SettingsMenuArt.Body(panel,"Message","Couldn't open your save.\nUnlock the phone and retry.",78,122,24);
+            readWarning = SettingsMenuArt.Body(panel,"Message","Check that your phone\nis unlocked, then retry.",78,122,24);
             SettingsMenuArt.Action(panel,"Retry","Try again","Retry",226,OpenAccount,false);
             return;
         }

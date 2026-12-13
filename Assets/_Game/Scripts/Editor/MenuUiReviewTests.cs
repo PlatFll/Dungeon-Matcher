@@ -64,6 +64,10 @@ public sealed class MenuUiReviewTests
                 SceneManager.LoadScene("MainMenu");
                 yield return Until(() => GameObject.Find("SaveUnavailable"));
                 var notice = GameObject.Find("SaveUnavailable");
+                yield return null;
+                var message = notice.transform.Find("Panel/Message").GetComponent<TMP_Text>();
+                message.ForceMeshUpdate();
+                Assert.AreEqual(2, message.textInfo.lineCount, message.text);
                 if (!changeBuild) yield return Shot("unavailable");
                 var choices = notice.GetComponentsInChildren<Button>();
                 Assert.AreEqual(1, choices.Length, "Only one visible retry button should receive taps.");
@@ -75,7 +79,9 @@ public sealed class MenuUiReviewTests
                 Assert.AreSame(notice,GameObject.Find("SaveUnavailable"));
                 Assert.AreEqual(1, notice.GetComponentsInChildren<Button>().Length);
                 Assert.IsTrue(retry.IsInteractable());
-                StringAssert.Contains("Still unavailable", notice.transform.Find("Panel/Message").GetComponent<TMP_Text>().text);
+                StringAssert.Contains("Still unavailable", message.text);
+                message.ForceMeshUpdate();
+                Assert.AreEqual(2, message.textInfo.lineCount, message.text);
                 if (!changeBuild) yield return Shot("unavailable-again");
             }
             Assert.AreEqual(original,File.ReadAllText(file));
@@ -371,6 +377,10 @@ public sealed class MenuUiReviewTests
         yield return Until(() => GameObject.Find("NavigationInputShield")==null && GameObject.Find("Back"));
         yield return new WaitForSecondsRealtime(.45f);
         var shop = Object.FindFirstObjectByType<ShopMenuController>();
+        // The Editor can lose focus after resizing the saved-run preview.
+        // Exercise the merchant's real foreground speech and farewell here.
+        if (Application.isBatchMode && !Application.isFocused)
+            shop.SendMessage("OnApplicationFocus", true);
         var actions = shop.GetComponentsInChildren<Button>().Where(b=>b.name=="Buy" || b.name=="Equip").ToArray();
         Assert.AreEqual(10, actions.Length);
         Assert.IsTrue(actions.All(button => !button.interactable), "Saved supplies remain locked while browsing.");
@@ -1022,6 +1032,15 @@ public sealed class MenuUiReviewTests
         Canvas.ForceUpdateCanvases();yield return new WaitForSecondsRealtime(.15f);
         ScreenCapture.CaptureScreenshot(path);yield return new WaitForSecondsRealtime(.3f);
     }
-    private static IEnumerator Until(Func<bool> ready)
-    { float end=Time.realtimeSinceStartup+40; while(!ready()) {Assert.That(Time.realtimeSinceStartup,Is.LessThan(end));yield return null;} }
+    private static IEnumerator Until(Func<bool> ready, [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
+    {
+        float end = Time.realtimeSinceStartup + 40;
+        while (!ready())
+        {
+            if (Time.realtimeSinceStartup >= end)
+                Assert.Fail($"Timed out at line {line} in {SceneManager.GetActiveScene().name}, " +
+                    $"timeScale {Time.timeScale}, focused {Application.isFocused}.");
+            yield return null;
+        }
+    }
 }
