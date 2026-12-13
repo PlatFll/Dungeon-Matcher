@@ -22,6 +22,7 @@ public sealed class RunControlsUI : MonoBehaviour
     private readonly Image[] icons = new Image[2], cooldownFills = new Image[2];
     private readonly TMP_Text[] charges = new TMP_Text[2];
     private TMP_Text hint, music, sfx, saveError;
+    private RectTransform hintBacking;
     private TMP_Text motion, vibration;
     private WaveTrackerUI plaque;
     private CrystalResonanceHud scoreHud;
@@ -103,6 +104,11 @@ public sealed class RunControlsUI : MonoBehaviour
             countBacking.GetComponent<Image>().raycastTarget=false;
             charges[i]=GameUi.Label("Charges",countBacking,"",new Vector2(22,16),Vector2.zero,12);
         }
+        hintBacking = GameUi.Rect("HintBacking", ability.transform.parent, Vector2.zero, Vector2.zero);
+        var shadeBehindText = hintBacking.gameObject.AddComponent<Image>();
+        shadeBehindText.color = new Color32(20, 21, 34, 215);
+        shadeBehindText.raycastTarget = false;
+        hintBacking.gameObject.SetActive(false);
         hint=GameUi.Label("ConsumableHint",ability.transform.parent,"",new Vector2(400,28),Vector2.zero,12);
         if (BattlePresentationSkin.HasUnifiedControls) hint.textWrappingMode = TextWrappingModes.NoWrap;
         plaque = FindFirstObjectByType<WaveTrackerUI>();
@@ -309,6 +315,7 @@ public sealed class RunControlsUI : MonoBehaviour
             if (!BattlePresentationSkin.HasUnifiedControls) hint.fontSize = 16;
             hint.text = aim.IsChoosingEnemy ? "Tap a foe. Tap skill to cancel." : "Tap a gem. Tap skill to cancel.";
         }
+        FitHintBacking();
         bool aiming = choosingAbility || session.Board.IsSelectingTarget;
         if (aiming && !scoreHud && plaque) scoreHud = plaque.GetComponent<CrystalResonanceHud>();
         if (scoreHud)
@@ -323,6 +330,22 @@ public sealed class RunControlsUI : MonoBehaviour
         if(saveError!=null)saveError.transform.parent.gameObject.SetActive(session.NeedsSaveRetry);
         if(session.IsVictory&&!session.Board.IsBusy&&!victoryShown){victoryShown=true;OpenVictory();}
     }
+    // Bright scenery (especially snow) can erase the ends of a white caption.
+    // Fit just the visible line, including the first frame after a target change.
+    private void FitHintBacking()
+    {
+        bool visible = hint.isActiveAndEnabled && !string.IsNullOrWhiteSpace(hint.text);
+        hintBacking.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        PixelTextFitter.Apply(hint);
+        var rect = hint.rectTransform;
+        hintBacking.anchoredPosition = rect.anchoredPosition;
+        hintBacking.sizeDelta = new Vector2(
+            Mathf.Min(rect.rect.width + 6, Mathf.Ceil(hint.preferredWidth) + 12),
+            Mathf.Min(rect.rect.height, Mathf.Ceil(hint.preferredHeight) + 2));
+    }
+
     public void OpenSettings()
     {
         // A background pause must not open a second modal underneath the

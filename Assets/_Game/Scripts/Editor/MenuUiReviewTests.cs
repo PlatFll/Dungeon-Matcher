@@ -472,6 +472,14 @@ public sealed class MenuUiReviewTests
         var label = GameObject.Find("ConsumableHint").GetComponent<TMP_Text>();
         label.ForceMeshUpdate();
         StringAssert.Contains(foeName, label.text);
+        var backing = label.transform.parent.Find("HintBacking").GetComponent<Image>();
+        Assert.IsTrue(backing.isActiveAndEnabled);
+        Assert.IsFalse(backing.raycastTarget);
+        Assert.Less(backing.transform.GetSiblingIndex(), label.transform.GetSiblingIndex());
+        Assert.Greater(backing.color.a, .7f);
+        Assert.Greater(backing.rectTransform.rect.width, label.textBounds.size.x);
+        Assert.Greater(backing.rectTransform.rect.height, label.textBounds.size.y);
+        Assert.AreEqual(label.rectTransform.anchoredPosition, backing.rectTransform.anchoredPosition);
         yield return Shot("first-threat");
         Assert.AreEqual(1, label.textInfo.lineCount);
         Assert.IsFalse(label.isTextOverflowing);
@@ -485,6 +493,8 @@ public sealed class MenuUiReviewTests
         StringAssert.DoesNotContain(foeName, label.text,
             $"Never invite a tap on a defeated actor. ID {threat.PersistentId}, clock {Time.timeScale}, " +
             $"modal {controls.IsModalOpen}, active {run.Waves.ActiveEnemies.Count}.");
+        Assert.AreEqual(!string.IsNullOrWhiteSpace(label.text), backing.isActiveAndEnabled,
+            "Do not leave a dark box after the prompt disappears.");
         Assert.AreEqual(before, run.MoveClock.Tick);
     }
 

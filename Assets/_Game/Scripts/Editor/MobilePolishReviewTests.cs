@@ -161,7 +161,11 @@ public sealed class MobilePolishReviewTests
                 yield return Shot(c.id, "Aim", "Bomb");
                 Assert.IsTrue(run.Board.IsSelectingTarget, c.id);
                 bool compact = !GameObject.Find("ConsumableHint");
-                if (compact) Assert.AreEqual("AIM BOMB", score.text, c.id);
+                if (compact)
+                {
+                    Assert.AreEqual("AIM BOMB", score.text, c.id);
+                    Assert.IsNull(GameObject.Find("HintBacking"), c.id + " empty caption");
+                }
                 run.Board.BeginPointerGesture(run.Board.GetGem(3, 3), Vector2.zero, 0);
                 yield return Shot(c.id, "Preview", "Bomb", "ConfirmBomb");
                 Assert.IsTrue(run.HasBombPreview, c.id);
@@ -272,6 +276,10 @@ public sealed class MobilePolishReviewTests
             Assert.IsFalse(prompt.isTextOverflowing, id + " " + prompt.text);
             StringAssert.Contains("cancel", prompt.text);
             Assert.GreaterOrEqual(prompt.fontSize * prompt.canvas.rootCanvas.scaleFactor, 16f * g.Scale - .1f, id);
+            var backing = GameObject.Find("HintBacking").GetComponent<Image>();
+            Assert.IsFalse(backing.raycastTarget, id);
+            Assert.Greater(backing.rectTransform.rect.width, prompt.textBounds.size.x, id);
+            Assert.Greater(backing.rectTransform.rect.height, prompt.textBounds.size.y, id);
             Rect bounds = GameplayPixelLayoutController.ScreenRect(prompt.rectTransform);
             Assert.That(bounds.yMin, Is.GreaterThanOrEqualTo(safe.yMin - 1), id);
             foreach (string button in new[] { "HealthPotion", "Bomb", "ConfirmBomb" })
