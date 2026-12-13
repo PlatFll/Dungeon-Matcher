@@ -861,7 +861,15 @@ public sealed class MenuUiReviewTests
         Click("MenuSettings"); yield return Capture("HomeSettings"); Click("CloseMenuSettings");
         yield return null;
         yield return Until(()=>GameObject.Find("MenuSettingsOverlay")==null);
-        menu.ShowShop(); yield return Capture("Shop"); menu.ShowHome();
+        menu.ShowShop();
+        // This is the only menu that still slides. A fixed screenshot delay
+        // can crop the header and leave part of Home in the comparison.
+        var greeting = GameObject.Find("MerchantComment").GetComponent<TMP_Text>();
+        yield return Until(() => !GameObject.Find("NavigationInputShield") && !GameObject.Find("ShopButton") &&
+            greeting.textInfo.characterCount > 0 && greeting.maxVisibleCharacters >= greeting.textInfo.characterCount);
+        AssertOnScreen((RectTransform)GameObject.Find("Back").transform, Screen.safeArea);
+        yield return Capture("Shop");
+        menu.ShowHome();
         menu.ShowCharacterSelect(); yield return Capture("Characters");
         var title = GameObject.Find("ScreenTitle").GetComponent<TMP_Text>();
         title.ForceMeshUpdate();
