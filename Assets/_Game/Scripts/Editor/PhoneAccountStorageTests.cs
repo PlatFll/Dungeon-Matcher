@@ -32,6 +32,35 @@ public sealed class PhoneAccountStorageTests
     private static AccountSave Live(AccountProgression account) => (AccountSave)typeof(AccountProgression)
         .GetField("state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(account);
 
+    [Test] public void FirstVisitBalancesAndReceiptsSurviveProtectedReloads()
+    {
+        Seed(0);
+        Assert.True(Open().CompleteDungeonLesson());
+        var account = Open();
+        Assert.AreEqual(FirstVisitStep.LevelUp,account.FirstVisit);
+        Assert.AreEqual(BalanceV1.Current.UpgradeCost(1),account.Gold);
+        Assert.True(account.TryLevelUp("skeleton"));
+        account = Open();
+        Assert.Zero(account.Gold);
+        Assert.AreEqual(2,account.Level("skeleton"));
+        Assert.IsTrue(account.OfferFirstPotion());
+        account = Open();
+        Assert.AreEqual(SupplyCatalog.Price(ConsumableKind.HealthPotion),account.Gold);
+        Assert.False(account.OfferFirstPotion());
+        Assert.True(account.TryPurchase(ConsumableKind.HealthPotion));
+        account = Open();
+        Assert.AreEqual(FirstVisitStep.Farewell,account.FirstVisit);
+        Assert.True(account.RememberLesson(AccountProgression.ShopLessonId));
+        account = Open();
+        Assert.AreEqual(FirstVisitStep.None,account.FirstVisit);
+        Assert.True(account.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.AreEqual(1,account.Owned(ConsumableKind.HealthPotion));
+        Assert.True(account.Equipped(ConsumableKind.HealthPotion));
+        Assert.Zero(account.Gold);
+        Assert.IsNotEmpty(account.BeginRun("skeleton"));
+        Assert.AreEqual(1,Open().ActiveRun.potionCharges);
+    }
+
     [Test] public void OutOfBandWalletChangeCannotAuthorizeOrSignAPurchase()
     {
         Seed(900);

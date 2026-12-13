@@ -184,16 +184,16 @@ public sealed class DungeonTutorial : MonoBehaviour
             Mood.Helpful, "TAP TO CONTINUE", true, controls.SupplyRect(0), ability,
             ability.Find("AbilityEnergyBar") as RectTransform, controls.SupplyRect(1));
         groupControls = false;
-        yield return Say("Earn gold on runs, pal! Use it to level up in Characters. The extra HP and gem damage stay with you every run!", Mood.Helpful, player);
-        yield return Say("One last tip. Tap a foe to learn their tricks. Come see me in the shop!", Mood.Happy, player);
+        yield return Say("Earn gold on runs to level up your defenders. The extra HP and gem damage stay with you!", Mood.Helpful, player);
+        yield return Say("One last tip. Tap a foe to learn their tricks. Meet me back home for your first upgrade!", Mood.Happy, player);
         focus = Array.Empty<RectTransform>();
         yield return mouse.Farewell();
         shade.gameObject.SetActive(false);
         // If the app closes at the result panel the lesson is already complete.
-        // Finish can retry a failed write before starting a regular run.
-        bool saved = owner.RememberLesson(LessonId);
+        // A failed write can be retried without ever starting a regular run.
+        bool saved = owner.CompleteDungeonLesson();
         var end = run.Player.GetComponent<GameOverPresentationController>();
-        yield return end.ShowTutorialComplete(Finish, saved);
+        yield return end.ShowTutorialComplete(Finish, saved, owner.FirstUpgradeGift);
     }
 
     private IEnumerator Say(string text, Mood mood, params RectTransform[] targets)
@@ -325,27 +325,16 @@ public sealed class DungeonTutorial : MonoBehaviour
         shade.SetFocus(windows,outlined,unit,start,end);
     }
 
-    private void Finish(bool startGame)
+    private void Finish()
     {
         if (leaving) return;
-        if (!owner.RememberLesson(LessonId))
+        if (!owner.CompleteDungeonLesson())
         {
             GameObject.Find("TutorialSummary").GetComponent<TMPro.TMP_Text>().text = "Couldn't save. Tap again to retry.";
             return;
         }
         leaving = true;
-        if (!startGame)
-        {
-            SceneManager.LoadScene("MainMenu");
-            return;
-        }
-
-        // Release the lesson override before saving the player's real choice.
-        // Otherwise the setter sees Rattlebones already selected and does nothing.
-        selection.Dispose();
-        selection = null;
-        CharacterSelectionSettings.SetSelectedPlayerId(CharacterSelectionSettings.RattlebonesPlayerId);
-        DungeonEntryTransition.Open(true);
+        SceneManager.LoadScene("MainMenu");
     }
 
     private void OnApplicationPause(bool paused) { if (paused) mouse?.StopAudio(); }

@@ -108,6 +108,148 @@ public sealed class BalanceV1Tests
         }
         CollectionAssert.AreEqual(new[]{GemSpecialType.HealingBomb,GemSpecialType.PoisonBomb,GemSpecialType.ShieldBomb},notifications);
     }
+    [TestCase(0)]
+    [TestCase(6)]
+    [TestCase(29)]
+    [TestCase(500)]
+    public void FirstVisitFillsOnlyTheShortfallOnceAndUsesOrdinaryPrices(int startingGold)
+    {
+        Seed(startingGold);
+        int cost = BalanceV1.Current.UpgradeCost(1);
+        int price = SupplyCatalog.Price(ConsumableKind.HealthPotion);
+        var owner = Account;
+        Assert.False(owner.OfferFirstPotion());
+        Assert.True(owner.CompleteDungeonLesson());
+        Assert.True(owner.CompleteDungeonLesson());
+        Assert.AreEqual(Math.Max(0, cost - startingGold), owner.FirstUpgradeGift);
+        Assert.AreEqual(Math.Max(cost, startingGold), owner.Gold);
+        Assert.IsTrue(owner.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.IsNull(owner.LastReward);
+        Assert.IsNull(owner.ActiveRun);
+        owner = new AccountProgression(path);
+        Assert.Zero(owner.FirstUpgradeGift, "Cold loads never animate an old award");
+        Assert.AreEqual(FirstVisitStep.LevelUp, owner.FirstVisit);
+        Assert.False(owner.TryLevelUp("bardley"));
+        Assert.False(owner.OfferFirstPotion());
+        Assert.False(owner.TryPurchase(ConsumableKind.HealthPotion));
+        Assert.True(owner.TryLevelUp("skeleton"));
+        Assert.False(owner.TryLevelUp("skeleton"), "Two fingers cannot buy the next level");
+        Assert.False(owner.TryResetLevel("skeleton"));
+        int afterTraining = Math.Max(0, startingGold - cost);
+        Assert.AreEqual(afterTraining, owner.Gold);
+        owner = new AccountProgression(path);
+        Assert.AreEqual(FirstVisitStep.Collection, owner.FirstVisit);
+        Assert.AreEqual(2, owner.Level("skeleton"));
+        Assert.IsTrue(owner.CompleteDungeonLesson());
+        Assert.AreEqual(afterTraining, owner.Gold);
+        Assert.True(owner.OfferFirstPotion());
+        owner = new AccountProgression(path);
+        Assert.AreEqual(FirstVisitStep.BuyPotion, owner.FirstVisit);
+        Assert.AreEqual(Math.Max(afterTraining, price), owner.Gold);
+        Assert.False(owner.OfferFirstPotion());
+        Assert.False(owner.TryPurchase(ConsumableKind.Bomb));
+        Assert.True(owner.TryPurchase(ConsumableKind.HealthPotion));
+        Assert.False(owner.TryPurchase(ConsumableKind.HealthPotion));
+        owner = new AccountProgression(path);
+        Assert.AreEqual(FirstVisitStep.Farewell, owner.FirstVisit);
+        Assert.AreEqual(1, owner.Owned(ConsumableKind.HealthPotion));
+        Assert.True(owner.Equipped(ConsumableKind.HealthPotion));
+        Assert.True(owner.RememberLesson(AccountProgression.ShopLessonId));
+        owner = new AccountProgression(path);
+        Assert.AreEqual(FirstVisitStep.None, owner.FirstVisit);
+        Assert.False(owner.OfferFirstPotion());
+        Assert.True(owner.TryResetLevel("skeleton"));
+        Assert.True(owner.CompleteDungeonLesson());
+        Assert.AreEqual(Math.Max(0, afterTraining - price), owner.Gold);
+        Assert.AreEqual(FirstVisitStep.None, owner.FirstVisit);
+        if (startingGold == 500) Assert.True(owner.TryPurchase(ConsumableKind.Bomb));
+    }
+
+    [Test] public void FirstVisitDoesNotDisplaceExistingSuppliesOrChargeTrainedDefenders()
+    {
+        Seed(gold:0, skeleton:3, potions:2, bombs:1);
+        var save = JsonUtility.FromJson<AccountSave>(File.ReadAllText(path));
+        save.potionKind = ConsumableKind.ShieldPotion;
+        save.shieldPotions = 1;
+        save.equipPotions = save.equipBombs = true;
+        File.WriteAllText(path,JsonUtility.ToJson(save));
+        var owner = new AccountProgression(path);
+        Assert.True(owner.CompleteDungeonLesson());
+        Assert.AreEqual(FirstVisitStep.Collection,owner.FirstVisit);
+        Assert.Zero(owner.Gold);
+        Assert.True(owner.OfferFirstPotion());
+        Assert.True(owner.TryPurchase(ConsumableKind.HealthPotion));
+        Assert.AreEqual(3,owner.Owned(ConsumableKind.HealthPotion));
+        Assert.True(owner.Equipped(ConsumableKind.ShieldPotion));
+        Assert.True(owner.Equipped(ConsumableKind.Bomb));
+        Assert.AreEqual(3,owner.Level("skeleton"));
+        Assert.Zero(owner.Gold);
+    }
+
+    [Test] public void FullPotionStockSkipsTheGiftAndThePurchase()
+    {
+        Seed(gold:0, potions:9999);
+        Assert.True(Account.CompleteDungeonLesson());
+        Assert.True(Account.TryLevelUp("skeleton"));
+        Assert.True(Account.OfferFirstPotion());
+        Assert.AreEqual(FirstVisitStep.Farewell,Account.FirstVisit);
+        Assert.Zero(Account.Gold);
+        Assert.False(Account.TryPurchase(ConsumableKind.HealthPotion));
+        Assert.AreEqual(9999,Account.Owned(ConsumableKind.HealthPotion));
+    }
+
+    [Test] public void LegacyReceiptsAndRunsCannotStartFundedLessons()
+    {
+        Seed(0);
+        Assert.IsNotEmpty(Account.BeginRun("bardley"));
+        Assert.False(Account.CompleteDungeonLesson());
+        Assert.False(Account.OfferFirstPotion());
+        Assert.AreEqual(FirstVisitStep.None,Account.FirstVisit);
+        Assert.Zero(Account.Gold);
+        Seed(0);
+        Assert.True(Account.RememberLesson(DungeonTutorial.LessonId));
+        Assert.True(Account.CompleteDungeonLesson());
+        Assert.AreEqual(FirstVisitStep.None,Account.FirstVisit);
+        Assert.False(Account.OfferFirstPotion());
+        Assert.Zero(Account.Gold);
+    }
+
+    [Test] public void FailedFirstVisitWritesAreRetryableWithoutDoubleCreditsOrItems()
+    {
+        Seed(0);
+        void Reject(Func<bool> action)
+        {
+            string snapshot = File.ReadAllText(path);
+            using (var locked = new FileStream(path + ".tmp",FileMode.Create,FileAccess.ReadWrite,FileShare.None))
+            {
+                LogAssert.Expect(LogType.Error,new System.Text.RegularExpressions.Regex("Could not save account"));
+                Assert.False(action());
+            }
+            Assert.AreEqual(snapshot, File.ReadAllText(path));
+            var persisted = new AccountProgression(path);
+            Assert.AreEqual(persisted.FirstVisit,Account.FirstVisit);
+            Assert.AreEqual(persisted.Gold,Account.Gold);
+            Assert.AreEqual(persisted.Level("skeleton"),Account.Level("skeleton"));
+            Assert.AreEqual(persisted.Owned(ConsumableKind.HealthPotion),Account.Owned(ConsumableKind.HealthPotion));
+            Assert.AreEqual(persisted.Equipped(ConsumableKind.HealthPotion),Account.Equipped(ConsumableKind.HealthPotion));
+        }
+
+        Reject(Account.CompleteDungeonLesson);
+        Assert.Zero(Account.FirstUpgradeGift);
+        Assert.IsFalse(Account.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.True(Account.CompleteDungeonLesson());
+        Reject(() => Account.TryLevelUp("skeleton"));
+        Assert.True(Account.TryLevelUp("skeleton"));
+        Reject(Account.OfferFirstPotion);
+        Assert.True(Account.OfferFirstPotion());
+        Reject(() => Account.TryPurchase(ConsumableKind.HealthPotion));
+        Assert.True(Account.TryPurchase(ConsumableKind.HealthPotion));
+        Reject(() => Account.RememberLesson(AccountProgression.ShopLessonId));
+        Assert.True(Account.RememberLesson(AccountProgression.ShopLessonId));
+        Assert.AreEqual(1,Account.Owned(ConsumableKind.HealthPotion));
+        Assert.Zero(Account.Gold);
+    }
+
     [Test] public void LessonAndHealingUnlockCommitOnceEvenAfterFailedWrite()
     {
         Seed();

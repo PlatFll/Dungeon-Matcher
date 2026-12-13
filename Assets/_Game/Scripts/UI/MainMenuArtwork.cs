@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,8 @@ public sealed class MainMenuArtwork : MonoBehaviour
     private Image arch;
     private Sprite lowArch, middleArch, highArch;
     private RectTransform[] actions;
+    private TMP_Text gold;
+    private RectTransform summary, purse;
     private int lastExtra = -1;
     internal static GlobalMenuPixelRoot AddMasonry(RectTransform stage)
     {
@@ -69,8 +72,22 @@ public sealed class MainMenuArtwork : MonoBehaviour
         actions = new[] { (RectTransform)play.transform, destinations[0], destinations[1], destinations[2], destinations[3],
             Arrange(endSaved, stage, "End", "IconEnd", -278, 32, 24) };
         FitActions(layout.AvailableHeight);
-        GlobalMenuSkin.Place(account.rectTransform, stage, new Vector2(330, 34), new Vector2(0, -25));
+        summary = account.rectTransform;
+        GlobalMenuSkin.Place(summary, stage, new Vector2(174, 36), new Vector2(-48, -20));
         GlobalMenuSkin.StyleText(account, 16);
+        PixelTextFitter.ApplyNativeMenu(account,16,true);
+        purse = GameUi.Rect("HomeWallet",stage,new Vector2(90,26),new Vector2(87,-20));
+        var plate = purse.gameObject.AddComponent<Image>();
+        plate.sprite = Resources.Load<Sprite>("UI/MerchantStall/Wallet");
+        plate.type = Image.Type.Sliced;
+        plate.raycastTarget = false;
+        var coin = GameUi.Rect("Coin",purse,new Vector2(16,16),Vector2.zero).gameObject.AddComponent<Image>();
+        coin.rectTransform.anchorMin = coin.rectTransform.anchorMax = new Vector2(0,.5f);
+        coin.rectTransform.anchoredPosition = new Vector2(20,0);
+        coin.sprite = Resources.Load<Sprite>("UI/MerchantStall/Coin");
+        coin.raycastTarget = false;
+        gold = GlobalMenuSkin.Label("HomeGold",purse,"",new Vector2(54,22),new Vector2(12,0),24);
+        PixelTextFitter.ApplyNativeMenu(gold,24,true,purse);
         var title=home.transform.Find("Title");if(title!=null)title.gameObject.SetActive(false);
         var oldContent=home.transform.Find("HomeContent");if(oldContent!=null)oldContent.gameObject.SetActive(false);
         if(home.TryGetComponent<Image>(out var fill))fill.color=new Color32(17,12,29,255);
@@ -125,8 +142,41 @@ public sealed class MainMenuArtwork : MonoBehaviour
         return rect;
     }
 
-    public void Refresh(PlayerDefinition definition,bool saved)
+    internal IEnumerator CountGift(int total, int gift)
     {
+        if (gift <= 0) yield break;
+        bool animate = !PresentationPreferences.ReducedMotion;
+        if (animate) gold.text = (total - gift).ToString("N0");
+        yield return null;
+        MenuSoundPlayer.Play(MenuCue.Coin);
+        if (animate)
+        {
+            for (float t = 0; t < 1 && !PresentationPreferences.ReducedMotion; t += Mathf.Min(Time.unscaledDeltaTime,.08f) / .84f)
+            {
+                float progress = 1 - (1 - t) * (1 - t);
+                int amount = total - gift + Mathf.RoundToInt(gift * progress);
+                gold.text = amount.ToString("N0");
+                float hop = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3));
+                gold.rectTransform.localScale = Vector3.one * (1 + hop * .16f);
+                gold.rectTransform.anchoredPosition = new Vector2(12, Mathf.Round(hop * 2));
+                yield return null;
+            }
+        }
+        gold.text = total.ToString("N0");
+        gold.rectTransform.localScale = Vector3.one;
+        gold.rectTransform.anchoredPosition = new Vector2(12,0);
+        yield return new WaitForSecondsRealtime(.45f);
+    }
+
+    public void Refresh(PlayerDefinition definition,bool saved,int balance)
+    {
+        gold.text = balance.ToString("N0");
+        // Reserve native glyph width for very large wallets, including separators.
+        // Only a new total changes the layout. Counting up never nudges the frame.
+        float extra = Mathf.Clamp((gold.text.Length - 6) * 8,0,56);
+        summary.anchoredPosition = new Vector2(-48 - extra / 2,-20);
+        purse.sizeDelta = new Vector2(90 + extra,26);
+        gold.rectTransform.sizeDelta = new Vector2(54 + extra,22);
         if (hasSavedRun != saved)
         {
             playContent.SetTrimmedIcon(GlobalMenuSkin.Load(saved ? "HomeActions/IconContinue" : "HomeActions/IconPlay"));
