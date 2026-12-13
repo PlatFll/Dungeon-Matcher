@@ -64,6 +64,15 @@ public sealed class CrystalResonanceSnapshot
     public static int CountBits(int bits) => ((bits & 1) != 0 ? 1 : 0) + ((bits & 2) != 0 ? 1 : 0) + ((bits & 4) != 0 ? 1 : 0);
     public CrystalResonanceSnapshot Copy() => JsonUtility.FromJson<CrystalResonanceSnapshot>(JsonUtility.ToJson(this));
 
+    // The comparison is read-only. No lists are copied or mutated.
+    internal CrystalResonanceSnapshot WithoutElapsedTime()
+    {
+        var comparison = (CrystalResonanceSnapshot)MemberwiseClone();
+        comparison.visitSeconds = comparison.combatSeconds = comparison.draftSeconds = 0;
+        comparison.travelSeconds = comparison.runSeconds = comparison.pausedSeconds = 0;
+        return comparison;
+    }
+
     public static uint Seed(string runId)
     {
         uint hash = 2166136261;

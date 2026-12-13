@@ -40,6 +40,16 @@ public sealed class RunCombatSnapshot
     public bool kingCleared, refinementUsed;
     public int draftWave;
     public List<string> draft = new List<string>();
+
+    // Compare every serialized gameplay field, including RNG, effects, travel and
+    // outstanding choices. Only the write sequence and elapsed telemetry may drift.
+    internal string GameplayForIdleComparison()
+    {
+        var comparison = (RunCombatSnapshot)MemberwiseClone();
+        comparison.sequence = 0;
+        comparison.resonance = resonance?.WithoutElapsedTime();
+        return JsonUtility.ToJson(comparison);
+    }
 }
 [Serializable] public sealed class OwnedCardSnapshot { public string id; public int stacks; }
 [Serializable] public sealed class PlayerCombatSnapshot

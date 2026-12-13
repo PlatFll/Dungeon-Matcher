@@ -17,10 +17,67 @@ public sealed class DesignV2ContinuationTests
             .Invoke(null,new object[]{new Vector2Int(1080,1920)});
     }
 
+    [UnityTest] public IEnumerator ThinkingKeepsTheSameCheckpointButRealChangesAndPauseStillSave()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        Application.runInBackground = true;
+        string path = Profile();
+        using (AccountProgression.UseDisposableProfile(path))
+        using (CharacterSelectionSettings.UseTemporarySelection("skeleton"))
+        {
+            SceneManager.LoadScene("Game");
+            yield return Stable();
+            var run = RunSession.Current;
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Stable();
+            Assert.That(CombatMoveClock.MoveBasics && Time.timeScale > 0f, Is.True);
+            Assert.That(run.Continuation.SaveNow(), Is.True);
+            var before = new AccountProgression(path).ActiveRun.checkpoint;
+            int published = 0;
+            AccountProgression.Current.Changed += () => published++;
+            yield return new WaitForSecondsRealtime(1.35f);
+            Assert.That(run.Continuation.CanCapture && Time.timeScale > 0f, Is.True);
+            var after = new AccountProgression(path).ActiveRun.checkpoint;
+            TestContext.WriteLine($"Idle for 1.35 s, wrote {published} snapshots. Sequence {before.sequence} to {after.sequence}.");
+            Assert.That(published, Is.Zero, "No disk rotation just because the player is thinking");
+            Assert.AreEqual(before.sequence, after.sequence);
+            yield return new WaitForSecondsRealtime(4.5f);
+            // A newly seen enemy tip may also save its own lesson receipt here.
+            // Verify the durable combat sequence independently of those changes.
+            var heartbeat = new AccountProgression(path).ActiveRun.checkpoint;
+            Assert.AreEqual(before.sequence + 1, heartbeat.sequence, "One clock save during long idle");
+            Assert.Greater(heartbeat.resonance.runSeconds, before.resonance.runSeconds);
+            // A free effect on a stationary board still needs a durable checkpoint.
+            run.Player.TryTakeDamage(7);
+            int changedHp = run.Player.CurrentHealth;
+            Assert.Less(changedHp, before.player.health);
+            yield return new WaitForSecondsRealtime(.8f);
+            var damaged = new AccountProgression(path).ActiveRun.checkpoint;
+            Assert.AreEqual(heartbeat.sequence + 1, damaged.sequence, "Off-turn damage saved before the next clock update");
+            Assert.AreEqual(changedHp, damaged.player.health);
+            var energy = run.Player.GetComponent<PlayerAbilityEnergy>();
+            energy.AddEnergy(9);
+            run.Continuation.SendMessage("OnApplicationPause", true);
+            var paused = new AccountProgression(path).ActiveRun.checkpoint;
+            Assert.AreEqual(damaged.sequence + 1, paused.sequence, "Pause saves immediately");
+            Assert.AreEqual(9, paused.player.energy);
+            Assert.AreEqual(changedHp, paused.player.health);
+            Assert.AreEqual(before.board.moves, paused.board.moves);
+            Assert.Greater(paused.resonance.runSeconds, before.resonance.runSeconds);
+            run.GetComponent<RunControlsUI>().Close();
+            Assert.True(run.ExitTo("MainMenu"));
+            yield return null;
+        }
+        Time.timeScale = 1;
+        yield return new ExitPlayMode();
+    }
+
     [UnityTest] public IEnumerator ContinuePreservesCombatAndDoesNotPayOrRefill()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         yield return ResumeProtectedAccount();
         Time.timeScale=1; yield return new ExitPlayMode();
     }
@@ -80,6 +137,7 @@ public sealed class DesignV2ContinuationTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         for(int scenario=0;scenario<2;scenario++)
         {
         string path=Profile();
@@ -135,6 +193,7 @@ public sealed class DesignV2ContinuationTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         string path=Profile();
         using(AccountProgression.UseDisposableProfile(path))
         using(CharacterSelectionSettings.UseTemporarySelection("bardley"))
@@ -222,6 +281,7 @@ public sealed class DesignV2ContinuationTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         string[][] cases={new[]{"Miner","CrossbowGuard"},new[]{"BarricadeGuard","CourtMage"},new[]{"RoyalStandardBearer","RoyalArchbishop"}};
         foreach(var pair in cases)
         {
@@ -290,6 +350,7 @@ public sealed class DesignV2ContinuationTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         string path=Profile();
         const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
         using(AccountProgression.UseDisposableProfile(path))

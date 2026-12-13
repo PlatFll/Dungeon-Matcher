@@ -11,6 +11,8 @@ public sealed class RunContinuation : MonoBehaviour
     private RunCombatSnapshot checkpoint;
     private IDisposable restoreInput;
     private float nextCheckpoint;
+    private float nextIdleFlush;
+    private string lastIdleGameplay;
     private RunReplayTape tape=new RunReplayTape();
     private int replayFrame;
     private bool replayFrameOpened;
@@ -103,7 +105,7 @@ public sealed class RunContinuation : MonoBehaviour
             return;
         }
         if(IsRestoring || Time.timeScale<=0 || Time.unscaledTime<nextCheckpoint || (!CanCapture&&checkpoint==null)) return;
-        SaveNow(); nextCheckpoint=Time.unscaledTime+.25f;
+        WriteProgress(automatic: true); nextCheckpoint=Time.unscaledTime+.25f;
     }
     public RunCombatSnapshot Capture()
     {
@@ -126,7 +128,9 @@ public sealed class RunContinuation : MonoBehaviour
         if(decree!=null) { saved.decreeRemaining=decree.RemainingDuration; saved.decreeAppliedMove=decree.AppliedMove; saved.decreeTarget=session.Waves.ContinuationSlot(decree.CurrentTarget); }
         return saved;
     }
-    public bool SaveNow()
+    public bool SaveNow() => WriteProgress(automatic: false);
+
+    private bool WriteProgress(bool automatic)
     {
         if(IsRestoring || session==null || session.IsFinished) return false;
         if(!CanCapture)
@@ -137,9 +141,21 @@ public sealed class RunContinuation : MonoBehaviour
             return stored;
         }
         var saved=Capture();
+        // Thinking on a settled move-based board used to rotate the account four
+        // times per second. Keep the normal sampling rate for real changes. Input,
+        // suspend, pending retries and in-flight frames never take this shortcut.
+        if (automatic && Time.unscaledTime < nextIdleFlush && checkpoint != null &&
+            CombatMoveClock.MoveBasics && tape.frames.Count == 0 && !pendingAbilityCancellation &&
+            Error == null && account.LastError == null)
+        {
+            lastIdleGameplay ??= checkpoint.GameplayForIdleComparison();
+            if (lastIdleGameplay == saved.GameplayForIdleComparison()) return true;
+        }
         if(!account.StoreCheckpoint(session.RunId,saved)) { Error=account.LastError; return false; }
         pendingAbilityCancellation=false;
         session.Board.ReplayLegacyBoardFeel = false;
+        lastIdleGameplay = null;
+        nextIdleFlush = Time.unscaledTime + 5f;
         checkpoint=saved; tape=NewTape(); Error=null; return true;
     }
     public bool TryCommitZoneTravel(string destination)
@@ -169,6 +185,8 @@ public sealed class RunContinuation : MonoBehaviour
         if(!account.StoreCheckpoint(session.RunId,saved)) {Error=account.LastError;return false;}
         pendingAbilityCancellation=false;
         session.Board.ReplayLegacyBoardFeel = false;
+        lastIdleGameplay = null;
+        nextIdleFlush = 0f;
         checkpoint=saved;tape=NewTape();Error=null;
         session.Resonance?.Record("travel_committed", destination);
         return true;

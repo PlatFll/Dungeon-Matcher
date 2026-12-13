@@ -601,7 +601,8 @@ public sealed class AccountProgression
             ? file + ".unreadable-" + Guid.NewGuid().ToString("N")
             : file + ".bak";
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-        bool backupReady = false;
+        string stagedBackup = previous + ".tmp";
+        bool copyFlushed = false, backupReady = false;
 #endif
         for (int attempt = 0; ; attempt++)
         {
@@ -613,13 +614,18 @@ public sealed class AccountProgression
                 // A three-name replace can leave the old backup delete-pending.
                 if (!backupReady)
                 {
-                    stage = "backup copy";
-                    string stagedBackup = previous + ".tmp";
-                    using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
-                    using (var output = new FileStream(stagedBackup, FileMode.Create, FileAccess.Write, FileShare.None))
+                    if (!copyFlushed)
                     {
-                        input.CopyTo(output);
-                        output.Flush(true);
+                        stage = "backup copy";
+                        using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                        using (var output = new FileStream(stagedBackup, FileMode.Create, FileAccess.Write, FileShare.None))
+                        {
+                            input.CopyTo(output);
+                            output.Flush(true);
+                        }
+                        // A reader can briefly delay the rename. Retry just that
+                        // operation without opening and rewriting the staged copy.
+                        copyFlushed = true;
                     }
                     stage = "backup replacement";
                     if (File.Exists(previous)) File.Replace(stagedBackup, previous, null);
