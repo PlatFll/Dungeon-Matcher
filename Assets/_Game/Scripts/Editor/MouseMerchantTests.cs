@@ -17,10 +17,15 @@ public sealed class MouseMerchantTests
 {
     private const string Output = ".utmp/MouseMerchant";
     private IDisposable profile;
-    private static IEnumerator Until(Func<bool> ready)
+    private static IEnumerator Until(Func<bool> ready, ShopMenuController foregroundShop = null)
     {
         float deadline = Time.realtimeSinceStartup + 90;
-        while (!ready()) { Assert.Less(Time.realtimeSinceStartup,deadline); yield return null; }
+        while (!ready())
+        {
+            if (foregroundShop) MaintainForeground(foregroundShop);
+            Assert.Less(Time.realtimeSinceStartup,deadline);
+            yield return null;
+        }
     }
 
     // A background batch Editor can deliver another focus loss after a resize,
@@ -34,7 +39,10 @@ public sealed class MouseMerchantTests
     {
         if (Application.isBatchMode && !Application.isFocused && shop && shop.isActiveAndEnabled &&
             MerchantFocus.GetValue(shop) is false)
+        {
+            Debug.Log("Restoring foreground for the shop in the background batch Editor.");
             shop.SendMessage("OnApplicationFocus", true);
+        }
     }
 
     internal static IEnumerator WaitForShopToClose(ShopMenuController shop)
@@ -307,6 +315,7 @@ public sealed class MouseMerchantTests
             float start = Time.unscaledTime;
             while (Time.unscaledTime - start < 2.75f)
             {
+                MaintainForeground(shop);
                 if (mouth.enabled) openings.Add(mouth.sprite);
                 int shown = speech.maxVisibleCharacters;
                 if (shown != capturedCharacters)
@@ -342,7 +351,9 @@ public sealed class MouseMerchantTests
             Assert.That(voice.isPlaying, Is.False, "Browsing settles into silence.");
             Assert.IsTrue(Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Any(listener => listener.isActiveAndEnabled));
             list.verticalNormalizedPosition = 0;
-            yield return Until(() => speech.text.StartsWith("Well..."));
+            // The shop counts foreground browsing time. A background batch
+            // Editor may lose focus during the twenty-second wait.
+            yield return Until(() => speech.text.StartsWith("Well..."), shop);
             speech.ForceMeshUpdate();
             Assert.IsFalse(speech.isTextOverflowing);
             yield return Capture(Path.Combine(output,"Browsing-remark.png"));
@@ -354,11 +365,11 @@ public sealed class MouseMerchantTests
                 buy.onClick.Invoke();
                 StringAssert.Contains(keywords[i], speech.text.ToLowerInvariant());
                 yield return null;
-                yield return Until(()=>speech.maxVisibleCharacters>0 && mouth.enabled);
+                yield return Until(()=>speech.maxVisibleCharacters>0 && mouth.enabled, shop);
                 Assert.That(speech.maxVisibleCharacters,Is.LessThan(speech.text.Length));
             }
             AudioPreferences.SetSfxMuted(true);
-            yield return Until(()=>speech.maxVisibleCharacters==speech.text.Length);
+            yield return Until(()=>speech.maxVisibleCharacters==speech.text.Length, shop);
             Assert.That(voice.isPlaying,Is.False);
             Assert.That(mouth.enabled,Is.False);
             AudioPreferences.SetSfxMuted(false);
@@ -374,6 +385,7 @@ public sealed class MouseMerchantTests
             lastPose = "";
             while (shop.gameObject.activeInHierarchy && Time.unscaledTime - start < 1.5f)
             {
+                MaintainForeground(shop);
                 if (lastPose != mouse.sprite.name)
                 {
                     lastPose = mouse.sprite.name;
