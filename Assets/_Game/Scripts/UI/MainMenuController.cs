@@ -36,11 +36,14 @@ public sealed class MainMenuController : MonoBehaviour
     private MainMenuArtwork menuArtwork;
     private AccountProgression loadedAccount;
     private RectTransform saveNotice;
+    private TMP_Text readWarning;
     private RectTransform openPage;
     private RectTransform shopNotice;
     private MerchantTour merchantTour;
 
-    private void Start()
+    private void Start() => OpenRequestedBuild();
+
+    private void OpenRequestedBuild()
     {
         if (loadedAccount != null && RunLaunchOptions.ChangeBuild) { RunLaunchOptions.ChangeBuild = false; ShowCharacterSelect(); }
     }
@@ -57,21 +60,31 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void OpenAccount()
     {
+        if (loadedAccount != null) return;
         try { loadedAccount = AccountProgression.Current; }
         catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException)
         {
             Debug.LogWarning("Local account unavailable: " + e.Message);
-            if (saveNotice != null) return;
+            if (saveNotice != null)
+            {
+                readWarning.text = "Still unavailable.\nCheck storage, then retry.";
+                return;
+            }
             homeScreen.SetActive(false);
             saveNotice = GlobalMenuSkin.Root(homeScreen.transform.parent,"SaveUnavailable",new Vector2(360,640));
+            MainMenuArtwork.AddMasonry(saveNotice);
             var panel = GameUi.Rect("Panel",saveNotice,new Vector2(304,302),Vector2.zero);
             SettingsMenuArt.Frame(panel,"Save unavailable",302);
-            SettingsMenuArt.Body(panel,"Message","Your progress files are safe. Unlock your phone and try again.",78,122,24);
+            readWarning = SettingsMenuArt.Body(panel,"Message","Couldn't open your save.\nUnlock the phone and retry.",78,122,24);
             SettingsMenuArt.Action(panel,"Retry","Try again","Retry",226,OpenAccount,false);
-            GameUi.Button("Retry", saveNotice, "Try again", new Vector2(230, 52), new Vector2(0, -85), OpenAccount);
             return;
         }
-        if (saveNotice != null) Destroy(saveNotice.gameObject);
+        bool recovered = saveNotice != null;
+        if (recovered)
+        {
+            saveNotice.gameObject.SetActive(false);
+            Destroy(saveNotice.gameObject);
+        }
         MenuButtonFeedback.Attach(playButton);
         MenuButtonFeedback.Attach(gemMasteryButton);
         playButton.onClick.AddListener(
@@ -84,6 +97,7 @@ public sealed class MainMenuController : MonoBehaviour
 
         ConfigureHome();
         ShowHome();
+        if (recovered) OpenRequestedBuild();
     }
 
     private void OnDestroy()

@@ -38,6 +38,7 @@ public sealed class MenuUiReviewTests
     }
     [UnityTearDown] public IEnumerator TearDown()
     {
+        RunLaunchOptions.ChangeBuild=false;
         GlobalMenuPixelRoot.ValidationSafeArea=null;
         GameplayPixelLayoutController.ValidationSafeArea=null;
         yield return SceneManager.LoadSceneAsync("MainMenu");
@@ -46,6 +47,49 @@ public sealed class MenuUiReviewTests
         RunLaunchOptions.StartingZone=null;
         yield return new ExitPlayMode();
     }
+    private static readonly bool[] RetryDestinations = { false, true };
+
+    [UnityTest] public IEnumerator LockedSaveOffersOneRetryAndReopensTheOriginalProfile(
+        [ValueSource(nameof(RetryDestinations))] bool changeBuild)
+    {
+        string file = Path.Combine(output,"unavailable-" + Guid.NewGuid().ToString("N") + ".json");
+        var original = JsonUtility.ToJson(new AccountSave { gold = 321, potions = 2 });
+        File.WriteAllText(file,original);
+        using (AccountProgression.OpenDisposableProfileOnDemand(file))
+        {
+            Button retry;
+            using (File.Open(file, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                RunLaunchOptions.ChangeBuild = changeBuild;
+                SceneManager.LoadScene("MainMenu");
+                yield return Until(() => GameObject.Find("SaveUnavailable"));
+                var notice = GameObject.Find("SaveUnavailable");
+                if (!changeBuild) yield return Shot("unavailable");
+                var choices = notice.GetComponentsInChildren<Button>();
+                Assert.AreEqual(1, choices.Length, "Only one visible retry button should receive taps.");
+                retry = choices.Single();
+                Assert.IsNotNull(retry.transform.Find("ActionIcon"));
+                Assert.IsNull(GameObject.Find("PlayButton"));
+                Click(retry);
+                yield return null;
+                Assert.AreSame(notice,GameObject.Find("SaveUnavailable"));
+                Assert.AreEqual(1, notice.GetComponentsInChildren<Button>().Length);
+                Assert.IsTrue(retry.IsInteractable());
+                StringAssert.Contains("Still unavailable", notice.transform.Find("Panel/Message").GetComponent<TMP_Text>().text);
+                if (!changeBuild) yield return Shot("unavailable-again");
+            }
+            Assert.AreEqual(original,File.ReadAllText(file));
+            Click(retry);
+            yield return Until(() => GameObject.Find(changeBuild ? "CardsTab" : "PlayButton")
+                && !GameObject.Find("SaveUnavailable"));
+            Assert.IsFalse(RunLaunchOptions.ChangeBuild);
+            Assert.AreEqual(321, AccountProgression.Current.Gold);
+            Assert.AreEqual(1, Object.FindObjectsByType<Button>(FindObjectsSortMode.None)
+                .Count(b => b.name == (changeBuild ? "CardsTab" : "ShopButton")));
+            Assert.AreEqual(original, File.ReadAllText(file), "Opening must not replace a temporarily locked save.");
+        }
+    }
+
     private static readonly string[] HomePressButtons = { "PlayButton", "MenuSettings" };
 
     [UnityTest] public IEnumerator WholeButtonPressKeepsIconAndLabelWithTheFrame([ValueSource(nameof(HomePressButtons))] string buttonName)
@@ -638,10 +682,17 @@ public sealed class MenuUiReviewTests
         ScreenCapture.CaptureScreenshot(Path.Combine(output,name+".png"));
         yield return new WaitForSecondsRealtime(.3f);
     }
+    // The Editor can reload between tests that enter and exit Play Mode.
+    // Keep fixture dimensions out of the serialized iterator's transient arrays.
+    private static readonly string[] SettingsZones =
+        { "dungeon", "magical-forest", "drowned-court", "ironvein-excavation", "frostwake-peaks" };
+    private static readonly Vector2Int[] SettingsSizes =
+        { new Vector2Int(360,640), new Vector2Int(1080,2400) };
     [UnityTest] public IEnumerator ApprovedSettingsAcrossAllZones()
     {
-        foreach(string zone in new[]{"dungeon","magical-forest","drowned-court","ironvein-excavation","frostwake-peaks"})
+        for (int i = 0; i < SettingsZones.Length; i++)
         {
+            string zone = SettingsZones[i];
             string temporary=Path.Combine(output,"zone-"+Guid.NewGuid().ToString("N")+".json");
             File.WriteAllText(temporary,JsonUtility.ToJson(new AccountSave{potions=3,bombs=3,equipPotions=true,equipBombs=true}));
             using(AccountProgression.UseDisposableProfile(temporary))
@@ -650,8 +701,9 @@ public sealed class MenuUiReviewTests
                 yield return Until(GameplayPixelLayoutTests.BattleHudReady);
                 var controls=Object.FindFirstObjectByType<RunControlsUI>();
                 Assert.IsTrue(controls && controls.GameplayCanvas, "Combat controls missing in " + zone);
-                foreach(var size in new[]{new Vector2Int(360,640),new Vector2Int(1080,2400)})
+                for (int j = 0; j < SettingsSizes.Length; j++)
                 {
+                    var size = SettingsSizes[j];
                     typeof(GameplayPixelLayoutTests).GetMethod("SetGameViewSize",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{size});
                     yield return Until(()=>Screen.width==size.x&&Screen.height==size.y);
                     GlobalMenuPixelRoot.ValidationSafeArea=size.x==1080?new Rect(24,96,1032,2184):new Rect(0,20,360,600);

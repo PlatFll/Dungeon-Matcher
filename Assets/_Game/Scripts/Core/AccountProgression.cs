@@ -99,6 +99,9 @@ public sealed class AccountProgression
 
     private static AccountProgression OpenCurrent()
     {
+#if UNITY_EDITOR
+        if (reviewProfile != null) return new AccountProgression(reviewProfile);
+#endif
         string legacy = Path.Combine(Application.persistentDataPath, "account-v1.json");
 #if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
         var storage = PhoneAccountStorage.ForDevice();
@@ -196,6 +199,17 @@ public sealed class AccountProgression
     {
         var storage = new PhoneAccountStorage(root, sign);
         return new AccountProgression(storage.Primary, false, storage, legacy);
+    }
+
+    // Exercise the real first read and a later retry without touching player data.
+    private static string reviewProfile;
+    public static IDisposable OpenDisposableProfileOnDemand(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException(nameof(path));
+        var prior = reviewProfile;
+        var restore = PushProfile(null);
+        reviewProfile = path;
+        return new RestoreProfile(() => { reviewProfile = prior; restore.Dispose(); });
     }
 
     public static IDisposable UseDisposableProfile(string path) => UseDisposableProfile(new AccountProgression(path));

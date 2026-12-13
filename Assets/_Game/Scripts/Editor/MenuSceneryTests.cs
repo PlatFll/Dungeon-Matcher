@@ -117,6 +117,7 @@ public sealed class MenuSceneryTests
         Directory.CreateDirectory(Output);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         profile = AccountProgression.UseDisposableProfile(Path.Combine(Output, Guid.NewGuid() + ".json"));
         SceneManager.LoadScene("MainMenu");
         yield return Until(() => Object.FindFirstObjectByType<MainMenuController>() != null);
@@ -189,6 +190,10 @@ public sealed class MenuSceneryTests
             menu.ShowShop();
             yield return new WaitForSecondsRealtime(.5f);
             var shop = Object.FindFirstObjectByType<ShopMenuController>();
+            // This fixture measures an open, foreground shop. A batch Editor
+            // can report focus loss when the Game view is resized.
+            if (Application.isBatchMode && !Application.isFocused)
+                shop.SendMessage("OnApplicationFocus", true);
             Assert.IsFalse(masonry.isActiveAndEnabled);
             var merchant = shop.GetComponentsInChildren<RectTransform>().First(r => r.name == "Merchant");
             var back = merchant.Find("Back").GetComponent<Button>();

@@ -15,11 +15,9 @@ public sealed class MainMenuArtwork : MonoBehaviour
     private Sprite lowArch, middleArch, highArch;
     private RectTransform[] actions;
     private int lastExtra = -1;
-    public void Initialize(GameObject home,Button play,Button mastery,TMP_Text account,Button endSaved,Button options)
+    internal static GlobalMenuPixelRoot AddMasonry(RectTransform stage)
     {
-        var stage=GlobalMenuSkin.Root(home.transform,"NativeMenuStage",new Vector2(360,640));
         var layout = stage.GetComponent<GlobalMenuPixelRoot>();
-        layout.AlignTop = true;
         var masonry = GameUi.Rect("HallMasonry", stage, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
         masonry.sprite = Resources.Load<Sprite>("UI/CharacterChamber/Masonry");
         masonry.type = Image.Type.Tiled;
@@ -28,6 +26,14 @@ public sealed class MainMenuArtwork : MonoBehaviour
             masonry.pixelsPerUnitMultiplier = masonry.canvas.referencePixelsPerUnit / masonry.sprite.pixelsPerUnit;
         masonry.raycastTarget = false;
         layout.FullBleedBackground = masonry.rectTransform;
+        return layout;
+    }
+
+    public void Initialize(GameObject home,Button play,Button mastery,TMP_Text account,Button endSaved,Button options)
+    {
+        var stage=GlobalMenuSkin.Root(home.transform,"NativeMenuStage",new Vector2(360,640));
+        var layout = AddMasonry(stage);
+        layout.AlignTop = true;
         var hall = GlobalMenuSkin.Art("MenuDungeonArtwork", stage, "HallTall", new Vector2(360,640), Vector2.zero);
         if (hall.sprite)
         {
