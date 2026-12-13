@@ -124,7 +124,7 @@ public sealed class MenuSceneryTests
         var fitter = menu.GetComponentInChildren<SafeAreaFitter>(true);
         if (!fitter) fitter = Object.FindFirstObjectByType<SafeAreaFitter>();
         var safe = (RectTransform)fitter.transform;
-        fitter.enabled = false;
+        Assert.IsTrue(fitter.isActiveAndEnabled);
         var sizes = new[] {new Vector2Int(720,1280), new Vector2Int(1080,1920), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400), new Vector2Int(1080,2400)};
         var insets = new[] {new Rect(0,0,720,1280), new Rect(0,0,1080,1920), new Rect(0,0,1080,2280), new Rect(33,18,1035,2262), new Rect(12,36,1035,2262), new Rect(0,0,1080,2388), new Rect(0,0,1080,2040), new Rect(0,0,1080,2340)};
         for (int i = 0; i < sizes.Length; i++)
@@ -133,9 +133,8 @@ public sealed class MenuSceneryTests
             GameplayPixelLayoutTests.SetGameViewSize(size);
             yield return Until(() => Screen.width == size.x && Screen.height == size.y);
             Rect area = insets[i];
-            safe.anchorMin = area.min / (Vector2)size;
-            safe.anchorMax = area.max / (Vector2)size;
-            safe.offsetMin = safe.offsetMax = Vector2.zero;
+            // Feed the same physical inset to Home and the full-screen Shop.
+            // Each real fitter must move its own controls, including a change of origin.
             GlobalMenuPixelRoot.ValidationSafeArea = area;
             yield return null;
             yield return new WaitForSecondsRealtime(.45f);
@@ -220,12 +219,14 @@ public sealed class MenuSceneryTests
             {
                 // Move an already open shop to an equal-size safe area with a different origin.
                 var shifted = insets[i + 1];
-                safe.anchorMin = shifted.min / (Vector2)size;
-                safe.anchorMax = shifted.max / (Vector2)size;
+                GlobalMenuPixelRoot.ValidationSafeArea = shifted;
                 yield return null;
                 yield return null;
                 var moved = GameplayPixelLayoutController.ScreenRect((RectTransform)merchant.Find("StoneAlcove"));
                 var window = GameplayPixelLayoutController.ScreenRect(surround.rectTransform);
+                Rect movedBack = GameplayPixelLayoutController.ScreenRect((RectTransform)back.transform);
+                Assert.That(movedBack.xMin - backBounds.xMin, Is.EqualTo(shifted.xMin - area.xMin).Within(1));
+                Assert.That(movedBack.yMax - backBounds.yMax, Is.EqualTo(shifted.yMax - area.yMax).Within(1));
                 Assert.That(moved.yMax, Is.EqualTo(shifted.yMax).Within(1));
                 Assert.That(moved.xMin, Is.EqualTo(shifted.xMin).Within(1));
                 Assert.That(window.yMax, Is.EqualTo(size.y).Within(1));
@@ -233,6 +234,12 @@ public sealed class MenuSceneryTests
             }
             back.onClick.Invoke();
             yield return Until(() => !shop.gameObject.activeInHierarchy);
+            if (i == 3)
+            {
+                var returned = GameplayPixelLayoutController.ScreenRect(safe);
+                Assert.That(returned.yMax, Is.EqualTo(insets[i + 1].yMax).Within(1));
+                Assert.That(returned.xMin, Is.EqualTo(insets[i + 1].xMin).Within(1));
+            }
             Assert.IsTrue(logo.isActiveAndEnabled);
             Assert.IsTrue(masonry.isActiveAndEnabled);
             Assert.IsFalse(surround.isActiveAndEnabled);
