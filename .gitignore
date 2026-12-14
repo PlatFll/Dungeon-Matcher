@@ -67,6 +67,15 @@ sysinfo.txt
 *.unitypackage.meta
 *.app
 
+# Android upload keys and local signing settings
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.dpapi
+keystore.properties
+key.properties
+
 # Crashlytics generated file
 crashlytics-build.properties
 
