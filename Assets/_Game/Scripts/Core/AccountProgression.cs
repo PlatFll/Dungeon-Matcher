@@ -85,6 +85,9 @@ public sealed class AccountSave
 /// <summary>Atomic account transactions: write the complete next snapshot before publishing it.</summary>
 public sealed class AccountProgression
 {
+    // One fresh start for the guided first visit. Keep this stable across later
+    // app versions so an ordinary update always resumes the same account.
+    internal const string SaveSlot = "defender-v2";
     private static AccountProgression current;
     private readonly string file;
     private readonly PhoneAccountStorage protectedStorage;
@@ -104,14 +107,18 @@ public sealed class AccountProgression
 #if UNITY_EDITOR
         if (reviewProfile != null) return new AccountProgression(reviewProfile);
 #endif
-        string legacy = Path.Combine(Application.persistentDataPath, "account-v1.json");
 #if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
-        var storage = PhoneAccountStorage.ForDevice();
-        return new AccountProgression(storage.Primary, true, storage, legacy);
+        return OpenPhoneSlot(PhoneAccountStorage.ForDevice());
 #else
-        return new AccountProgression(legacy, true);
+        return OpenLocalSlot(Application.persistentDataPath);
 #endif
     }
+
+    private static AccountProgression OpenLocalSlot(string root) =>
+        new AccountProgression(Path.Combine(root, SaveSlot, "account-v1.json"));
+
+    private static AccountProgression OpenPhoneSlot(PhoneAccountStorage storage) =>
+        new AccountProgression(storage.Primary, false, storage, null);
 
     public int Gold => state.gold;
     public int BestWave => state.bestWave;
@@ -209,7 +216,9 @@ public sealed class AccountProgression
         bool enrolling = storage != null && !storage.Enrolled;
         string source = enrolling ? legacy : file;
         var reader = enrolling ? null : storage;
-        state = Load(source, reader, enrolling);
+        // No import source on first enrollment of the new slot. An enrolled
+        // phone must still verify its primary or backup, even after an error.
+        state = enrolling && legacy == null ? new AccountSave() : Load(source, reader, enrolling);
         if (state == null)
         {
             state = Load(source + ".bak", reader, enrolling);
@@ -247,6 +256,9 @@ public sealed class AccountProgression
     }
 
 #if UNITY_EDITOR
+    public static AccountProgression OpenCurrentSlotFixture(string root, Func<byte[], bool, byte[]> sign = null) =>
+        sign == null ? OpenLocalSlot(root) : OpenPhoneSlot(PhoneAccountStorage.ForCurrentSlot(root, sign));
+
     public static AccountProgression OpenPhoneFixture(string root, string legacy, Func<byte[], bool, byte[]> sign)
     {
         var storage = new PhoneAccountStorage(root, sign);

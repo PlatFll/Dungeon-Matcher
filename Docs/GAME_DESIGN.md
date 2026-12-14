@@ -10,7 +10,7 @@ The mouse opens Characters with Sir Rattlebones selected. The player taps **Leve
 
 The mouse takes the player to the shop, explains the two equipment slots and offers enough gold to afford one Health Potion. The player taps **Buy**. The merchant packs the potion in an empty slot and leaves existing equipment intact. After wishing the player luck defending the artifact, he sends them home. Only the player's next **Play** starts a regular run.
 
-Players who had completed the old tutorial but still have a Shop invitation can finish or skip the earlier read-only tour. They keep their previous progress, equipment and chosen defender.
+The guided first-visit test release starts every player in a new local save with level 1 Sir Rattlebones. The previous save stays on the device. Within the new save, tutorial completion and purchases persist across restarts and subsequent updates. Music, sound, vibration and Reduced Motion choices carry over.
 
 ## Playable expansion and stored charges
 

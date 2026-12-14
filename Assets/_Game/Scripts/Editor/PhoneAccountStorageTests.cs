@@ -32,6 +32,75 @@ public sealed class PhoneAccountStorageTests
     private static AccountSave Live(AccountProgression account) => (AccountSave)typeof(AccountProgression)
         .GetField("state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(account);
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void UpdatedGameStartsFreshOnceAndKeepsThePreviousRun(bool phone)
+    {
+        // Simulate an upgrade in place, with both old JSON and a signed phone store.
+        legacy = Path.Combine(root, "account-v1.json");
+        var past = new AccountSave { gold = 600, bestWave = 12, potions = 3, equipPotions = true };
+        past.characters.Add(new CharacterProgress { id = "bardley", level = 15 });
+        past.seenLessons.Add(DungeonTutorial.LessonId);
+        past.seenLessons.Add(AccountProgression.ShopLessonId);
+        past.discoveredCards = new System.Collections.Generic.List<string> { "prototype_gem_grinder" };
+        File.WriteAllText(legacy, JsonUtility.ToJson(past));
+        string desktopRun = new AccountProgression(legacy).BeginRun("bardley");
+        Assert.IsNotEmpty(desktopRun);
+        Assert.AreEqual(desktopRun, Open().ActiveRun.id);
+        string[] original = { legacy, legacy + ".bak", primary, primary + ".bak" };
+        var bytes = Array.ConvertAll(original, File.ReadAllBytes);
+
+        AccountProgression Updated() => phone ? AccountProgression.OpenCurrentSlotFixture(root, Sign)
+            : AccountProgression.OpenCurrentSlotFixture(root);
+        var fresh = Updated();
+        Assert.IsTrue(fresh.NeedsDungeonLesson);
+        Assert.IsNull(fresh.ActiveRun);
+        Assert.IsNull(fresh.LastReward);
+        Assert.Zero(fresh.Gold);
+        Assert.Zero(fresh.BestWave);
+        Assert.AreEqual(1, fresh.HighestLevel);
+        Assert.Zero(fresh.Owned(ConsumableKind.HealthPotion));
+        Assert.False(fresh.HasDiscoveredCard("prototype_gem_grinder"));
+        Assert.False(fresh.IsUnlocked(GemSpecialType.HealingBomb));
+        Assert.False(fresh.IsUnlocked(GemSpecialType.PoisonBomb));
+        Assert.True(Updated().NeedsDungeonLesson, "An interruption before completion still offers the tutorial");
+        Assert.True(fresh.CompleteDungeonLesson());
+        var training = Updated();
+        Assert.False(training.NeedsDungeonLesson);
+        Assert.AreEqual(FirstVisitStep.LevelUp, training.FirstVisit);
+        Assert.AreEqual(BalanceV1.Current.UpgradeCost(1), training.Gold);
+        Assert.True(training.TryLevelUp("skeleton"));
+        Assert.True(Updated().OfferFirstPotion());
+        Assert.True(Updated().TryPurchase(ConsumableKind.HealthPotion));
+        Assert.True(Updated().RememberLesson(AccountProgression.ShopLessonId));
+        string run = Updated().BeginRun("skeleton");
+        Assert.IsNotEmpty(run);
+        var resumed = Updated();
+        Assert.AreEqual(run, resumed.ActiveRun.id);
+        Assert.AreEqual(2, resumed.ActiveRun.level);
+        Assert.AreEqual(1, resumed.ActiveRun.potionCharges);
+        Assert.Zero(resumed.Gold);
+        Assert.IsFalse(resumed.NeedsDungeonLesson);
+        Assert.AreEqual(FirstVisitStep.None, resumed.FirstVisit);
+        for (int i = 0; i < original.Length; i++)
+            CollectionAssert.AreEqual(bytes[i], File.ReadAllBytes(original[i]), original[i]);
+        Assert.AreEqual(desktopRun, Open().ActiveRun.id);
+    }
+
+    [Test] public void NewPhoneSlotNeverFallsBackToThePreviousStore()
+    {
+        Seed(500);
+        Assert.AreEqual(500, Open().Gold);
+        Assert.Throws<IOException>(() => AccountProgression.OpenCurrentSlotFixture(root, (_, _) => null));
+        var fresh = AccountProgression.OpenCurrentSlotFixture(root, Sign);
+        Assert.True(fresh.NeedsDungeonLesson);
+        Assert.Zero(fresh.Gold);
+        Assert.True(fresh.CompleteDungeonLesson());
+        key = new byte[32];
+        Assert.Throws<IOException>(() => AccountProgression.OpenCurrentSlotFixture(root, Sign));
+        Assert.AreEqual(500, new AccountProgression(legacy).Gold);
+    }
+
     [Test] public void FirstVisitBalancesAndReceiptsSurviveProtectedReloads()
     {
         Seed(0);
